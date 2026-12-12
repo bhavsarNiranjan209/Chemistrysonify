@@ -1,0 +1,81 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content'
+import StructurePanel from '../../components/StructurePanel.astro'
+import Page from '../../layouts/Page.astro'
+import { href } from '../../lib/paths'
+import { fields, valueOf } from '../../ui/elements.js'
+import { makeScore, noteName } from '../../audio/score.ts'
+export async function getStaticPaths() {
+  return (await getCollection('elements')).map((entry) => ({
+    params: { symbol: entry.id },
+    props: { entry },
+  }))
+}
+interface Props {
+  entry: CollectionEntry<'elements'>
+}
+const { entry } = Astro.props
+const e = entry.data
+const note = makeScore({ [e.symbol]: 1 }, { mode: 'chord' }, [e])[0]
+---
+
+<Page
+  title={e.name + ' (' + e.symbol + ')'}
+  description={e.description + ' Explore its measured properties and musical mapping.'}
+  path={'elements/' + entry.id + '/'}
+  section="library"
+>
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <a href={href('elements/')}>Element reference</a>
+      <h1>
+        {e.name} <span class="text-accent">({e.symbol})</span>
+      </h1>
+      <p>
+        {e.category} · Atomic number {e.number} · Period {e.period}
+      </p>
+    </div>
+    <div class="split">
+      <section class="panel stack">
+        <h2>Element properties</h2>
+        <dl>
+          {fields
+            .filter(([k]) => k !== 'description')
+            .map(([key, label]) => (
+              <>
+                <dt>{label}</dt>
+                <dd>{valueOf(e, key)}</dd>
+              </>
+            ))}
+        </dl>
+      </section>
+      <section class="panel stack">
+        <h2>Element note</h2>
+        <p class="font-mono text-accent">
+          {noteName(note.midi)} · {note.hz.toFixed(1)} Hz
+        </p>
+        <p>{note.reason}</p>
+        <a class="btn primary" href={href('create/?el=' + e.symbol)}>
+          Play in Create
+        </a>
+        <a href={href('library/#' + entry.id)}>Open in the periodic table</a>
+        <div class="element-viewer-links">
+          <a href={href('about/#credits')}>Data sources</a>
+          <StructurePanel element={e.symbol} disclosure={'Explore the structure of ' + e.name} />
+        </div>
+      </section>
+    </div>
+  </main>
+</Page>
+<style>
+  .element-viewer-links {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 15px 1rem;
+  }
+  .element-viewer-links details[open] {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+</style>

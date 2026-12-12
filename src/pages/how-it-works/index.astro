@@ -1,0 +1,75 @@
+---
+import StructurePanel from '../../components/StructurePanel.astro'
+import Page from '../../layouts/Page.astro'
+import { routes } from '../../core/navigation'
+const page = routes.find((r) => r.id === 'how')!
+---
+
+<Page {...page}>
+  <main data-page="how" id="main" class="wrap">
+    <div class="page-head">
+      <div class="kicker">Inside the instrument</div>
+      <h1>How it works</h1>
+      <p>Follow the journey from a written formula to a note you can hear.</p>
+    </div>
+    <section class="split">
+      <div class="panel stack">
+        <h2>Trace a formula</h2>
+        <label>
+          Formula
+          <input id="ex-formula" value="H2O" maxlength="256" />
+        </label>
+        <p class="small">Select a note to hear it and highlight the element that produced it.</p>
+        <StructurePanel showDimension />
+        <div id="trace" class="stack"></div>
+        <p role="status" id="ex-status"></p>
+      </div>
+      <ol class="pipeline">
+        <li>
+          <h3>Parse</h3>
+          <p>Read the formula and count each element.</p>
+        </li>
+        <li>
+          <h3>Look up</h3>
+          <p>Retrieve atomic number, group, period and available property values.</p>
+        </li>
+        <li>
+          <h3>Normalize</h3>
+          <p>Place measured properties on a bounded numerical scale.</p>
+        </li>
+        <li>
+          <h3>Map</h3>
+          <p>Choose a note in the selected musical scale.</p>
+        </li>
+        <li>
+          <h3>Play</h3>
+          <p>Schedule a synthesized voice in the Web Audio API.</p>
+        </li>
+      </ol>
+    </section>
+    <section class="reading">
+      <h2>What you’re hearing</h2>
+      <h3>Brightness and electronegativity</h3>
+      <p>
+        Electronegativity describes an atom’s attraction for bonding electrons. We use that value to
+        set a low-pass filter. Opening the filter lets more high harmonics through, giving the note
+        a brighter timbre.
+      </p>
+      <h3>From light to sound</h3>
+      <p>
+        An optical spectral line has a measured frequency. Repeated division by two can transpose it
+        into hearing range while preserving frequency ratios. A measured spectral-line mode is a
+        future project. The studio’s live spectrum shows frequencies in the synthesized audio.
+      </p>
+      <h3>What this is and isn’t</h3>
+      <p>
+        The data describe elements. The pitches, scales and instruments are design choices that make
+        patterns audible. A molecule does not emit the musical chord you hear here.
+      </p>
+    </section>
+  </main>
+</Page>
+<script>
+  import { loadPage } from '../../core/load-page'
+  void loadPage(() => import('../../client/how.js'))
+</script>

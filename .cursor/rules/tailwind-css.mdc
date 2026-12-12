@@ -1,0 +1,6 @@
+---
+description: ChemistrySonify Tailwind and design tokens
+globs: "**/*.{css,astro}"
+alwaysApply: false
+---
+Use the semantic utilities in src/styles/utilities.css, the two data-theme palettes and the established component patterns in DESIGN.md. Use Prettier for class order and retain reduced-motion and focus-visible support.

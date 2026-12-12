@@ -1,0 +1,149 @@
+﻿---
+import '../styles/structure-viewer.css'
+import StructureControls from './StructureControls.astro'
+import disclosureModule from '../client/element-structure.ts?worker&url'
+interface Props {
+  element?: string
+  formula?: string
+  identity?: string
+  choices?: string[]
+  equation?: string
+  unavailable?: string
+  preferAtom?: boolean
+  disclosure?: string
+  showDimension?: boolean
+  initialView?: '2d' | '3d'
+  studio?: boolean
+  stageId?: string
+}
+const {
+  element,
+  formula = element,
+  identity,
+  choices,
+  equation,
+  unavailable,
+  preferAtom,
+  disclosure,
+  showDimension = Boolean(disclosure || element),
+  initialView = '2d',
+  studio = false,
+  stageId,
+} = Astro.props
+const Wrapper = disclosure ? 'details' : 'div'
+---
+
+<Wrapper
+  data-structure-disclosure={disclosure ? '' : undefined}
+  data-module={disclosure ? disclosureModule : undefined}
+  data-element-structure={element && disclosure ? '' : undefined}
+  data-input={
+    disclosure
+      ? JSON.stringify({ formula, identity, choices, equation, unavailable, preferAtom })
+      : undefined
+  }
+  hidden={Boolean(disclosure)}
+>
+  {disclosure && <summary>{disclosure}</summary>}
+  {disclosure && <span data-load-error role="status"></span>}
+  <section
+    class="structure-panel"
+    data-reference-viewer
+    data-element={element}
+    aria-label={element ? 'Element structure' : 'Chemical structure'}
+    hidden
+  >
+    {showDimension && (
+      <label class="structure-dimension">
+        View{' '}
+        <select data-dimension>
+          <option value="2d" selected={initialView === '2d'}>
+            2D structure
+          </option>
+          <option value="3d" selected={initialView === '3d'}>
+            3D model
+          </option>
+        </select>
+      </label>
+    )}
+    <div class="structure-work">
+      <figure class="structure-figure">
+        <p class="structure-hint" data-view-hint></p>
+        <div
+          class="structure-stage"
+          data-stage
+          id={stageId}
+          tabindex="0"
+          role="group"
+          aria-label="Explore structure"
+        ></div>
+        {studio && <span class="view-badge" data-view-badge></span>}
+        <figcaption>
+          <strong data-name></strong>
+          <span data-form-caption></span>
+          {studio && <span data-legend></span>}
+        </figcaption>
+      </figure>
+      <div class="structure-stats" data-stats></div>
+      {studio && (
+        <div class="studio-caption">
+          <p data-source-note></p>
+          <a data-reference-link hidden>
+            Structure source
+          </a>
+        </div>
+      )}
+    </div>
+    {!studio && (
+      <StructureControls>
+        <Fragment slot="caption">
+          <p data-source-note></p>
+          <a data-reference-link hidden>
+            Structure source
+          </a>
+        </Fragment>
+      </StructureControls>
+    )}
+  </section>
+</Wrapper>
+<script>
+  let entry: HTMLScriptElement | undefined
+  for (const disclosure of document.querySelectorAll<HTMLElement>('[data-structure-disclosure]'))
+    disclosure.hidden = false
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      const disclosure = event.target
+      if (
+        !(disclosure instanceof HTMLDetailsElement) ||
+        !disclosure.hasAttribute('data-structure-disclosure')
+      )
+        return
+      if (!disclosure.open || entry) return
+      entry = document.createElement('script')
+      entry.type = 'module'
+      entry.src = disclosure.dataset.module!
+      entry.onerror = () => {
+        entry?.remove()
+        entry = undefined
+        const status = disclosure.querySelector<HTMLElement>('[data-load-error]')!
+        status.textContent = 'The structure could not load. Close and reopen to retry.'
+      }
+      document.head.append(entry)
+    },
+    true,
+  )
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-view-3d]')
+    if (!button) return
+    const disclosure = button
+      .closest('[data-status]')
+      ?.querySelector<HTMLDetailsElement>('[data-structure-disclosure]')
+    if (!disclosure) return
+    const dimension = disclosure.querySelector<HTMLSelectElement>('[data-dimension]')!
+    dimension.value = '3d'
+    disclosure.open = true
+    dimension.dispatchEvent(new Event('change'))
+    disclosure.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  })
+</script>

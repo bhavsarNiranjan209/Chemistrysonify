@@ -1,0 +1,94 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content'
+import { displayYears } from '../../chem/scientist-types'
+import ScientistProfile from '../../components/ScientistProfile.astro'
+import Page from '../../layouts/Page.astro'
+import { href } from '../../lib/paths'
+import '../../styles/scientists.css'
+export async function getStaticPaths() {
+  const all = (await getCollection('scientists'))
+    .map((s) => s.data)
+    .sort((a, b) => a.birthYear - b.birthYear || a.name.localeCompare(b.name))
+  return all.map((s, i) => ({
+    params: { id: s.slug },
+    props: {
+      s,
+      index: i,
+      total: all.length,
+      prev: all[i - 1],
+      next: all[i + 1],
+      related: all
+        .filter(
+          (p) => p.id !== s.id && (p.fields.some((f) => s.fields.includes(f)) || p.era === s.era),
+        )
+        .sort((a, b) => Math.abs(a.birthYear - s.birthYear) - Math.abs(b.birthYear - s.birthYear))
+        .slice(0, 3),
+    },
+  }))
+}
+type Person = CollectionEntry<'scientists'>['data']
+interface Props {
+  s: Person
+  index: number
+  total: number
+  prev?: Person
+  next?: Person
+  related: Person[]
+}
+const { s, index, total, prev, next, related } = Astro.props
+const link = (person: Person) => href('scientists/' + person.slug + '/')
+---
+
+<Page
+  title={s.name}
+  description={
+    s.name +
+    ' (' +
+    displayYears(s.years) +
+    ') · ' +
+    s.fieldsRaw +
+    ' · ' +
+    s.items.filter((i) => i.status === 'ready').length +
+    ' items you can hear.'
+  }
+  path={'scientists/' + s.slug + '/'}
+  section="scientists"
+>
+  <main id="main" class="wrap">
+    <article class="scientist-detail">
+      <a href={href('scientists/')}>Chemistry scientists</a>
+      <ScientistProfile person={s} />
+
+      <section class="mt-8 rounded-panel border border-line bg-panel p-4">
+        <h2>Where they sit in the timeline</h2>
+        <p>
+          {s.era} · {s.birthYear} · {index + 1} of {total}
+        </p>
+        <nav aria-label="Timeline neighbours" class="flex flex-wrap justify-between gap-3">
+          {prev && (
+            <a rel="prev" href={link(prev)}>
+              ← {prev.name}
+            </a>
+          )}
+          {next && (
+            <a rel="next" href={link(next)}>
+              {next.name} →
+            </a>
+          )}
+        </nav>
+      </section>
+      {related.length > 0 && (
+        <section class="mt-8">
+          <h2>Related scientists</h2>
+          <ul>
+            {related.map((p) => (
+              <li>
+                <a href={link(p)}>{p.name}</a> · {p.birthYear}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </article>
+  </main>
+</Page>

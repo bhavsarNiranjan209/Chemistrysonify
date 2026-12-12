@@ -1,0 +1,67 @@
+# Data sources
+
+ChemistrySonify ships an offline snapshot of 118 elements and a small dictionary of familiar compound names. Changes to the reference websites do not alter saved scores until a new catalog ships.
+
+## Credits
+
+- NIH PubChem supplies element identities, configurations, physical properties, periodic families and discovery dates. [PubChem Periodic Table](https://pubchem.ncbi.nlm.nih.gov/periodic-table/)
+- The IUPAC Commission on Isotopic Abundances and Atomic Weights supplies the 2024 abridged standard atomic weights. [CIAAW abridged weights](https://ciaaw.org/abridged-atomic-weights.htm)
+- Bluegrams’ Periodica.Data supplies periodic-table positions and discovery credits. Its BSD 3-Clause notice ships in `public/credits/periodica-license.txt`. [Periodica.Data](https://github.com/Bluegrams/periodic-table-data)
+- PubChem Compound records supply the formula dictionary. [Compound records and formulas](https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/962,280,297,222,5234,5793,2519,176,702,5988/property/MolecularFormula,Title/JSON)
+
+## Schema for src/data/elements.json
+
+Each object represents a neutral element. Unknown or insufficiently qualified fields contain JSON null. Views show “Not available”. Text descriptions derive from the published identity and period.
+
+| Fields                | Type and meaning                                                                                                                                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| number, symbol, name  | Atomic number (integer), case-sensitive symbol and English PubChem name                                                                                                                                                                                                         |
+| weight                | CIAAW abridged standard atomic weight, dimensionless. The calculator uses its numerical value in g/mol. The source includes uncertainty and natural variation. A dash in CIAAW becomes null.                                                                                    |
+| group, period, block  | Numbered group 1–18 or null, period 1–7, and s/p/d/f block from Periodica. Its layout assigns La and Ac to group 3, with the rest of each inner-transition series unnumbered.                                                                                                   |
+| category              | PubChem GroupBlock family name. A superheavy element’s family denotes its table position.                                                                                                                                                                                       |
+| configuration, shells | PubChem compressed ground-state electron configuration and neutral electron totals by principal shell, expanded from the noble-gas core. Qualified predictions and Z ≥ 103 are omitted. Pd's configuration ends at the fourth occupied shell despite its fifth-period position. |
+| state                 | PubChem StandardState (Solid, Liquid or Gas), used as a room-temperature summary. Explicit predictions and Z ≥ 100 are omitted.                                                                                                                                                 |
+| electronegativity     | Pauling scale, dimensionless.                                                                                                                                                                                                                                                   |
+| radius                | PubChem van der Waals atomic radius in pm. Different radius definitions produce different numbers.                                                                                                                                                                              |
+| ionization            | First ionization energy in eV per atom.                                                                                                                                                                                                                                         |
+| melting, boiling      | PubChem phase-transition temperatures in K. C and As require additional pressure or sublimation context and are omitted. He’s pressure-dependent melting point, uncertain At/Fr melting points and values for Z ≥ 100 are omitted.                                              |
+| density               | PubChem density in g/cm³. Bulk tabulations may use different reference conditions for gases and condensed matter.                                                                                                                                                               |
+| year, discoverer      | PubChem YearDiscovered, an integer or the source’s “Ancient” label. Recognition, observation and isolation can give different dates. The discoverer is included when Periodica’s discovery year agrees. Credit strings preserve the source’s attribution.                       |
+| description           | Short sentence assembled from name, period and atomic number.                                                                                                                                                                                                                   |
+
+These values support classroom comparisons. The source pages provide measurement conditions and uncertainty for quantitative work.
+
+## Compound aliases
+
+`src/data/compounds.json` maps lowercase names to conventional formulas. The checked PubChem CIDs are water 962, carbon dioxide 280, methane 297, ammonia 222, sodium chloride 5234, D-glucose 5793, caffeine 2519, acetic acid 176, ethanol 702 and sucrose 5988. Conventional spellings such as NH3, NaCl and CH3COOH preserve atom counts from the source’s molecular formulas. “Table salt” resolves to sodium chloride.
+
+## Refreshing the data
+
+Download the three sources below to a temporary directory. Their SHA-256 digests identify the reviewed snapshots. Review upstream changes and any new nulls before replacing the bundled data.
+
+| Source snapshot                                                                                                                     | SHA-256                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [PubChem JSON table](https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON)                                                  | 6ABC1932A117FCCC4C61BF9CDBCF96A0355BEAC82CDDBA82BD436E6CE4AEE72A |
+| [CIAAW 2024 weights HTML](https://ciaaw.org/abridged-atomic-weights.htm)                                                            | F9E9554471749C55A624AEC55151922470A7F4104C62811EB194FED9731B907D |
+| [Periodica element CSV](https://raw.githubusercontent.com/Bluegrams/periodic-table-data/master/Periodica.Data/Data/ElementData.csv) | 9CCC831EE9CA2AEE6144C1A3E8E57198B17606A546461EA1AAC04C2F48AFD4A3 |
+
+```powershell
+.\scripts\import-elements.ps1 -PubChemJson table.json -CiaawHtml weights.html -PeriodicaCsv positions.csv
+node --test tests/data.test.js
+```
+
+## Scientist and playable collections
+
+Scientist records and shared playable inputs are generated from docs/scientists-source.md.
+
+## Phase 3 model and attribution sources
+
+Create loads its coordinate catalog only with the 3D viewer. Its 58 PubChem3D records keep compound ID, conformer ID, atomic numbers, Cartesian coordinates in ångströms and bond orders together. The importer checks the named record against the manuscript composition and net formal charge. PubChem3D conformers are computed. NCBI places no independent restriction on distributing these data and identifies possible rights of original contributors. [PubChem3D methodology and reuse terms](https://pubchem.ncbi.nlm.nih.gov/docs/pubchem3d)
+
+Three small optimized structures (H₂, OH and NO₂) use G2 coordinates distributed with ASE 3.26.0. The bundled JSON retains the atom order. NO₂ uses one resonance representation for its sticks, consistent with CCD 2NO. ASE is licensed under LGPL-2.1-or-later. See public/credits/ase-license.txt. [G2-1 records](https://gitlab.com/ase/ase/-/blob/3.26.0/ase/data/g2_1.py) · [G2-2 records](https://gitlab.com/ase/ase/-/blob/3.26.0/ase/data/g2_2.py) · [2NO connectivity](https://www.rcsb.org/ligand/2NO)
+
+Vincristine uses the ideal Cartesian coordinates and connectivity of wwPDB component R1Q. The PDB archive is distributed under CC0 1.0. [R1Q component](https://www.rcsb.org/ligand/R1Q) · [wwPDB terms](https://www.wwpdb.org/about/usage-policies)
+
+The alternative VSEPR illustrations use mean bond lengths from the bundled PubChem conformers and the mean outer-atom angle for water and ammonia. Methane uses tetrahedral symmetry and carbon dioxide uses linear symmetry. Atom display radii and electron paths are illustrative. The curated set defaults to 62 sourced coordinate records. A name and formula must agree for a linked scientist item. An unspecified isomer, material or missing conformer receives a 2D composition view.
+
+Law definitions and parameter units are stored with each model in src/chem/law-models.ts. Physical constants use the 2022 CODATA adjustment. Each law in Create includes its own equation source. [CODATA](https://physics.nist.gov/cuu/Constants/) · [IUPAC ideal gas](https://goldbook.iupac.org/terms/view/I02935) · [Arrhenius](https://goldbook.iupac.org/terms/view/A00446) · [Henderson–Hasselbalch](https://goldbook.iupac.org/terms/view/H02781) · [Nernst](https://goldbook.iupac.org/terms/view/09068)

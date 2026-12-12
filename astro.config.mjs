@@ -1,0 +1,39 @@
+import { defineConfig } from 'astro/config'
+import { copyFile } from 'node:fs/promises'
+import sitemap from '@astrojs/sitemap'
+import tailwindcss from '@tailwindcss/vite'
+import { siteConfig, isPlaceholder } from './site.config.js'
+export default defineConfig({
+  site: siteConfig.siteUrl,
+  base: process.env.BASE_PATH || '/',
+  output: 'static',
+  trailingSlash: 'always',
+  devToolbar: { enabled: false },
+  build: { format: 'directory', inlineStylesheets: 'never' },
+  vite: {
+    plugins: [tailwindcss()],
+    build: { assetsInlineLimit: 0 },
+    server: {
+      // QA contains nested checkouts with dependency junctions back into this project.
+      watch: { ignored: [/[/\\]\.qa(?:[/\\]|$)/, /[/\\]spiffy-sphere(?:[/\\]|$)/] },
+    },
+  },
+  integrations: [
+    sitemap(),
+    {
+      name: 'release-settings',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          // Preserve the original public sitemap URL for crawlers with saved settings.
+          await copyFile(new URL('sitemap-index.xml', dir), new URL('sitemap.xml', dir))
+        },
+        'astro:build:start': ({ logger }) => {
+          if (isPlaceholder)
+            logger.warn(
+              'RELEASE WARNING: Set the production URL and feedback destination in site.config.js before publishing.',
+            )
+        },
+      },
+    },
+  ],
+})

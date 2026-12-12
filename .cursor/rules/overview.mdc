@@ -1,0 +1,6 @@
+---
+description: overview guidance for ChemistrySonify
+globs: ""
+alwaysApply: true
+---
+Follow root AGENTS.md. Keep the static multi-page architecture and the browser-only privacy model.

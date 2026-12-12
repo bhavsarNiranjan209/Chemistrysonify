@@ -1,0 +1,58 @@
+import { readPalette } from './palette'
+
+async function svgImage(svg: SVGSVGElement) {
+  const copy = svg.cloneNode(true) as SVGSVGElement
+  const { width, height } = svg.viewBox.baseVal
+  copy.setAttribute('width', String(width))
+  copy.setAttribute('height', String(height))
+  copy.setAttribute('font-family', getComputedStyle(svg).fontFamily)
+  const color = readPalette(svg.parentElement!)
+  const xml = new XMLSerializer()
+    .serializeToString(copy)
+    .replace(/var\((--[\w-]+)\)/g, (_, token: string) => color(token))
+  const url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' }))
+  try {
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    return img
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+export async function captureStructureSVG(stage: HTMLElement) {
+  const scheme = stage.querySelector('.structure-scheme')
+  if (!scheme) {
+    const svg = stage.querySelector('svg')
+    return svg ? svgImage(svg) : undefined
+  }
+  // Include the entire equation, including species scrolled out of the stage.
+  const parts = await Promise.all(
+    Array.from(scheme.querySelectorAll('figure'), async (figure) => {
+      const svg = figure.querySelector('svg')
+      return {
+        image: svg ? await svgImage(svg) : undefined,
+        caption: figure.querySelector('figcaption')!.textContent,
+        separator: figure.previousSibling?.textContent?.trim(),
+      }
+    }),
+  )
+  const output = document.createElement('canvas')
+  const cell = 220,
+    gap = 24
+  output.width = parts.length * (cell + gap) - gap
+  output.height = 190
+  const ctx = output.getContext('2d')!
+  ctx.fillStyle = readPalette(stage)('--fg')
+  ctx.font = '14px system-ui'
+  ctx.textAlign = 'center'
+  parts.forEach(({ image, caption, separator }, i) => {
+    const left = i * (cell + gap)
+    if (separator) ctx.fillText(separator, left - gap / 2, 80)
+    if (image) ctx.drawImage(image, left + (cell - image.width) / 2, 0)
+    else ctx.fillText('Structure unavailable', left + cell / 2, 80)
+    ctx.fillText(caption, left + cell / 2, 176, cell)
+  })
+  return output
+}

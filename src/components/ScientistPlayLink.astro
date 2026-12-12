@@ -1,0 +1,59 @@
+---
+import { href } from '../lib/paths'
+interface Props {
+  slug: string
+  item: { id: string; title: string }
+  hearName?: string
+  featured?: boolean
+  studio?: boolean
+}
+const { slug, item, hearName, featured = false, studio = false } = Astro.props
+---
+
+<a
+  data-scientist-play
+  class:list={['btn motion-safe:hover:-translate-y-0.5', { 'scientist-play': studio }]}
+  href={href('create/?' + new URLSearchParams({ sci: slug, item: item.id }))}
+  aria-label={
+    studio
+      ? 'Play in Studio · ' + item.title
+      : hearName
+        ? 'Hear ' + hearName
+        : (featured ? 'Hear it · ' : 'Play ') + item.title
+  }
+>
+  {studio && (
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3 1.5 14 8 3 14.5Z" fill="currentColor" />
+    </svg>
+  )}
+  {studio
+    ? 'Play in Studio'
+    : hearName
+      ? 'Hear ' + hearName + ' →'
+      : featured
+        ? 'Hear it · ' + item.title
+        : 'Play'}
+</a>
+<script>
+  document.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    )
+      return
+    const link =
+      event.target instanceof Element &&
+      event.target.closest<HTMLAnchorElement>('a[data-scientist-play]')
+    if (link)
+      try {
+        sessionStorage.setItem('scientist-play', link.href)
+      } catch {
+        /* Studio transport remains available. */
+      }
+  })
+</script>

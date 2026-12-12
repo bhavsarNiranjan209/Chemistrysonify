@@ -1,0 +1,6 @@
+---
+description: data guidance for ChemistrySonify
+globs: "src/data/**"
+alwaysApply: false
+---
+Follow DATA_SOURCES.md. Validate provenance, units and missing values for every changed field.

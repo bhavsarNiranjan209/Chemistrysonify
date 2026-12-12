@@ -1,0 +1,67 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import ScientistPlayLink from './ScientistPlayLink.astro'
+import StructurePanel from './StructurePanel.astro'
+import { displayFormula } from '../viz/reference-structures'
+import playables from '../data/playables.json'
+import elements from '../data/elements.json'
+interface Props {
+  slug: string
+  item: CollectionEntry<'scientists'>['data']['items'][number]
+}
+const { slug, item } = Astro.props
+const input = playables.find((p) => p.id === item.playableRef)
+const modes: Record<string, string> = {
+  chord: 'Chord',
+  element: 'Element',
+  reaction: 'Reaction',
+  trend: 'Trend',
+}
+const choices =
+  input?.mode === 'trend'
+    ? elements
+        .filter((e) => {
+          const series = /^(period|group)(\d+)$/.exec(input.series ?? '')
+          return (
+            (!series || e[series[1] as 'period' | 'group'] === Number(series[2])) &&
+            e[input.property as 'number' | 'weight' | 'electronegativity'] != null
+          )
+        })
+        .map((e) => e.symbol)
+    : undefined
+const formula = input?.formula ?? item.equation ?? choices?.join(', ')
+---
+
+<article data-status={item.status} id={'item-' + slug + '-' + item.id} class="scientist-work-card">
+  <header class="scientist-work-head">
+    <h3>{item.title}</h3>
+    <div class="scientist-work-pills">
+      <span>{input ? 'Sine' : 'Read only'}</span>
+      <span>{input ? modes[input.mode] : item.typeLabel}</span>
+    </div>
+  </header>
+  {formula && <pre class="scientist-work-formula"><code>{displayFormula(formula).replaceAll('<->', '⇌').replaceAll('->', '→')}</code></pre>}
+  <p class="scientist-work-description">{item.description}</p>
+  <footer class="scientist-work-footer">
+    <span class="scientist-work-details">
+      {input ? '4 s · Artistic' : 'Read only · ' + item.statusReason}
+    </span>
+    {item.status === 'ready' && <ScientistPlayLink {slug} {item} studio />}
+  </footer>
+  <div class="scientist-structure-actions">
+    {item.status === 'ready' && (
+      <button type="button" data-view-3d aria-label={'View in 3D · ' + item.title}>
+        View in 3D
+      </button>
+    )}
+  </div>
+  <StructurePanel
+    disclosure={'View structure · ' + item.title}
+    formula={input?.mode !== 'reaction' ? input?.formula : undefined}
+    equation={input?.mode === 'reaction' ? input.formula : (item.equation ?? undefined)}
+    identity={item.type === 'T7' || item.status !== 'ready' ? item.title : undefined}
+    preferAtom={input?.mode === 'element' && /\batom\b/i.test(item.title)}
+    {choices}
+    unavailable={item.statusReason}
+  />
+</article>

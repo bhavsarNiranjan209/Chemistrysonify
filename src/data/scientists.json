@@ -1,0 +1,5513 @@
+[
+  {
+    "id": "antoine-lavoisier",
+    "slug": "antoine-lavoisier",
+    "number": 1,
+    "name": "Antoine Lavoisier",
+    "years": "1743-1794",
+    "birthYear": 1743,
+    "fieldsRaw": "Physical / Founder",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Combustion and the chemistry of oxygen",
+    "biography": "Antoine Lavoisier studied combustion and helped establish a new account of chemical reactions based on oxygen and the conservation of matter.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "combustion",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Combustion",
+        "description": "Carbon reacts with oxygen to form carbon dioxide.",
+        "equation": "C + O2 -> CO2",
+        "raw": "[T1 Reaction] Combustion: C + O2 -> CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-cc0b207b9bf4ce069541"
+      },
+      {
+        "id": "water-formation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Water formation",
+        "description": "Hydrogen and oxygen combine to form water.",
+        "equation": "2H2 + O2 -> 2H2O",
+        "raw": "[T1 Reaction] Water formation: 2H2 + O2 -> 2H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3e10de9f0060ccd6e7ce"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      }
+    ]
+  },
+  {
+    "id": "john-dalton",
+    "slug": "john-dalton",
+    "number": 2,
+    "name": "John Dalton",
+    "years": "1766-1844",
+    "birthYear": 1766,
+    "fieldsRaw": "Physical / Atomic Theory",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Atoms and the weights of elements",
+    "biography": "John Dalton developed an atomic theory that connected chemical composition with the relative weights of atoms.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "water",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Water",
+        "description": "A bent molecule with two hydrogen atoms bonded to oxygen.",
+        "equation": "H2O",
+        "raw": "[T7 Molecule] Water: H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d8370ddf47a555f40e51"
+      },
+      {
+        "id": "carbon-monoxide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbon monoxide",
+        "description": "A molecule containing one carbon atom bonded to one oxygen atom.",
+        "equation": "CO",
+        "raw": "[T7 Molecule] Carbon monoxide: CO",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-7eaff7a7887bb70c2f63"
+      },
+      {
+        "id": "atomic-weights-play-elements-by-atomic-weight",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Atomic weights — play elements by atomic weight",
+        "description": "A comparison of elements through their atomic weights.",
+        "equation": null,
+        "raw": "[T8 Trend] Atomic weights — play elements by atomic weight",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-5d95dde0da72e13e634d"
+      }
+    ]
+  },
+  {
+    "id": "jons-jacob-berzelius",
+    "slug": "jons-jacob-berzelius",
+    "number": 3,
+    "name": "Jons Jacob Berzelius",
+    "years": "1779-1848",
+    "birthYear": 1779,
+    "fieldsRaw": "Inorganic",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Symbols, elements, and atomic weights",
+    "biography": "Jons Jacob Berzelius helped develop chemical notation and studied the composition and atomic weights of substances.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "silicon",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Silicon",
+        "description": "Silicon belongs to period 3 and has atomic number 14.",
+        "equation": "Si",
+        "raw": "[T7 Molecule] Silicon: Si",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1907e2bdfad0601e8289"
+      },
+      {
+        "id": "selenium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Selenium",
+        "description": "Selenium belongs to period 4 and has atomic number 34.",
+        "equation": "Se",
+        "raw": "[T7 Molecule] Selenium: Se",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-ef464a7a9d20af6a08a0"
+      },
+      {
+        "id": "atomic-weights-play-elements-by-atomic-weight",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Atomic weights — play elements by atomic weight",
+        "description": "A comparison of elements through their atomic weights.",
+        "equation": null,
+        "raw": "[T8 Trend] Atomic weights — play elements by atomic weight",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-5d95dde0da72e13e634d"
+      }
+    ]
+  },
+  {
+    "id": "amedeo-avogadro",
+    "slug": "amedeo-avogadro",
+    "number": 4,
+    "name": "Amedeo Avogadro",
+    "years": "1776-1856",
+    "birthYear": 1776,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Connecting gases with molecules",
+    "biography": "Amedeo Avogadro investigated the relationship between gas volumes and the numbers of molecules they contain.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "water-formation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Water formation",
+        "description": "Hydrogen and oxygen combine to form water.",
+        "equation": "2H2 + O2 -> 2H2O",
+        "raw": "[T1 Reaction] Water formation: 2H2 + O2 -> 2H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3e10de9f0060ccd6e7ce"
+      }
+    ]
+  },
+  {
+    "id": "dmitri-mendeleev",
+    "slug": "dmitri-mendeleev",
+    "number": 5,
+    "name": "Dmitri Mendeleev",
+    "years": "1834-1907",
+    "birthYear": 1834,
+    "fieldsRaw": "Inorganic / Periodic Table",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Finding order among the elements",
+    "biography": "Dmitri Mendeleev developed a periodic arrangement of the elements that connected their properties with their place in the table.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "periodic-law-play-period-3",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Periodic Law — play Period 3",
+        "description": "A comparison of recurring element properties within the periodic table.",
+        "equation": "Na, Mg, Al, Si, P, S, Cl, Ar",
+        "raw": "[T8 Trend] Periodic Law — play Period 3: Na, Mg, Al, Si, P, S, Cl, Ar",
+        "status": "needs-data",
+        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "playableRef": null
+      },
+      {
+        "id": "atomic-radius-trend-across-a-period",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Atomic radius trend across a period",
+        "description": "A comparison of atomic size across a period of the periodic table.",
+        "equation": null,
+        "raw": "[T8 Trend] Atomic radius trend across a period",
+        "status": "needs-data",
+        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "playableRef": null
+      },
+      {
+        "id": "chlorine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Chlorine",
+        "description": "A molecule made of two chlorine atoms.",
+        "equation": "Cl2",
+        "raw": "[T7 Molecule] Chlorine: Cl2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-13cb509093566910b093"
+      }
+    ]
+  },
+  {
+    "id": "lothar-meyer",
+    "slug": "lothar-meyer",
+    "number": 6,
+    "name": "Lothar Meyer",
+    "years": "1830-1895",
+    "birthYear": 1830,
+    "fieldsRaw": "Inorganic / Periodic Table",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Patterns in the properties of elements",
+    "biography": "Lothar Meyer studied periodic relationships between the atomic weights and physical properties of elements.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "atomic-volume-trend-across-a-period",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Atomic volume trend across a period",
+        "description": "A comparison of atomic volume across a period of the periodic table.",
+        "equation": null,
+        "raw": "[T8 Trend] Atomic volume trend across a period",
+        "status": "needs-data",
+        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "playableRef": null
+      },
+      {
+        "id": "periodic-trend-across-a-period",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Periodic trend across a period",
+        "description": "A comparison of recurring element properties within the periodic table.",
+        "equation": null,
+        "raw": "[T8 Trend] Periodic trend across a period",
+        "status": "concept-only",
+        "statusReason": "This qualitative pattern has no numerical property in the manuscript.",
+        "playableRef": null
+      },
+      {
+        "id": "sodium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Sodium",
+        "description": "Sodium belongs to period 3 and has atomic number 11.",
+        "equation": "Na",
+        "raw": "[T7 Molecule] Sodium: Na",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-445e47135741efc2da49"
+      }
+    ]
+  },
+  {
+    "id": "robert-boyle",
+    "slug": "robert-boyle",
+    "number": 7,
+    "name": "Robert Boyle",
+    "years": "1627-1691",
+    "birthYear": 1627,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Gases and experimental chemistry",
+    "biography": "Robert Boyle investigated gases and chemical substances through experiments that helped shape modern chemistry.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "combustion",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Combustion",
+        "description": "Carbon reacts with oxygen to form carbon dioxide.",
+        "equation": "C + O2 -> CO2",
+        "raw": "[T1 Reaction] Combustion: C + O2 -> CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-cc0b207b9bf4ce069541"
+      }
+    ]
+  },
+  {
+    "id": "jacques-charles",
+    "slug": "jacques-charles",
+    "number": 8,
+    "name": "Jacques Charles",
+    "years": "1746-1823",
+    "birthYear": 1746,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Exploring the behaviour of gases",
+    "biography": "Jacques Charles investigated gases and their expansion with changes in temperature.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "water-formation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Water formation",
+        "description": "Hydrogen and oxygen combine to form water.",
+        "equation": "2H2 + O2 -> 2H2O",
+        "raw": "[T1 Reaction] Water formation: 2H2 + O2 -> 2H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3e10de9f0060ccd6e7ce"
+      }
+    ]
+  },
+  {
+    "id": "joseph-louis-gay-lussac",
+    "slug": "joseph-louis-gay-lussac",
+    "number": 9,
+    "name": "Joseph Louis Gay-Lussac",
+    "years": "1778-1850",
+    "birthYear": 1778,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Gases and combining volumes",
+    "biography": "Joseph Louis Gay-Lussac studied gases and the volume relationships involved in chemical reactions.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "combining-volumes",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Combining volumes",
+        "description": "The equation relates the proportions of hydrogen, oxygen, and water.",
+        "equation": "2H2 + O2 -> 2H2O",
+        "raw": "[T1 Reaction] Combining volumes: 2H2 + O2 -> 2H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3e10de9f0060ccd6e7ce"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      }
+    ]
+  },
+  {
+    "id": "william-henry",
+    "slug": "william-henry",
+    "number": 10,
+    "name": "William Henry",
+    "years": "1774-1836",
+    "birthYear": 1774,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Gases dissolved in liquids",
+    "biography": "William Henry studied the relationship between gas pressure and the amount of gas dissolved in a liquid.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "carbon-dioxide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbon dioxide",
+        "description": "A linear molecule with a carbon atom between two oxygen atoms.",
+        "equation": "CO2",
+        "raw": "[T7 Molecule] Carbon dioxide: CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0fa2795a95f02cae1124"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "carbon-dioxide-in-water",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Carbon dioxide in water",
+        "description": "The equation connects dissolved carbon dioxide with carbonic acid.",
+        "equation": "CO2 + H2O -> H2CO3",
+        "raw": "[T1 Reaction] Carbon dioxide in water: CO2 + H2O -> H2CO3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d2da87425998f957c8ab"
+      }
+    ]
+  },
+  {
+    "id": "humphry-davy",
+    "slug": "humphry-davy",
+    "number": 11,
+    "name": "Humphry Davy",
+    "years": "1778-1829",
+    "birthYear": 1778,
+    "fieldsRaw": "Inorganic / Electrochemistry",
+    "fields": [
+      "Physical",
+      "Inorganic"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Electricity and the elements",
+    "biography": "Humphry Davy used electrochemistry to investigate chemical substances and isolate reactive elements.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "sodium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Sodium",
+        "description": "Sodium belongs to period 3 and has atomic number 11.",
+        "equation": "Na",
+        "raw": "[T7 Molecule] Sodium: Na",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-445e47135741efc2da49"
+      },
+      {
+        "id": "potassium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Potassium",
+        "description": "Potassium belongs to period 4 and has atomic number 19.",
+        "equation": "K",
+        "raw": "[T7 Molecule] Potassium: K",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-e92fcb7ffc13ad75221b"
+      },
+      {
+        "id": "calcium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Calcium",
+        "description": "Calcium belongs to period 4 and has atomic number 20.",
+        "equation": "Ca",
+        "raw": "[T7 Molecule] Calcium: Ca",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-67cca2469d62edeea62d"
+      }
+    ]
+  },
+  {
+    "id": "michael-faraday",
+    "slug": "michael-faraday",
+    "number": 12,
+    "name": "Michael Faraday",
+    "years": "1791-1867",
+    "birthYear": 1791,
+    "fieldsRaw": "Physical / Electrochemistry",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Linking electricity and chemical change",
+    "biography": "Michael Faraday investigated the connections between electricity, magnetism, and chemical change.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "benzene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Benzene",
+        "description": "An organic molecule with six carbon atoms arranged in a ring.",
+        "equation": "C6H6",
+        "raw": "[T7 Molecule] Benzene: C6H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-501b9e28ea4769eb6a4b"
+      },
+      {
+        "id": "chlorine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Chlorine",
+        "description": "A molecule made of two chlorine atoms.",
+        "equation": "Cl2",
+        "raw": "[T7 Molecule] Chlorine: Cl2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-13cb509093566910b093"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      }
+    ]
+  },
+  {
+    "id": "svante-arrhenius",
+    "slug": "svante-arrhenius",
+    "number": 13,
+    "name": "Svante Arrhenius",
+    "years": "1859-1927",
+    "birthYear": 1859,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Ions and the chemistry of solutions",
+    "biography": "Svante Arrhenius developed an account of how dissolved substances separate into ions and conduct electricity.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "neutralisation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Neutralisation",
+        "description": "An acid and a base react to form water and a salt.",
+        "equation": "HCl + NaOH -> NaCl + H2O",
+        "raw": "[T1 Reaction] Neutralisation: HCl + NaOH -> NaCl + H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-45d49b61f6e3020b0549"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      },
+      {
+        "id": "acetic-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Acetic acid",
+        "description": "An organic acid containing a methyl group and a carboxyl group.",
+        "equation": "CH3COOH",
+        "raw": "[T7 Molecule] Acetic acid: CH3COOH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2fe3f3444af6ccc0d409"
+      }
+    ]
+  },
+  {
+    "id": "jacobus-van-t-hoff",
+    "slug": "jacobus-van-t-hoff",
+    "number": 14,
+    "name": "Jacobus van 't Hoff",
+    "years": "1852-1911",
+    "birthYear": 1852,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Molecular shape and chemical dynamics",
+    "biography": "Jacobus van 't Hoff studied molecular structure, chemical dynamics, and the behaviour of substances in solution.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "glucose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glucose",
+        "description": "A sugar containing six carbon atoms, represented here by one stored structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Glucose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      },
+      {
+        "id": "sucrose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Sucrose",
+        "description": "A sugar formed from connected glucose and fructose units.",
+        "equation": "C12H22O11",
+        "raw": "[T7 Molecule] Sucrose: C12H22O11",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2027b529b419179f94e2"
+      },
+      {
+        "id": "fermentation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Fermentation",
+        "description": "The equation represents the conversion of glucose to ethanol and carbon dioxide.",
+        "equation": "C6H12O6 -> 2C2H5OH + 2CO2",
+        "raw": "[T1 Reaction] Fermentation: C6H12O6 -> 2C2H5OH + 2CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-466bbe75bbbfbf15de50"
+      }
+    ]
+  },
+  {
+    "id": "wilhelm-ostwald",
+    "slug": "wilhelm-ostwald",
+    "number": 15,
+    "name": "Wilhelm Ostwald",
+    "years": "1853-1932",
+    "birthYear": 1853,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Catalysis and chemical change",
+    "biography": "Wilhelm Ostwald investigated catalysis, chemical equilibrium, and the rates of chemical reactions.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "ammonia-oxidation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Ammonia oxidation",
+        "description": "Ammonia reacts with oxygen in the printed reaction.",
+        "equation": "4NH3 + 5O2 -> 4NO + 6H2O",
+        "raw": "[T1 Reaction] Ammonia oxidation: 4NH3 + 5O2 -> 4NO + 6H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-41d77f43a2f633d48c22"
+      },
+      {
+        "id": "nitric-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Nitric acid",
+        "description": "An oxygen-containing acid with one nitrogen atom.",
+        "equation": "HNO3",
+        "raw": "[T7 Molecule] Nitric acid: HNO3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a4987957f1fc11d95da4"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      }
+    ]
+  },
+  {
+    "id": "walther-nernst",
+    "slug": "walther-nernst",
+    "number": 16,
+    "name": "Walther Nernst",
+    "years": "1864-1941",
+    "birthYear": 1864,
+    "fieldsRaw": "Physical / Electrochemistry",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Energy, electricity, and chemical equilibrium",
+    "biography": "Walther Nernst studied thermodynamics and the relationship between electrical potential and chemical equilibrium.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "cell-reaction",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Cell reaction",
+        "description": "The equation shows an exchange of electrons between zinc and copper species.",
+        "equation": "Zn + Cu2+ -> Zn2+ + Cu",
+        "raw": "[T1 Reaction] Cell reaction: Zn + Cu2+ -> Zn2+ + Cu",
+        "status": "needs-data",
+        "statusReason": "The atom count and ionic charge need unambiguous notation.",
+        "playableRef": null
+      },
+      {
+        "id": "zinc",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Zinc",
+        "description": "Zinc belongs to period 4 and has atomic number 30.",
+        "equation": "Zn",
+        "raw": "[T7 Molecule] Zinc: Zn",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-8a5580772b483e9c620a"
+      },
+      {
+        "id": "copper",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Copper",
+        "description": "Copper belongs to period 4 and has atomic number 29.",
+        "equation": "Cu",
+        "raw": "[T7 Molecule] Copper: Cu",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2e9877c1296bac1a06aa"
+      }
+    ]
+  },
+  {
+    "id": "josiah-willard-gibbs",
+    "slug": "josiah-willard-gibbs",
+    "number": 17,
+    "name": "Josiah Willard Gibbs",
+    "years": "1839-1903",
+    "birthYear": 1839,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "The thermodynamics of chemical systems",
+    "biography": "Josiah Willard Gibbs developed mathematical descriptions of thermodynamic equilibrium and the behaviour of chemical systems.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "methane-combustion",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Methane combustion",
+        "description": "Methane reacts with oxygen to form carbon dioxide and water.",
+        "equation": "CH4 + 2O2 -> CO2 + 2H2O",
+        "raw": "[T1 Reaction] Methane combustion: CH4 + 2O2 -> CO2 + 2H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-bfbcacdd68c50fd8e511"
+      },
+      {
+        "id": "methane",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Methane",
+        "description": "A tetrahedral molecule with four hydrogen atoms surrounding carbon.",
+        "equation": "CH4",
+        "raw": "[T7 Molecule] Methane: CH4",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3fe8ec81ba3843e7b825"
+      },
+      {
+        "id": "carbon-dioxide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbon dioxide",
+        "description": "A linear molecule with a carbon atom between two oxygen atoms.",
+        "equation": "CO2",
+        "raw": "[T7 Molecule] Carbon dioxide: CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0fa2795a95f02cae1124"
+      }
+    ]
+  },
+  {
+    "id": "hermann-von-helmholtz",
+    "slug": "hermann-von-helmholtz",
+    "number": 18,
+    "name": "Hermann von Helmholtz",
+    "years": "1821-1894",
+    "birthYear": 1821,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Energy across physical systems",
+    "biography": "Hermann von Helmholtz investigated energy conservation and its connections with physical and physiological processes.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "water-formation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Water formation",
+        "description": "Hydrogen and oxygen combine to form water.",
+        "equation": "2H2 + O2 -> 2H2O",
+        "raw": "[T1 Reaction] Water formation: 2H2 + O2 -> 2H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3e10de9f0060ccd6e7ce"
+      }
+    ]
+  },
+  {
+    "id": "ludwig-boltzmann",
+    "slug": "ludwig-boltzmann",
+    "number": 19,
+    "name": "Ludwig Boltzmann",
+    "years": "1844-1906",
+    "birthYear": 1844,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "From particles to thermodynamics",
+    "biography": "Ludwig Boltzmann developed statistical descriptions that connect the motion of particles with the properties of matter.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "nitrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Nitrogen",
+        "description": "A molecule made of two nitrogen atoms.",
+        "equation": "N2",
+        "raw": "[T7 Molecule] Nitrogen: N2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-bfd72c6a6f33eafafe68"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      }
+    ]
+  },
+  {
+    "id": "max-planck",
+    "slug": "max-planck",
+    "number": 20,
+    "name": "Max Planck",
+    "years": "1858-1947",
+    "birthYear": 1858,
+    "fieldsRaw": "Quantum",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Energy in discrete steps",
+    "biography": "Max Planck introduced energy quantisation in his work on thermal radiation.",
+    "fieldLabel": "Quantum physics",
+    "items": [
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      }
+    ]
+  },
+  {
+    "id": "niels-bohr",
+    "slug": "niels-bohr",
+    "number": 21,
+    "name": "Niels Bohr",
+    "years": "1885-1962",
+    "birthYear": 1885,
+    "fieldsRaw": "Quantum",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Exploring the structure of atoms",
+    "biography": "Niels Bohr developed an atomic model that connected electron energy levels with the radiation emitted by atoms.",
+    "fieldLabel": "Quantum physics",
+    "items": [
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      },
+      {
+        "id": "atomic-number-trend-across-the-periodic-table",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Atomic number trend across the periodic table",
+        "description": "A comparison of elements ordered by atomic number.",
+        "equation": null,
+        "raw": "[T8 Trend] Atomic number trend across the periodic table",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82072f78ea3b65f3632e"
+      }
+    ]
+  },
+  {
+    "id": "erwin-schrodinger",
+    "slug": "erwin-schrodinger",
+    "number": 22,
+    "name": "Erwin Schrodinger",
+    "years": "1887-1961",
+    "birthYear": 1887,
+    "fieldsRaw": "Quantum",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "A wave description of matter",
+    "biography": "Erwin Schrodinger helped develop wave mechanics as a mathematical description of quantum systems.",
+    "fieldLabel": "Quantum physics",
+    "items": [
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      },
+      {
+        "id": "lithium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Lithium",
+        "description": "Lithium belongs to period 2 and has atomic number 3.",
+        "equation": "Li",
+        "raw": "[T7 Molecule] Lithium: Li",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b1a19a70aa3dc959b1d1"
+      }
+    ]
+  },
+  {
+    "id": "werner-heisenberg",
+    "slug": "werner-heisenberg",
+    "number": 23,
+    "name": "Werner Heisenberg",
+    "years": "1901-1976",
+    "birthYear": 1901,
+    "fieldsRaw": "Quantum",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "The quantum behaviour of matter",
+    "biography": "Werner Heisenberg helped develop quantum mechanics and investigated the limits of simultaneous measurements of physical quantities.",
+    "fieldLabel": "Quantum physics",
+    "items": [
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "nitrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Nitrogen",
+        "description": "A molecule made of two nitrogen atoms.",
+        "equation": "N2",
+        "raw": "[T7 Molecule] Nitrogen: N2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-bfd72c6a6f33eafafe68"
+      }
+    ]
+  },
+  {
+    "id": "marie-curie",
+    "slug": "marie-curie",
+    "number": 24,
+    "name": "Marie Curie",
+    "years": "1867-1934",
+    "birthYear": 1867,
+    "fieldsRaw": "Inorganic / Radioactivity",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Investigating radioactive elements",
+    "biography": "Marie Curie investigated radioactivity and the chemistry of radioactive elements, including polonium and radium.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "radium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Radium",
+        "description": "Radium belongs to period 7 and has atomic number 88.",
+        "equation": "Ra",
+        "raw": "[T7 Molecule] Radium: Ra",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-ba55646dc4becf4e2069"
+      },
+      {
+        "id": "polonium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Polonium",
+        "description": "Polonium belongs to period 6 and has atomic number 84.",
+        "equation": "Po",
+        "raw": "[T7 Molecule] Polonium: Po",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-e6f5478c8a82a98d8dbd"
+      },
+      {
+        "id": "uranium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Uranium",
+        "description": "Uranium belongs to period 7 and has atomic number 92.",
+        "equation": "U",
+        "raw": "[T7 Molecule] Uranium: U",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2163520fb0990389a558"
+      }
+    ]
+  },
+  {
+    "id": "pierre-curie",
+    "slug": "pierre-curie",
+    "number": 25,
+    "name": "Pierre Curie",
+    "years": "1859-1906",
+    "birthYear": 1859,
+    "fieldsRaw": "Physical / Radioactivity",
+    "fields": [
+      "Physical",
+      "Inorganic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Magnetism and radioactivity",
+    "biography": "Pierre Curie studied magnetism and radioactive substances.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "radium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Radium",
+        "description": "Radium belongs to period 7 and has atomic number 88.",
+        "equation": "Ra",
+        "raw": "[T7 Molecule] Radium: Ra",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-ba55646dc4becf4e2069"
+      },
+      {
+        "id": "polonium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Polonium",
+        "description": "Polonium belongs to period 6 and has atomic number 84.",
+        "equation": "Po",
+        "raw": "[T7 Molecule] Polonium: Po",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-e6f5478c8a82a98d8dbd"
+      },
+      {
+        "id": "uranium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Uranium",
+        "description": "Uranium belongs to period 7 and has atomic number 92.",
+        "equation": "U",
+        "raw": "[T7 Molecule] Uranium: U",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2163520fb0990389a558"
+      }
+    ]
+  },
+  {
+    "id": "ernest-rutherford",
+    "slug": "ernest-rutherford",
+    "number": 26,
+    "name": "Ernest Rutherford",
+    "years": "1871-1937",
+    "birthYear": 1871,
+    "fieldsRaw": "Physical / Nuclear",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Probing the atomic nucleus",
+    "biography": "Ernest Rutherford studied radioactivity and the structure of the atom, including its concentrated nucleus.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "nitrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Nitrogen",
+        "description": "A molecule made of two nitrogen atoms.",
+        "equation": "N2",
+        "raw": "[T7 Molecule] Nitrogen: N2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-bfd72c6a6f33eafafe68"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      }
+    ]
+  },
+  {
+    "id": "henry-moseley",
+    "slug": "henry-moseley",
+    "number": 27,
+    "name": "Henry Moseley",
+    "years": "1887-1915",
+    "birthYear": 1887,
+    "fieldsRaw": "Physical / Periodic Table",
+    "fields": [
+      "Physical",
+      "Inorganic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Atomic number and the elements",
+    "biography": "Henry Moseley used X-ray spectra to investigate the relationship between atomic number and the elements.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "atomic-number-trend-across-the-periodic-table",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Atomic number trend across the periodic table",
+        "description": "A comparison of elements ordered by atomic number.",
+        "equation": null,
+        "raw": "[T8 Trend] Atomic number trend across the periodic table",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82072f78ea3b65f3632e"
+      },
+      {
+        "id": "iron",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Iron",
+        "description": "Iron belongs to period 4 and has atomic number 26.",
+        "equation": "Fe",
+        "raw": "[T7 Molecule] Iron: Fe",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-197852cbefac2d25796f"
+      },
+      {
+        "id": "copper",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Copper",
+        "description": "Copper belongs to period 4 and has atomic number 29.",
+        "equation": "Cu",
+        "raw": "[T7 Molecule] Copper: Cu",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2e9877c1296bac1a06aa"
+      }
+    ]
+  },
+  {
+    "id": "gilbert-n-lewis",
+    "slug": "gilbert-n-lewis",
+    "number": 28,
+    "name": "Gilbert N. Lewis",
+    "years": "1875-1946",
+    "birthYear": 1875,
+    "fieldsRaw": "Physical / Bonding",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Electrons and chemical bonds",
+    "biography": "Gilbert N. Lewis developed influential descriptions of chemical bonding based on electrons and electron pairs.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "water",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Water",
+        "description": "A bent molecule with two hydrogen atoms bonded to oxygen.",
+        "equation": "H2O",
+        "raw": "[T7 Molecule] Water: H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d8370ddf47a555f40e51"
+      },
+      {
+        "id": "carbon-dioxide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbon dioxide",
+        "description": "A linear molecule with a carbon atom between two oxygen atoms.",
+        "equation": "CO2",
+        "raw": "[T7 Molecule] Carbon dioxide: CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0fa2795a95f02cae1124"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      }
+    ]
+  },
+  {
+    "id": "linus-pauling",
+    "slug": "linus-pauling",
+    "number": 29,
+    "name": "Linus Pauling",
+    "years": "1901-1994",
+    "birthYear": 1901,
+    "fieldsRaw": "Physical / Bonding",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Understanding the chemical bond",
+    "biography": "Linus Pauling applied quantum ideas to chemical bonding and investigated the structures of molecules.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "electronegativity-scale-play-elements-by-electronegativity",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Electronegativity scale — play elements by electronegativity",
+        "description": "A comparison of how strongly elements attract electrons in chemical bonds.",
+        "equation": null,
+        "raw": "[T8 Trend] Electronegativity scale — play elements by electronegativity",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d3ee185c2244f97c5406"
+      },
+      {
+        "id": "water",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Water",
+        "description": "A bent molecule with two hydrogen atoms bonded to oxygen.",
+        "equation": "H2O",
+        "raw": "[T7 Molecule] Water: H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d8370ddf47a555f40e51"
+      },
+      {
+        "id": "methane",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Methane",
+        "description": "A tetrahedral molecule with four hydrogen atoms surrounding carbon.",
+        "equation": "CH4",
+        "raw": "[T7 Molecule] Methane: CH4",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3fe8ec81ba3843e7b825"
+      }
+    ]
+  },
+  {
+    "id": "robert-mulliken",
+    "slug": "robert-mulliken",
+    "number": 30,
+    "name": "Robert Mulliken",
+    "years": "1896-1986",
+    "birthYear": 1896,
+    "fieldsRaw": "Physical / Bonding",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Electrons in molecules",
+    "biography": "Robert Mulliken developed molecular-orbital descriptions of bonding and studied how electrons are distributed in molecules.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "ionisation-energy-trend-across-a-period",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Ionisation energy trend across a period",
+        "description": "A comparison of the energy associated with removing an electron from an atom.",
+        "equation": null,
+        "raw": "[T8 Trend] Ionisation energy trend across a period",
+        "status": "needs-data",
+        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "playableRef": null
+      }
+    ]
+  },
+  {
+    "id": "friedrich-kekule",
+    "slug": "friedrich-kekule",
+    "number": 31,
+    "name": "Friedrich Kekule",
+    "years": "1829-1896",
+    "birthYear": 1829,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Structures in organic chemistry",
+    "biography": "Friedrich Kekule helped develop structural descriptions of organic compounds, including benzene.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "benzene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Benzene",
+        "description": "An organic molecule with six carbon atoms arranged in a ring.",
+        "equation": "C6H6",
+        "raw": "[T7 Molecule] Benzene: C6H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-501b9e28ea4769eb6a4b"
+      },
+      {
+        "id": "methane",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Methane",
+        "description": "A tetrahedral molecule with four hydrogen atoms surrounding carbon.",
+        "equation": "CH4",
+        "raw": "[T7 Molecule] Methane: CH4",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3fe8ec81ba3843e7b825"
+      },
+      {
+        "id": "acetic-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Acetic acid",
+        "description": "An organic acid containing a methyl group and a carboxyl group.",
+        "equation": "CH3COOH",
+        "raw": "[T7 Molecule] Acetic acid: CH3COOH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2fe3f3444af6ccc0d409"
+      }
+    ]
+  },
+  {
+    "id": "alexander-butlerov",
+    "slug": "alexander-butlerov",
+    "number": 32,
+    "name": "Alexander Butlerov",
+    "years": "1828-1886",
+    "birthYear": 1828,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "How atoms connect in molecules",
+    "biography": "Alexander Butlerov developed ideas about chemical structure and the arrangement of atoms in organic compounds.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "ethanol",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ethanol",
+        "description": "An organic molecule containing two carbon atoms and a hydroxyl group.",
+        "equation": "C2H5OH",
+        "raw": "[T7 Molecule] Ethanol: C2H5OH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-158f3543a9171b0b6049"
+      },
+      {
+        "id": "acetic-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Acetic acid",
+        "description": "An organic acid containing a methyl group and a carboxyl group.",
+        "equation": "CH3COOH",
+        "raw": "[T7 Molecule] Acetic acid: CH3COOH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2fe3f3444af6ccc0d409"
+      },
+      {
+        "id": "esterification",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Esterification",
+        "description": "The equation connects an alcohol and a carboxylic acid with an ester and water.",
+        "equation": "CH3COOH + C2H5OH <-> CH3COOC2H5 + H2O",
+        "raw": "[T1 Reaction] Esterification: CH3COOH + C2H5OH <-> CH3COOC2H5 + H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-fd23ae75d8cf01d9eb5b"
+      }
+    ]
+  },
+  {
+    "id": "emil-fischer",
+    "slug": "emil-fischer",
+    "number": 33,
+    "name": "Emil Fischer",
+    "years": "1852-1919",
+    "birthYear": 1852,
+    "fieldsRaw": "Organic / Biochemistry",
+    "fields": [
+      "Organic",
+      "Biochemistry"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Sugars and the shapes of molecules",
+    "biography": "Emil Fischer studied sugars, purines, and the structures of organic compounds.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "glucose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glucose",
+        "description": "A sugar containing six carbon atoms, represented here by one stored structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Glucose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      },
+      {
+        "id": "fructose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Fructose",
+        "description": "A six-carbon sugar with the same molecular formula as glucose but a different structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Fructose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      },
+      {
+        "id": "fischer-esterification",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Fischer esterification",
+        "description": "The equation connects an alcohol and a carboxylic acid with an ester and water.",
+        "equation": "CH3COOH + C2H5OH <-> CH3COOC2H5 + H2O",
+        "raw": "[T1 Reaction] Fischer esterification: CH3COOH + C2H5OH <-> CH3COOC2H5 + H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-fd23ae75d8cf01d9eb5b"
+      }
+    ]
+  },
+  {
+    "id": "adolf-von-baeyer",
+    "slug": "adolf-von-baeyer",
+    "number": 34,
+    "name": "Adolf von Baeyer",
+    "years": "1835-1917",
+    "birthYear": 1835,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Colour and organic structure",
+    "biography": "Adolf von Baeyer investigated organic dyes and the structures of organic compounds.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "indigo",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Indigo",
+        "description": "An organic dye whose molecular structure contains nitrogen and oxygen.",
+        "equation": "C16H10N2O2",
+        "raw": "[T7 Molecule] Indigo: C16H10N2O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-24effac4e25f8dddf505"
+      },
+      {
+        "id": "benzene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Benzene",
+        "description": "An organic molecule with six carbon atoms arranged in a ring.",
+        "equation": "C6H6",
+        "raw": "[T7 Molecule] Benzene: C6H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-501b9e28ea4769eb6a4b"
+      },
+      {
+        "id": "phenol",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Phenol",
+        "description": "An organic molecule with a hydroxyl group attached to a benzene ring.",
+        "equation": "C6H5OH",
+        "raw": "[T7 Molecule] Phenol: C6H5OH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2fa5e960e19014b3a346"
+      }
+    ]
+  },
+  {
+    "id": "william-perkin",
+    "slug": "william-perkin",
+    "number": 35,
+    "name": "William Perkin",
+    "years": "1838-1907",
+    "birthYear": 1838,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Colour through organic chemistry",
+    "biography": "William Perkin investigated synthetic dyes and their chemistry.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "mauveine-first-synthetic-dye-needs-data",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Mauveine (first synthetic dye) — [NEEDS DATA",
+        "description": "A dye mixture whose representative component has not been specified in this collection.",
+        "equation": "mixture — use verified\n      mauveine A or B]",
+        "raw": "[T7 Molecule] Mauveine (first synthetic dye) — [NEEDS DATA: mixture — use verified\n      mauveine A or B]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      },
+      {
+        "id": "aniline",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Aniline",
+        "description": "An organic molecule with an amino group attached to a benzene ring.",
+        "equation": "C6H5NH2",
+        "raw": "[T7 Molecule] Aniline: C6H5NH2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-6912819006e798af2a85"
+      },
+      {
+        "id": "coumarin",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Coumarin",
+        "description": "An oxygen-containing organic compound with two joined rings.",
+        "equation": "C9H6O2",
+        "raw": "[T7 Molecule] Coumarin: C9H6O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f60775969b33d7155441"
+      }
+    ]
+  },
+  {
+    "id": "justus-von-liebig",
+    "slug": "justus-von-liebig",
+    "number": 36,
+    "name": "Justus von Liebig",
+    "years": "1803-1873",
+    "birthYear": 1803,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Analysis and organic chemistry",
+    "biography": "Justus von Liebig developed methods of chemical analysis and investigated organic substances.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "urea",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Urea",
+        "description": "A carbonyl compound containing two amino groups.",
+        "equation": "CO(NH2)2",
+        "raw": "[T7 Molecule] Urea: CO(NH2)2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b9658f008a816d910161"
+      },
+      {
+        "id": "combustion",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Combustion",
+        "description": "Carbon reacts with oxygen to form carbon dioxide.",
+        "equation": "C + O2 -> CO2",
+        "raw": "[T1 Reaction] Combustion: C + O2 -> CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-cc0b207b9bf4ce069541"
+      },
+      {
+        "id": "chloroform",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Chloroform",
+        "description": "A molecule containing one carbon, one hydrogen, and three chlorine atoms.",
+        "equation": "CHCl3",
+        "raw": "[T7 Molecule] Chloroform: CHCl3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0282e410851ba376df36"
+      }
+    ]
+  },
+  {
+    "id": "friedrich-wohler",
+    "slug": "friedrich-wohler",
+    "number": 37,
+    "name": "Friedrich Wohler",
+    "years": "1800-1882",
+    "birthYear": 1800,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Connections between inorganic and organic chemistry",
+    "biography": "Friedrich Wohler investigated inorganic and organic substances, including the chemistry of urea.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "urea-formation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Urea formation",
+        "description": "The equation links ammonium cyanate and urea, which have the same overall atom counts.",
+        "equation": "NH4OCN -> CO(NH2)2",
+        "raw": "[T1 Reaction] Urea formation: NH4OCN -> CO(NH2)2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-107df5f006bff64c6245"
+      },
+      {
+        "id": "urea",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Urea",
+        "description": "A carbonyl compound containing two amino groups.",
+        "equation": "CO(NH2)2",
+        "raw": "[T7 Molecule] Urea: CO(NH2)2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b9658f008a816d910161"
+      },
+      {
+        "id": "oxalic-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxalic acid",
+        "description": "An organic acid containing two connected carboxyl groups.",
+        "equation": "C2H2O4",
+        "raw": "[T7 Molecule] Oxalic acid: C2H2O4",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-990c2d37651976542fd5"
+      }
+    ]
+  },
+  {
+    "id": "louis-pasteur",
+    "slug": "louis-pasteur",
+    "number": 38,
+    "name": "Louis Pasteur",
+    "years": "1822-1895",
+    "birthYear": 1822,
+    "fieldsRaw": "Organic / Biochemistry",
+    "fields": [
+      "Organic",
+      "Biochemistry"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Molecular asymmetry and fermentation",
+    "biography": "Louis Pasteur investigated molecular asymmetry, fermentation, and the activity of microorganisms.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "tartaric-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Tartaric acid",
+        "description": "An organic acid containing hydroxyl groups and two carboxyl groups.",
+        "equation": "C4H6O6",
+        "raw": "[T7 Molecule] Tartaric acid: C4H6O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-ed1791c896a0335881e1"
+      },
+      {
+        "id": "fermentation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Fermentation",
+        "description": "The equation represents the conversion of glucose to ethanol and carbon dioxide.",
+        "equation": "C6H12O6 -> 2C2H5OH + 2CO2",
+        "raw": "[T1 Reaction] Fermentation: C6H12O6 -> 2C2H5OH + 2CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-466bbe75bbbfbf15de50"
+      },
+      {
+        "id": "lactic-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Lactic acid",
+        "description": "A three-carbon organic acid containing a hydroxyl group.",
+        "equation": "C3H6O3",
+        "raw": "[T7 Molecule] Lactic acid: C3H6O3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-775c02feb95de09ae153"
+      }
+    ]
+  },
+  {
+    "id": "stanislao-cannizzaro",
+    "slug": "stanislao-cannizzaro",
+    "number": 39,
+    "name": "Stanislao Cannizzaro",
+    "years": "1826-1910",
+    "birthYear": 1826,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Clarifying atoms and molecular weights",
+    "biography": "Stanislao Cannizzaro helped distinguish atomic weights from molecular weights in chemical analysis.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "atomic-weights-play-elements-by-atomic-weight",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Atomic weights — play elements by atomic weight",
+        "description": "A comparison of elements through their atomic weights.",
+        "equation": null,
+        "raw": "[T8 Trend] Atomic weights — play elements by atomic weight",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-5d95dde0da72e13e634d"
+      },
+      {
+        "id": "carbon-dioxide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbon dioxide",
+        "description": "A linear molecule with a carbon atom between two oxygen atoms.",
+        "equation": "CO2",
+        "raw": "[T7 Molecule] Carbon dioxide: CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0fa2795a95f02cae1124"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      }
+    ]
+  },
+  {
+    "id": "john-newlands",
+    "slug": "john-newlands",
+    "number": 40,
+    "name": "John Newlands",
+    "years": "1837-1898",
+    "birthYear": 1837,
+    "fieldsRaw": "Inorganic / Periodic Table",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Recurring patterns among elements",
+    "biography": "John Newlands explored recurring chemical properties while arranging the elements by atomic weight.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "law-of-octaves-play-elements-in-groups-of-8",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Law of Octaves — play elements in groups of 8",
+        "description": "A historical pattern that groups elements by recurring chemical properties.",
+        "equation": null,
+        "raw": "[T8 Trend] Law of Octaves — play elements in groups of 8",
+        "status": "concept-only",
+        "statusReason": "This qualitative pattern has no numerical property in the manuscript.",
+        "playableRef": null
+      },
+      {
+        "id": "periodic-trend-across-a-period",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Periodic trend across a period",
+        "description": "A comparison of recurring element properties within the periodic table.",
+        "equation": null,
+        "raw": "[T8 Trend] Periodic trend across a period",
+        "status": "concept-only",
+        "statusReason": "This qualitative pattern has no numerical property in the manuscript.",
+        "playableRef": null
+      },
+      {
+        "id": "calcium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Calcium",
+        "description": "Calcium belongs to period 4 and has atomic number 20.",
+        "equation": "Ca",
+        "raw": "[T7 Molecule] Calcium: Ca",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-67cca2469d62edeea62d"
+      }
+    ]
+  },
+  {
+    "id": "william-ramsay",
+    "slug": "william-ramsay",
+    "number": 41,
+    "name": "William Ramsay",
+    "years": "1852-1916",
+    "birthYear": 1852,
+    "fieldsRaw": "Inorganic",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "The chemistry of noble gases",
+    "biography": "William Ramsay investigated the gaseous elements of air and their place in the periodic system.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "argon",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Argon",
+        "description": "Argon belongs to period 3 and has atomic number 18.",
+        "equation": "Ar",
+        "raw": "[T7 Molecule] Argon: Ar",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-5f25c58c86432f98281a"
+      },
+      {
+        "id": "neon",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Neon",
+        "description": "Neon belongs to period 2 and has atomic number 10.",
+        "equation": "Ne",
+        "raw": "[T7 Molecule] Neon: Ne",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b662d5cd794d74b283ed"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      }
+    ]
+  },
+  {
+    "id": "henry-cavendish",
+    "slug": "henry-cavendish",
+    "number": 42,
+    "name": "Henry Cavendish",
+    "years": "1731-1810",
+    "birthYear": 1731,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Gases and the composition of water",
+    "biography": "Henry Cavendish investigated gases and the chemical composition of water.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "water-formation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Water formation",
+        "description": "Hydrogen and oxygen combine to form water.",
+        "equation": "2H2 + O2 -> 2H2O",
+        "raw": "[T1 Reaction] Water formation: 2H2 + O2 -> 2H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3e10de9f0060ccd6e7ce"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      }
+    ]
+  },
+  {
+    "id": "joseph-priestley",
+    "slug": "joseph-priestley",
+    "number": 43,
+    "name": "Joseph Priestley",
+    "years": "1733-1804",
+    "birthYear": 1733,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Exploring the chemistry of gases",
+    "biography": "Joseph Priestley investigated gases and their chemical properties, including those of oxygen.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "mercury-oxide-decomposition",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Mercury oxide decomposition",
+        "description": "The equation shows mercury oxide separating into mercury and oxygen.",
+        "equation": "2HgO -> 2Hg + O2",
+        "raw": "[T1 Reaction] Mercury oxide decomposition: 2HgO -> 2Hg + O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-c88a390bf40599a3fd7f"
+      },
+      {
+        "id": "carbon-dioxide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbon dioxide",
+        "description": "A linear molecule with a carbon atom between two oxygen atoms.",
+        "equation": "CO2",
+        "raw": "[T7 Molecule] Carbon dioxide: CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0fa2795a95f02cae1124"
+      }
+    ]
+  },
+  {
+    "id": "carl-wilhelm-scheele",
+    "slug": "carl-wilhelm-scheele",
+    "number": 44,
+    "name": "Carl Wilhelm Scheele",
+    "years": "1742-1786",
+    "birthYear": 1742,
+    "fieldsRaw": "Inorganic",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "New substances and chemical investigation",
+    "biography": "Carl Wilhelm Scheele investigated gases, minerals, and organic substances.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "chlorine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Chlorine",
+        "description": "A molecule made of two chlorine atoms.",
+        "equation": "Cl2",
+        "raw": "[T7 Molecule] Chlorine: Cl2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-13cb509093566910b093"
+      },
+      {
+        "id": "glycerol",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glycerol",
+        "description": "A three-carbon molecule containing three hydroxyl groups.",
+        "equation": "C3H8O3",
+        "raw": "[T7 Molecule] Glycerol: C3H8O3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-782ad38239e93d2d9a14"
+      }
+    ]
+  },
+  {
+    "id": "claude-louis-berthollet",
+    "slug": "claude-louis-berthollet",
+    "number": 45,
+    "name": "Claude Louis Berthollet",
+    "years": "1748-1822",
+    "birthYear": 1748,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born before 1800",
+    "story": "",
+    "tagline": "Chemical reactions and their conditions",
+    "biography": "Claude Louis Berthollet studied chemical reactions and how their course depends on the reacting substances.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "sodium-chloride",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Sodium chloride",
+        "description": "An ionic solid containing sodium and chloride ions.",
+        "equation": "NaCl",
+        "raw": "[T7 Molecule] Sodium chloride: NaCl",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-bd6750858735a20628d6"
+      },
+      {
+        "id": "chlorine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Chlorine",
+        "description": "A molecule made of two chlorine atoms.",
+        "equation": "Cl2",
+        "raw": "[T7 Molecule] Chlorine: Cl2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-13cb509093566910b093"
+      },
+      {
+        "id": "chlorine-bleaching-reaction-needs-data",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Chlorine / bleaching reaction — [NEEDS DATA",
+        "description": "A reaction topic whose complete balanced equation is not available in this collection.",
+        "equation": "no balanced equation given]",
+        "raw": "[T1 Reaction] Chlorine / bleaching reaction — [NEEDS DATA: no balanced equation given]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      }
+    ]
+  },
+  {
+    "id": "cato-guldberg",
+    "slug": "cato-guldberg",
+    "number": 46,
+    "name": "Cato Guldberg",
+    "years": "1836-1902",
+    "birthYear": 1836,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Concentration and chemical equilibrium",
+    "biography": "Cato Guldberg worked with Peter Waage on the relationship between chemical reaction behaviour and the amounts of reacting substances.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "esterification",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Esterification",
+        "description": "The equation connects an alcohol and a carboxylic acid with an ester and water.",
+        "equation": "CH3COOH + C2H5OH <-> CH3COOC2H5 + H2O",
+        "raw": "[T1 Reaction] Esterification: CH3COOH + C2H5OH <-> CH3COOC2H5 + H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-fd23ae75d8cf01d9eb5b"
+      },
+      {
+        "id": "ethanol",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ethanol",
+        "description": "An organic molecule containing two carbon atoms and a hydroxyl group.",
+        "equation": "C2H5OH",
+        "raw": "[T7 Molecule] Ethanol: C2H5OH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-158f3543a9171b0b6049"
+      },
+      {
+        "id": "acetic-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Acetic acid",
+        "description": "An organic acid containing a methyl group and a carboxyl group.",
+        "equation": "CH3COOH",
+        "raw": "[T7 Molecule] Acetic acid: CH3COOH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2fe3f3444af6ccc0d409"
+      }
+    ]
+  },
+  {
+    "id": "peter-waage",
+    "slug": "peter-waage",
+    "number": 47,
+    "name": "Peter Waage",
+    "years": "1833-1900",
+    "birthYear": 1833,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Chemical action and equilibrium",
+    "biography": "Peter Waage worked with Cato Guldberg on the law of mass action and chemical equilibrium.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "haber-equilibrium",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Haber equilibrium",
+        "description": "The reversible equation connects nitrogen and hydrogen with ammonia.",
+        "equation": "N2 + 3H2 <-> 2NH3",
+        "raw": "[T1 Reaction] Haber equilibrium: N2 + 3H2 <-> 2NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-9e2ec18dbe679a02c157"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      }
+    ]
+  },
+  {
+    "id": "henri-le-chatelier",
+    "slug": "henri-le-chatelier",
+    "number": 48,
+    "name": "Henri Le Chatelier",
+    "years": "1850-1936",
+    "birthYear": 1850,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "How equilibria respond to change",
+    "biography": "Henri Le Chatelier investigated chemical equilibrium and the response of reacting systems to changes in conditions.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "haber-equilibrium",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Haber equilibrium",
+        "description": "The reversible equation connects nitrogen and hydrogen with ammonia.",
+        "equation": "N2 + 3H2 <-> 2NH3",
+        "raw": "[T1 Reaction] Haber equilibrium: N2 + 3H2 <-> 2NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-9e2ec18dbe679a02c157"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      },
+      {
+        "id": "nitrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Nitrogen",
+        "description": "A molecule made of two nitrogen atoms.",
+        "equation": "N2",
+        "raw": "[T7 Molecule] Nitrogen: N2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-bfd72c6a6f33eafafe68"
+      }
+    ]
+  },
+  {
+    "id": "soren-sorensen",
+    "slug": "soren-sorensen",
+    "number": 49,
+    "name": "Soren Sorensen",
+    "years": "1868-1939",
+    "birthYear": 1868,
+    "fieldsRaw": "Analytical / Biochemistry",
+    "fields": [
+      "Biochemistry",
+      "Analytical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Measuring acidity in solutions",
+    "biography": "Soren Sorensen developed the pH concept as a way to describe acidity in solutions.",
+    "fieldLabel": "Analytical chemistry",
+    "items": [
+      {
+        "id": "water",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Water",
+        "description": "A bent molecule with two hydrogen atoms bonded to oxygen.",
+        "equation": "H2O",
+        "raw": "[T7 Molecule] Water: H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d8370ddf47a555f40e51"
+      },
+      {
+        "id": "neutralisation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Neutralisation",
+        "description": "An acid and a base react to form water and a salt.",
+        "equation": "HCl + NaOH -> NaCl + H2O",
+        "raw": "[T1 Reaction] Neutralisation: HCl + NaOH -> NaCl + H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-45d49b61f6e3020b0549"
+      },
+      {
+        "id": "hydrochloric-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrochloric acid",
+        "description": "Hydrogen chloride provides the formula context for this acid.",
+        "equation": "HCl",
+        "raw": "[T7 Molecule] Hydrochloric acid: HCl",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-41ce084ecc7cdc3d28c5"
+      }
+    ]
+  },
+  {
+    "id": "lawrence-henderson",
+    "slug": "lawrence-henderson",
+    "number": 50,
+    "name": "Lawrence Henderson",
+    "years": "1878-1942",
+    "birthYear": 1878,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Acids, bases, and biological systems",
+    "biography": "Lawrence Henderson studied acid-base equilibria and their significance in biological systems.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "acetic-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Acetic acid",
+        "description": "An organic acid containing a methyl group and a carboxyl group.",
+        "equation": "CH3COOH",
+        "raw": "[T7 Molecule] Acetic acid: CH3COOH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2fe3f3444af6ccc0d409"
+      },
+      {
+        "id": "neutralisation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Neutralisation",
+        "description": "An acid and a base react to form water and a salt.",
+        "equation": "HCl + NaOH -> NaCl + H2O",
+        "raw": "[T1 Reaction] Neutralisation: HCl + NaOH -> NaCl + H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-45d49b61f6e3020b0549"
+      },
+      {
+        "id": "sodium-acetate",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Sodium acetate",
+        "description": "An ionic compound containing sodium and acetate ions.",
+        "equation": "CH3COONa",
+        "raw": "[T7 Molecule] Sodium acetate: CH3COONa",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-9e50210ab855e13d96b5"
+      }
+    ]
+  },
+  {
+    "id": "karl-hasselbalch",
+    "slug": "karl-hasselbalch",
+    "number": 51,
+    "name": "Karl Hasselbalch",
+    "years": "1874-1962",
+    "birthYear": 1874,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Acidity and biological equilibria",
+    "biography": "Karl Hasselbalch studied acid-base chemistry and its application to biological systems.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "carbonic-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbonic acid",
+        "description": "A carbon-containing acid related to dissolved carbon dioxide.",
+        "equation": "H2CO3",
+        "raw": "[T7 Molecule] Carbonic acid: H2CO3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-62fdf647eca657e37f20"
+      },
+      {
+        "id": "bicarbonate-equilibrium",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Bicarbonate equilibrium",
+        "description": "The equation connects dissolved carbon dioxide and water with bicarbonate and hydrogen ions.",
+        "equation": "CO2 + H2O <-> HCO3- + H+",
+        "raw": "[T1 Reaction] Bicarbonate equilibrium: CO2 + H2O <-> HCO3- + H+",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-ec97ec802800e5ea3b82"
+      },
+      {
+        "id": "sodium-bicarbonate",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Sodium bicarbonate",
+        "description": "An ionic compound containing sodium and bicarbonate ions.",
+        "equation": "NaHCO3",
+        "raw": "[T7 Molecule] Sodium bicarbonate: NaHCO3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0fc6e5de7ab6ed92bd09"
+      }
+    ]
+  },
+  {
+    "id": "johannes-bronsted",
+    "slug": "johannes-bronsted",
+    "number": 52,
+    "name": "Johannes Bronsted",
+    "years": "1879-1947",
+    "birthYear": 1879,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Acids, bases, and proton transfer",
+    "biography": "Johannes Bronsted developed a description of acids and bases based on proton transfer.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "ammonia-as-base",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Ammonia as base",
+        "description": "Ammonia accepts a proton from water in the printed equilibrium.",
+        "equation": "NH3 + H2O <-> NH4+ + OH-",
+        "raw": "[T1 Reaction] Ammonia as base: NH3 + H2O <-> NH4+ + OH-",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-caf09bf63cb1d3db19f8"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      },
+      {
+        "id": "water",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Water",
+        "description": "A bent molecule with two hydrogen atoms bonded to oxygen.",
+        "equation": "H2O",
+        "raw": "[T7 Molecule] Water: H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d8370ddf47a555f40e51"
+      }
+    ]
+  },
+  {
+    "id": "thomas-lowry",
+    "slug": "thomas-lowry",
+    "number": 53,
+    "name": "Thomas Lowry",
+    "years": "1874-1936",
+    "birthYear": 1874,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "A proton view of acids and bases",
+    "biography": "Thomas Lowry developed a proton-transfer description of acids and bases.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "water-autoionisation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Water autoionisation",
+        "description": "Water molecules exchange a proton to form hydronium and hydroxide ions.",
+        "equation": "2H2O <-> H3O+ + OH-",
+        "raw": "[T1 Reaction] Water autoionisation: 2H2O <-> H3O+ + OH-",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b5eef17741d5eb6e28a9"
+      },
+      {
+        "id": "hydrochloric-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrochloric acid",
+        "description": "Hydrogen chloride provides the formula context for this acid.",
+        "equation": "HCl",
+        "raw": "[T7 Molecule] Hydrochloric acid: HCl",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-41ce084ecc7cdc3d28c5"
+      },
+      {
+        "id": "water",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Water",
+        "description": "A bent molecule with two hydrogen atoms bonded to oxygen.",
+        "equation": "H2O",
+        "raw": "[T7 Molecule] Water: H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d8370ddf47a555f40e51"
+      }
+    ]
+  },
+  {
+    "id": "fritz-haber",
+    "slug": "fritz-haber",
+    "number": 54,
+    "name": "Fritz Haber",
+    "years": "1868-1934",
+    "birthYear": 1868,
+    "fieldsRaw": "Physical / Inorganic",
+    "fields": [
+      "Physical",
+      "Inorganic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Chemical equilibrium and ammonia",
+    "biography": "Fritz Haber investigated chemical reactions and the equilibrium chemistry of ammonia.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "haber-process",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Haber process",
+        "description": "The equation connects nitrogen and hydrogen with ammonia.",
+        "equation": "N2 + 3H2 <-> 2NH3",
+        "raw": "[T1 Reaction] Haber process: N2 + 3H2 <-> 2NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-9e2ec18dbe679a02c157"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      },
+      {
+        "id": "nitrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Nitrogen",
+        "description": "A molecule made of two nitrogen atoms.",
+        "equation": "N2",
+        "raw": "[T7 Molecule] Nitrogen: N2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-bfd72c6a6f33eafafe68"
+      }
+    ]
+  },
+  {
+    "id": "carl-bosch",
+    "slug": "carl-bosch",
+    "number": 55,
+    "name": "Carl Bosch",
+    "years": "1874-1940",
+    "birthYear": 1874,
+    "fieldsRaw": "Inorganic / Industrial",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Chemistry at industrial scale",
+    "biography": "Carl Bosch worked on the industrial application of high-pressure chemistry, including ammonia production.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "haber-bosch",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Haber-Bosch",
+        "description": "The equation connects nitrogen and hydrogen with ammonia.",
+        "equation": "N2 + 3H2 <-> 2NH3",
+        "raw": "[T1 Reaction] Haber-Bosch: N2 + 3H2 <-> 2NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-9e2ec18dbe679a02c157"
+      },
+      {
+        "id": "ammonia",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ammonia",
+        "description": "A trigonal-pyramidal molecule containing nitrogen and three hydrogen atoms.",
+        "equation": "NH3",
+        "raw": "[T7 Molecule] Ammonia: NH3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a49e077b1a270a2dbcd6"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      }
+    ]
+  },
+  {
+    "id": "irving-langmuir",
+    "slug": "irving-langmuir",
+    "number": 56,
+    "name": "Irving Langmuir",
+    "years": "1881-1957",
+    "birthYear": 1881,
+    "fieldsRaw": "Physical / Surface",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Chemistry at surfaces",
+    "biography": "Irving Langmuir studied surface chemistry and the behaviour of atoms and molecules at interfaces.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "water-formation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Water formation",
+        "description": "Hydrogen and oxygen combine to form water.",
+        "equation": "2H2 + O2 -> 2H2O",
+        "raw": "[T1 Reaction] Water formation: 2H2 + O2 -> 2H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3e10de9f0060ccd6e7ce"
+      }
+    ]
+  },
+  {
+    "id": "peter-debye",
+    "slug": "peter-debye",
+    "number": 57,
+    "name": "Peter Debye",
+    "years": "1884-1966",
+    "birthYear": 1884,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Molecular structure and physical properties",
+    "biography": "Peter Debye investigated molecular structure and the electrical properties of molecules.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "water",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Water",
+        "description": "A bent molecule with two hydrogen atoms bonded to oxygen.",
+        "equation": "H2O",
+        "raw": "[T7 Molecule] Water: H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d8370ddf47a555f40e51"
+      },
+      {
+        "id": "sodium-chloride",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Sodium chloride",
+        "description": "An ionic solid containing sodium and chloride ions.",
+        "equation": "NaCl",
+        "raw": "[T7 Molecule] Sodium chloride: NaCl",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-bd6750858735a20628d6"
+      },
+      {
+        "id": "hydrochloric-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrochloric acid",
+        "description": "Hydrogen chloride provides the formula context for this acid.",
+        "equation": "HCl",
+        "raw": "[T7 Molecule] Hydrochloric acid: HCl",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-41ce084ecc7cdc3d28c5"
+      }
+    ]
+  },
+  {
+    "id": "erich-huckel",
+    "slug": "erich-huckel",
+    "number": 58,
+    "name": "Erich Huckel",
+    "years": "1896-1980",
+    "birthYear": 1896,
+    "fieldsRaw": "Physical / Organic",
+    "fields": [
+      "Physical",
+      "Organic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Quantum ideas in organic molecules",
+    "biography": "Erich Huckel applied quantum theory to the electronic structures of organic molecules.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "benzene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Benzene",
+        "description": "An organic molecule with six carbon atoms arranged in a ring.",
+        "equation": "C6H6",
+        "raw": "[T7 Molecule] Benzene: C6H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-501b9e28ea4769eb6a4b"
+      },
+      {
+        "id": "ethylene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ethylene",
+        "description": "A molecule containing two carbon atoms joined by a double bond.",
+        "equation": "C2H4",
+        "raw": "[T7 Molecule] Ethylene: C2H4",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1f720e86f148485a4095"
+      },
+      {
+        "id": "cyclooctatetraene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Cyclooctatetraene",
+        "description": "An eight-carbon ring containing alternating single and double bonds.",
+        "equation": "C8H8",
+        "raw": "[T7 Molecule] Cyclooctatetraene: C8H8",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-7c3b92a10a81c15744b7"
+      }
+    ]
+  },
+  {
+    "id": "johannes-rydberg",
+    "slug": "johannes-rydberg",
+    "number": 59,
+    "name": "Johannes Rydberg",
+    "years": "1854-1919",
+    "birthYear": 1854,
+    "fieldsRaw": "Quantum / Spectra",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Patterns in atomic spectra",
+    "biography": "Johannes Rydberg investigated the mathematical patterns found in atomic spectral lines.",
+    "fieldLabel": "Quantum physics",
+    "items": [
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      },
+      {
+        "id": "atomic-number-trend-across-the-periodic-table",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Atomic number trend across the periodic table",
+        "description": "A comparison of elements ordered by atomic number.",
+        "equation": null,
+        "raw": "[T8 Trend] Atomic number trend across the periodic table",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82072f78ea3b65f3632e"
+      }
+    ]
+  },
+  {
+    "id": "johann-balmer",
+    "slug": "johann-balmer",
+    "number": 60,
+    "name": "Johann Balmer",
+    "years": "1825-1898",
+    "birthYear": 1825,
+    "fieldsRaw": "Quantum / Spectra",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "A pattern in hydrogen light",
+    "biography": "Johann Balmer identified a mathematical relationship among visible spectral lines of hydrogen.",
+    "fieldLabel": "Quantum physics",
+    "items": [
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      },
+      {
+        "id": "atomic-number-trend-across-the-periodic-table",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Atomic number trend across the periodic table",
+        "description": "A comparison of elements ordered by atomic number.",
+        "equation": null,
+        "raw": "[T8 Trend] Atomic number trend across the periodic table",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82072f78ea3b65f3632e"
+      }
+    ]
+  },
+  {
+    "id": "j-j-thomson",
+    "slug": "j-j-thomson",
+    "number": 61,
+    "name": "J. J. Thomson",
+    "years": "1856-1940",
+    "birthYear": 1856,
+    "fieldsRaw": "Physical / Atomic",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1800 to 1859",
+    "story": "",
+    "tagline": "Investigating particles within atoms",
+    "biography": "J. J. Thomson investigated electrical conduction in gases and the particles associated with cathode rays.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "hydrogen-atom-used-as-a-stand-in-for-the-electron",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen atom, used as a stand-in for the electron",
+        "description": "A hydrogen atom supplies an illustrative input for this electron-related example.",
+        "equation": "H",
+        "raw": "[T7 Molecule] Hydrogen atom, used as a stand-in for the electron: H",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-23f6a2383fe5bc2457a3"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      },
+      {
+        "id": "neon",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Neon",
+        "description": "Neon belongs to period 2 and has atomic number 10.",
+        "equation": "Ne",
+        "raw": "[T7 Molecule] Neon: Ne",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b662d5cd794d74b283ed"
+      }
+    ]
+  },
+  {
+    "id": "robert-millikan",
+    "slug": "robert-millikan",
+    "number": 62,
+    "name": "Robert Millikan",
+    "years": "1868-1953",
+    "birthYear": 1868,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Measuring the charge of the electron",
+    "biography": "Robert Millikan investigated the elementary electric charge and the photoelectric effect.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "hydrogen-atom-used-as-a-stand-in-for-the-electron",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen atom, used as a stand-in for the electron",
+        "description": "A hydrogen atom supplies an illustrative input for this electron-related example.",
+        "equation": "H",
+        "raw": "[T7 Molecule] Hydrogen atom, used as a stand-in for the electron: H",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-23f6a2383fe5bc2457a3"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      },
+      {
+        "id": "nitrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Nitrogen",
+        "description": "A molecule made of two nitrogen atoms.",
+        "equation": "N2",
+        "raw": "[T7 Molecule] Nitrogen: N2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-bfd72c6a6f33eafafe68"
+      }
+    ]
+  },
+  {
+    "id": "james-chadwick",
+    "slug": "james-chadwick",
+    "number": 63,
+    "name": "James Chadwick",
+    "years": "1891-1974",
+    "birthYear": 1891,
+    "fieldsRaw": "Physical / Nuclear",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Investigating the neutron",
+    "biography": "James Chadwick investigated atomic nuclei and established the existence of the neutron.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "hydrogen-atom-used-as-a-stand-in-for-the-neutron",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen atom, used as a stand-in for the neutron",
+        "description": "A hydrogen atom supplies an illustrative input for this neutron-related example.",
+        "equation": "H",
+        "raw": "[T7 Molecule] Hydrogen atom, used as a stand-in for the neutron: H",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-23f6a2383fe5bc2457a3"
+      },
+      {
+        "id": "helium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Helium",
+        "description": "Helium belongs to period 1 and has atomic number 2.",
+        "equation": "He",
+        "raw": "[T7 Molecule] Helium: He",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-150dc597d6fec510c2ce"
+      },
+      {
+        "id": "carbon",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbon",
+        "description": "Carbon belongs to period 2 and has atomic number 6.",
+        "equation": "C",
+        "raw": "[T7 Molecule] Carbon: C",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d6d56fc8b9e6a8f1dfa6"
+      }
+    ]
+  },
+  {
+    "id": "glenn-seaborg",
+    "slug": "glenn-seaborg",
+    "number": 64,
+    "name": "Glenn Seaborg",
+    "years": "1912-1999",
+    "birthYear": 1912,
+    "fieldsRaw": "Inorganic",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Chemistry beyond uranium",
+    "biography": "Glenn Seaborg investigated transuranium elements and their place in the periodic table.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "plutonium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Plutonium",
+        "description": "Plutonium belongs to period 7 and has atomic number 94.",
+        "equation": "Pu",
+        "raw": "[T7 Molecule] Plutonium: Pu",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b9a0bb74c9c1761ca3df"
+      },
+      {
+        "id": "americium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Americium",
+        "description": "Americium belongs to period 7 and has atomic number 95.",
+        "equation": "Am",
+        "raw": "[T7 Molecule] Americium: Am",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-7bae66b6a7df632b7a8b"
+      },
+      {
+        "id": "actinide-series-trend",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Actinide series trend",
+        "description": "A comparison of elements in the actinide series.",
+        "equation": null,
+        "raw": "[T8 Trend] Actinide series trend",
+        "status": "needs-data",
+        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "playableRef": null
+      }
+    ]
+  },
+  {
+    "id": "dorothy-hodgkin",
+    "slug": "dorothy-hodgkin",
+    "number": 65,
+    "name": "Dorothy Hodgkin",
+    "years": "1910-1994",
+    "birthYear": 1910,
+    "fieldsRaw": "Biochemistry / Crystallography",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Revealing molecular structures with X-rays",
+    "biography": "Dorothy Hodgkin used X-ray crystallography to determine the structures of biologically important molecules.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "penicillin",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Penicillin",
+        "description": "A sulfur-containing organic molecule with a four-membered beta-lactam ring.",
+        "equation": "C16H18N2O4S",
+        "raw": "[T7 Molecule] Penicillin: C16H18N2O4S",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a7c399e38f24123dadd7"
+      },
+      {
+        "id": "vitamin-b12",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Vitamin B12",
+        "description": "A cobalt-containing biological molecule shown as a stored cyanocobalamin structure.",
+        "equation": "C63H88CoN14O14P",
+        "raw": "[T7 Molecule] Vitamin B12: C63H88CoN14O14P",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-e0ebf6cc7f5990fe8e06"
+      },
+      {
+        "id": "insulin-structure-needs-data",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Insulin (structure) — [NEEDS DATA",
+        "description": "A protein example whose complete molecular record is not available in this collection.",
+        "equation": "protein — out of parser scope]",
+        "raw": "[T7 Molecule] Insulin (structure) — [NEEDS DATA: protein — out of parser scope]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      }
+    ]
+  },
+  {
+    "id": "rosalind-franklin",
+    "slug": "rosalind-franklin",
+    "number": 66,
+    "name": "Rosalind Franklin",
+    "years": "1920-1958",
+    "birthYear": 1920,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Molecular structure through diffraction",
+    "biography": "Rosalind Franklin used X-ray diffraction to investigate the structures of carbon materials and biological molecules.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "dna-base-pair-adenine-thymine-context-for-x-ray-diffraction-work",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "DNA base pair — Adenine-Thymine (context for X-ray diffraction work)",
+        "description": "The named bases provide molecular context for the study of DNA structure.",
+        "equation": null,
+        "raw": "[T7 Molecule] DNA base pair — Adenine-Thymine (context for X-ray diffraction work)",
+        "status": "needs-data",
+        "statusReason": "The manuscript gives no explicit playable formula or equation.",
+        "playableRef": null
+      },
+      {
+        "id": "dna-base-pair-guanine-cytosine-context-for-x-ray-diffraction-work",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "DNA base pair — Guanine-Cytosine (context for X-ray diffraction work)",
+        "description": "The named bases provide molecular context for the study of DNA structure.",
+        "equation": null,
+        "raw": "[T7 Molecule] DNA base pair — Guanine-Cytosine (context for X-ray diffraction work)",
+        "status": "needs-data",
+        "statusReason": "The manuscript gives no explicit playable formula or equation.",
+        "playableRef": null
+      },
+      {
+        "id": "adenine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Adenine",
+        "description": "A nitrogen-containing base with two joined rings.",
+        "equation": "C5H5N5",
+        "raw": "[T7 Molecule] Adenine: C5H5N5",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-c1274b31c0a3c01eabb8"
+      }
+    ]
+  },
+  {
+    "id": "frederick-sanger",
+    "slug": "frederick-sanger",
+    "number": 67,
+    "name": "Frederick Sanger",
+    "years": "1918-2013",
+    "birthYear": 1918,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Reading the structures of biological molecules",
+    "biography": "Frederick Sanger developed methods for determining the sequences of proteins and nucleic acids.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "glucose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glucose",
+        "description": "A sugar containing six carbon atoms, represented here by one stored structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Glucose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      },
+      {
+        "id": "alanine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Alanine",
+        "description": "An amino acid with a methyl side group.",
+        "equation": "C3H7NO2",
+        "raw": "[T7 Molecule] Alanine: C3H7NO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-734aba96e8f4da9aa2b0"
+      },
+      {
+        "id": "insulin-amino-acid-sequence-needs-data",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Insulin (amino-acid sequence) — [NEEDS DATA",
+        "description": "A protein example whose complete molecular record is not available in this collection.",
+        "equation": "protein — out of parser scope]",
+        "raw": "[T7 Molecule] Insulin (amino-acid sequence) — [NEEDS DATA: protein — out of parser scope]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      }
+    ]
+  },
+  {
+    "id": "christian-anfinsen",
+    "slug": "christian-anfinsen",
+    "number": 68,
+    "name": "Christian Anfinsen",
+    "years": "1916-1995",
+    "birthYear": 1916,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Protein sequence and molecular folding",
+    "biography": "Christian Anfinsen studied the relationship between a protein's amino-acid sequence and its folded structure.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "urea",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Urea",
+        "description": "A carbonyl compound containing two amino groups.",
+        "equation": "CO(NH2)2",
+        "raw": "[T7 Molecule] Urea: CO(NH2)2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b9658f008a816d910161"
+      },
+      {
+        "id": "glycine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glycine",
+        "description": "An amino acid with a hydrogen atom as its side group.",
+        "equation": "C2H5NO2",
+        "raw": "[T7 Molecule] Glycine: C2H5NO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-98807541043709629e6f"
+      },
+      {
+        "id": "ribonuclease-protein-folding-needs-data",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ribonuclease (protein folding) — [NEEDS DATA",
+        "description": "A protein-folding example whose complete molecular record is not available in this collection.",
+        "equation": "protein — out of parser scope]",
+        "raw": "[T7 Molecule] Ribonuclease (protein folding) — [NEEDS DATA: protein — out of parser scope]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      }
+    ]
+  },
+  {
+    "id": "melvin-calvin",
+    "slug": "melvin-calvin",
+    "number": 69,
+    "name": "Melvin Calvin",
+    "years": "1911-1997",
+    "birthYear": 1911,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Tracing carbon through photosynthesis",
+    "biography": "Melvin Calvin investigated the pathways by which photosynthesis incorporates carbon into organic compounds.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "photosynthesis",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Photosynthesis",
+        "description": "The overall equation relates carbon dioxide and water to glucose and oxygen.",
+        "equation": "6CO2 + 6H2O -> C6H12O6 + 6O2",
+        "raw": "[T1 Reaction] Photosynthesis: 6CO2 + 6H2O -> C6H12O6 + 6O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d306d5cd041ad7a92194"
+      },
+      {
+        "id": "glucose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glucose",
+        "description": "A sugar containing six carbon atoms, represented here by one stored structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Glucose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      },
+      {
+        "id": "carbon-dioxide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbon dioxide",
+        "description": "A linear molecule with a carbon atom between two oxygen atoms.",
+        "equation": "CO2",
+        "raw": "[T7 Molecule] Carbon dioxide: CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0fa2795a95f02cae1124"
+      }
+    ]
+  },
+  {
+    "id": "hans-krebs",
+    "slug": "hans-krebs",
+    "number": 70,
+    "name": "Hans Krebs",
+    "years": "1900-1981",
+    "birthYear": 1900,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Chemical pathways of cellular metabolism",
+    "biography": "Hans Krebs investigated the chemical cycles involved in cellular metabolism.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "cellular-respiration-overall",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Cellular respiration — overall",
+        "description": "The overall equation relates glucose and oxygen to carbon dioxide and water.",
+        "equation": "C6H12O6 + 6O2 -> 6CO2 + 6H2O",
+        "raw": "[T1 Reaction] Cellular respiration — overall: C6H12O6 + 6O2 -> 6CO2 + 6H2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3b9faf92986fe65d766c"
+      },
+      {
+        "id": "citric-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Citric acid",
+        "description": "An organic acid containing three carboxyl groups.",
+        "equation": "C6H8O7",
+        "raw": "[T7 Molecule] Citric acid: C6H8O7",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0045a3e8d5b3c326a954"
+      },
+      {
+        "id": "glucose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glucose",
+        "description": "A sugar containing six carbon atoms, represented here by one stored structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Glucose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      }
+    ]
+  },
+  {
+    "id": "fritz-lipmann",
+    "slug": "fritz-lipmann",
+    "number": 71,
+    "name": "Fritz Lipmann",
+    "years": "1899-1986",
+    "birthYear": 1899,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Energy transfer in living systems",
+    "biography": "Fritz Lipmann studied biochemical energy transfer and the role of coenzymes in metabolism.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "atp",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "ATP",
+        "description": "A nucleotide containing adenine, a sugar, and three phosphate groups.",
+        "equation": "C10H16N5O13P3",
+        "raw": "[T7 Molecule] ATP: C10H16N5O13P3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-04fe1f7b7611c1deb128"
+      },
+      {
+        "id": "atp-hydrolysis",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "ATP hydrolysis",
+        "description": "This abbreviated equation connects ATP and water with ADP and phosphate.",
+        "equation": "ATP + H2O -> ADP + H3PO4",
+        "raw": "[T1 Reaction] ATP hydrolysis: ATP + H2O -> ADP + H3PO4",
+        "status": "needs-data",
+        "statusReason": "The notation contains an abbreviation, radiation label or variable occupancy.",
+        "playableRef": null
+      },
+      {
+        "id": "glucose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glucose",
+        "description": "A sugar containing six carbon atoms, represented here by one stored structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Glucose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      }
+    ]
+  },
+  {
+    "id": "eduard-buchner",
+    "slug": "eduard-buchner",
+    "number": 72,
+    "name": "Eduard Buchner",
+    "years": "1860-1917",
+    "birthYear": 1860,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Fermentation beyond the living cell",
+    "biography": "Eduard Buchner investigated fermentation and demonstrated that it could proceed in cell-free preparations.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "fermentation",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Fermentation",
+        "description": "The equation represents the conversion of glucose to ethanol and carbon dioxide.",
+        "equation": "C6H12O6 -> 2C2H5OH + 2CO2",
+        "raw": "[T1 Reaction] Fermentation: C6H12O6 -> 2C2H5OH + 2CO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-466bbe75bbbfbf15de50"
+      },
+      {
+        "id": "ethanol",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ethanol",
+        "description": "An organic molecule containing two carbon atoms and a hydroxyl group.",
+        "equation": "C2H5OH",
+        "raw": "[T7 Molecule] Ethanol: C2H5OH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-158f3543a9171b0b6049"
+      },
+      {
+        "id": "glucose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glucose",
+        "description": "A sugar containing six carbon atoms, represented here by one stored structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Glucose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      }
+    ]
+  },
+  {
+    "id": "victor-grignard",
+    "slug": "victor-grignard",
+    "number": 73,
+    "name": "Victor Grignard",
+    "years": "1871-1935",
+    "birthYear": 1871,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Carbon chemistry with organometallic compounds",
+    "biography": "Victor Grignard investigated carbon compounds containing magnesium and their use in organic chemistry.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "methylmagnesium-bromide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Methylmagnesium bromide",
+        "description": "An organometallic compound containing carbon, magnesium, and bromine.",
+        "equation": "CH3MgBr",
+        "raw": "[T7 Molecule] Methylmagnesium bromide: CH3MgBr",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b550f88d3be338b7ed59"
+      },
+      {
+        "id": "grignard-addition-needs-data",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Grignard addition — [NEEDS DATA",
+        "description": "A reaction topic whose complete balanced equation is not available in this collection.",
+        "equation": "no balanced equation given]",
+        "raw": "[T1 Reaction] Grignard addition — [NEEDS DATA: no balanced equation given]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      },
+      {
+        "id": "ethanol",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ethanol",
+        "description": "An organic molecule containing two carbon atoms and a hydroxyl group.",
+        "equation": "C2H5OH",
+        "raw": "[T7 Molecule] Ethanol: C2H5OH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-158f3543a9171b0b6049"
+      }
+    ]
+  },
+  {
+    "id": "robert-burns-woodward",
+    "slug": "robert-burns-woodward",
+    "number": 74,
+    "name": "Robert Burns Woodward",
+    "years": "1917-1979",
+    "birthYear": 1917,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Understanding complex organic molecules",
+    "biography": "Robert Burns Woodward studied the structures and chemical construction of complex organic molecules.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "cholesterol",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Cholesterol",
+        "description": "An organic molecule with four joined carbon rings and a hydroxyl group.",
+        "equation": "C27H46O",
+        "raw": "[T7 Molecule] Cholesterol: C27H46O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0eba3176cc8456a040c5"
+      },
+      {
+        "id": "vitamin-b12",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Vitamin B12",
+        "description": "A cobalt-containing biological molecule shown as a stored cyanocobalamin structure.",
+        "equation": "C63H88CoN14O14P",
+        "raw": "[T7 Molecule] Vitamin B12: C63H88CoN14O14P",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-e0ebf6cc7f5990fe8e06"
+      },
+      {
+        "id": "benzene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Benzene",
+        "description": "An organic molecule with six carbon atoms arranged in a ring.",
+        "equation": "C6H6",
+        "raw": "[T7 Molecule] Benzene: C6H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-501b9e28ea4769eb6a4b"
+      }
+    ]
+  },
+  {
+    "id": "roald-hoffmann",
+    "slug": "roald-hoffmann",
+    "number": 75,
+    "name": "Roald Hoffmann",
+    "years": "1937- ",
+    "birthYear": 1937,
+    "fieldsRaw": "Organic / Quantum",
+    "fields": [
+      "Physical",
+      "Organic"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Electrons and the course of reactions",
+    "biography": "Roald Hoffmann developed theoretical descriptions of electronic structure and chemical reactions.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "ethylene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ethylene",
+        "description": "A molecule containing two carbon atoms joined by a double bond.",
+        "equation": "C2H4",
+        "raw": "[T7 Molecule] Ethylene: C2H4",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1f720e86f148485a4095"
+      },
+      {
+        "id": "butadiene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Butadiene",
+        "description": "A four-carbon molecule containing two carbon-carbon double bonds.",
+        "equation": "C4H6",
+        "raw": "[T7 Molecule] Butadiene: C4H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-a670e1789c232c29ee9a"
+      },
+      {
+        "id": "diels-alder-reaction",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Diels-Alder reaction",
+        "description": "The printed equation provides a formula-level example of a ring-forming reaction.",
+        "equation": "C4H6 + C2H4 -> C6H10",
+        "raw": "[T1 Reaction] Diels-Alder reaction: C4H6 + C2H4 -> C6H10",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b8ad6b31634403482fa2"
+      }
+    ]
+  },
+  {
+    "id": "elias-james-corey",
+    "slug": "elias-james-corey",
+    "number": 76,
+    "name": "Elias James Corey",
+    "years": "1928- ",
+    "birthYear": 1928,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Planning the chemistry of complex molecules",
+    "biography": "Elias James Corey developed methods for analysing and planning the construction of complex organic molecules.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "prostaglandin-e2",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Prostaglandin E2",
+        "description": "An oxygen-containing organic molecule with a five-membered carbon ring.",
+        "equation": "C20H32O5",
+        "raw": "[T7 Molecule] Prostaglandin E2: C20H32O5",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-5fcc7e77762bd36c92f3"
+      },
+      {
+        "id": "benzene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Benzene",
+        "description": "An organic molecule with six carbon atoms arranged in a ring.",
+        "equation": "C6H6",
+        "raw": "[T7 Molecule] Benzene: C6H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-501b9e28ea4769eb6a4b"
+      },
+      {
+        "id": "acetic-acid",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Acetic acid",
+        "description": "An organic acid containing a methyl group and a carboxyl group.",
+        "equation": "CH3COOH",
+        "raw": "[T7 Molecule] Acetic acid: CH3COOH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2fe3f3444af6ccc0d409"
+      }
+    ]
+  },
+  {
+    "id": "robert-robinson",
+    "slug": "robert-robinson",
+    "number": 77,
+    "name": "Robert Robinson",
+    "years": "1886-1975",
+    "birthYear": 1886,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "The chemistry of complex natural products",
+    "biography": "Robert Robinson investigated the structures and chemistry of complex organic natural products.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "morphine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Morphine",
+        "description": "A nitrogen-containing organic molecule with a connected ring structure.",
+        "equation": "C17H19NO3",
+        "raw": "[T7 Molecule] Morphine: C17H19NO3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-e1e83ccd6c3d917da5da"
+      },
+      {
+        "id": "robinson-annulation-needs-data",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Robinson annulation — [NEEDS DATA",
+        "description": "A reaction topic whose complete balanced equation is not available in this collection.",
+        "equation": "no balanced equation given]",
+        "raw": "[T1 Reaction] Robinson annulation — [NEEDS DATA: no balanced equation given]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      },
+      {
+        "id": "cholesterol",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Cholesterol",
+        "description": "An organic molecule with four joined carbon rings and a hydroxyl group.",
+        "equation": "C27H46O",
+        "raw": "[T7 Molecule] Cholesterol: C27H46O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0eba3176cc8456a040c5"
+      }
+    ]
+  },
+  {
+    "id": "alexander-todd",
+    "slug": "alexander-todd",
+    "number": 78,
+    "name": "Alexander Todd",
+    "years": "1907-1997",
+    "birthYear": 1907,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "The chemistry of nucleotides",
+    "biography": "Alexander Todd investigated nucleotides, nucleic acids, and related biological compounds.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "atp",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "ATP",
+        "description": "A nucleotide containing adenine, a sugar, and three phosphate groups.",
+        "equation": "C10H16N5O13P3",
+        "raw": "[T7 Molecule] ATP: C10H16N5O13P3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-04fe1f7b7611c1deb128"
+      },
+      {
+        "id": "adenine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Adenine",
+        "description": "A nitrogen-containing base with two joined rings.",
+        "equation": "C5H5N5",
+        "raw": "[T7 Molecule] Adenine: C5H5N5",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-c1274b31c0a3c01eabb8"
+      },
+      {
+        "id": "vitamin-b1-thiamine-cation",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Vitamin B1 (thiamine cation)",
+        "description": "The positively charged thiamine structure contains nitrogen and sulfur.",
+        "equation": "C12H17N4OS+",
+        "raw": "[T7 Molecule] Vitamin B1 (thiamine cation): C12H17N4OS+",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-909a012edabe0937714f"
+      }
+    ]
+  },
+  {
+    "id": "ahmed-zewail",
+    "slug": "ahmed-zewail",
+    "number": 79,
+    "name": "Ahmed Zewail",
+    "years": "1946-2016",
+    "birthYear": 1946,
+    "fieldsRaw": "Physical / Femtochemistry",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Following reactions on ultrafast timescales",
+    "biography": "Ahmed Zewail used ultrafast spectroscopy to investigate molecular motion during chemical reactions.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "iodine-cyanide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Iodine cyanide",
+        "description": "A molecule containing iodine, carbon, and nitrogen.",
+        "equation": "ICN",
+        "raw": "[T7 Molecule] Iodine cyanide: ICN",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-26226ba073b8bea3b2a8"
+      },
+      {
+        "id": "hydrogen-iodide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen iodide",
+        "description": "A molecule containing one hydrogen atom and one iodine atom.",
+        "equation": "HI",
+        "raw": "[T7 Molecule] Hydrogen iodide: HI",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-e174d68b3ffc41c32f32"
+      },
+      {
+        "id": "hydrogen-iodine",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Hydrogen + iodine",
+        "description": "The reversible equation connects hydrogen and iodine with hydrogen iodide.",
+        "equation": "H2 + I2 -> 2HI",
+        "raw": "[T1 Reaction] Hydrogen + iodine: H2 + I2 -> 2HI",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-79899141926914e9fc35"
+      }
+    ]
+  },
+  {
+    "id": "richard-zare",
+    "slug": "richard-zare",
+    "number": 80,
+    "name": "Richard Zare",
+    "years": "1939- ",
+    "birthYear": 1939,
+    "fieldsRaw": "Physical / Spectra",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Studying molecules with laser light",
+    "biography": "Richard Zare investigated molecular dynamics and developed laser-based methods of chemical analysis.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "hydroxyl-radical",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydroxyl radical",
+        "description": "A radical containing one oxygen atom and one hydrogen atom.",
+        "equation": "OH",
+        "raw": "[T7 Molecule] Hydroxyl radical: OH",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-19c1bbd4b65473ca035c"
+      },
+      {
+        "id": "hydrogen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Hydrogen",
+        "description": "A molecule made of two hydrogen atoms.",
+        "equation": "H2",
+        "raw": "[T7 Molecule] Hydrogen: H2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1c7d961358febaff8a04"
+      },
+      {
+        "id": "oxygen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Oxygen",
+        "description": "A molecule made of two oxygen atoms.",
+        "equation": "O2",
+        "raw": "[T7 Molecule] Oxygen: O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-f44e8915fd8717c1a639"
+      }
+    ]
+  },
+  {
+    "id": "george-olah",
+    "slug": "george-olah",
+    "number": 81,
+    "name": "George Olah",
+    "years": "1927-2017",
+    "birthYear": 1927,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Carbon compounds and positive charge",
+    "biography": "George Olah studied carbocations and the behaviour of positively charged carbon compounds.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "methane",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Methane",
+        "description": "A tetrahedral molecule with four hydrogen atoms surrounding carbon.",
+        "equation": "CH4",
+        "raw": "[T7 Molecule] Methane: CH4",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3fe8ec81ba3843e7b825"
+      },
+      {
+        "id": "carbocation-ch3",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbocation — CH3+",
+        "description": "A positively charged carbon-containing ion with three hydrogen atoms.",
+        "equation": null,
+        "raw": "[T7 Molecule] Carbocation — CH3+",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-5947f37fb93d4223be48"
+      },
+      {
+        "id": "ethane",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ethane",
+        "description": "A molecule containing two carbon atoms joined by a single bond.",
+        "equation": "C2H6",
+        "raw": "[T7 Molecule] Ethane: C2H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-51ea8c1b4e2d2d821036"
+      }
+    ]
+  },
+  {
+    "id": "jean-marie-lehn",
+    "slug": "jean-marie-lehn",
+    "number": 82,
+    "name": "Jean-Marie Lehn",
+    "years": "1939- ",
+    "birthYear": 1939,
+    "fieldsRaw": "Organic / Supramolecular",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Molecules that recognise one another",
+    "biography": "Jean-Marie Lehn investigated supramolecular chemistry and the interactions between molecular hosts and their guests.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "cryptand-2-2-2",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Cryptand [2.2.2]",
+        "description": "A cage-shaped organic host containing nitrogen and oxygen.",
+        "equation": "C18H36N2O6",
+        "raw": "[T7 Molecule] Cryptand [2.2.2]: C18H36N2O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-4bf263d2567b18e912dc"
+      },
+      {
+        "id": "crown-ether",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Crown ether",
+        "description": "A ring-shaped organic host containing six oxygen atoms.",
+        "equation": "C12H24O6",
+        "raw": "[T7 Molecule] Crown ether: C12H24O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-ea9bb9a7b5d3f88d2482"
+      },
+      {
+        "id": "potassium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Potassium",
+        "description": "Potassium belongs to period 4 and has atomic number 19.",
+        "equation": "K",
+        "raw": "[T7 Molecule] Potassium: K",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-e92fcb7ffc13ad75221b"
+      }
+    ]
+  },
+  {
+    "id": "donald-cram",
+    "slug": "donald-cram",
+    "number": 83,
+    "name": "Donald Cram",
+    "years": "1919-2001",
+    "birthYear": 1919,
+    "fieldsRaw": "Organic / Supramolecular",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Molecular recognition and host chemistry",
+    "biography": "Donald Cram investigated organic host molecules and the way they recognise and bind guest species.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "crown-ether",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Crown ether",
+        "description": "A ring-shaped organic host containing six oxygen atoms.",
+        "equation": "C12H24O6",
+        "raw": "[T7 Molecule] Crown ether: C12H24O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-ea9bb9a7b5d3f88d2482"
+      },
+      {
+        "id": "host-guest-complex-needs-data",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Host-guest complex — [NEEDS DATA",
+        "description": "A molecular-recognition example whose complete formula is not available in this collection.",
+        "equation": "no formula]",
+        "raw": "[T7 Molecule] Host-guest complex — [NEEDS DATA: no formula]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      },
+      {
+        "id": "potassium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Potassium",
+        "description": "Potassium belongs to period 4 and has atomic number 19.",
+        "equation": "K",
+        "raw": "[T7 Molecule] Potassium: K",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-e92fcb7ffc13ad75221b"
+      }
+    ]
+  },
+  {
+    "id": "charles-pedersen",
+    "slug": "charles-pedersen",
+    "number": 84,
+    "name": "Charles Pedersen",
+    "years": "1904-1989",
+    "birthYear": 1904,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Ring-shaped hosts for ions",
+    "biography": "Charles Pedersen investigated crown ethers and their ability to bind metal ions.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "crown-ether",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Crown ether",
+        "description": "A ring-shaped organic host containing six oxygen atoms.",
+        "equation": "C12H24O6",
+        "raw": "[T7 Molecule] Crown ether: C12H24O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-ea9bb9a7b5d3f88d2482"
+      },
+      {
+        "id": "potassium-ion-complex",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Potassium ion complex",
+        "description": "A potassium atom represented in its singly charged ionic form.",
+        "equation": "K+",
+        "raw": "[T7 Molecule] Potassium ion complex: K+",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-de8fb1900dafb5da8b5e"
+      },
+      {
+        "id": "sodium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Sodium",
+        "description": "Sodium belongs to period 3 and has atomic number 11.",
+        "equation": "Na",
+        "raw": "[T7 Molecule] Sodium: Na",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-445e47135741efc2da49"
+      }
+    ]
+  },
+  {
+    "id": "mario-molina",
+    "slug": "mario-molina",
+    "number": 85,
+    "name": "Mario Molina",
+    "years": "1943-2020",
+    "birthYear": 1943,
+    "fieldsRaw": "Atmospheric",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "The chemistry of the atmosphere",
+    "biography": "Mario Molina studied atmospheric chemistry and the reactions associated with the depletion of stratospheric ozone.",
+    "fieldLabel": "Atmospheric chemistry",
+    "items": [
+      {
+        "id": "ozone-depletion",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Ozone depletion",
+        "description": "The listed reactions provide context for changes involving ozone and chlorine-containing species.",
+        "equation": "CFCl3 + UV -> CFCl2 + Cl ; Cl + O3 -> ClO + O2",
+        "raw": "[T1 Reaction] Ozone depletion: CFCl3 + UV -> CFCl2 + Cl ; Cl + O3 -> ClO + O2",
+        "status": "needs-data",
+        "statusReason": "The notation contains an abbreviation, radiation label or variable occupancy.",
+        "playableRef": null
+      },
+      {
+        "id": "ozone",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ozone",
+        "description": "A bent molecule made of three oxygen atoms.",
+        "equation": "O3",
+        "raw": "[T7 Molecule] Ozone: O3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-732d0b8a1f82e9f5d59c"
+      },
+      {
+        "id": "chlorofluorocarbon",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Chlorofluorocarbon",
+        "description": "A molecule containing carbon, chlorine, and fluorine.",
+        "equation": "CFCl3",
+        "raw": "[T7 Molecule] Chlorofluorocarbon: CFCl3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-045119633c948e63bbd1"
+      }
+    ]
+  },
+  {
+    "id": "f-sherwood-rowland",
+    "slug": "f-sherwood-rowland",
+    "number": 86,
+    "name": "F. Sherwood Rowland",
+    "years": "1927-2012",
+    "birthYear": 1927,
+    "fieldsRaw": "Atmospheric",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Understanding atmospheric ozone chemistry",
+    "biography": "F. Sherwood Rowland investigated atmospheric chemical processes and the effects of chlorofluorocarbons on ozone.",
+    "fieldLabel": "Atmospheric chemistry",
+    "items": [
+      {
+        "id": "cfc-ozone-reaction-needs-data",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "CFC + ozone reaction — [NEEDS DATA",
+        "description": "A reaction topic whose complete balanced equation is not available in this collection.",
+        "equation": "no balanced equation given]",
+        "raw": "[T1 Reaction] CFC + ozone reaction — [NEEDS DATA: no balanced equation given]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      },
+      {
+        "id": "chlorofluorocarbon",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Chlorofluorocarbon",
+        "description": "A molecule containing carbon, chlorine, and fluorine.",
+        "equation": "CFCl3",
+        "raw": "[T7 Molecule] Chlorofluorocarbon: CFCl3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-045119633c948e63bbd1"
+      },
+      {
+        "id": "ozone",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ozone",
+        "description": "A bent molecule made of three oxygen atoms.",
+        "equation": "O3",
+        "raw": "[T7 Molecule] Ozone: O3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-732d0b8a1f82e9f5d59c"
+      }
+    ]
+  },
+  {
+    "id": "paul-crutzen",
+    "slug": "paul-crutzen",
+    "number": 87,
+    "name": "Paul Crutzen",
+    "years": "1933-2021",
+    "birthYear": 1933,
+    "fieldsRaw": "Atmospheric",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Chemical cycles in the atmosphere",
+    "biography": "Paul Crutzen investigated atmospheric chemistry, including the processes that affect ozone.",
+    "fieldLabel": "Atmospheric chemistry",
+    "items": [
+      {
+        "id": "nitric-oxide-ozone",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Nitric oxide + ozone",
+        "description": "Nitric oxide reacts with ozone to form nitrogen dioxide and oxygen.",
+        "equation": "NO + O3 -> NO2 + O2",
+        "raw": "[T1 Reaction] Nitric oxide + ozone: NO + O3 -> NO2 + O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-3b2589c6eb244cd3d6d7"
+      },
+      {
+        "id": "ozone",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ozone",
+        "description": "A bent molecule made of three oxygen atoms.",
+        "equation": "O3",
+        "raw": "[T7 Molecule] Ozone: O3",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-732d0b8a1f82e9f5d59c"
+      },
+      {
+        "id": "nitrogen-dioxide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Nitrogen dioxide",
+        "description": "A molecule containing nitrogen and two oxygen atoms.",
+        "equation": "NO2",
+        "raw": "[T7 Molecule] Nitrogen dioxide: NO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-7f366c8eeb129741a805"
+      }
+    ]
+  },
+  {
+    "id": "c-v-raman",
+    "slug": "c-v-raman",
+    "number": 88,
+    "name": "C. V. Raman",
+    "years": "1888-1970",
+    "birthYear": 1888,
+    "fieldsRaw": "Physical / Spectra",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Light scattering and molecular structure",
+    "biography": "C. V. Raman investigated the scattering of light and its relationship to the properties of matter.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "benzene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Benzene",
+        "description": "An organic molecule with six carbon atoms arranged in a ring.",
+        "equation": "C6H6",
+        "raw": "[T7 Molecule] Benzene: C6H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-501b9e28ea4769eb6a4b"
+      },
+      {
+        "id": "carbon-tetrachloride",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Carbon tetrachloride",
+        "description": "A molecule with four chlorine atoms surrounding a carbon atom.",
+        "equation": "CCl4",
+        "raw": "[T7 Molecule] Carbon tetrachloride: CCl4",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-be5a5577563ab5c92f8f"
+      },
+      {
+        "id": "toluene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Toluene",
+        "description": "An organic molecule with a methyl group attached to a benzene ring.",
+        "equation": "C7H8",
+        "raw": "[T7 Molecule] Toluene: C7H8",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-4278d707f35711b43821"
+      }
+    ]
+  },
+  {
+    "id": "asima-chatterjee",
+    "slug": "asima-chatterjee",
+    "number": 89,
+    "name": "Asima Chatterjee",
+    "years": "1917-2006",
+    "birthYear": 1917,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Exploring the chemistry of natural products",
+    "biography": "Asima Chatterjee studied organic natural products and compounds obtained from plants.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "vincristine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Vincristine",
+        "description": "A complex nitrogen-containing natural-product molecule.",
+        "equation": "C46H56N4O10",
+        "raw": "[T7 Molecule] Vincristine: C46H56N4O10",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-302e693030910ee7425b"
+      },
+      {
+        "id": "indole",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Indole",
+        "description": "A nitrogen-containing organic molecule with two joined rings.",
+        "equation": "C8H7N",
+        "raw": "[T7 Molecule] Indole: C8H7N",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b6454b0c5f0e65d4efde"
+      },
+      {
+        "id": "quinoline",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Quinoline",
+        "description": "A nitrogen-containing organic molecule with two joined six-membered rings.",
+        "equation": "C9H7N",
+        "raw": "[T7 Molecule] Quinoline: C9H7N",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-ab7d25ea62f89d173232"
+      }
+    ]
+  },
+  {
+    "id": "prafulla-chandra-ray",
+    "slug": "prafulla-chandra-ray",
+    "number": 90,
+    "name": "Prafulla Chandra Ray",
+    "years": "1861-1944",
+    "birthYear": 1861,
+    "fieldsRaw": "Inorganic",
+    "fields": [
+      "Inorganic"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Inorganic chemistry and chemical research",
+    "biography": "Prafulla Chandra Ray investigated inorganic compounds, including the chemistry of nitrites.",
+    "fieldLabel": "Inorganic chemistry",
+    "items": [
+      {
+        "id": "mercurous-nitrite",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Mercurous nitrite",
+        "description": "An inorganic compound containing mercury and nitrite groups.",
+        "equation": "Hg2(NO2)2",
+        "raw": "[T7 Molecule] Mercurous nitrite: Hg2(NO2)2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-c07c8743ba2a1768805c"
+      },
+      {
+        "id": "nitrite-formation-needs-data",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Nitrite formation — [NEEDS DATA",
+        "description": "A reaction topic whose complete balanced equation is not available in this collection.",
+        "equation": "no balanced equation given]",
+        "raw": "[T1 Reaction] Nitrite formation — [NEEDS DATA: no balanced equation given]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      },
+      {
+        "id": "sodium-nitrite",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Sodium nitrite",
+        "description": "An ionic compound containing sodium and nitrite ions.",
+        "equation": "NaNO2",
+        "raw": "[T7 Molecule] Sodium nitrite: NaNO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2725270e434c0a48cd87"
+      }
+    ]
+  },
+  {
+    "id": "shanti-swarup-bhatnagar",
+    "slug": "shanti-swarup-bhatnagar",
+    "number": 91,
+    "name": "Shanti Swarup Bhatnagar",
+    "years": "1894-1955",
+    "birthYear": 1894,
+    "fieldsRaw": "Physical",
+    "fields": [
+      "Physical"
+    ],
+    "era": "Born 1860 to 1919",
+    "story": "",
+    "tagline": "Physical chemistry and magnetic properties",
+    "biography": "Shanti Swarup Bhatnagar investigated physical chemistry and the magnetic properties of substances.",
+    "fieldLabel": "Physical chemistry",
+    "items": [
+      {
+        "id": "iron",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Iron",
+        "description": "Iron belongs to period 4 and has atomic number 26.",
+        "equation": "Fe",
+        "raw": "[T7 Molecule] Iron: Fe",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-197852cbefac2d25796f"
+      },
+      {
+        "id": "magnetic-trend-across-elements",
+        "type": "T8",
+        "typeLabel": "Trend",
+        "title": "Magnetic trend across elements",
+        "description": "A comparison of magnetic behaviour across chemical elements.",
+        "equation": null,
+        "raw": "[T8 Trend] Magnetic trend across elements",
+        "status": "needs-data",
+        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "playableRef": null
+      },
+      {
+        "id": "nickel",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Nickel",
+        "description": "Nickel belongs to period 4 and has atomic number 28.",
+        "equation": "Ni",
+        "raw": "[T7 Molecule] Nickel: Ni",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-0e0785fc9589e80abbf5"
+      }
+    ]
+  },
+  {
+    "id": "har-gobind-khorana",
+    "slug": "har-gobind-khorana",
+    "number": 92,
+    "name": "Har Gobind Khorana",
+    "years": "1922-2011",
+    "birthYear": 1922,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Connecting nucleic acids with biological information",
+    "biography": "Har Gobind Khorana investigated nucleic acids and the relationship between the genetic code and protein formation.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "dna-base-adenine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "DNA base — Adenine",
+        "description": "A nitrogen-containing base with two joined rings.",
+        "equation": "C5H5N5",
+        "raw": "[T7 Molecule] DNA base — Adenine: C5H5N5",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-c1274b31c0a3c01eabb8"
+      },
+      {
+        "id": "dna-base-guanine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "DNA base — Guanine",
+        "description": "A nitrogen-containing base with oxygen and two joined rings.",
+        "equation": "C5H5N5O",
+        "raw": "[T7 Molecule] DNA base — Guanine: C5H5N5O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-2f32f44cf222bdddd37f"
+      },
+      {
+        "id": "thymine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Thymine",
+        "description": "A nitrogen-containing base with one ring and two oxygen atoms.",
+        "equation": "C5H6N2O2",
+        "raw": "[T7 Molecule] Thymine: C5H6N2O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1f739cf6b17b78acbf84"
+      }
+    ]
+  },
+  {
+    "id": "venkatraman-ramakrishnan",
+    "slug": "venkatraman-ramakrishnan",
+    "number": 93,
+    "name": "Venkatraman Ramakrishnan",
+    "years": "1952- ",
+    "birthYear": 1952,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Understanding the structure of the ribosome",
+    "biography": "Venkatraman Ramakrishnan investigated the structure of the ribosome and its role in protein synthesis.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "adenine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Adenine",
+        "description": "A nitrogen-containing base with two joined rings.",
+        "equation": "C5H5N5",
+        "raw": "[T7 Molecule] Adenine: C5H5N5",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-c1274b31c0a3c01eabb8"
+      },
+      {
+        "id": "uracil",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Uracil",
+        "description": "A nitrogen-containing base with one ring and two oxygen atoms.",
+        "equation": "C4H4N2O2",
+        "raw": "[T7 Molecule] Uracil: C4H4N2O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-83d4e74d5bf4a2802ff9"
+      },
+      {
+        "id": "ribosome-rna-needs-data",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ribosome / RNA — [NEEDS DATA",
+        "description": "A biological structure whose complete molecular record is not available in this collection.",
+        "equation": "out of parser scope]",
+        "raw": "[T7 Molecule] Ribosome / RNA — [NEEDS DATA: out of parser scope]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      }
+    ]
+  },
+  {
+    "id": "ada-yonath",
+    "slug": "ada-yonath",
+    "number": 94,
+    "name": "Ada Yonath",
+    "years": "1939- ",
+    "birthYear": 1939,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Revealing the molecular machinery of proteins",
+    "biography": "Ada Yonath used crystallography to investigate the structure of the ribosome.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "adenine",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Adenine",
+        "description": "A nitrogen-containing base with two joined rings.",
+        "equation": "C5H5N5",
+        "raw": "[T7 Molecule] Adenine: C5H5N5",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-c1274b31c0a3c01eabb8"
+      },
+      {
+        "id": "uracil",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Uracil",
+        "description": "A nitrogen-containing base with one ring and two oxygen atoms.",
+        "equation": "C4H4N2O2",
+        "raw": "[T7 Molecule] Uracil: C4H4N2O2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-83d4e74d5bf4a2802ff9"
+      },
+      {
+        "id": "ribosome-rna-needs-data",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Ribosome / RNA — [NEEDS DATA",
+        "description": "A biological structure whose complete molecular record is not available in this collection.",
+        "equation": "out of parser scope]",
+        "raw": "[T7 Molecule] Ribosome / RNA — [NEEDS DATA: out of parser scope]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      }
+    ]
+  },
+  {
+    "id": "frances-arnold",
+    "slug": "frances-arnold",
+    "number": 95,
+    "name": "Frances Arnold",
+    "years": "1956- ",
+    "birthYear": 1956,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Directing the evolution of enzymes",
+    "biography": "Frances Arnold developed directed-evolution methods for adapting enzymes to useful chemical functions.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "glucose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glucose",
+        "description": "A sugar containing six carbon atoms, represented here by one stored structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Glucose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      },
+      {
+        "id": "proline",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Proline",
+        "description": "An amino acid whose side group closes into a ring.",
+        "equation": "C5H9NO2",
+        "raw": "[T7 Molecule] Proline: C5H9NO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-db7571200bb5cbf945fd"
+      },
+      {
+        "id": "enzyme-reaction-needs-data",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Enzyme reaction — [NEEDS DATA",
+        "description": "A reaction topic whose complete balanced equation is not available in this collection.",
+        "equation": "no balanced equation given]",
+        "raw": "[T1 Reaction] Enzyme reaction — [NEEDS DATA: no balanced equation given]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      }
+    ]
+  },
+  {
+    "id": "carolyn-bertozzi",
+    "slug": "carolyn-bertozzi",
+    "number": 96,
+    "name": "Carolyn Bertozzi",
+    "years": "1966- ",
+    "birthYear": 1966,
+    "fieldsRaw": "Biochemistry",
+    "fields": [
+      "Biochemistry"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Chemical reactions in living systems",
+    "biography": "Carolyn Bertozzi developed bioorthogonal chemistry for studying biological processes in living systems.",
+    "fieldLabel": "Biochemistry",
+    "items": [
+      {
+        "id": "azide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Azide",
+        "description": "A negatively charged ion containing three nitrogen atoms.",
+        "equation": "N3-",
+        "raw": "[T7 Molecule] Azide: N3-",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-620de88b899115f5db36"
+      },
+      {
+        "id": "bioorthogonal-click-reaction-needs-data",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Bioorthogonal click reaction — [NEEDS DATA",
+        "description": "A reaction topic whose complete balanced equation is not available in this collection.",
+        "equation": "no balanced equation given]",
+        "raw": "[T1 Reaction] Bioorthogonal click reaction — [NEEDS DATA: no balanced equation given]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      },
+      {
+        "id": "glucose",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Glucose",
+        "description": "A sugar containing six carbon atoms, represented here by one stored structure.",
+        "equation": "C6H12O6",
+        "raw": "[T7 Molecule] Glucose: C6H12O6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-82fc2b2a39950c03d139"
+      }
+    ]
+  },
+  {
+    "id": "benjamin-list",
+    "slug": "benjamin-list",
+    "number": 97,
+    "name": "Benjamin List",
+    "years": "1968- ",
+    "birthYear": 1968,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Catalysis with small organic molecules",
+    "biography": "Benjamin List investigated catalysis using small organic molecules.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "proline",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Proline",
+        "description": "An amino acid whose side group closes into a ring.",
+        "equation": "C5H9NO2",
+        "raw": "[T7 Molecule] Proline: C5H9NO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-db7571200bb5cbf945fd"
+      },
+      {
+        "id": "aldol-reaction-needs-data",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Aldol reaction — [NEEDS DATA",
+        "description": "A reaction topic whose complete balanced equation is not available in this collection.",
+        "equation": "no balanced equation given]",
+        "raw": "[T1 Reaction] Aldol reaction — [NEEDS DATA: no balanced equation given]",
+        "status": "needs-data",
+        "statusReason": "The manuscript marks this item as needing data.",
+        "playableRef": null
+      },
+      {
+        "id": "acetone",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Acetone",
+        "description": "A three-carbon molecule containing a carbonyl group.",
+        "equation": "C3H6O",
+        "raw": "[T7 Molecule] Acetone: C3H6O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-72a6834b4614a0669747"
+      }
+    ]
+  },
+  {
+    "id": "david-macmillan",
+    "slug": "david-macmillan",
+    "number": 98,
+    "name": "David MacMillan",
+    "years": "1968- ",
+    "birthYear": 1968,
+    "fieldsRaw": "Organic",
+    "fields": [
+      "Organic"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Organic catalysts and molecular transformations",
+    "biography": "David MacMillan developed methods of catalysis using organic molecules.",
+    "fieldLabel": "Organic chemistry",
+    "items": [
+      {
+        "id": "imidazolidinone-catalyst-1st-gen",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Imidazolidinone catalyst (1st gen)",
+        "description": "A nitrogen-containing organic molecule used here as a catalyst example.",
+        "equation": "C13H18N2O",
+        "raw": "[T7 Molecule] Imidazolidinone catalyst (1st gen): C13H18N2O",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-5a2a254a2c6e4fb05cf1"
+      },
+      {
+        "id": "diels-alder-reaction",
+        "type": "T1",
+        "typeLabel": "Reaction",
+        "title": "Diels-Alder reaction",
+        "description": "The printed equation provides a formula-level example of a ring-forming reaction.",
+        "equation": "C4H6 + C2H4 -> C6H10",
+        "raw": "[T1 Reaction] Diels-Alder reaction: C4H6 + C2H4 -> C6H10",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b8ad6b31634403482fa2"
+      },
+      {
+        "id": "cyclopentadiene",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Cyclopentadiene",
+        "description": "A five-carbon ring containing two carbon-carbon double bonds.",
+        "equation": "C5H6",
+        "raw": "[T7 Molecule] Cyclopentadiene: C5H6",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-1734425d77e485500ebd"
+      }
+    ]
+  },
+  {
+    "id": "john-goodenough",
+    "slug": "john-goodenough",
+    "number": 99,
+    "name": "John Goodenough",
+    "years": "1922-2023",
+    "birthYear": 1922,
+    "fieldsRaw": "Materials / Electrochemistry",
+    "fields": [
+      "Physical",
+      "Materials"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Materials that store electrical energy",
+    "biography": "John Goodenough investigated solid-state materials and contributed to the development of lithium-ion battery electrodes.",
+    "fieldLabel": "Materials chemistry",
+    "items": [
+      {
+        "id": "lithium-cobalt-oxide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Lithium cobalt oxide",
+        "description": "A layered solid containing lithium, cobalt, and oxygen.",
+        "equation": "LiCoO2",
+        "raw": "[T7 Molecule] Lithium cobalt oxide: LiCoO2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d225841e4d8081c03b72"
+      },
+      {
+        "id": "lithium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Lithium",
+        "description": "Lithium belongs to period 2 and has atomic number 3.",
+        "equation": "Li",
+        "raw": "[T7 Molecule] Lithium: Li",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b1a19a70aa3dc959b1d1"
+      },
+      {
+        "id": "graphite",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Graphite",
+        "description": "Carbon belongs to period 2 and has atomic number 6.",
+        "equation": "C",
+        "raw": "[T7 Molecule] Graphite: C",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-d6d56fc8b9e6a8f1dfa6"
+      }
+    ]
+  },
+  {
+    "id": "m-stanley-whittingham",
+    "slug": "m-stanley-whittingham",
+    "number": 100,
+    "name": "M. Stanley Whittingham",
+    "years": "1941- ",
+    "birthYear": 1941,
+    "fieldsRaw": "Materials / Electrochemistry",
+    "fields": [
+      "Physical",
+      "Materials"
+    ],
+    "era": "Born 1920 or later",
+    "story": "",
+    "tagline": "Intercalation and rechargeable battery materials",
+    "biography": "M. Stanley Whittingham investigated intercalation compounds and their application in rechargeable lithium batteries.",
+    "fieldLabel": "Materials chemistry",
+    "items": [
+      {
+        "id": "lithium",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Lithium",
+        "description": "Lithium belongs to period 2 and has atomic number 3.",
+        "equation": "Li",
+        "raw": "[T7 Molecule] Lithium: Li",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-b1a19a70aa3dc959b1d1"
+      },
+      {
+        "id": "lithium-titanium-sulfide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Lithium titanium sulfide",
+        "description": "A solid containing lithium, titanium, and sulfur.",
+        "equation": "LiTiS2",
+        "raw": "[T7 Molecule] Lithium titanium sulfide: LiTiS2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-107f0903239b22195c7b"
+      },
+      {
+        "id": "titanium-disulfide",
+        "type": "T7",
+        "typeLabel": "Molecule",
+        "title": "Titanium disulfide",
+        "description": "A layered compound containing titanium and sulfur.",
+        "equation": "TiS2",
+        "raw": "[T7 Molecule] Titanium disulfide: TiS2",
+        "status": "ready",
+        "statusReason": "The studio computes a score from this input.",
+        "playableRef": "input-13aadb500d09c89c5e59"
+      }
+    ]
+  }
+]

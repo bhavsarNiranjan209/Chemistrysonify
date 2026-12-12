@@ -1,0 +1,62 @@
+---
+interface Props {
+  segmented?: boolean
+}
+const { segmented = false } = Astro.props
+const Group = segmented ? 'div' : Fragment
+---
+
+<div class="structure-controls">
+  <label data-choice-wrap hidden>
+    Structure <select data-choice></select>
+  </label>
+  <label data-form-wrap hidden>
+    Element view{' '}
+    <select data-form>
+      <option value="standard">Standard-state form</option>
+      <option value="atom">Neutral atom · electron shells</option>
+    </select>
+  </label>
+  <Group class="structure-modes">
+    <slot name="dimension" />
+    {segmented ? (
+      <fieldset>
+        <legend>Style</legend>
+        <div class="segments" data-appearance></div>
+      </fieldset>
+    ) : (
+      <label>
+        Style <select data-appearance></select>
+      </label>
+    )}
+  </Group>
+  <Group>
+    {segmented && <strong id="toggle-heading">Show on structure</strong>}
+    <div
+      role={segmented ? 'group' : undefined}
+      aria-labelledby={segmented ? 'toggle-heading' : undefined}
+      class="structure-toggles"
+      data-toggles
+    ></div>
+  </Group>
+  <Group class="structure-inspect">
+    {segmented ? (
+      <fieldset data-pick-wrap>
+        <legend>Inspect atom</legend>
+        <div data-pick class="atom-choices"></div>
+      </fieldset>
+    ) : (
+      <label data-pick-wrap>
+        Inspect atom <select data-pick></select>
+      </label>
+    )}
+    <output data-facts aria-live="polite"></output>
+    <button type="button" data-reset-view>
+      Reset view
+    </button>
+  </Group>
+  <button type="button" data-play-reaction hidden>
+    Play atom rearrangement
+  </button>
+  <slot name="caption" />
+</div>

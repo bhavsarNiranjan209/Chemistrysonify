@@ -1,0 +1,54 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { displayYears } from '../chem/scientist-types'
+import ScientistItem from './ScientistItem.astro'
+interface Props {
+  person: CollectionEntry<'scientists'>['data']
+}
+const { person } = Astro.props
+const names = person.name.trim().split(/\s+/)
+const initials = [names[0], ...(names.length > 1 ? [names.at(-1)!] : [])]
+  .map((name) => Array.from(name)[0])
+  .join('')
+  .toUpperCase()
+---
+
+<div data-scientist-profile>
+  <header class="scientist-profile-head">
+    <span
+      class="scientist-avatar"
+      data-avatar={String((person.number - 1) % 10)}
+      aria-hidden="true"
+    >
+      {initials}
+    </span>
+    <div>
+      <h1 class="scientist-profile-name" id="scientist-profile-title">
+        {person.name}
+      </h1>
+      <div class="scientist-profile-meta">
+        <p class="scientist-years">{displayYears(person.years)}</p>
+        <span class="scientist-field-pill">{person.fieldLabel}</span>
+      </div>
+      <p class="scientist-tagline">{person.tagline}</p>
+    </div>
+  </header>
+
+  <section class="scientist-biography" aria-labelledby="scientist-biography-title">
+    <h2 class="scientist-section-label" id="scientist-biography-title">
+      Biography
+    </h2>
+    <p>{person.biography}</p>
+  </section>
+
+  <section aria-labelledby="scientist-work-title">
+    <h2 class="scientist-section-label" id="scientist-work-title">
+      Famous reactions and molecules
+    </h2>
+    <div class="scientist-work-list">
+      {person.items.map((item) => (
+        <ScientistItem slug={person.slug} {item} />
+      ))}
+    </div>
+  </section>
+</div>

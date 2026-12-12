@@ -1,0 +1,53 @@
+@layer theme, utilities;
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '../layouts';
+@source '../pages';
+@source '../components';
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@theme inline {
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
+  --color-violet: var(--violet);
+  --color-bg: var(--bg);
+  --color-on: var(--on);
+  --color-control: var(--control);
+  --color-error: var(--error);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+}
+@theme {
+  --spacing: 0.25rem;
+  --breakpoint-sm: 35rem;
+  --breakpoint-md: 48.75rem;
+  --breakpoint-lg: 65.625rem;
+  --radius-panel: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+  column-gap: 24px;
+  padding: 0;
+  list-style: none;
+}
+.directory li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.directory li span {
+  min-width: 5ch;
+}

@@ -1,0 +1,24 @@
+---
+import Page from '../layouts/Page.astro'
+import { routes } from '../core/navigation'
+import { href } from '../lib/paths'
+const page = routes.find((r) => r.id === 'missing')!
+---
+
+<Page {...page}>
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <div class="kicker">404</div>
+      <h1>That page drifted away.</h1>
+      <p>Return to the lab or choose an element to hear.</p>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href={href('')}>
+        Back to Home
+      </a>
+      <a class="btn" href={href('library/')}>
+        Element library
+      </a>
+    </div>
+  </main>
+</Page>

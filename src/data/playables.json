@@ -1,0 +1,585 @@
+[
+  {
+    "id": "input-cc0b207b9bf4ce069541",
+    "mode": "reaction",
+    "formula": "C + O2 -> CO2"
+  },
+  {
+    "id": "input-3e10de9f0060ccd6e7ce",
+    "mode": "reaction",
+    "formula": "2H2 + O2 -> 2H2O"
+  },
+  {
+    "id": "input-f44e8915fd8717c1a639",
+    "mode": "chord",
+    "formula": "O2"
+  },
+  {
+    "id": "input-d8370ddf47a555f40e51",
+    "mode": "chord",
+    "formula": "H2O"
+  },
+  {
+    "id": "input-7eaff7a7887bb70c2f63",
+    "mode": "chord",
+    "formula": "CO"
+  },
+  {
+    "id": "input-5d95dde0da72e13e634d",
+    "mode": "trend",
+    "series": "all",
+    "property": "weight"
+  },
+  {
+    "id": "input-1907e2bdfad0601e8289",
+    "mode": "element",
+    "formula": "Si"
+  },
+  {
+    "id": "input-ef464a7a9d20af6a08a0",
+    "mode": "element",
+    "formula": "Se"
+  },
+  {
+    "id": "input-1c7d961358febaff8a04",
+    "mode": "chord",
+    "formula": "H2"
+  },
+  {
+    "id": "input-13cb509093566910b093",
+    "mode": "chord",
+    "formula": "Cl2"
+  },
+  {
+    "id": "input-445e47135741efc2da49",
+    "mode": "element",
+    "formula": "Na"
+  },
+  {
+    "id": "input-a49e077b1a270a2dbcd6",
+    "mode": "chord",
+    "formula": "NH3"
+  },
+  {
+    "id": "input-0fa2795a95f02cae1124",
+    "mode": "chord",
+    "formula": "CO2"
+  },
+  {
+    "id": "input-d2da87425998f957c8ab",
+    "mode": "reaction",
+    "formula": "CO2 + H2O -> H2CO3"
+  },
+  {
+    "id": "input-e92fcb7ffc13ad75221b",
+    "mode": "element",
+    "formula": "K"
+  },
+  {
+    "id": "input-67cca2469d62edeea62d",
+    "mode": "element",
+    "formula": "Ca"
+  },
+  {
+    "id": "input-501b9e28ea4769eb6a4b",
+    "mode": "chord",
+    "formula": "C6H6"
+  },
+  {
+    "id": "input-45d49b61f6e3020b0549",
+    "mode": "reaction",
+    "formula": "HCl + NaOH -> NaCl + H2O"
+  },
+  {
+    "id": "input-2fe3f3444af6ccc0d409",
+    "mode": "chord",
+    "formula": "CH3COOH"
+  },
+  {
+    "id": "input-82fc2b2a39950c03d139",
+    "mode": "chord",
+    "formula": "C6H12O6"
+  },
+  {
+    "id": "input-2027b529b419179f94e2",
+    "mode": "chord",
+    "formula": "C12H22O11"
+  },
+  {
+    "id": "input-466bbe75bbbfbf15de50",
+    "mode": "reaction",
+    "formula": "C6H12O6 -> 2C2H5OH + 2CO2"
+  },
+  {
+    "id": "input-41d77f43a2f633d48c22",
+    "mode": "reaction",
+    "formula": "4NH3 + 5O2 -> 4NO + 6H2O"
+  },
+  {
+    "id": "input-a4987957f1fc11d95da4",
+    "mode": "chord",
+    "formula": "HNO3"
+  },
+  {
+    "id": "input-8a5580772b483e9c620a",
+    "mode": "element",
+    "formula": "Zn"
+  },
+  {
+    "id": "input-2e9877c1296bac1a06aa",
+    "mode": "element",
+    "formula": "Cu"
+  },
+  {
+    "id": "input-bfbcacdd68c50fd8e511",
+    "mode": "reaction",
+    "formula": "CH4 + 2O2 -> CO2 + 2H2O"
+  },
+  {
+    "id": "input-3fe8ec81ba3843e7b825",
+    "mode": "chord",
+    "formula": "CH4"
+  },
+  {
+    "id": "input-bfd72c6a6f33eafafe68",
+    "mode": "chord",
+    "formula": "N2"
+  },
+  {
+    "id": "input-150dc597d6fec510c2ce",
+    "mode": "element",
+    "formula": "He"
+  },
+  {
+    "id": "input-82072f78ea3b65f3632e",
+    "mode": "trend",
+    "series": "all",
+    "property": "number"
+  },
+  {
+    "id": "input-b1a19a70aa3dc959b1d1",
+    "mode": "element",
+    "formula": "Li"
+  },
+  {
+    "id": "input-ba55646dc4becf4e2069",
+    "mode": "element",
+    "formula": "Ra"
+  },
+  {
+    "id": "input-e6f5478c8a82a98d8dbd",
+    "mode": "element",
+    "formula": "Po"
+  },
+  {
+    "id": "input-2163520fb0990389a558",
+    "mode": "element",
+    "formula": "U"
+  },
+  {
+    "id": "input-197852cbefac2d25796f",
+    "mode": "element",
+    "formula": "Fe"
+  },
+  {
+    "id": "input-d3ee185c2244f97c5406",
+    "mode": "trend",
+    "series": "all",
+    "property": "electronegativity"
+  },
+  {
+    "id": "input-158f3543a9171b0b6049",
+    "mode": "chord",
+    "formula": "C2H5OH"
+  },
+  {
+    "id": "input-fd23ae75d8cf01d9eb5b",
+    "mode": "reaction",
+    "formula": "CH3COOH + C2H5OH <-> CH3COOC2H5 + H2O"
+  },
+  {
+    "id": "input-24effac4e25f8dddf505",
+    "mode": "chord",
+    "formula": "C16H10N2O2"
+  },
+  {
+    "id": "input-2fa5e960e19014b3a346",
+    "mode": "chord",
+    "formula": "C6H5OH"
+  },
+  {
+    "id": "input-6912819006e798af2a85",
+    "mode": "chord",
+    "formula": "C6H5NH2"
+  },
+  {
+    "id": "input-f60775969b33d7155441",
+    "mode": "chord",
+    "formula": "C9H6O2"
+  },
+  {
+    "id": "input-b9658f008a816d910161",
+    "mode": "chord",
+    "formula": "CO(NH2)2"
+  },
+  {
+    "id": "input-0282e410851ba376df36",
+    "mode": "chord",
+    "formula": "CHCl3"
+  },
+  {
+    "id": "input-107df5f006bff64c6245",
+    "mode": "reaction",
+    "formula": "NH4OCN -> CO(NH2)2"
+  },
+  {
+    "id": "input-990c2d37651976542fd5",
+    "mode": "chord",
+    "formula": "C2H2O4"
+  },
+  {
+    "id": "input-ed1791c896a0335881e1",
+    "mode": "chord",
+    "formula": "C4H6O6"
+  },
+  {
+    "id": "input-775c02feb95de09ae153",
+    "mode": "chord",
+    "formula": "C3H6O3"
+  },
+  {
+    "id": "input-5f25c58c86432f98281a",
+    "mode": "element",
+    "formula": "Ar"
+  },
+  {
+    "id": "input-b662d5cd794d74b283ed",
+    "mode": "element",
+    "formula": "Ne"
+  },
+  {
+    "id": "input-c88a390bf40599a3fd7f",
+    "mode": "reaction",
+    "formula": "2HgO -> 2Hg + O2"
+  },
+  {
+    "id": "input-782ad38239e93d2d9a14",
+    "mode": "chord",
+    "formula": "C3H8O3"
+  },
+  {
+    "id": "input-bd6750858735a20628d6",
+    "mode": "chord",
+    "formula": "NaCl"
+  },
+  {
+    "id": "input-9e2ec18dbe679a02c157",
+    "mode": "reaction",
+    "formula": "N2 + 3H2 <-> 2NH3"
+  },
+  {
+    "id": "input-41ce084ecc7cdc3d28c5",
+    "mode": "chord",
+    "formula": "HCl"
+  },
+  {
+    "id": "input-9e50210ab855e13d96b5",
+    "mode": "chord",
+    "formula": "CH3COONa"
+  },
+  {
+    "id": "input-62fdf647eca657e37f20",
+    "mode": "chord",
+    "formula": "H2CO3"
+  },
+  {
+    "id": "input-ec97ec802800e5ea3b82",
+    "mode": "reaction",
+    "formula": "CO2 + H2O <-> HCO3- + H+"
+  },
+  {
+    "id": "input-0fc6e5de7ab6ed92bd09",
+    "mode": "chord",
+    "formula": "NaHCO3"
+  },
+  {
+    "id": "input-caf09bf63cb1d3db19f8",
+    "mode": "reaction",
+    "formula": "NH3 + H2O <-> NH4+ + OH-"
+  },
+  {
+    "id": "input-b5eef17741d5eb6e28a9",
+    "mode": "reaction",
+    "formula": "2H2O <-> H3O+ + OH-"
+  },
+  {
+    "id": "input-1f720e86f148485a4095",
+    "mode": "chord",
+    "formula": "C2H4"
+  },
+  {
+    "id": "input-7c3b92a10a81c15744b7",
+    "mode": "chord",
+    "formula": "C8H8"
+  },
+  {
+    "id": "input-23f6a2383fe5bc2457a3",
+    "mode": "element",
+    "formula": "H"
+  },
+  {
+    "id": "input-d6d56fc8b9e6a8f1dfa6",
+    "mode": "element",
+    "formula": "C"
+  },
+  {
+    "id": "input-b9a0bb74c9c1761ca3df",
+    "mode": "element",
+    "formula": "Pu"
+  },
+  {
+    "id": "input-7bae66b6a7df632b7a8b",
+    "mode": "element",
+    "formula": "Am"
+  },
+  {
+    "id": "input-a7c399e38f24123dadd7",
+    "mode": "chord",
+    "formula": "C16H18N2O4S"
+  },
+  {
+    "id": "input-e0ebf6cc7f5990fe8e06",
+    "mode": "chord",
+    "formula": "C63H88CoN14O14P"
+  },
+  {
+    "id": "input-c1274b31c0a3c01eabb8",
+    "mode": "chord",
+    "formula": "C5H5N5"
+  },
+  {
+    "id": "input-734aba96e8f4da9aa2b0",
+    "mode": "chord",
+    "formula": "C3H7NO2"
+  },
+  {
+    "id": "input-98807541043709629e6f",
+    "mode": "chord",
+    "formula": "C2H5NO2"
+  },
+  {
+    "id": "input-d306d5cd041ad7a92194",
+    "mode": "reaction",
+    "formula": "6CO2 + 6H2O -> C6H12O6 + 6O2"
+  },
+  {
+    "id": "input-3b9faf92986fe65d766c",
+    "mode": "reaction",
+    "formula": "C6H12O6 + 6O2 -> 6CO2 + 6H2O"
+  },
+  {
+    "id": "input-0045a3e8d5b3c326a954",
+    "mode": "chord",
+    "formula": "C6H8O7"
+  },
+  {
+    "id": "input-04fe1f7b7611c1deb128",
+    "mode": "chord",
+    "formula": "C10H16N5O13P3"
+  },
+  {
+    "id": "input-b550f88d3be338b7ed59",
+    "mode": "chord",
+    "formula": "CH3MgBr"
+  },
+  {
+    "id": "input-0eba3176cc8456a040c5",
+    "mode": "chord",
+    "formula": "C27H46O"
+  },
+  {
+    "id": "input-a670e1789c232c29ee9a",
+    "mode": "chord",
+    "formula": "C4H6"
+  },
+  {
+    "id": "input-b8ad6b31634403482fa2",
+    "mode": "reaction",
+    "formula": "C4H6 + C2H4 -> C6H10"
+  },
+  {
+    "id": "input-5fcc7e77762bd36c92f3",
+    "mode": "chord",
+    "formula": "C20H32O5"
+  },
+  {
+    "id": "input-e1e83ccd6c3d917da5da",
+    "mode": "chord",
+    "formula": "C17H19NO3"
+  },
+  {
+    "id": "input-909a012edabe0937714f",
+    "mode": "chord",
+    "formula": "C12H17N4OS+"
+  },
+  {
+    "id": "input-26226ba073b8bea3b2a8",
+    "mode": "chord",
+    "formula": "ICN"
+  },
+  {
+    "id": "input-e174d68b3ffc41c32f32",
+    "mode": "chord",
+    "formula": "HI"
+  },
+  {
+    "id": "input-79899141926914e9fc35",
+    "mode": "reaction",
+    "formula": "H2 + I2 -> 2HI"
+  },
+  {
+    "id": "input-19c1bbd4b65473ca035c",
+    "mode": "chord",
+    "formula": "OH"
+  },
+  {
+    "id": "input-5947f37fb93d4223be48",
+    "mode": "chord",
+    "formula": "CH3+"
+  },
+  {
+    "id": "input-51ea8c1b4e2d2d821036",
+    "mode": "chord",
+    "formula": "C2H6"
+  },
+  {
+    "id": "input-4bf263d2567b18e912dc",
+    "mode": "chord",
+    "formula": "C18H36N2O6"
+  },
+  {
+    "id": "input-ea9bb9a7b5d3f88d2482",
+    "mode": "chord",
+    "formula": "C12H24O6"
+  },
+  {
+    "id": "input-de8fb1900dafb5da8b5e",
+    "mode": "chord",
+    "formula": "K+"
+  },
+  {
+    "id": "input-732d0b8a1f82e9f5d59c",
+    "mode": "chord",
+    "formula": "O3"
+  },
+  {
+    "id": "input-045119633c948e63bbd1",
+    "mode": "chord",
+    "formula": "CFCl3"
+  },
+  {
+    "id": "input-3b2589c6eb244cd3d6d7",
+    "mode": "reaction",
+    "formula": "NO + O3 -> NO2 + O2"
+  },
+  {
+    "id": "input-7f366c8eeb129741a805",
+    "mode": "chord",
+    "formula": "NO2"
+  },
+  {
+    "id": "input-be5a5577563ab5c92f8f",
+    "mode": "chord",
+    "formula": "CCl4"
+  },
+  {
+    "id": "input-4278d707f35711b43821",
+    "mode": "chord",
+    "formula": "C7H8"
+  },
+  {
+    "id": "input-302e693030910ee7425b",
+    "mode": "chord",
+    "formula": "C46H56N4O10"
+  },
+  {
+    "id": "input-b6454b0c5f0e65d4efde",
+    "mode": "chord",
+    "formula": "C8H7N"
+  },
+  {
+    "id": "input-ab7d25ea62f89d173232",
+    "mode": "chord",
+    "formula": "C9H7N"
+  },
+  {
+    "id": "input-c07c8743ba2a1768805c",
+    "mode": "chord",
+    "formula": "Hg2(NO2)2"
+  },
+  {
+    "id": "input-2725270e434c0a48cd87",
+    "mode": "chord",
+    "formula": "NaNO2"
+  },
+  {
+    "id": "input-0e0785fc9589e80abbf5",
+    "mode": "element",
+    "formula": "Ni"
+  },
+  {
+    "id": "input-2f32f44cf222bdddd37f",
+    "mode": "chord",
+    "formula": "C5H5N5O"
+  },
+  {
+    "id": "input-1f739cf6b17b78acbf84",
+    "mode": "chord",
+    "formula": "C5H6N2O2"
+  },
+  {
+    "id": "input-83d4e74d5bf4a2802ff9",
+    "mode": "chord",
+    "formula": "C4H4N2O2"
+  },
+  {
+    "id": "input-db7571200bb5cbf945fd",
+    "mode": "chord",
+    "formula": "C5H9NO2"
+  },
+  {
+    "id": "input-620de88b899115f5db36",
+    "mode": "chord",
+    "formula": "N3-"
+  },
+  {
+    "id": "input-72a6834b4614a0669747",
+    "mode": "chord",
+    "formula": "C3H6O"
+  },
+  {
+    "id": "input-5a2a254a2c6e4fb05cf1",
+    "mode": "chord",
+    "formula": "C13H18N2O"
+  },
+  {
+    "id": "input-1734425d77e485500ebd",
+    "mode": "chord",
+    "formula": "C5H6"
+  },
+  {
+    "id": "input-d225841e4d8081c03b72",
+    "mode": "chord",
+    "formula": "LiCoO2"
+  },
+  {
+    "id": "input-107f0903239b22195c7b",
+    "mode": "chord",
+    "formula": "LiTiS2"
+  },
+  {
+    "id": "input-13aadb500d09c89c5e59",
+    "mode": "chord",
+    "formula": "TiS2"
+  }
+]

@@ -1,0 +1,532 @@
+import {
+  candidates,
+  atomic,
+  standardForm,
+  elementInfo,
+  defaults,
+  elementStats,
+  structures,
+  type Pair,
+  displayFormula,
+  atomColor,
+  atomFacts,
+  atomLabel,
+  reactionParts,
+  reactionGeometry,
+  type Reaction,
+  type Appearance,
+  type Structure,
+} from '../viz/reference-structures'
+import { structureSVG } from '../viz/structure-svg'
+import type { referenceScene } from '../viz/reference-scene'
+type Scene = NonNullable<ReturnType<typeof referenceScene>>
+
+type Inputs = {
+  rawFormula?: string
+  formula?: string
+  identity?: string
+  records?: Structure[]
+  note?: string
+  choices?: string[]
+  reaction?: Reaction | null
+  view?: string
+  error?: string
+  style?: string
+  preferAtom?: boolean
+}
+type Toggle = 'lone' | 'angle' | 'polar' | 'length' | 'rotate' | 'vibrate' | 'labels'
+const toggleNames: Record<Toggle, string> = {
+  lone: 'Lone pairs',
+  angle: 'Bond angle',
+  polar: 'Polarity',
+  length: 'Bond length',
+  rotate: 'Auto-rotate',
+  vibrate: 'Vibration',
+  labels: 'Labels',
+}
+function message(s: string) {
+  const p = document.createElement('p')
+  p.textContent = s
+  return p
+}
+type OptionsHost = HTMLSelectElement | HTMLDivElement
+
+function setChoices(
+  host: OptionsHost,
+  items: string[][],
+  selected: string,
+  name: string,
+  disabled = false,
+) {
+  if (host instanceof HTMLSelectElement) {
+    host.replaceChildren(...items.map(([value, label]) => new Option(label, value)))
+    host.value = selected
+    host.disabled = disabled
+    return
+  }
+  const inputs = [...host.querySelectorAll('input')]
+  if (
+    inputs.length !== items.length ||
+    inputs.some(
+      (input, i) => input.value !== items[i][0] || input.parentElement?.textContent !== items[i][1],
+    )
+  ) {
+    host.replaceChildren(
+      ...items.map(([value, text]) => {
+        const label = document.createElement('label')
+        const radio = document.createElement('input')
+        radio.type = 'radio'
+        radio.name = name
+        radio.value = value
+        label.append(radio, text)
+        return label
+      }),
+    )
+  }
+  for (const radio of host.querySelectorAll('input')) {
+    radio.checked = radio.value === selected
+    radio.disabled = disabled
+  }
+}
+export function mountStructurePanel(
+  panel: HTMLElement,
+  params = new URLSearchParams(),
+  scope = panel,
+) {
+  const el = <T extends HTMLElement>(name: string) => scope.querySelector<T>('[data-' + name + ']')!
+  const stage = el('stage'),
+    dimension = panel.querySelector<HTMLSelectElement>('[data-dimension]'),
+    appearance = el<OptionsHost>('appearance'),
+    choice = el<HTMLSelectElement>('choice'),
+    form = el<HTMLSelectElement>('form'),
+    pick = el<OptionsHost>('pick')
+  const opts: Appearance = { ...defaults }
+  let orbit: Pair | undefined
+  let initialForm = params.get('form')
+  let initialChoice = params.get('structure')
+  let inputs: Inputs = { view: '2d' },
+    current: Structure | undefined,
+    key = '',
+    species = '',
+    scene: Scene | undefined,
+    revision = 0,
+    fallbackNote = '',
+    svgStyle = 'atoms',
+    glStyle = 'ballstick',
+    reaction: ReturnType<typeof reactionGeometry>,
+    pulseTimer = 0,
+    pickedKey = ''
+  const media = matchMedia('(prefers-reduced-motion: reduce)')
+  function chosen(i: number) {
+    opts.selected = i
+    if (pick instanceof HTMLSelectElement) pick.value = String(i)
+    else
+      for (const radio of pick.querySelectorAll('input')) radio.checked = radio.value === String(i)
+    el('facts').textContent = current && i >= 0 ? atomFacts(current, i) : ''
+    scene?.select(i)
+    for (const g of stage.querySelectorAll<SVGElement>('[data-atom]')) {
+      const selected = Number(g.dataset.atom) === i
+      g.setAttribute('aria-pressed', String(selected))
+      g.querySelector('circle')?.setAttribute('stroke', selected ? 'var(--accent)' : 'transparent')
+    }
+  }
+  function abandon() {
+    revision++
+    scene?.dispose()
+    scene = undefined
+    stage.replaceChildren()
+  }
+  function drawSVG() {
+    if (!current || panel.hidden || scene || !stage.clientWidth || !stage.clientHeight) return
+    const focused = (document.activeElement as SVGElement | null)?.dataset?.atom
+    stage.replaceChildren(
+      structureSVG(
+        current,
+        { ...opts, style: svgStyle },
+        chosen,
+        stage.clientWidth,
+        stage.clientHeight,
+        orbit,
+      ),
+    )
+    if (focused !== undefined)
+      stage
+        .querySelector<SVGElement>('[data-atom="' + focused + '"]')
+        ?.focus({ preventScroll: true })
+  }
+  function scheme(r: Reaction) {
+    const strip = document.createElement('div')
+    strip.className = 'structure-scheme'
+    reactionParts(r).forEach((side, j) => {
+      if (j) strip.append(r.equation.includes('⇌') ? ' ⇌ ' : ' → ')
+      side.forEach((p, i) => {
+        if (i) strip.append(' + ')
+        const fig = document.createElement('figure'),
+          caption = document.createElement('figcaption')
+        caption.textContent =
+          (p.count > 1 ? p.count + ' × ' : '') +
+          displayFormula(p.formula) +
+          (p.record ? ' · ' + p.record.name + (p.example ? ' (example isomer)' : '') : '')
+        if (p.record)
+          fig.append(
+            structureSVG(
+              p.record,
+              { ...opts, style: svgStyle, labels: true },
+              (id) => {
+                el('facts').textContent = atomFacts(p.record!, id)
+              },
+              200,
+              160,
+            ),
+          )
+        else fig.append(message('Structure unavailable'))
+        fig.append(caption)
+        strip.append(fig)
+      })
+    })
+    stage.replaceChildren(strip)
+  }
+  async function render() {
+    const token = ++revision,
+      three = inputs.view === '3d' && !fallbackNote
+    const styles = three
+      ? [
+          ['ballstick', 'Ball and stick'],
+          ['spacefill', 'Space-filling'],
+          ['sticks', 'Sticks'],
+        ]
+      : [
+          ['atoms', 'Atoms'],
+          ['lewis', 'Lewis'],
+          ['skeletal', 'Bond lines'],
+        ]
+    const available = current?.shellRadii ? [styles[0]] : styles
+    opts.style = available.length === 1 ? available[0][0] : three ? glStyle : svgStyle
+    setChoices(appearance, available, opts.style, 'studio-style', available.length === 1)
+    const badge = el('view-badge')
+    if (badge) badge.textContent = three ? '3D model' : '2D structure'
+    stage.setAttribute('aria-label', inputs.reaction?.equation ?? current?.name ?? 'Structure')
+    el('view-hint').textContent =
+      three && current
+        ? 'Drag or use the arrow keys to rotate. Scroll or pinch to zoom.'
+        : current || inputs.reaction
+          ? 'Select an atom to inspect it.'
+          : ''
+    const formula = document.createElement('b')
+    formula.textContent = displayFormula(inputs.reaction?.equation ?? current?.formula ?? species)
+    el('name').replaceChildren(
+      ...(current && !inputs.reaction ? [current.name + ' · '] : []),
+      formula,
+    )
+    el('form-caption').textContent = current?.shellRadii
+      ? 'Neutral atom'
+      : current?.edges
+        ? 'Unit cell'
+        : badge
+          ? (current?.shape ?? '')
+          : ''
+    for (const b of el('toggles').querySelectorAll<HTMLButtonElement>('button')) {
+      const k = b.dataset.toggle as Toggle
+      b.hidden = !three && (k === 'rotate' || k === 'vibrate')
+      b.disabled =
+        (k === 'angle' && !current?.angle && !inputs.reaction) ||
+        (k === 'length' && !current?.bonds.length && !inputs.reaction) ||
+        (k === 'polar' &&
+          current?.dipole == null &&
+          !current?.atoms.some((a) => a.partial !== null) &&
+          !inputs.reaction) ||
+        (k === 'lone' && !current?.atoms.some((a) => a.pairs) && !inputs.reaction) ||
+        ((k === 'rotate' || k === 'vibrate') && media.matches)
+      b.setAttribute('aria-pressed', String(opts[k]))
+    }
+    el('play-reaction').hidden = !three || !reaction
+    el('pick-wrap').hidden = !current
+    const link = el<HTMLAnchorElement>('reference-link')
+    link.hidden = !current?.source.startsWith('https://')
+    if (!link.hidden) link.href = current!.source
+    el('source-note').textContent = [
+      fallbackNote,
+      inputs.note,
+      current?.shape ?? '',
+      current?.source.startsWith('https://') ? '' : current?.source,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    const stats = el('stats')
+    stats.replaceChildren()
+    const element = inputs.choices?.length ? choice.value : species
+    let values: [string, string][] = []
+    if (inputs.reaction && !inputs.error) {
+      const parts = reactionParts(inputs.reaction)
+      values = [
+        ['Reactant species', String(parts[0].length)],
+        ['Product species', String(parts[1].length)],
+      ]
+    } else if (current && elementInfo.has(element)) {
+      values = elementStats(element)
+    } else if (current) {
+      const lengths = current.bonds.map((b) => b.length)
+      const lo = Math.min(...lengths),
+        hi = Math.max(...lengths)
+      values = [
+        [
+          'Bond length',
+          lengths.length
+            ? (lo === hi ? lo.toFixed(2) : lo.toFixed(2) + '–' + hi.toFixed(2)) + ' Å'
+            : 'Not available',
+        ],
+        ['Bond angle', current.angle ? current.angle.degrees + '°' : 'Not available'],
+        ['Dipole', current.dipole != null ? current.dipole + ' D' : 'Not available'],
+      ]
+    }
+    for (const [name, value] of values) {
+      const tile = document.createElement('span'),
+        reading = document.createElement('strong')
+      reading.textContent = value
+      tile.append(name, reading)
+      stats.append(tile)
+    }
+    if (current) {
+      if (pickedKey !== current.id) {
+        pickedKey = current.id
+        const atoms = current.atoms.map((a, i) => [String(i), atomLabel(a, i)])
+        if (pick instanceof HTMLSelectElement) atoms.unshift(['-1', 'Select an atom'])
+        setChoices(pick, atoms, String(opts.selected), 'studio-atom')
+        const legend = el('legend')
+        if (legend) {
+          const species = new Map(current.atoms.filter((a) => !a.shell).map((a) => [a.el, a]))
+          legend.replaceChildren(
+            ...Array.from(species, ([symbol, atom]) => {
+              const entry = document.createElement('span')
+              entry.style.setProperty('--element-color', atomColor(atom))
+              entry.textContent = elementInfo.get(symbol)?.name ?? symbol
+              return entry
+            }),
+          )
+        }
+      }
+    } else {
+      pickedKey = ''
+      el('legend')?.replaceChildren()
+    }
+    if (!three || !current) {
+      scene?.dispose()
+      scene = undefined
+    }
+    if (inputs.reaction && !inputs.error && !three) {
+      scheme(inputs.reaction)
+      return
+    }
+    if (!current) {
+      stage.replaceChildren(
+        message(
+          inputs.error ||
+            (!el('choice-wrap').hidden && !choice.value
+              ? 'Choose an isomer to view its structure.'
+              : inputs.reaction
+                ? 'A complete 3D arrangement is unavailable. Select 2D to inspect the equation.'
+                : 'No verified structure is available for this selection.'),
+        ),
+      )
+      return
+    }
+    if (!three) {
+      drawSVG()
+      return
+    }
+    if (!scene) {
+      const webglFallback = () => {
+        fallbackNote = 'WebGL is unavailable. Showing the 2D structure.'
+        select()
+      }
+      try {
+        const { referenceScene } = await import('../viz/reference-scene')
+        if (token !== revision || panel.hidden) return
+        stage.replaceChildren()
+        scene = referenceScene(stage, chosen, webglFallback)
+      } catch {
+        if (token !== revision || panel.hidden) return
+        fallbackNote = 'The 3D viewer could not load. Showing the 2D structure.'
+        select()
+        return
+      }
+      if (!scene) {
+        webglFallback()
+        return
+      }
+    }
+    scene.model(current, opts)
+    if (orbit) scene.orient(...orbit)
+  }
+  function select() {
+    const group = inputs.choices?.length ? inputs.choices : undefined,
+      records =
+        inputs.records ??
+        (group || elementInfo.has(species) ? [] : candidates(species, inputs.identity)),
+      alternatives = group ?? records.map((r) => r.id),
+      multiple = alternatives.length > 1,
+      prior = initialChoice ?? choice.value
+    initialChoice = null
+    choice.replaceChildren(
+      ...(multiple && !group && !inputs.records ? [new Option('Choose an isomer', '')] : []),
+      ...alternatives.map((v, i) => new Option(group ? v : records[i].name, v)),
+    )
+    if (alternatives.includes(prior)) choice.value = prior
+    el('choice-wrap').hidden = !multiple
+    const selectedSpecies = group ? choice.value : species
+    el('form-wrap').hidden = !elementInfo.has(selectedSpecies) || !!inputs.reaction
+    current = elementInfo.has(selectedSpecies)
+      ? form.value === 'standard'
+        ? standardForm(selectedSpecies)
+        : atomic(selectedSpecies)
+      : multiple && !group
+        ? records.find((r) => r.id === choice.value)
+        : records[0]
+    if (inputs.reaction) {
+      reaction =
+        inputs.view === '3d' && !fallbackNote ? reactionGeometry(inputs.reaction) : undefined
+      current = reaction?.s
+    } else reaction = undefined
+    if (inputs.error) current = undefined
+    const next = current?.id ?? ''
+    if (next !== key) {
+      opts.selected = -1
+      el('facts').textContent = ''
+      svgStyle = 'atoms'
+      key = next
+    }
+    void render()
+  }
+  function update(next: Inputs) {
+    next = { ...next, view: dimension?.value ?? next.view ?? '2d' }
+    // Only the display accepts a lower-case shorthand. The studio parser owns the score.
+    const raw = next.rawFormula?.trim()
+    if (next.error && raw && raw === raw.toLowerCase()) {
+      const matches = new Set(
+        structures.filter((r) => r.formula.toLowerCase() === raw).map((r) => r.formula),
+      )
+      const known = matches.size === 1 ? [...matches][0] : undefined
+      if (known) next = { ...next, formula: known, error: undefined }
+    }
+    const old = inputs
+    if (old.view !== next.view) fallbackNote = ''
+    inputs = next
+    panel.hidden = false
+    const selectionChanged =
+      old.formula !== next.formula || JSON.stringify(old.choices) !== JSON.stringify(next.choices)
+    if (selectionChanged || old.preferAtom !== next.preferAtom) {
+      form.value =
+        initialForm === 'atom' || initialForm === 'standard'
+          ? initialForm
+          : next.preferAtom
+            ? 'atom'
+            : 'standard'
+      initialForm = null
+    }
+    if (selectionChanged) choice.replaceChildren()
+    if (next.style && next.style !== old.style) glStyle = next.style
+    species = next.formula ?? next.choices?.[0] ?? ''
+    select()
+  }
+  if (dimension) dimension.onchange = () => update(inputs)
+  for (const [k, name] of Object.entries(toggleNames)) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = name
+    b.dataset.toggle = k
+    b.onclick = () => {
+      const key = k as Toggle
+      opts[key] = !opts[key]
+      void render()
+    }
+    el('toggles').append(b)
+  }
+  appearance.onchange = (event) => {
+    const style = (event.target as HTMLSelectElement | HTMLInputElement).value
+    if (inputs.view === '3d' && !fallbackNote) {
+      glStyle = style
+      panel.dispatchEvent(new CustomEvent('structurestyle', { detail: glStyle }))
+    } else svgStyle = style
+    void render()
+  }
+  pick.onchange = (event) =>
+    chosen(Number((event.target as HTMLInputElement | HTMLSelectElement).value))
+  choice.onchange = select
+  form.onchange = select
+  el('reset-view').onclick = () => {
+    chosen(-1)
+    orbit = undefined
+    scene?.reset()
+    if (!scene) void render()
+  }
+  el('play-reaction').onclick = () => {
+    if (scene && reaction) scene.rearrange(reaction.map)
+  }
+  const resize = new ResizeObserver(() => {
+    if ((inputs.view === '2d' || fallbackNote) && !inputs.reaction) drawSVG()
+  })
+  resize.observe(stage)
+  const onMotion = () => {
+    if (media.matches) {
+      opts.rotate = false
+      opts.vibrate = false
+    }
+    void render()
+  }
+  media.addEventListener('change', onMotion)
+  function pulse(i: number) {
+    if (!current?.atoms[i] || panel.hidden) return
+    scene?.pulse(i)
+    stage.querySelectorAll('[data-pulse]').forEach((g) => g.removeAttribute('data-pulse'))
+    const g = stage.querySelector('[data-atom="' + i + '"]')
+    g?.setAttribute('data-pulse', '')
+    clearTimeout(pulseTimer)
+    pulseTimer = window.setTimeout(() => g?.removeAttribute('data-pulse'), 250)
+  }
+  const api = {
+    update,
+    pulse,
+    orient(yaw: number, pitch: number) {
+      orbit = [yaw, pitch]
+      if (scene) scene.orient(yaw, pitch)
+      else drawSVG()
+    },
+    elementForm: () => (panel.hidden || el('form-wrap').hidden ? null : form.value),
+    selectedChoice() {
+      if (panel.hidden || !choice.value || inputs.reaction) return
+      if (
+        !el('choice-wrap').hidden ||
+        (inputs.identity && !elementInfo.has(species) && candidates(species).length > 1)
+      )
+        return choice.value
+    },
+    async snapshot() {
+      if (panel.hidden) return
+      const label = el('name').textContent
+      const image = scene
+        ? scene.snapshot()
+        : await (await import('../viz/structure-snapshot')).captureStructureSVG(stage)
+      return image ? { image, label } : undefined
+    },
+    symbol: (s: string) => current?.atoms.findIndex((a) => a.el === s) ?? -1,
+    hide() {
+      panel.hidden = true
+      fallbackNote = ''
+      abandon()
+    },
+    dispose() {
+      abandon()
+      resize.disconnect()
+      media.removeEventListener('change', onMotion)
+      clearTimeout(pulseTimer)
+    },
+  }
+  window.addEventListener(
+    'pagehide',
+    (e) => {
+      if (!e.persisted) api.dispose()
+    },
+    { once: true },
+  )
+  return api
+}

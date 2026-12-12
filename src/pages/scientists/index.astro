@@ -1,0 +1,317 @@
+---
+import { getCollection } from 'astro:content'
+import Page from '../../layouts/Page.astro'
+import dialogModule from '../../client/scientist-dialog.ts?worker&url'
+import StructurePanel from '../../components/StructurePanel.astro'
+import { displayYears, eras, fields, typeNames, typeIcons } from '../../chem/scientist-types'
+import { elementChips } from '../../lib/scientist-chips'
+import { categoryIndex } from '../../ui/category-colour'
+import elements from '../../data/elements.json'
+import { href } from '../../lib/paths'
+import '../../styles/scientists.css'
+
+const subtitle =
+  "Explore the minds behind history's great reactions and equations, and listen to their chemistry translated into sound."
+const marks = {
+  Physical: '∿',
+  Organic: '⬡',
+  Inorganic: '◇',
+  Biochemistry: '✳',
+  Analytical: '⌖',
+  Materials: '▧',
+}
+const categories = [...new Set(elements.map((e) => e.category))].sort()
+const colours = new Map(elements.map((e) => [e.symbol, categoryIndex(categories, e.category)]))
+const people = (await getCollection('scientists'))
+  .map(({ data: p }) => {
+    const names = p.name.trim().split(/\s+/)
+    const ready = p.items.filter((i) => i.status === 'ready')
+    return {
+      ...p,
+      ready,
+      initials: [names[0], ...(names.length > 1 ? [names.at(-1)!] : [])]
+        .map((n) => Array.from(n)[0])
+        .join('')
+        .toUpperCase(),
+      chips: elementChips(p.items, elements),
+      years: displayYears(p.years),
+      link: href('scientists/' + p.slug + '/'),
+    }
+  })
+  .sort((a, b) => a.number - b.number)
+const cards = [...people].sort((a, b) => a.birthYear - b.birthYear || a.name.localeCompare(b.name))
+const displayedElements = new Set(cards.flatMap((person) => person.chips))
+const types = Object.keys(typeNames) as (keyof typeof typeNames)[]
+---
+
+<Page title="Famous Scientists" description={subtitle} path="scientists/">
+  <main id="main" class="wrap scientist-directory">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={href('')}>Home</a> <span aria-hidden="true">/</span>{' '}
+      <span aria-current="page">Scientists</span>
+    </nav>
+    <header class="scientist-head">
+      <span class="head-pill">Hear the scientists</span>
+      <h1>Famous Scientists</h1>
+      <p>{subtitle}</p>
+    </header>
+    <section
+      id="directory-filters"
+      aria-label="Directory controls"
+      data-script={href('scientists/filter.js')}
+    >
+      <div class="scientist-search">
+        <label for="scientist-query" class="sr">
+          Search by name
+        </label>
+        <span aria-hidden="true">⌕</span>
+        <input id="scientist-query" type="search" placeholder="Search by name" autocomplete="off" />
+        <button data-clear-query aria-label="Clear search" hidden>
+          ×
+        </button>
+      </div>
+      <div class="field-pills" role="group" aria-label="Fields">
+        <button data-all aria-pressed="true">
+          All <small>{people.length}</small>
+        </button>
+        {fields.map((f) => (
+          <button data-field={f} aria-pressed="false">
+            <span aria-hidden="true" class="field-mark">
+              {marks[f]}
+            </span>
+            {f} <small>{people.filter((p) => p.fields.includes(f)).length}</small>
+          </button>
+        ))}
+      </div>
+      <button id="filters-toggle" aria-expanded="false" aria-controls="filter-options">
+        Filters
+      </button>
+      <div id="filter-options">
+        {(['era', 'type'] as const).map((group) => (
+          <details class="filter-menu">
+            <summary>{group === 'era' ? 'Era' : 'Type'}</summary>
+            <fieldset>
+              <legend class="sr">{group === 'era' ? 'Eras' : 'Item types'}</legend>
+              {(group === 'era' ? eras : types).map((value) => (
+                <label>
+                  <input type="checkbox" name={group} value={value} />
+                  {group === 'type'
+                    ? typeIcons[value as keyof typeof typeIcons] +
+                      ' ' +
+                      value +
+                      ' · ' +
+                      typeNames[value as keyof typeof typeNames]
+                    : value}
+                </label>
+              ))}
+            </fieldset>
+          </details>
+        ))}
+        <label class="scientist-sort">
+          Sort{' '}
+          <select id="directory-sort">
+            <option value="time">Chronological</option>
+            <option value="name">A to Z</option>
+            <option value="ready">Most items to hear</option>
+          </select>
+        </label>
+        <div class="view-toggle" role="group" aria-label="View">
+          <button data-view="cards" aria-pressed="true">
+            Cards
+          </button>
+          <button data-view="table" aria-pressed="false">
+            Table
+          </button>
+        </div>
+      </div>
+      <div class="filter-status">
+        <output id="scientist-count" aria-live="polite">
+          {people.length} of {people.length} scientists
+        </output>
+        <div id="active-filters"></div>
+        <button data-clear-all hidden>
+          Clear all
+        </button>
+      </div>
+    </section>
+    <p class="directory-note">
+      Explore the elements that appear in the scientists’ written formulas.
+    </p>
+    <ul class="element-chips" aria-label="Explore the elements">
+      {elements
+        .filter((e) => displayedElements.has(e.symbol))
+        .map((e) => (
+          <li data-colour={colours.get(e.symbol)} data-atom={e.symbol}>
+            <a
+              href={href('library/#' + e.symbol.toLowerCase())}
+              aria-label={'Explore ' + e.symbol + ' in the element library'}
+            >
+              {e.symbol}
+            </a>
+          </li>
+        ))}
+    </ul>
+    <StructurePanel
+      disclosure="Explore the elements on these cards"
+      choices={elements
+        .filter((element) => displayedElements.has(element.symbol))
+        .map((element) => element.symbol)}
+    />
+    <div id="empty-state" hidden>
+      <h2>No matching scientists</h2>
+      <button data-clear-all>Clear all</button>
+    </div>
+    <ul class="scientist-cards" id="scientist-list">
+      {cards.map((p) => (
+        <li
+          data-person
+          data-number={p.number}
+          data-name={p.name}
+          data-year={p.birthYear}
+          data-era={p.era}
+          data-fields={p.fields.join('|')}
+          data-types={[...new Set(p.items.map((i) => i.type))].join('|')}
+          data-ready={p.ready.length}
+          data-field={p.fields[0]}
+        >
+          <article data-open-scientist={p.slug} data-profile-url={p.link}>
+            <div class="scientist-card-identity">
+              <span class="scientist-avatar" data-avatar={(p.number - 1) % 10} aria-hidden="true">
+                {p.initials}
+              </span>
+              <div>
+                <h2>{p.name}</h2>
+                <p class="scientist-years">{p.years}</p>
+              </div>
+            </div>
+            <p class="scientist-tagline">{p.tagline}</p>
+            <div class="card-bottom">
+              <p>
+                {p.items.length} {p.items.length === 1 ? 'item' : 'items'}
+              </p>
+              <a
+                href={p.link}
+                data-open-scientist={p.slug}
+                aria-label={'View scientist · ' + p.name}
+                aria-haspopup="dialog"
+              >
+                View scientist <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+          <a
+            class="scientist-hear"
+            href={p.link}
+            data-open-scientist={p.slug}
+            aria-haspopup="dialog"
+          >
+            Hear {p.name}'s work as music <span aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div id="scientist-table" role="grid" aria-label="Scientists in manuscript order" hidden>
+      {Array.from({ length: Math.ceil(people.length / 10) }, (_, i) => (
+        <div role="row">
+          {people.slice(i * 10, i * 10 + 10).map((p) => (
+            <div role="gridcell" data-field={p.fields[0]} data-number={p.number}>
+              <a
+                href={p.link}
+                data-open-scientist={p.slug}
+                aria-haspopup="dialog"
+                tabindex={p.number === 1 ? 0 : -1}
+                aria-label={
+                  p.number +
+                  '. ' +
+                  p.name +
+                  ', ' +
+                  p.years +
+                  ', ' +
+                  p.fields.join(', ') +
+                  ', ' +
+                  p.ready.length +
+                  ' items to hear'
+                }
+              >
+                <span class="tile-number">
+                  {p.number}
+                  <b aria-hidden="true">{marks[p.fields[0]]}</b>
+                </span>
+                <strong>{p.initials}</strong>
+                <span class="table-name">{p.name}</span>
+                <span class="tile-preview" aria-hidden="true">
+                  <b>{p.name}</b>
+                  <span>{p.years}</span>
+                  <span>{p.fields.join(' · ')}</span>
+                  <span>{p.ready.length} items to hear</span>
+                </span>
+              </a>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <dialog
+      id="scientist-dialog"
+      class="scientist-dialog"
+      data-module={dialogModule}
+      aria-labelledby="scientist-dialog-title"
+    >
+      <button
+        type="button"
+        class="scientist-dialog-close"
+        data-close-scientist
+        aria-label="Close scientist"
+        autofocus
+      >
+        ×
+      </button>
+      <div data-scientist-dialog-content></div>
+    </dialog>
+  </main>
+</Page>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#scientist-dialog')!
+  let modal: Promise<typeof import('../../client/scientist-dialog')> | undefined
+  const loadModal = () => (modal ??= import(/* @vite-ignore */ dialog.dataset.module!))
+  document.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button
+    )
+      return
+    const trigger = (event.target as Element).closest<HTMLElement>('[data-open-scientist]')
+    if (!trigger) return
+    event.preventDefault()
+    void loadModal()
+      .then(() => document.dispatchEvent(new CustomEvent('scientist-open', { detail: trigger })))
+      .catch(() => {
+        location.href = (trigger as HTMLAnchorElement).href || trigger.dataset.profileUrl!
+      })
+  })
+  if (location.hash) void loadModal()
+  const bar = document.querySelector<HTMLElement>('#directory-filters')!
+  let setup: Promise<void> | undefined
+  function init() {
+    return (setup ??= import(/* @vite-ignore */ bar.dataset.script!)
+      .then((m) => m.mountFilters(bar))
+      .catch(() => {
+        setup = undefined
+        bar.querySelector('output')!.textContent = 'Filters could not load. Try again.'
+      }))
+  }
+  for (const ev of ['focusin', 'pointerover', 'input'])
+    bar.addEventListener(ev, init, { once: true })
+  // Native inputs can change and buttons can be activated while the optional module is loading.
+  bar.addEventListener('click', async (e) => {
+    const button = (e.target as Element).closest('button')
+    if (!button || bar.dataset.ready) return
+    await init()
+    if (bar.dataset.ready) button.click()
+  })
+  if (location.search) void init()
+</script>

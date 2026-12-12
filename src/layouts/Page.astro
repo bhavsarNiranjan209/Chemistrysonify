@@ -1,0 +1,111 @@
+---
+import '../styles/base.css'
+import '../styles/contrast.css'
+import '../styles/utilities.css'
+import { siteConfig } from '../../site.config.js'
+import { href } from '../lib/paths'
+import { routes, icon } from '../core/navigation'
+interface Props {
+  title: string
+  description: string
+  path: string
+  section?: string
+}
+const { title, description, path, section } = Astro.props
+const fullTitle = title + ' · ChemistrySonify'
+const url = new URL(href(path), siteConfig.siteUrl).href
+const image = new URL(href('og-image.png'), siteConfig.siteUrl).href
+const structured = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': path === 'create/' ? 'WebApplication' : 'WebPage',
+  name: fullTitle,
+  url,
+  description,
+}).replaceAll('<', '\\u003c')
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href={href('navigation.css')} />
+    <meta name="theme-color" content="#000000" />
+    <script is:inline src={href('theme-init.js')}></script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="sitemap" href={href('sitemap-index.xml')} />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <link rel="icon" href={href('favicon.svg')} />
+    <link rel="apple-touch-icon" href={href('icon-192.png')} />
+    <link rel="manifest" href={href('manifest.webmanifest')} />
+    <script type="application/ld+json" is:inline set:html={structured}></script>
+    <script>
+      import '../core/shared.js'
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href={href()}>
+          <span class="logo" set:html={icon('atom')} />
+          Chemistry<span class="brand-accent">Sonify</span>
+        </a>
+        <nav id="nav" aria-label="Main">
+          {routes
+            .filter((r) => r.id !== 'missing')
+            .map((r) => (
+              <a
+                href={href(r.path)}
+                aria-current={r.path === path ? 'page' : section === r.id ? 'location' : undefined}
+              >
+                {r.label}
+              </a>
+            ))}
+          <a class="sibling menu-sibling" href={siteConfig.mathSonifyUrl}>
+            Also try MathSonify <Fragment set:html={icon('external')} />
+          </a>
+        </nav>
+        <div class="navtools">
+          <a class="sibling" href={siteConfig.mathSonifyUrl}>
+            Also try MathSonify <Fragment set:html={icon('external')} />
+          </a>
+          <button id="theme" class="icon-btn" aria-label="Switch theme" set:html={icon('sun')} />
+          <button
+            id="menu"
+            class="icon-btn"
+            aria-expanded="false"
+            aria-controls="nav"
+            aria-label="Open navigation"
+            set:html={icon('menu')}
+          />
+        </div>
+      </div>
+    </header>
+    <slot />
+    <footer>
+      <div class="wrap foot">
+        <a class="brand" href={href()}>
+          <span class="logo" set:html={icon('atom')} />
+          Chemistry<span class="brand-accent">Sonify</span>
+        </a>
+        <span>Runs in your browser.</span>
+        <a class="sibling" href={siteConfig.mathSonifyUrl}>
+          Also try MathSonify <Fragment set:html={icon('external')} />
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>

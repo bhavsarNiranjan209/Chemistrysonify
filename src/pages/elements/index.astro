@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content'
+import Page from '../../layouts/Page.astro'
+import StructurePanel from '../../components/StructurePanel.astro'
+import { href } from '../../lib/paths'
+const elements = (await getCollection('elements')).sort((a, b) => a.data.number - b.data.number)
+const periods = [1, 2, 3, 4, 5, 6, 7]
+---
+
+<Page
+  title="Element reference"
+  description="Read the properties, electron configurations and artistic note mappings of all 118 elements, organized by period."
+  path="elements/"
+  section="library"
+>
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <h1>Element reference</h1>
+      <p>
+        Find an element by period and atomic number, or{' '}
+        <a href={href('library/')}>explore the interactive periodic table</a>.
+      </p>
+    </div>
+    <StructurePanel
+      disclosure="Explore element structures"
+      choices={elements.map(({ data }) => data.symbol)}
+    />
+    <nav class="chips flex flex-wrap gap-2" aria-label="Jump to period">
+      {periods.map((p) => (
+        <a class="btn" href={'#period-' + p}>
+          Period {p}
+        </a>
+      ))}
+    </nav>
+    {periods.map((p) => (
+      <section class="mt-8" id={'period-' + p}>
+        <h2>Period {p}</h2>
+        <ul class="directory">
+          {elements
+            .filter((e) => e.data.period === p)
+            .map((e) => (
+              <li>
+                <span class="font-mono text-muted">
+                  {e.data.number} · {e.data.symbol}
+                </span>
+                <a href={href('elements/' + e.id + '/')}>{e.data.name}</a>
+              </li>
+            ))}
+        </ul>
+      </section>
+    ))}
+  </main>
+</Page>

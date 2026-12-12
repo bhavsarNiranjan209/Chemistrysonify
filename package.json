@@ -1,0 +1,50 @@
+{
+  "name": "chemistrysonify",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev --force --host 127.0.0.1",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "astro check",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/browser.mjs && node tests/structure-viewers-browser.mjs",
+    "test:audio": "node tests/audio-browser.mjs",
+    "test:routes": "node tests/static-pages.mjs",
+    "verify": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run test:browser && npm run test:audio && npm run test:routes",
+    "build:scientists": "node scripts/build-scientists.mjs",
+    "predev": "npm run build:scientists",
+    "chem:coverage": "node scripts/chem-coverage.mjs",
+    "prebuild": "npm run build:scientists && node scripts/chem-coverage.mjs --check",
+    "pretypecheck": "npm run build:scientists"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/sitemap": "3.7.6",
+    "@eslint/js": "10.0.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.2",
+    "@types/three": "0.187.0",
+    "astro": "7.4.13",
+    "eslint": "10.15.0",
+    "eslint-plugin-astro": "3.2.1",
+    "globals": "17.14.0",
+    "playwright-core": "^1.56.1",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

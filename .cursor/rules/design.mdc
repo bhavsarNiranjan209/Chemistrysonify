@@ -1,0 +1,6 @@
+---
+description: design guidance for ChemistrySonify
+globs: "src/styles/**"
+alwaysApply: false
+---
+Use DESIGN.md. Check both themes, narrow screens, visible focus and reduced motion.

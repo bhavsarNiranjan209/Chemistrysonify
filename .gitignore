@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.qa/
+.env.local
+
+.astro/
+.cache/
+node_modules/
+dist/
+.env

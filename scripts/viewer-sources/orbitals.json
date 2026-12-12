@@ -1,0 +1,18 @@
+{
+  "Lr": "[Rn]7s2 5f14 6d1",
+  "Rf": "[Rn]7s2 5f14 6d2",
+  "Db": "[Rn]7s2 5f14 6d3",
+  "Sg": "[Rn]7s2 5f14 6d4",
+  "Bh": "[Rn]7s2 5f14 6d5",
+  "Hs": "[Rn]7s2 5f14 6d6",
+  "Mt": "[Rn]7s2 5f14 6d7 (calculated)",
+  "Ds": "[Rn]7s2 5f14 6d8 (predicted)",
+  "Rg": "[Rn]7s2 5f14 6d9 (predicted)",
+  "Cn": "[Rn]7s2 5f14 6d10 (predicted)",
+  "Nh": "[Rn]5f14 6d10 7s2 7p1 (predicted)",
+  "Fl": "[Rn]7s2 7p2 5f14 6d10 (predicted)",
+  "Mc": "[Rn]7s2 7p3 5f14 6d10 (predicted)",
+  "Lv": "[Rn]7s2 7p4 5f14 6d10 (predicted)",
+  "Ts": "[Rn]7s2 7p5 5f14 6d10 (predicted)",
+  "Og": "[Rn]7s2 7p6 5f14 6d10 (predicted)"
+}

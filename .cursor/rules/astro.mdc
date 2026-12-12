@@ -1,0 +1,6 @@
+---
+description: Static Astro pages, validated collections and deployment paths
+globs: "**/*.{astro,ts,mjs}"
+alwaysApply: false
+---
+Use src/layouts/Page.astro and src/lib/paths.ts. Resolve detail pages from validated collections and render reading pages at build time. Check npm run typecheck, npm run build and both deployment bases.

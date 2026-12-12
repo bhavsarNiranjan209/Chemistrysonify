@@ -1,0 +1,57 @@
+---
+import Page from '../../layouts/Page.astro'
+import { routes } from '../../core/navigation'
+import { siteConfig } from '../../../site.config.js'
+import source from '../../../DATA_SOURCES.md?raw'
+import { credits } from '../../lib/credits'
+const page = routes.find((r) => r.id === 'about')!
+---
+
+<Page {...page}>
+  <main data-page="about" id="main" class="wrap">
+    <div class="page-head">
+      <div class="kicker">About the project</div>
+      <h1>Chemistry made audible</h1>
+      <p>A student-founded sibling of MathSonify, built for people who learn by listening.</p>
+    </div>
+    <article class="reading">
+      <h2>Our mission</h2>
+      <p>
+        ChemistrySonify gives students, teachers, musicians and curious listeners another way into
+        the periodic table. Audio representations and keyboard controls give visually impaired
+        learners a way to explore patterns alongside the written data.
+      </p>
+      <h2>Data and credits</h2>
+      <div id="credits">
+        <ul>
+          {credits(source).map((c) => (
+            <li>
+              {c.text} <a href={c.url}>{c.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <h2>Privacy</h2>
+      <p>
+        No account and no tracking. Formula parsing, audio synthesis and exports run in your
+        browser. Your theme, favourites, basket and recent sessions are saved on this device when
+        storage is available. A link you share includes the studio settings in its URL.
+      </p>
+      <h2>Educational use</h2>
+      <p>
+        Use this instrument to explore chemistry and music. Consult authoritative laboratory
+        references for safety decisions.
+      </p>
+      <h2>What comes next</h2>
+      <p>
+        Future plans include Hindi and Gujarati interfaces and a mode based on measured spectral
+        lines.
+      </p>
+      {siteConfig.feedbackUrl && (
+        <p>
+          <a href={siteConfig.feedbackUrl}>Send feedback</a>
+        </p>
+      )}
+    </article>
+  </main>
+</Page>

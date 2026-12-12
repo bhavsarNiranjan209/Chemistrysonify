@@ -1,0 +1,6 @@
+---
+description: ChemistrySonify web engineering and release checks
+globs: "src/**/*"
+alwaysApply: false
+---
+Follow docs/WEB_GUIDELINES.md. Preserve route state, labelled controls, CSP and per-route JS budgets. Run npm run verify before a release commit.

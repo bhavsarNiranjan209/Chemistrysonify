@@ -1,0 +1,34 @@
+---
+import ScientistPlayLink from './ScientistPlayLink.astro'
+import { getCollection } from 'astro:content'
+import { href } from '../lib/paths'
+const all = (await getCollection('scientists'))
+  .map((s) => s.data)
+  .sort((a, b) => a.slug.localeCompare(b.slug))
+const pool = all.filter((s) => s.items.some((i) => i.status === 'ready'))
+const start = Math.floor(Date.now() / 86400000) % pool.length
+const selected = Array.from(
+  { length: Math.min(3, pool.length) },
+  (_, i) => pool[(start + i) % pool.length],
+)
+---
+
+<section class="mt-8">
+  <h2>Featured scientists</h2>
+  <div class="grid gap-4 sm:grid-cols-3">
+    {selected.map((s) => {
+      const item = s.items.find((i) => i.status === 'ready')
+      return (
+        <article class="rounded-panel border border-line bg-panel p-4">
+          <h3>
+            <a class="inline-flex min-h-8 items-center" href={href('scientists/' + s.slug + '/')}>
+              {s.name}
+            </a>
+          </h3>
+
+          {item && <ScientistPlayLink slug={s.slug} {item} featured />}
+        </article>
+      )
+    })}
+  </div>
+</section>

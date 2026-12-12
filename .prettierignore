@@ -1,0 +1,14 @@
+node_modules
+dist
+.astro
+.qa
+spiffy-sphere
+ChemistrySonify.html
+package-lock.json
+src/data/elements.json
+public/credits/
+
+docs/scientists-source.md
+DATA_REVIEW.md
+src/data/scientists.json
+src/data/playables.json

@@ -1,0 +1,158 @@
+---
+import Page from '../../layouts/Page.astro'
+import StructurePanel from '../../components/StructurePanel.astro'
+import { routes } from '../../core/navigation'
+import { href } from '../../lib/paths'
+const page = routes.find((r) => r.id === 'library')!
+---
+
+<Page {...page}>
+  <main data-page="library" id="main" class="wrap">
+    <div class="page-head">
+      <div class="kicker">Periodic table</div>
+      <h1>Element library</h1>
+      <p>Explore all 118 elements. Pick an element to inspect its properties and hear its note.</p>
+      <a href={href('elements/')}>Browse individual element pages</a>
+    </div>
+    <div class="panel controlpanel">
+      <div class="toolbar">
+        <label class="grow">
+          Search elements
+          <input type="search" id="search" placeholder="Name, symbol or atomic number" />
+        </label>
+        <div class="seg" aria-label="Library view">
+          <button id="periodic">Periodic table</button>
+          <button id="list">List</button>
+        </div>
+        <button id="fav-filter" aria-pressed="false">
+          Favourites
+        </button>
+      </div>
+      <div class="filters">
+        <label>
+          Category
+          <select id="category">
+            <option value="">All</option>
+          </select>
+        </label>
+        <label>
+          Block
+          <select id="block">
+            <option value="">All</option>
+          </select>
+        </label>
+        <label>
+          State
+          <select id="state">
+            <option value="">All</option>
+          </select>
+        </label>
+        <label>
+          Group
+          <select id="group">
+            <option value="">All</option>
+          </select>
+        </label>
+        <label>
+          Period
+          <select id="period">
+            <option value="">All</option>
+          </select>
+        </label>
+        <label>
+          Colour by
+          <select id="colour">
+            <option value="category">Category</option>
+            <option value="state">State</option>
+            <option value="electronegativity">Electronegativity</option>
+            <option value="radius">Atomic radius</option>
+            <option value="ionization">Ionization energy</option>
+          </select>
+        </label>
+        <label>
+          Sort list
+          <select id="sort">
+            <option value="number">Atomic number</option>
+            <option value="name">Name</option>
+            <option value="weight">Atomic weight</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="section-head compact">
+      <span id="result" role="status">
+        Loading elements…
+      </span>
+      <span id="colour-key"></span>
+    </div>
+    <div class="scroll">
+      <div id="catalog"></div>
+    </div>
+    <div class="panel stack">
+      <h2>Your basket</h2>
+      <div class="chips" id="basket"></div>
+      <div class="actions">
+        <label>
+          Playback mode
+          <select id="basket-mode">
+            <option value="chord">Chord</option>
+            <option value="walk">Walk</option>
+            <option value="shells">Shells</option>
+          </select>
+        </label>
+        <a class="btn primary" id="basket-play">
+          Play in Create
+        </a>
+      </div>
+    </div>
+    <section class="split">
+      <div class="panel stack">
+        <h2>Compare elements</h2>
+        <div class="filters">
+          <label>
+            First element<select id="compare-a"></select>
+          </label>
+          <label>
+            Second element<select id="compare-b"></select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="hear-a">Hear first</button>
+          <button id="hear-b">Hear second</button>
+        </div>
+        <div id="comparison" class="scroll"></div>
+      </div>
+      <div class="panel stack">
+        <h2>Play a trend</h2>
+        <p>Hear how a property changes across a period or down a group.</p>
+        <label>
+          Series<select id="trend-line"></select>
+        </label>
+        <label>
+          Property
+          <select id="trend-prop">
+            <option value="electronegativity">Electronegativity</option>
+            <option value="radius">Atomic radius</option>
+            <option value="ionization">Ionization energy</option>
+          </select>
+        </label>
+        <a class="btn primary" id="trend-play">
+          Play trend in Create
+        </a>
+      </div>
+    </section>
+    <dialog id="drawer" class="drawer" aria-labelledby="drawer-title">
+      <button class="close" aria-label="Close element details">
+        ×
+      </button>
+      <div id="drawer-content"></div>
+      <StructurePanel showDimension />
+      <dl id="drawer-properties"></dl>
+    </dialog>
+    <p id="library-message" role="status"></p>
+  </main>
+</Page>
+<script>
+  import { loadPage } from '../../core/load-page'
+  void loadPage(() => import('../../client/library.js'))
+</script>

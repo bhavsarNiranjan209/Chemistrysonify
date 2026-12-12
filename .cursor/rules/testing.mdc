@@ -1,0 +1,6 @@
+---
+description: testing guidance for ChemistrySonify
+globs: "tests/**"
+alwaysApply: false
+---
+Run the documented unit and browser workflows. Record measured results in PROGRESS.md.

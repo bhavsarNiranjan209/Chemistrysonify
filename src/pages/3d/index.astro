@@ -1,0 +1,64 @@
+---
+import presets from '../../data/studio-presets.json'
+import Page from '../../layouts/Page.astro'
+import { href } from '../../lib/paths'
+import StructurePanel from '../../components/StructurePanel.astro'
+import { displayFormula } from '../../viz/reference-structures'
+const artwork = import.meta.glob('../../assets/reference-*.webp')
+const examples = presets.filter((p) => '../../assets/reference-' + p.formula + '.webp' in artwork)
+---
+
+<Page
+  title="3D molecule viewer"
+  path="3d/"
+  description="Rotate four illustrative ball-and-stick models and open their formulas in the sound studio."
+>
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <h1>3D molecule viewer</h1>
+      <p>
+        Rotate a ball-and-stick illustration to inspect its shape. Atom colours and sizes follow the
+        instrument’s visual palette.
+      </p>
+    </div>
+    <div class="studio-grid">
+      <figure class="exhibit">
+        <StructurePanel showDimension initialView="3d" stageId="model-stage" />
+        <figcaption>
+          <strong id="model-label">
+            {examples[0].name} · {displayFormula(examples[0].formula)}
+          </strong>
+          <span id="model-status" role="status"></span>
+        </figcaption>
+      </figure>
+      <section class="panel stack">
+        <h2>Model controls</h2>
+        <label>
+          Molecule
+          <select id="model-formula">
+            {examples.map((p) => (
+              <option value={p.formula}>{p.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Rotation <output id="angle">0°</output>
+          <input type="range" id="rotation" min="-180" max="180" step="5" value="0" />
+        </label>
+        <label>
+          Elevation <output id="tilt">0°</output>
+          <input type="range" id="elevation" min="-90" max="90" step="5" value="0" />
+        </label>
+        <button type="button" id="reset-view">
+          Reset view
+        </button>
+        <a class="btn primary" id="model-studio" href={href('create/?q=' + examples[0].formula)}>
+          Play in Create
+        </a>
+      </section>
+    </div>
+  </main>
+</Page>
+<script>
+  import '../../client/model-view.ts'
+</script>
