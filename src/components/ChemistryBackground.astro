@@ -1,0 +1,165 @@
+---
+interface Props {
+  hero: boolean
+}
+const { hero } = Astro.props
+---
+
+<div class:list={['chemistry-background', { 'chemistry-hero': hero }]} aria-hidden="true">
+  <div class="marks">
+    <span class="mark oxygen">
+      O <small>8</small>
+    </span>
+    <span class="mark water">
+      H<sub>2</sub>O
+    </span>
+    <svg class="mark hexagon" viewBox="0 0 40 40" fill="none" stroke="currentColor">
+      <path d="M20 3 35 11.5v17L20 37 5 28.5v-17Z" />
+    </svg>
+    <span class="mark methane">
+      CH<sub>4</sub>
+    </span>
+    <svg class="mark shells" viewBox="0 0 56 56" fill="none" stroke="currentColor">
+      <circle cx="28" cy="28" r="11" />
+      <circle cx="28" cy="28" r="24" />
+      <circle cx="28" cy="28" r="1.5" fill="currentColor" />
+      <circle cx="52" cy="28" r="2" fill="currentColor" />
+    </svg>
+    <span class="mark salt">NaCl</span>
+    <svg class="mark bonds" viewBox="0 0 52 28" fill="none" stroke="currentColor">
+      <path d="m4 23 21-18 23 14" />
+      <circle cx="4" cy="23" r="2" fill="currentColor" />
+      <circle cx="25" cy="5" r="2" fill="currentColor" />
+      <circle cx="48" cy="19" r="2" fill="currentColor" />
+    </svg>
+  </div>
+</div>
+
+<style>
+  .chemistry-background {
+    position: absolute;
+    inset: 76px 0 auto;
+    height: 10rem;
+    overflow: clip;
+    z-index: -1;
+    pointer-events: none;
+    color: var(--ink);
+    font: 400 1rem var(--mono);
+  }
+  .chemistry-hero {
+    height: 34rem;
+  }
+  .marks {
+    position: absolute;
+    inset: 0;
+    opacity: 0.09;
+  }
+  .mark {
+    position: absolute;
+    width: auto;
+    height: auto;
+  }
+  .oxygen {
+    left: 3%;
+    top: 66%;
+  }
+  .water {
+    left: 24%;
+    top: 9%;
+  }
+  .hexagon {
+    width: 30px;
+    right: 15%;
+    top: 16%;
+  }
+  .methane {
+    right: 30%;
+    bottom: 16%;
+  }
+  .shells {
+    width: 46px;
+    right: 4%;
+    bottom: 18%;
+  }
+  .salt {
+    right: 34%;
+    top: 27%;
+  }
+  .bonds {
+    width: 43px;
+    left: 38%;
+    bottom: 8%;
+  }
+  @media (max-width: 780px) {
+    .chemistry-background {
+      top: 64px;
+    }
+    .chemistry-hero {
+      height: 23rem;
+    }
+    .bonds,
+    .salt {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .marks {
+      transition: transform 2.6s ease-out;
+      transform: translate(var(--pointer-x, 0px), var(--pointer-y, 0px));
+    }
+    .mark {
+      animation: drift 100s ease-in-out infinite alternate paused;
+    }
+    .mark:nth-child(even) {
+      animation-direction: alternate-reverse;
+      animation-duration: 130s;
+    }
+    [data-moving] .mark {
+      animation-play-state: running;
+    }
+    @keyframes drift {
+      from {
+        transform: translate(-3px, 2px);
+      }
+      to {
+        transform: translate(4px, -4px);
+      }
+    }
+  }
+</style>
+
+<script>
+  const background = document.querySelector<HTMLElement>('.chemistry-background')
+  const marks = background?.querySelector<HTMLElement>('.marks')
+  if (background && marks) {
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+    const pointer = matchMedia('(pointer: fine)')
+    let visible = false
+
+    function syncMotion() {
+      const moving = visible && !document.hidden && motion.matches
+      background?.toggleAttribute('data-moving', moving)
+      for (const animation of marks?.getAnimations() ?? []) {
+        if (moving) animation.play()
+        else animation.pause()
+      }
+    }
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false
+      syncMotion()
+    }).observe(background)
+    document.addEventListener('visibilitychange', syncMotion)
+    motion.addEventListener('change', syncMotion)
+
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!background.hasAttribute('data-moving') || !pointer.matches) return
+        marks.style.setProperty('--pointer-x', `${(event.clientX / innerWidth - 0.5) * 6}px`)
+        marks.style.setProperty('--pointer-y', `${(event.clientY / innerHeight - 0.5) * 6}px`)
+      },
+      { passive: true },
+    )
+  }
+</script>

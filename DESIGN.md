@@ -1,65 +1,34 @@
 # Design system
 
-ChemistrySonify pairs open reading surfaces with a dark instrument display. Teal identifies actions and selected values. Violet marks keyboard focus. Monospace type distinguishes chemical symbols and musical readouts.
+## Locked direction, Stage 1
+
+ChemistrySonify has its own identity, distinct from MathSonify. Use pure black and pure white modes with the T5 Teal + Lime palette. Teal is the main accent and action colour. Lime is a tiny highlight only. Use flat colours, typography-led hierarchy, thin rules, real content in rows and the precision of a printed lab notebook. Keep the interface minimal and easy to use. The interface chrome excludes gradients, glows, glassmorphism, decorative blobs, fake spectrum bars or music lines, bubbly cards and generic purple or teal shine.
+
+The chemistry background is an irregular, very faint scattering with generous empty space. Use element symbols, formulas (H2O, CH4, NaCl), atomic numbers, a hexagon, electron-shell rings and bond lines or dots. Use it sparingly in the hero and open main surfaces, away from dense data tables. Avoid a three-mark composition, a grid or all-over decoration. Drift slowly using transforms and ease pointer response over 2.6 seconds, capped at three pixels per axis. Pause when the layer leaves the viewport or the tab is hidden. Reduced motion leaves the background completely still. The layer is decorative, ignores pointer input and takes up no layout space.
 
 ## Colour and contrast
 
-The custom properties in `src/styles/base.css` define light and dark themes. Apply `data-theme` before paint, honour the device preference on first visit, and remember explicit choices. The figures below use WCAG sRGB relative luminance. Each ratio compares the token with the specified companion. Shadow values use compositing over the page before blur.
+Apply the saved theme before paint. First visits use black mode. The shared tokens live in `src/styles/base.css`. Ratios use WCAG relative luminance and cover the base, panel and soft surfaces in each theme.
 
-| Token    | Light     | Dark      | Companion | Light ratio | Dark ratio |
-| -------- | --------- | --------- | --------- | ----------: | ---------: |
-| bg       | #F5F8F7   | #0C141C   | ink       |       14.55 |      16.59 |
-| panel    | #FFFFFF   | #131F29   | ink       |       15.54 |      14.96 |
-| soft     | #EAF2EF   | #1C2C36   | ink       |       13.65 |      12.84 |
-| ink      | #102824   | #ECF4F2   | bg        |       14.55 |      16.59 |
-| muted    | #485E5A   | #A7BBBC   | bg        |        6.50 |       9.25 |
-| accent   | #096953   | #83EBCB   | bg        |        6.22 |      12.99 |
-| on       | #FFFFFF   | #0A2924   | accent    |        6.65 |      10.85 |
-| violet   | #6844A4   | #C1AAF6   | bg        |        6.66 |       9.14 |
-| line     | #CAD8D4   | #30414B   | bg        |        1.38 |       1.75 |
-| control  | #748780   | #72888D   | bg        |        3.56 |       4.96 |
-| plot     | #101D27   | #0D1923   | plot-ink  |       15.15 |      15.75 |
-| plot-ink | #E7F4F0   | #E7F4F0   | plot      |       15.15 |      15.75 |
-| mint     | #80EFD0   | #80EFD0   | plot      |       12.37 |      12.86 |
-| lav      | #BCABF7   | #BCABF7   | plot      |        8.40 |       8.73 |
-| error    | #9E342C   | #FFB0A9   | bg        |        6.59 |      10.63 |
-| shadow   | #10282325 | #00000088 | bg        |        1.33 |       1.07 |
+| Role                | Black mode | White mode | Minimum contrast, black / white |
+| ------------------- | ---------- | ---------- | ------------------------------- |
+| Base                | #000000    | #FFFFFF    |                                 |
+| Panel               | #0A0A0A    | #FFFFFF    |                                 |
+| Soft surface        | #171717    | #F4F4F4    |                                 |
+| Text                | #FAFAFA    | #0A0A0A    | 17.18 / 18.00                   |
+| Muted text          | #A3A3A3    | #5C5C5C    | 7.11 / 6.08                     |
+| Teal text and focus | #46D9C2    | #00695E    | 10.21 / 6.00                    |
+| Lime highlight      | #BEDB60    | #486300    | 11.52 / 6.24                    |
+| Control edge        | #767676    | #8A8A8A    | 3.95 / 3.14                     |
+| Text on solid teal  | #000000    | #FFFFFF    | 11.96 / 6.60                    |
 
-Use `line` for decorative separation and `control` for interactive boundaries. Over panel and soft, the control border reaches at least 3.34:1 in light and 3.84:1 in dark. On those two surfaces muted text reaches at least 6.10:1 and 7.16:1, and accent text reaches 5.84:1 and 10.06:1. The 3px violet focus outline, with a 3px offset, reaches 6.25:1 and 7.07:1. Use `on` over solid primary actions.
-
-### Fixed artwork and component colours
-
-| Colours                                       | Role                                                                                                                                   |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| #123B38                                       | Logo field. The mint icon has 8.88:1 contrast.                                                                                         |
-| #2355504A, #779D9710                          | Exhibit glow and grid over plot.                                                                                                       |
-| #455760, #576971                              | Decorative exhibit frame and technical badge edge.                                                                                     |
-| #C8DBD9, #CADCDA, #C2D5D4                     | Exhibit status, badge and caption text. Even across overlapping grid lines and the strongest radial wash, these reach at least 8.12:1. |
-| #102B2B, #2B213C, #302C1E, #17293C, #38625266 | Four molecule fields and shared radial wash. Names and formulas identify each specimen.                                                |
-| #F2F7F5, #101B24B3, #74808B88                 | Formula-tag text, dark backing and decorative edge. Keep the backing between the text and artwork.                                     |
-| #788883                                       | Select chevron. On the input surface it reaches 3.48:1 in light and 4.99:1 in dark.                                                    |
-| #07101999                                     | Dialog backdrop.                                                                                                                       |
-| transparent                                   | Inactive navigation underline and gradient edges.                                                                                      |
-
-Library tiles use `--tile` for a data-dependent strip, a 9% surface tint and the centre of a hover/focus ripple. The discrete palette is #46AB98, #A38BDA, #D79655, #6392C6, #D27994, #70A7AC, #A3AA64, #BD84B2, #8098AE, #BC985C and #8E9C67. The numeric scale uses HSL hue 165–275°, saturation 48% and lightness 57%. #809098 marks unavailable numeric properties. Print the category or numeric value on the tile. The ripple peaks at 10% opacity. Across the discrete palette, missing-value colour and every integer hue, its minimum calculated text contrast exceeds 5.1:1 in light and 5.7:1 in dark.
+Use a 3px offset teal focus outline. Decorative rules can be quieter than interactive boundaries. Use the existing data palette and text labels to distinguish element properties. Actual molecule illustrations and audio plots retain their scientific and playback encodings.
 
 ## Type and layout
 
-Use `"Avenir Next", "Segoe UI", system-ui, sans-serif` for prose and navigation. Use `ui-monospace, Consolas, monospace` for formulas, symbols, chips and instrument labels. These device fonts require no download.
+Use Archivo for headings, Inter for prose and UI, and IBM Plex Mono for formulas, element data and technical labels. Self-host the official Google Fonts Latin WOFF2 files with `font-display: swap` and preload only the variable Archivo and Inter files used for above-the-fold text. The SIL Open Font License notices are included in credits. [Archivo](https://fonts.google.com/specimen/Archivo) / [Inter](https://fonts.google.com/specimen/Inter) / [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono)
 
-| Use                         | Scale                                                                                                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hero headline               | Desktop clamp(3.5rem, 6.15vw, 6.2rem), line height .99, tracking −.071em. At ≤780px use 2.8–4rem, at ≤560px use 3.3–4.5rem.                                  |
-| Page h1                     | 2.9–4.8rem, weight 660, line height 1.12.                                                                                                                    |
-| Section h2                  | 1.65–2.45rem, weight 650. Reading sections use 1.8rem and panels use 1.5rem.                                                                                 |
-| h3 and lead                 | Headings 1.05–1.3rem. Hero lead 1.08–1.42rem, line height 1.5.                                                                                               |
-| Body                        | 1rem, line height 1.55. Reading measure up to 78ch.                                                                                                          |
-| Controls and tables         | Buttons .94rem, form labels .88rem, table text .9rem.                                                                                                        |
-| Technical and tile readouts | Technical labels .75–.86rem. Symbols 1.23rem, tile names/numbers .7rem and secondary compact labels .62rem. Provide full values in the list view and drawer. |
-
-Use 4/8/12/16px for tight groups, 20/24/32px for panels or related controls, and 40–84px for major sections. Desktop width is capped at 1320px. Compact layouts have 18px gutters. At 780px studio columns stack, navigation collapses and the Library defaults to a list. At 560px the hero and exploration links stack. Permit scrolling inside wide chemistry tables.
-
-Use 4–6px radii for badges, chips and tiles, 7–10px for inputs/buttons, 13–18px for cards/panels/dialogs, and circles for header icons. Normal panels use a 1px line. Modal elevation uses a 0 18px 60px shadow, an opaque panel surface and a backdrop.
+Use 1rem body copy at 1.55 line height, 0.94rem buttons and 0.88rem form labels. Use 1.15rem for shared h3 headings, 1.65 to 2.45rem for shared h2 headings and 2.9 to 4.8rem for page h1 headings. The Home hero expands from 3.5rem to 6.2rem on desktop and uses its existing narrow-screen scale. Keep existing responsive layouts and touch targets. Use 1px rules and small 3px corners for shared controls, rows, cards and badges.
 
 ## Components and access
 
@@ -78,7 +47,7 @@ Use 4–6px radii for badges, chips and tiles, 7–10px for inputs/buttons, 13�
 
 ## Motion
 
-Use one 550ms ease-out entrance for the hero or page header. Tiles have a one-time 240ms ease-out reveal with a brief column delay. The ripple transitions opacity over 160ms. Dialogs enter in 240ms ease-out and exit in 180ms ease-in. The explanation pipeline uses IntersectionObserver and a 280ms transform/opacity cue. Native View Transitions handle supported navigations and Library switches.
+Use one 550ms ease-out entrance for the hero or page header. Tiles have a one-time 240ms ease-out reveal with a brief column delay. Dialogs enter in 240ms ease-out and exit in 180ms ease-in. The explanation pipeline uses IntersectionObserver and a 280ms transform/opacity cue. Native View Transitions handle supported navigations and Library switches.
 
 Animate opacity and transform. Keep layout stable. Treat the spectrum, active notes and roll as data readouts. Reduced motion disables CSS animations, transitions and the pipeline movement. The studio also checks the motion preference before drawing decorative particles.
 
@@ -113,7 +82,7 @@ Scientists cards use three, two and one column at the 1050px and 560px breakpoin
 | `--field-analytical`   | ⌖    | #865413 |            6.38:1 | #f5cc89 |           11.05:1 |
 | `--field-materials`    | ▧    | #95405a |            6.65:1 | #f6afc4 |            9.44:1 |
 
-Type badges pair a distinct glyph with the type code and label: ⇌ T1 Reaction, ƒ T2 Law / Formula, Δ T3 Kinetics and Energy, ⇄ T4 Equilibrium and Acid–Base, ± T5 Electrochemistry, λ T6 Spectrum, ⬡ T7 Molecule, ↗ T8 Periodic and Trends. All use accent text on the soft surface. Read-only rows explain their status in text. Chrome measured the rendered badge text against its background at 5.84:1 in light and 10.06:1 in dark.
+Type badges pair a distinct glyph with the type code and label: ⇌ T1 Reaction, ƒ T2 Law / Formula, Δ T3 Kinetics and Energy, ⇄ T4 Equilibrium and Acid–Base, ± T5 Electrochemistry, λ T6 Spectrum, ⬡ T7 Molecule, ↗ T8 Periodic and Trends. All use accent text on the soft surface. Read-only rows explain their status in text.
 
 The Create visualizer offers a 2D schematic and an interactive 3D view. Geometry badges describe the source; text and atom inspection identify species in both themes. Each reaction side has its own species selector and focusable viewport. The viewer shares style and view in its URL. Reduced motion turns off inertia, orbital animation, camera following and automatic rotation.
 

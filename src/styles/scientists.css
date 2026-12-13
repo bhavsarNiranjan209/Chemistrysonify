@@ -69,7 +69,7 @@
   font: 600 0.76rem var(--mono);
   letter-spacing: 0.035em;
   padding: 0.35rem 0.7rem;
-  border-radius: 2rem;
+  border-radius: 3px;
   color: var(--fg);
   background: var(--raised);
 }
@@ -92,7 +92,7 @@
   gap: 14px;
   padding: clamp(14px, 2vw, 24px);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 3px;
   background: var(--panel);
 }
 .scientist-search {
@@ -139,7 +139,7 @@
   min-height: 38px;
 }
 .field-pills button {
-  border-radius: 30px;
+  border-radius: 3px;
   gap: 0.35rem;
 }
 .field-pills small {
@@ -167,7 +167,7 @@
 .filter-menu summary {
   padding: 0.5rem 0.8rem;
   border: 1px solid var(--control);
-  border-radius: 0.6rem;
+  border-radius: 3px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -181,8 +181,7 @@
   padding: 0.55rem;
   background: var(--panel);
   border: 1px solid var(--control);
-  border-radius: 0.6rem;
-  box-shadow: var(--shadow);
+  border-radius: 3px;
 }
 .filter-menu label {
   display: flex;
@@ -232,7 +231,7 @@
   text-align: center;
   padding: 28px;
   background: var(--soft);
-  border-radius: 14px;
+  border-radius: 3px;
   margin-bottom: 16px;
 }
 #empty-state h2 {
@@ -311,7 +310,7 @@
   min-height: 70px;
   border: 1px solid var(--line);
   border-top: 3px solid var(--border);
-  border-radius: 7px;
+  border-radius: 3px;
   text-decoration: none;
   background: var(--panel);
   color: var(--fg);
@@ -347,10 +346,9 @@
   min-width: 13rem;
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--control);
-  border-radius: 8px;
+  border-radius: 3px;
   background: var(--panel);
   color: var(--ink);
-  box-shadow: var(--shadow);
   font: 0.86rem/1.45 var(--sans);
 }
 #scientist-table [data-number]:nth-child(n + 8) .tile-preview {
@@ -384,7 +382,7 @@
   padding: 28px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 3px;
   cursor: pointer;
 }
 .scientist-cards article:is(:hover, :focus-within) {
@@ -498,7 +496,7 @@
   display: inline-block;
   padding: 4px 10px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 3px;
   font: 0.7rem/1.5 var(--mono);
   color: var(--muted);
   background: var(--raised);
@@ -525,7 +523,7 @@
   padding: 22px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 3px;
   min-width: 0;
 }
 .scientist-work-head {
@@ -555,7 +553,7 @@
   display: block;
   padding: 14px 16px;
   margin: 16px 0 12px;
-  border-radius: 7px;
+  border-radius: 3px;
   background: var(--raised);
   color: var(--fg);
   white-space: pre-wrap;
@@ -618,8 +616,7 @@
   background: var(--panel);
   color: var(--fg);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
+  border-radius: 3px;
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -718,7 +715,7 @@
     flex-direction: column;
     padding: 12px;
     background: var(--soft);
-    border-radius: 10px;
+    border-radius: 3px;
   }
   .filter-menu fieldset {
     position: static;

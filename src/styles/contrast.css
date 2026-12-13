@@ -1,4 +1,0 @@
-/* Keep the tile's smallest labels readable through the centre of the ripple. */
-.tile:is(:hover, :focus-visible)::after {
-  opacity: 0.1;
-}

@@ -354,7 +354,7 @@ const page = routes.find((r) => r.id === 'create')!
     padding: 36px;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 28px;
+    border-radius: 3px;
   }
   .studio-column,
   .studio-block {
@@ -472,7 +472,7 @@ const page = routes.find((r) => r.id === 'create')!
   }
   .segments {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 3px;
     overflow: hidden;
     max-width: 100%;
   }
@@ -514,7 +514,7 @@ const page = routes.find((r) => r.id === 'create')!
   #studio-options .structure-toggles button {
     min-height: 46px;
     padding-inline: 18px;
-    border-radius: 10px;
+    border-radius: 3px;
   }
   #studio-options [data-toggle][aria-pressed='true'] {
     color: var(--studio-on);
@@ -538,7 +538,7 @@ const page = routes.find((r) => r.id === 'create')!
     min-height: 46px;
     padding-inline: 12px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 3px;
     font: 700 15px var(--mono);
   }
   .structure-inspect [data-reset-view] {
@@ -565,22 +565,7 @@ const page = routes.find((r) => r.id === 'create')!
     grid-template-rows: auto minmax(0, 1fr) auto;
     height: auto;
     aspect-ratio: 720/560;
-    border-radius: 22px;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
-      radial-gradient(ellipse at 50% 38%, #0e1d29, #09131c);
-    background-size:
-      40px 40px,
-      40px 40px,
-      auto;
-  }
-  :root[data-theme='light'] #studio-visuals .structure-figure {
-    border-color: #a9c2cf;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
-      radial-gradient(ellipse at 50% 38%, #eef6fa, #dfecf3);
+    border-radius: 3px;
   }
   #studio-visuals .structure-hint {
     display: flex;
@@ -618,7 +603,7 @@ const page = routes.find((r) => r.id === 'create')!
     right: 16px;
     z-index: 1;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 3px;
     background: var(--stage);
     padding: 6px 10px;
     color: var(--ink);
@@ -640,7 +625,7 @@ const page = routes.find((r) => r.id === 'create')!
   }
   #studio-visuals [data-form-caption]:not(:empty) {
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: 3px;
     padding: 3px 10px;
     font: 12px var(--mono);
   }
@@ -669,7 +654,7 @@ const page = routes.find((r) => r.id === 'create')!
     min-width: 0;
     overflow-wrap: anywhere;
     padding: 14px 18px;
-    border-radius: 16px;
+    border-radius: 3px;
     color: var(--muted);
     font: 12px/1.3 var(--mono);
     letter-spacing: 0.06em;
@@ -699,7 +684,7 @@ const page = routes.find((r) => r.id === 'create')!
     width: 100%;
     display: block;
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 3px;
     background: var(--stage);
   }
   #spectrum {
@@ -739,7 +724,7 @@ const page = routes.find((r) => r.id === 'create')!
       padding: 28px;
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 24px;
+      border-radius: 3px;
     }
     #studio-input {
       order: 1;
@@ -823,7 +808,7 @@ const page = routes.find((r) => r.id === 'create')!
     .studio-export,
     #studio-plots {
       padding: 20px;
-      border-radius: 22px;
+      border-radius: 3px;
     }
     .studio-grid h2,
     .studio-export h2 {
@@ -833,7 +818,7 @@ const page = routes.find((r) => r.id === 'create')!
       width: calc(100% + 16px);
       margin-inline: -8px;
       aspect-ratio: 1;
-      border-radius: 18px;
+      border-radius: 3px;
       grid-template-rows: 40px minmax(0, 1fr) auto;
     }
     #studio-visuals .structure-hint,

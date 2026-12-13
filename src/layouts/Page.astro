@@ -1,10 +1,14 @@
 ---
+import '../styles/fonts.css'
 import '../styles/base.css'
 import '../styles/contrast.css'
 import '../styles/utilities.css'
 import { siteConfig } from '../../site.config.js'
 import { href } from '../lib/paths'
 import { routes, icon } from '../core/navigation'
+import ChemistryBackground from '../components/ChemistryBackground.astro'
+import archivo from '../assets/fonts/archivo.woff2?url'
+import inter from '../assets/fonts/inter.woff2?url'
 interface Props {
   title: string
   description: string
@@ -30,6 +34,8 @@ const structured = JSON.stringify({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="stylesheet" href={href('navigation.css')} />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="theme-color" content="#000000" />
     <script is:inline src={href('theme-init.js')}></script>
     <title>{fullTitle}</title>
@@ -94,6 +100,9 @@ const structured = JSON.stringify({
         </div>
       </div>
     </header>
+    {(path === '' || path === '/' || path === 'create/' || path === 'library/') && (
+      <ChemistryBackground hero={path === '' || path === '/'} />
+    )}
     <slot />
     <footer>
       <div class="wrap foot">
