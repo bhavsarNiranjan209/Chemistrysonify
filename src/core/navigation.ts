@@ -47,6 +47,29 @@ export const routes = [
       'Explore the mission, scientific sources, privacy and future of this student-founded instrument.',
   },
   {
+    id: 'privacy',
+    path: 'privacy/',
+    label: 'Privacy',
+    title: 'Privacy Policy',
+    description:
+      'ChemistrySonify Privacy Policy explaining data collection, user rights, and contact information.',
+  },
+  {
+    id: 'terms',
+    path: 'terms/',
+    label: 'Terms',
+    title: 'Terms of Service',
+    description:
+      "ChemistrySonify's Terms of Service - Educational use only, no warranties, no monetization currently.",
+  },
+  {
+    id: 'contact',
+    path: 'contact/',
+    label: 'Contact',
+    title: 'Contact',
+    description: 'Contact ChemistrySonify via email for questions or assistance.',
+  },
+  {
     id: 'missing',
     path: '404.html',
     label: '404',
