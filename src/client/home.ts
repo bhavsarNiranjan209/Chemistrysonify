@@ -1,3 +1,6 @@
+import '../ui/connection'
+import { recovery } from '../ui/recovery'
+
 const host = document.querySelector<HTMLElement>('#hero-model')!
 const note = host.querySelector<HTMLElement>('[role=status]')!
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -112,10 +115,25 @@ const dialog = document.querySelector<HTMLDialogElement>('.home-structure-dialog
 let panel: ReturnType<typeof import('./structure-panel').mountStructurePanel> | undefined
 async function explore(formula: string) {
   dialog.showModal()
-  const { mountStructurePanel } = await import('./structure-panel')
-  if (!dialog.open) return
-  panel ??= mountStructurePanel(dialog.querySelector('[data-reference-viewer]')!)
-  panel.update({ formula })
+  dialog.querySelector('.recovery')?.remove()
+  try {
+    const { mountStructurePanel } = await import('./structure-panel')
+    if (!dialog.open) return
+    panel ??= mountStructurePanel(dialog.querySelector('[data-reference-viewer]')!)
+    panel.update({ formula })
+  } catch {
+    if (!dialog.open) return
+    panel?.hide()
+    const failure = recovery(
+      'network',
+      'The structure couldn’t load',
+      'The illustration is still on the page. Check your connection before trying again.',
+      'Back to illustration',
+      () => dialog.close(),
+    )
+    failure.setAttribute('role', 'alert')
+    dialog.append(failure)
+  }
 }
 dialog.addEventListener('close', () => panel?.hide())
 document

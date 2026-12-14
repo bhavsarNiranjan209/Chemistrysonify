@@ -1,4 +1,6 @@
 ---
+import elements from '../data/elements.json'
+import { position } from '../ui/elements.js'
 import Page from '../layouts/Page.astro'
 import { routes } from '../core/navigation'
 import { href } from '../lib/paths'
@@ -6,19 +8,135 @@ const page = routes.find((r) => r.id === 'missing')!
 ---
 
 <Page {...page}>
-  <main id="main" class="wrap">
-    <div class="page-head">
-      <div class="kicker">404</div>
+  <main id="main" class="wrap missing">
+    <div>
+      <div class="kicker">404 · Page not found</div>
       <h1>That page drifted away.</h1>
-      <p>Return to the lab or choose an element to hear.</p>
-    </div>
-    <div class="actions">
+      <p>The address may be mistyped, or the page may have moved.</p>
       <a class="btn primary" href={href('')}>
         Back to Home
       </a>
-      <a class="btn" href={href('library/')}>
-        Element library
-      </a>
     </div>
+    <figure aria-hidden="true">
+      <svg viewBox="0 0 450 234" fill="none">
+        {elements.map((element) => {
+          const [column, row] = position(element)
+          return (
+            <g
+              transform={`translate(${25 * (column - 1) + 1} ${25 * (row - 1) + 1 + (row > 7 ? 9 : 0)})`}
+            >
+              <rect width="22" height="22" />
+              <text x="11" y="15" text-anchor="middle">
+                {element.symbol}
+              </text>
+            </g>
+          )
+        })}
+        <path class="scan" d="M1 0V234" />
+      </svg>
+      <figcaption>
+        118 elements <span>·</span> Page not found
+      </figcaption>
+    </figure>
   </main>
 </Page>
+<style>
+  .missing {
+    display: grid;
+    grid-template-columns: 1fr 1.04fr;
+    gap: clamp(28px, 6vw, 88px);
+    align-items: center;
+    padding-block: clamp(48px, 9vw, 130px);
+  }
+  h1 {
+    font-size: clamp(2.8rem, 5.9vw, 5.6rem);
+    max-width: 12ch;
+    line-height: 1;
+    margin: 1.3rem 0;
+  }
+  p {
+    max-width: 40ch;
+    color: var(--muted);
+    font-size: 1.1rem;
+    margin-bottom: 1.7rem;
+  }
+  figure {
+    position: relative;
+    padding: clamp(15px, 3vw, 42px);
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  figure::before,
+  figure::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--accent);
+  }
+  figure::before {
+    top: -1px;
+    left: -1px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  figure::after {
+    right: -1px;
+    bottom: -1px;
+    border-left: 0;
+    border-top: 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  rect {
+    stroke: var(--border);
+  }
+  text {
+    fill: var(--accent);
+    font: 500 11px var(--mono);
+  }
+  figcaption {
+    font: 400 0.8rem var(--mono);
+    text-align: center;
+    margin-top: 1.4rem;
+    color: var(--muted);
+  }
+  figcaption span {
+    color: var(--lime);
+  }
+  .scan {
+    opacity: 0;
+    stroke: var(--lime);
+    stroke-width: 2;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scan {
+      animation: search-table 1.6s ease-in-out;
+    }
+    @keyframes search-table {
+      0% {
+        transform: translateX(0);
+        opacity: 0;
+      }
+      12%,
+      88% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(447px);
+        opacity: 0;
+      }
+    }
+  }
+  @media (max-width: 780px) {
+    .missing {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    figure {
+      max-width: 520px;
+    }
+  }
+</style>

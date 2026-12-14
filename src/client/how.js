@@ -1,3 +1,4 @@
+import { formulaProblem, soundProblem } from '../ui/recovery.ts'
 import { $, node, button } from '../core/dom.js'
 import { catalog } from '../core/catalog.js'
 import { mountStructurePanel } from './structure-panel.ts'
@@ -36,7 +37,8 @@ function update() {
       )
       row.append(
         info,
-        button('Play ' + noteName(note.midi), async () => {
+        button('Play ' + noteName(note.midi), async (event) => {
+          const control = event.currentTarget
           try {
             currentPlayer = await import('../audio/engine.ts')
             trace.querySelectorAll('.active').forEach((r) => r.classList.remove('active'))
@@ -48,14 +50,15 @@ function update() {
             )
             live.textContent = el.name + ' produces ' + noteName(note.midi) + '. ' + note.reason
           } catch (e) {
-            live.textContent = e.message
+            row.classList.remove('active')
+            live.replaceChildren(soundProblem(e, () => control.click()))
           }
         }),
       )
       trace.append(row)
     }
   } catch (e) {
-    live.textContent = e.message
+    live.replaceChildren(formulaProblem($('#ex-formula'), e.message))
     viewer.update({ error: e.message })
   }
 }

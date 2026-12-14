@@ -7,6 +7,8 @@ import { siteConfig } from '../../site.config.js'
 import { href } from '../lib/paths'
 import { routes, icon } from '../core/navigation'
 import SiteFooter from '../components/SiteFooter.astro'
+import PageMotion from '../components/PageMotion.astro'
+import ElementLoader from '../components/ElementLoader.astro'
 import ChemistryBackground from '../components/ChemistryBackground.astro'
 import motion from '../client/chemistry-background.ts?worker&url'
 import archivo from '../assets/fonts/archivo.woff2?url'
@@ -61,8 +63,21 @@ const structured = JSON.stringify({
     <script type="application/ld+json" is:inline set:html={structured}></script>
     <script>
       import '../core/shared.js'
+      // Studio scrolls the body on phones. Ignore scrolls inside tables and dialogs.
+      const bar = document.querySelector<HTMLElement>('body > header')!
+      const { body } = document
+      let last = 0
+      function followScroll() {
+        const top = Math.max(scrollY, body.scrollTop)
+        if (top && Math.abs(top - last) < 6) return
+        bar.toggleAttribute('data-away', top > last && top > bar.offsetHeight)
+        last = top
+      }
+      addEventListener('scroll', followScroll)
+      body.addEventListener('scroll', followScroll)
+
       // Keep initial reference pages inside their script budget.
-      const module = document.body.dataset.motion
+      const module = body.dataset.motion
       if (module)
         addEventListener(
           'pointermove',
@@ -75,6 +90,7 @@ const structured = JSON.stringify({
     </script>
   </head>
   <body data-motion={reading ? motion : undefined}>
+    {['', 'create/', 'library/', 'how-it-works/', '3d/'].includes(path) && <ElementLoader />}
     <a class="skip" href="#main">
       Skip to content
     </a>
@@ -122,6 +138,7 @@ const structured = JSON.stringify({
       hero={path === '' || path === '/'}
     />
     <slot />
+    {['', 'privacy/', 'terms/', 'contact/'].includes(path) && <PageMotion />}
     <SiteFooter />
   </body>
 </html>

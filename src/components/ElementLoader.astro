@@ -1,0 +1,121 @@
+---
+import elements from '../data/elements.json'
+import { position } from '../ui/elements.js'
+import controller from '../client/element-loader.ts?worker&url'
+
+// Keep the dataset out of the client bundle. Use the Library's existing grid positions.
+const cells = elements.map((element) => [element.symbol, ...position(element)])
+---
+
+<div id="element-loader" hidden data-cells={JSON.stringify(cells)}>
+  <div class="sequence">
+    <div aria-hidden="true">
+      <div class="readout">
+        <strong></strong>
+        <div class="count">
+          <b></b> of {cells.length} elements
+        </div>
+      </div>
+      <div class="elements"></div>
+      <div class="track">
+        <div></div>
+      </div>
+    </div>
+    <div role="status" aria-live="polite">
+      Loading elements
+    </div>
+  </div>
+</div>
+<!-- Run independently of the page modules whose readiness we observe. -->
+<script is:inline type="module" async src={controller}></script>
+
+<style>
+  #element-loader:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 101;
+    pointer-events: none;
+    user-select: none;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .sequence {
+    width: min(480px, calc(100vw - 36px), 120dvh);
+    font: 400 0.81rem/1.4 var(--mono);
+    color: var(--muted);
+  }
+  .readout {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  strong {
+    font: 750 clamp(2.6rem, 10vw, 3.75rem)/0.93 var(--heading);
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+  .count {
+    width: 8rem;
+    font-size: 0.75rem;
+    text-align: right;
+  }
+  b {
+    display: block;
+    font-size: 1.25rem;
+    color: var(--ink);
+  }
+  .elements {
+    display: grid;
+    grid-template-columns: repeat(18, minmax(0, 1fr));
+    gap: clamp(2px, 0.5vw, 3px);
+  }
+  .elements > :global(span) {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    font-size: clamp(9px, 2.4vw, 12px);
+    font-weight: 600;
+    line-height: 1;
+    color: transparent;
+  }
+  .elements > :global(.filled) {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: transparent;
+  }
+  .elements > :global(.current) {
+    background: var(--lime);
+    color: var(--bg);
+    border-color: transparent;
+  }
+  .track {
+    height: 2px;
+    background: var(--border);
+    margin: 18px 0 12px;
+  }
+  .track div {
+    height: 100%;
+    transform-origin: left;
+    background: var(--accent);
+  }
+  @media (max-width: 360px), (max-height: 360px) {
+    .elements > :global(span) {
+      font-size: 0;
+    }
+  }
+  @media (max-height: 360px) {
+    .sequence {
+      width: min(calc(100vw - 36px), calc(190dvh - 206px));
+    }
+    .readout {
+      margin-bottom: 8px;
+    }
+    .track {
+      margin: 8px 0;
+    }
+  }
+</style>

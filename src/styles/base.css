@@ -217,6 +217,20 @@ header {
   position: relative;
   z-index: 5;
 }
+body > header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  transform: translateY(0);
+}
+body > header[data-away]:not(:has(:focus-visible, #nav.open)) {
+  transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body > header:not(:has(:focus-visible, #nav.open)) {
+    transition: transform 180ms ease-out;
+  }
+}
 .bar,
 .foot,
 .brand,
@@ -232,7 +246,7 @@ nav,
 }
 .bar {
   min-height: 76px;
-  gap: clamp(18px, 3.5vw, 64px);
+  gap: clamp(18px, 10vw - 100px, 64px);
 }
 .brand {
   font-family: var(--heading);
@@ -261,7 +275,7 @@ nav,
   height: 27px;
 }
 .bar nav {
-  gap: clamp(14px, 2vw, 32px);
+  gap: clamp(14px, 10vw - 110px, 32px);
   align-self: stretch;
 }
 nav a {
@@ -987,31 +1001,30 @@ dd {
     animation-delay: var(--delay, 0ms);
   }
 }
-@media (max-width: 1050px) {
+@media (max-width: 1230px) {
   .navtools .sibling {
     display: none;
   }
+}
+@media (max-width: 1050px) {
   .molecule-cards {
     gap: 10px;
   }
   .card-caption {
     padding: 12px;
   }
-  .bar {
-    gap: 30px;
-  }
 }
-@media (max-width: 780px) {
-  .wrap {
-    width: calc(100% - 36px);
-  }
+@media (max-width: 980px) {
   .bar {
     min-height: 64px;
+    gap: 8px;
   }
   .bar nav {
     display: none;
     position: absolute;
     top: 100%;
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
     left: 0;
     right: 0;
     flex-direction: column;
@@ -1031,6 +1044,11 @@ dd {
   }
   #menu {
     display: flex;
+  }
+}
+@media (max-width: 780px) {
+  .wrap {
+    width: calc(100% - 36px);
   }
   .hero {
     gap: 24px;
@@ -1166,7 +1184,7 @@ dd {
 .bar nav .menu-sibling {
   display: none;
 }
-@media (max-width: 780px) {
+@media (max-width: 980px) {
   .bar nav .menu-sibling {
     display: flex;
     gap: 0.3em;
@@ -1246,7 +1264,11 @@ dd {
 
 /* Table of contents navigation on legal pages */
 .contents {
+  display: block;
   margin: clamp(28px, 4vw, 48px) 0;
+}
+.contents + .reading {
+  overflow-wrap: anywhere;
 }
 .contents h2 {
   font-size: 1.35rem;
@@ -1258,24 +1280,24 @@ dd {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 8px;
 }
 .contents li {
   margin: 0;
 }
 .contents a {
+  min-height: 44px;
+  width: fit-content;
+  white-space: normal;
   font-size: 0.94rem;
   text-decoration: none;
   color: var(--muted);
   border-left: 3px solid transparent;
   padding-left: 12px;
-  transition: border-color 0.15s ease, color 0.15s ease;
 }
 .contents a:hover,
 .contents a:focus {
   color: var(--ink);
   border-left-color: var(--accent);
-  padding-left: 9px;
 }
 .contents a[aria-current] {
   color: var(--fg);

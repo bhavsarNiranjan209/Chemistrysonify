@@ -1,3 +1,4 @@
+import '../ui/connection'
 import { href } from '../lib/paths'
 import { mountStructurePanel } from './structure-panel'
 

@@ -1,4 +1,5 @@
 import { studioInput } from '../ui/studio-input.ts'
+import { formulaProblem, soundProblem } from '../ui/recovery.ts'
 import { elementFill, symbolInk } from '../viz/palette.ts'
 import { mountMobileTransport } from './mobile-transport.ts'
 import { readContext, showContext } from './scientist-context.ts'
@@ -186,6 +187,7 @@ function transport(next) {
   mobile.sync(next, Boolean(score.length), transportTitle())
 }
 function stop() {
+  soundNotice.replaceChildren()
   lastPulse = ''
   generation++
   engine.stop()
@@ -307,7 +309,16 @@ function refresh(write = true) {
   }
   structureError = validStructureInput ? '' : error
   describeInput(mode.value, error)
-  $('#chem-error').textContent = error
+  if (
+    error &&
+    !validStructureInput &&
+    !contextError &&
+    !picks &&
+    !lawMode() &&
+    mode.value !== 'trend'
+  ) {
+    $('#chem-error').append(formulaProblem(q, error))
+  } else $('#chem-error').textContent = error
   showPicks()
   updateView()
   if (write) syncLocation()
@@ -335,10 +346,27 @@ function drawFrame() {
   if (label && $('#status').textContent !== label) $('#status').textContent = label
   if (state === 'playing') frameId = requestAnimationFrame(drawFrame)
 }
+const soundNotice = node('div')
+soundNotice.setAttribute('role', 'alert')
+soundNotice.className = 'sound-notice'
+$('#transport-controls').before(soundNotice)
+function showSoundIssue(error) {
+  const problem = soundProblem(error, () => {
+    $('#play').focus({ preventScroll: true })
+    $('#play').click()
+  })
+  soundNotice.replaceChildren(problem)
+  problem.scrollIntoView({ block: 'nearest' })
+}
 async function start(restart = false, playButton) {
   if (!score.length || (playButton && state === 'playing')) return
   const freshPlay = playButton && state === 'stopped'
   const gen = ++generation
+  soundNotice.replaceChildren()
+  // A browser may leave resume() pending until another user gesture.
+  const waiting = setTimeout(() => {
+    if (gen === generation) showSoundIssue(null)
+  }, 1500)
   try {
     if (state === 'paused' && !restart) await engine.resume()
     else {
@@ -353,13 +381,17 @@ async function start(restart = false, playButton) {
       await playback
     }
     if (gen !== generation) return
+    soundNotice.replaceChildren()
     transport('playing')
     if (freshPlay) mobile.onPlay(transportTitle(), !lawMode() && mode.value !== 'trend')
     cancelAnimationFrame(frameId)
     drawFrame()
   } catch (e) {
+    if (gen !== generation) return
     stop()
-    $('#status').textContent = e.message
+    showSoundIssue(e)
+  } finally {
+    clearTimeout(waiting)
   }
 }
 function changeFormula(name = '') {

@@ -1,3 +1,4 @@
+import { recovery, soundProblem } from '../ui/recovery.ts'
 import { categoryIndex } from '../ui/category-colour.ts'
 import { categoryLegend, elementName, styleCategoryTile } from '../ui/periodic-table.ts'
 import { English } from '../i18n/en.js'
@@ -44,6 +45,18 @@ function palette(key) {
   }
   return (e) => 'var(--category-' + categoryIndex(categories, e[key]) + ')'
 }
+function findElements() {
+  $('#search').focus({ preventScroll: true })
+  $('#search').scrollIntoView({ block: 'center' })
+}
+function clearFilters() {
+  $('#search').value = ''
+  for (const key of filters) $('#' + key).value = ''
+  onlyFav = false
+  $('#fav-filter').setAttribute('aria-pressed', 'false')
+  render()
+  findElements()
+}
 function render() {
   const q = $('#search').value.toLowerCase().trim(),
     key = colorKey.value,
@@ -74,7 +87,24 @@ function render() {
   host.removeAttribute('role')
   host.removeAttribute('aria-label')
   if (!rows.length) {
-    host.append(node('p', English.messages.emptyResults))
+    $('#colour-key').textContent = ''
+    host.append(
+      onlyFav && !favourites.size
+        ? recovery(
+            'favourites',
+            'No favourites yet',
+            'Open an element and choose Favourite to save it in this browser.',
+            'Browse elements',
+            clearFilters,
+          )
+        : recovery(
+            'search',
+            'No matching elements',
+            'Try a different name, symbol or atomic number, or remove some filters.',
+            'Clear search and filters',
+            clearFilters,
+          ),
+    )
     return
   }
   if (view === 'list') {
@@ -197,19 +227,35 @@ async function hear(el, live = $('#library-message')) {
     )
     live.textContent = 'Playing ' + el.name
   } catch (error) {
-    live.textContent = error.message
+    live.replaceChildren(soundProblem(error, () => hear(el, live)))
+    live.scrollIntoView({ block: 'nearest' })
   }
 }
 function syncBasket() {
   const host = $('#basket')
   host.replaceChildren()
   for (const sym of basket) {
-    const b = button(sym + ' ×', () => toggleBasket(sym))
+    const b = button(sym + ' ×', () => {
+      toggleBasket(sym)
+      const next = host.querySelector('button')
+      if (next?.getClientRects().length) next.focus()
+      else findElements()
+    })
     b.setAttribute('aria-label', 'Remove ' + sym + ' from basket')
     host.append(b)
   }
-  if (!basket.size) host.textContent = English.messages.emptyBasket
+  if (!basket.size)
+    host.append(
+      recovery(
+        'basket',
+        'No elements added yet',
+        'Open an element and choose Add to basket to hear your selection in Create.',
+        'Find elements',
+        findElements,
+      ),
+    )
   const link = $('#basket-play')
+  link.closest('.actions').hidden = !basket.size
   link.setAttribute('aria-disabled', String(!basket.size))
   if (basket.size)
     link.href = route('create', { els: [...basket].join(','), mode: $('#basket-mode').value })

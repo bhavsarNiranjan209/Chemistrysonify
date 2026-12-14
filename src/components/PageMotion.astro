@@ -1,0 +1,45 @@
+<script>
+  // Everything starts readable. Give newly visible sections one short entrance.
+  if (
+    'IntersectionObserver' in window &&
+    matchMedia('(prefers-reduced-motion: no-preference)').matches
+  ) {
+    const reveal = new IntersectionObserver((entries, observer) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        observer.unobserve(target)
+        target.classList.add('section-enter')
+        target.addEventListener('animationend', () => target.classList.remove('section-enter'), {
+          once: true,
+        })
+      }
+    })
+    for (const section of document.querySelectorAll(
+      '.featured, .explore, .contents, .reading > h2, .reading > h2 + p, .email-card, .active-email',
+    )) {
+      if (section.getBoundingClientRect().top >= innerHeight) reveal.observe(section)
+    }
+  }
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    .section-enter:not(:focus-within) {
+      animation: section-in 220ms ease-out;
+    }
+    @keyframes section-in {
+      from {
+        opacity: 0.55;
+        transform: translateY(6px);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    :is(.molecule-card, .explore a, .contents a, .email-card, .active-email) {
+      transition: transform 150ms ease-out;
+    }
+    :is(.molecule-card, .explore a, .contents a, .email-card, .active-email):hover {
+      transform: translateY(-2px);
+    }
+  }
+</style>

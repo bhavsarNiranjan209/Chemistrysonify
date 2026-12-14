@@ -17,6 +17,7 @@ import {
   type Structure,
 } from '../viz/reference-structures'
 import { elementFill } from '../viz/palette'
+import { recovery } from '../ui/recovery'
 import { structureSVG } from '../viz/structure-svg'
 import type { referenceScene } from '../viz/reference-scene'
 type Scene = NonNullable<ReturnType<typeof referenceScene>>
@@ -284,8 +285,12 @@ export function mountStructurePanel(
     const link = el<HTMLAnchorElement>('reference-link')
     link.hidden = !current?.source.startsWith('https://')
     if (!link.hidden) link.href = current!.source
-    el('source-note').textContent = [
-      fallbackNote,
+    const radio = scope.querySelector<HTMLInputElement>('#visualizer input[value="2d"]')
+    const offer2D =
+      fallbackNote && (dimension || radio) && !panel.closest('[data-structure-disclosure]')
+    const source = el('source-note')
+    source.textContent = [
+      offer2D ? '' : fallbackNote,
       inputs.note,
       current?.shape ?? '',
       current?.source.startsWith('https://')
@@ -294,6 +299,23 @@ export function mountStructurePanel(
     ]
       .filter(Boolean)
       .join(' · ')
+    if (offer2D) {
+      const notice = recovery(
+        'model',
+        fallbackNote,
+        'Switch to the 2D controls to explore the structure.',
+        'Continue in 2D',
+        () => {
+          if (dimension) {
+            dimension.value = '2d'
+            dimension.dispatchEvent(new Event('change', { bubbles: true }))
+          } else radio?.click()
+          stage.focus()
+        },
+      )
+      notice.setAttribute('role', 'status')
+      source.prepend(notice)
+    }
     const stats = el('stats')
     stats.replaceChildren()
     const element = inputs.choices?.length ? choice.value : species
