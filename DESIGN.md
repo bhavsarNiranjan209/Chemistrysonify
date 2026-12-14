@@ -86,6 +86,69 @@ Type badges pair a distinct glyph with the type code and label: ⇌ T1 Reaction,
 
 The Create visualizer offers a 2D schematic and an interactive 3D view. Geometry badges describe the source; text and atom inspection identify species in both themes. Each reaction side has its own species selector and focusable viewport. The viewer shares style and view in its URL. Reduced motion turns off inertia, orbital animation, camera following and automatic rotation.
 
+### Structure viewer palette
+
+The 2D and 3D viewers share flat element colours. The catalogue category selects a family and the period selects its shade. The four transition-metal rows step from copper through bronze and steel to slate. The f-block rows share rose or olive. These matte metal and ceramic tones are display conventions. They do not describe measured sample colours.
+
+The reactive nonmetals retain softened Corey–Pauling–Koltun (CPK) colours. Selenium follows sulfur in a deeper shade. Halogens step from pale to deeper greens, with conventional red-brown bromine and violet iodine. Credit for the colour conventions goes to the [Jmol element colour reference](https://jmol.sourceforge.net/jscolors/) and the [RasMol CPK table](https://www.umass.edu/microbio/chime/pe_beta/pe/shared/cpk-rgb.htm). The local hex values below apply only to structure viewers. The Home exhibit, Library and score keep their own palettes.
+
+The table expands `src/viz/palette.ts` against all 118 catalogue symbols. Each opaque fill uses whichever of black and white gives the higher sRGB relative-luminance contrast. The ratios apply on both pure black and pure white backgrounds. A thin neutral edge separates atoms from the page.
+
+| Category              | Period | Symbols                                      | Fill    | Symbol ink | Contrast |
+| --------------------- | -----: | -------------------------------------------- | ------- | ---------- | -------: |
+| Actinide              |      7 | Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr  | #A5A668 | Black      |   8.25:1 |
+| Alkali metal          |      2 | Li                                           | #D9B8ED | Black      |  12.03:1 |
+| Alkali metal          |      3 | Na                                           | #C39ADE | Black      |   9.00:1 |
+| Alkali metal          |      4 | K                                            | #AC7EC9 | Black      |   6.58:1 |
+| Alkali metal          |      5 | Rb                                           | #9669B2 | Black      |   4.96:1 |
+| Alkali metal          |      6 | Cs                                           | #80529B | White      |   5.84:1 |
+| Alkali metal          |      7 | Fr                                           | #6E4189 | White      |   7.55:1 |
+| Alkaline earth metal  |      2 | Be                                           | #F6CBA5 | Black      |  14.00:1 |
+| Alkaline earth metal  |      3 | Mg                                           | #EFB282 | Black      |  11.36:1 |
+| Alkaline earth metal  |      4 | Ca                                           | #DF9B65 | Black      |   9.01:1 |
+| Alkaline earth metal  |      5 | Sr                                           | #CE8552 | Black      |   7.10:1 |
+| Alkaline earth metal  |      6 | Ba                                           | #B96D3D | Black      |   5.32:1 |
+| Alkaline earth metal  |      7 | Ra                                           | #99542F | White      |   5.73:1 |
+| Halogen               |      2 | F                                            | #B8E0AC | Black      |  14.30:1 |
+| Halogen               |      3 | Cl                                           | #68B66A | Black      |   8.49:1 |
+| Halogen               |      4 | Br                                           | #943D32 | White      |   7.06:1 |
+| Halogen               |      5 | I                                            | #754691 | White      |   6.90:1 |
+| Halogen               |      6 | At                                           | #397554 | White      |   5.46:1 |
+| Halogen               |      7 | Ts                                           | #27593F | White      |   8.12:1 |
+| Lanthanide            |      6 | La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu | #CE8F9E | Black      |   8.05:1 |
+| Metalloid             |      2 | B                                            | #AFD8D3 | Black      |  13.59:1 |
+| Metalloid             |      3 | Si                                           | #90BDB9 | Black      |  10.17:1 |
+| Metalloid             |      4 | Ge As                                        | #70A6A2 | Black      |   7.67:1 |
+| Metalloid             |      5 | Sb Te                                        | #548D89 | Black      |   5.55:1 |
+| Metalloid             |      6 | Po                                           | #3D706D | White      |   5.62:1 |
+| Noble gas             |      1 | He                                           | #E3E0FA | Black      |  16.31:1 |
+| Noble gas             |      2 | Ne                                           | #D9D8F7 | Black      |  15.12:1 |
+| Noble gas             |      3 | Ar                                           | #CFD1F2 | Black      |  14.06:1 |
+| Noble gas             |      4 | Kr                                           | #C3C9EB | Black      |  12.87:1 |
+| Noble gas             |      5 | Xe                                           | #B6C2E7 | Black      |  11.86:1 |
+| Noble gas             |      6 | Rn                                           | #AABBE1 | Black      |  10.90:1 |
+| Noble gas             |      7 | Og                                           | #9EB1DA | Black      |   9.76:1 |
+| Nonmetal              |      1 | H                                            | #FFFFFF | Black      |  21.00:1 |
+| Nonmetal              |      2 | C                                            | #41454B | White      |   9.64:1 |
+| Nonmetal              |      2 | N                                            | #365BC0 | White      |   6.15:1 |
+| Nonmetal              |      2 | O                                            | #C5373E | White      |   5.26:1 |
+| Nonmetal              |      3 | P                                            | #E59049 | Black      |   8.42:1 |
+| Nonmetal              |      3 | S                                            | #E6C955 | Black      |  12.85:1 |
+| Nonmetal              |      4 | Se                                           | #BF983F | Black      |   7.78:1 |
+| Post-transition metal |      3 | Al                                           | #CED3DB | Black      |  13.96:1 |
+| Post-transition metal |      4 | Ga                                           | #B7BFC9 | Black      |  11.31:1 |
+| Post-transition metal |      5 | In Sn                                        | #9CA6B2 | Black      |   8.51:1 |
+| Post-transition metal |      6 | Tl Pb Bi                                     | #838D9B | Black      |   6.25:1 |
+| Post-transition metal |      7 | Nh Fl Mc Lv                                  | #656F7E | White      |   5.09:1 |
+| Transition metal      |      4 | Sc Ti V Cr Mn Fe Co Ni Cu Zn                 | #C18361 | Black      |   6.69:1 |
+| Transition metal      |      5 | Y Zr Nb Mo Tc Ru Rh Pd Ag Cd                 | #AD8959 | Black      |   6.50:1 |
+| Transition metal      |      6 | Hf Ta W Re Os Ir Pt Au Hg                    | #8193A6 | Black      |   6.66:1 |
+| Transition metal      |      7 | Rf Db Sg Bh Hs Mt Ds Rg Cn                   | #617288 | White      |   4.92:1 |
+
+IBM Plex Mono labels start on. The named legend and inspector remain available when labels are hidden. Parallel strokes show bond order. A pair of muted dots denotes each recorded lone pair. Dots occupy open space between projected bonds and do not represent orbital directions. Angle values come from the model even when the arc is foreshortened. Teal rings indicate selection and sound pulses.
+
+The Bohr diagram uses the recorded shell populations with illustrative positions and radii. The 3D vibration control pulses the whole drawing as an illustration. Reduced motion disables automatic rotation and vibration while preserving manual camera controls.
+
 ## Mobile Studio playback
 
 At the 780px Studio stacking breakpoint, a fresh Play moves to the visualizer only when both the active structure and the spectrum are outside the usable viewport. The audio context starts inside the click. The primary Play button retains focus. Resume, Restart, automatic playback and track completion leave the scroll position alone. Reduced motion uses an instant jump.

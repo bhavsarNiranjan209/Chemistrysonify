@@ -11,9 +11,8 @@ const page = routes.find((r) => r.id === 'create')!
 <Page {...page}>
   <main data-page="studio" id="main" class="wrap">
     <div class="page-head">
-      <div class="kicker">Chemistry instrument</div>
       <h1>Formula studio</h1>
-      <p>Compose with a formula, an element collection or a balanced reaction.</p>
+      <p>Turn a chemical formula into a musical score.</p>
     </div>
     <aside
       id="scientist-context"
@@ -25,178 +24,232 @@ const page = routes.find((r) => r.id === 'create')!
       <strong></strong>
       <nav aria-label="Scientist items" class="flex flex-wrap gap-4"></nav>
     </aside>
+
     <div class="studio-grid">
-      <div class="studio-column studio-lab">
-        <section class="studio-block stack" id="studio-input" aria-labelledby="lab-title">
-          <h2 id="lab-title">Chem Lab</h2>
-          <label>
-            Formula or reaction
-            <input
-              id="q"
-              value={presets[0].formula}
-              autocomplete="off"
-              spellcheck="false"
-              maxlength="256"
-            />
-          </label>
-          <div id="presets" class="chips">
-            {presets.map((p) => (
-              <button type="button" data-formula={p.formula} title={p.name}>
-                {p.formula}
-              </button>
-            ))}
-          </div>
-          <p id="input-tip" class="small"></p>
-          <div id="chem-error" role="alert"></div>
-          <button id="balance" hidden>
-            Balance reaction
-          </button>
-          <div class="chips" id="picks"></div>
+      <section class="studio-block stack" id="studio-input" aria-labelledby="lab-title">
+        <div class="studio-heading">
+          <h2 class="step" id="lab-title">
+            <span>01</span> Formula
+          </h2>
           <button id="add">Add elements</button>
-        </section>
-        <section class="studio-block stack" id="studio-options" aria-labelledby="options-title">
-          <h3 class="studio-group" id="options-title">
-            Structure
-          </h3>
+        </div>
+        <label for="q">Type or paste a formula, name or reaction</label>
+        <input
+          id="q"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="off"
+          aria-describedby="input-tip paste-note chem-error"
+          value={presets[0].formula}
+          maxlength="256"
+          placeholder="H₂O or H₂ + O₂ → H₂O"
+        />
+        <p id="paste-note" class="small" role="status"></p>
+        <p id="input-tip" class="small"></p>
+        <div id="chem-error" role="alert"></div>
+        <button id="balance" hidden>
+          Balance reaction
+        </button>
+        <div class="chips" id="picks"></div>
+        <div id="presets" class="chips" role="group" aria-label="Example formulas">
+          {presets.map((p) => (
+            <button type="button" data-formula={p.formula} title={p.name}>
+              {p.formula}
+            </button>
+          ))}
+          <button id="more-presets" type="button" aria-expanded="false" aria-controls="presets">
+            More
+          </button>
+        </div>
+      </section>
+      <section class="studio-block stack" id="studio-visuals" aria-labelledby="view-title">
+        <div id="studio-options">
           <StructureControls segmented>
-            <fieldset slot="dimension" id="visualizer">
-              <legend>View</legend>
-              <div class="segments">
-                <label>
-                  <input
-                    type="radio"
-                    name="studio-view"
-                    value="2d"
-                    aria-label="2D structure"
-                    checked
-                  />
-                  2D
-                </label>
-                <label>
-                  <input type="radio" name="studio-view" value="3d" aria-label="3D model" />
-                  3D
-                </label>
-              </div>
-            </fieldset>
+            <Fragment slot="dimension">
+              <h2 class="step" id="view-title">
+                <span>02</span> See
+              </h2>
+              <fieldset id="visualizer">
+                <legend>View</legend>
+                <div class="segments">
+                  <label>
+                    <input
+                      type="radio"
+                      name="studio-view"
+                      value="2d"
+                      aria-label="2D structure"
+                      checked
+                    />
+                    2D
+                  </label>
+                  <label>
+                    <input type="radio" name="studio-view" value="3d" aria-label="3D model" />
+                    3D
+                  </label>
+                </div>
+              </fieldset>
+            </Fragment>
+            <StructurePanel slot="viewer" studio />
           </StructureControls>
-        </section>
-        <section id="studio-sound" class="studio-block stack" aria-labelledby="sound-title">
-          <h3 class="studio-group" id="sound-title">
-            Sound
-          </h3>
+        </div>
+      </section>
+      <div id="law-controls" hidden class="studio-block stack">
+        <h2 class="step">
+          <span>02</span> See the model
+        </h2>
+        <label>
+          Model{' '}
+          <select id="law">
+            {Object.entries(laws).map(([id, def]) => (
+              <option value={id}>{def.title}</option>
+            ))}
+          </select>
+        </label>
+        <label id="model-temperature-label">
+          Temperature (K) <output id="model-k"></output>
+          <input
+            id="model-temperature"
+            type="range"
+            min="200"
+            max="600"
+            step="0.01"
+            value="298.15"
+          />
+        </label>
+        <label id="model-amount-label">
+          Amount (mol) <output id="model-n"></output>
+          <input id="model-amount" type="range" min="0.1" max="3" value="1" step="0.1" />
+        </label>
+        <p>Idealised model computed from the equation shown. Not experimental data.</p>
+        <p id="law-equation"></p>
+        <div class="flex flex-wrap gap-3">
+          <a id="law-source">Equation source</a>
+          <a href={constantsSource}>NIST/CODATA constants</a>
+        </div>
+        <svg
+          id="law-plot"
+          viewBox="0 0 300 100"
+          class="w-full text-accent"
+          role="img"
+          aria-labelledby="law-axis"
+        >
+          <polyline fill="none" stroke="currentColor" stroke-width="2" />
+          <g id="law-levels"></g>
+        </svg>
+        <p id="law-axis"></p>
+      </div>
+
+      <section id="studio-sound" class="studio-block stack" aria-labelledby="sound-title">
+        <div class="studio-heading">
+          <h2 id="sound-title" class="step">
+            <span>03</span> Hear
+          </h2>
+          <span id="interpretation"></span>
+        </div>
+        <div class="filters">
+          <label>
+            Mode
+            <select id="mode" aria-describedby="mode-help">
+              <option value="chord">Chord</option>
+              <option value="walk">Walk</option>
+              <option value="element">Element</option>
+              <option value="shells">Shells</option>
+              <option value="trend">Trend</option>
+              <option value="reaction">Reaction</option>
+              <option value="curve">Data curve</option>
+              <option value="spectrum">Spectrum</option>
+              <option value="energy-diagram">Energy diagram</option>
+            </select>
+          </label>
+          <label>
+            Instrument
+            <select id="instrument">
+              <option value="sine">Sine</option>
+              <option value="triangle">Triangle</option>
+              <option value="sawtooth">Sawtooth</option>
+              <option value="square">Square</option>
+              <option value="piano">Piano-style</option>
+              <option value="pluck">Pluck</option>
+              <option value="bell">Bell</option>
+              <option value="pad">Pad</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="mode-help" class="small"></p>
+        <div id="trend-controls" class="filters" hidden>
+          <label>
+            Trend series<select id="trend"></select>
+          </label>
+          <label>
+            Property
+            <select id="property">
+              <option value="electronegativity">Electronegativity</option>
+              <option value="weight">Atomic weight</option>
+              <option value="number">Atomic number</option>
+              <option value="radius">Atomic radius</option>
+              <option value="ionization">Ionization energy</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="actions" id="transport-controls">
+          <button class="primary" id="play">
+            Play
+          </button>
+          <button id="pause" disabled>
+            Pause
+          </button>
+          <button id="stop" disabled>
+            Stop
+          </button>
+          <button id="restart">Restart</button>
+        </div>
+        <p id="status" role="status">
+          Loading studio…
+        </p>
+
+        <div class="filters">
+          <label>
+            Volume <output id="volume-value"></output>
+            <input id="volume" type="range" min="0" max="100" step="1" value="60" />
+          </label>
+          <label>
+            Duration <output id="duration-value"></output>
+            <input id="duration" type="range" min="1" max="12" step="0.5" value="4" />
+          </label>
+        </div>
+        <div class="filters">
+          <label>
+            Scale
+            <select id="scale">
+              <option value="pentatonic">Pentatonic</option>
+              <option value="chromatic">Chromatic</option>
+              <option value="major">Major</option>
+              <option value="minor">Minor</option>
+            </select>
+          </label>
+          <label>
+            Root note
+            <select id="root">
+              <option value="0">C</option>
+              <option value="1">C♯</option>
+              <option value="2">D</option>
+              <option value="3">D♯</option>
+              <option value="4">E</option>
+              <option value="5">F</option>
+              <option value="6">F♯</option>
+              <option value="7">G</option>
+              <option value="8">G♯</option>
+              <option value="9">A</option>
+              <option value="10">A♯</option>
+              <option value="11">B</option>
+            </select>
+          </label>
+        </div>
+        <details id="advanced">
+          <summary>More sound &amp; motion settings</summary>
           <div class="filters">
-            <label>
-              Mode
-              <select id="mode">
-                <option value="chord">Chord</option>
-                <option value="walk">Walk</option>
-                <option value="element">Element</option>
-                <option value="shells">Shells</option>
-                <option value="trend">Trend</option>
-                <option value="reaction">Reaction</option>
-                <option value="curve">Data curve</option>
-                <option value="spectrum">Spectrum</option>
-                <option value="energy-diagram">Energy diagram</option>
-              </select>
-            </label>
-            <label>
-              Instrument
-              <select id="instrument">
-                <option value="sine">Sine</option>
-                <option value="triangle">Triangle</option>
-                <option value="sawtooth">Sawtooth</option>
-                <option value="square">Square</option>
-                <option value="piano">Piano-style</option>
-                <option value="pluck">Pluck</option>
-                <option value="bell">Bell</option>
-                <option value="pad">Pad</option>
-              </select>
-            </label>
-          </div>
-          <div id="law-controls" hidden class="grid gap-3">
-            <label>
-              Model{' '}
-              <select id="law">
-                {Object.entries(laws).map(([id, def]) => (
-                  <option value={id}>{def.title}</option>
-                ))}
-              </select>
-            </label>
-            <label id="model-temperature-label">
-              Temperature (K) <output id="model-k"></output>
-              <input
-                id="model-temperature"
-                type="range"
-                min="200"
-                max="600"
-                step="0.01"
-                value="298.15"
-              />
-            </label>
-            <label id="model-amount-label">
-              Amount (mol) <output id="model-n"></output>
-              <input id="model-amount" type="range" min="0.1" max="3" value="1" step="0.1" />
-            </label>
-            <p>Idealised model computed from the equation shown. Not experimental data.</p>
-            <p id="law-equation"></p>
-            <div class="flex flex-wrap gap-3">
-              <a id="law-source">Equation source</a>
-              <a href={constantsSource}>NIST/CODATA constants</a>
-            </div>
-            <svg
-              id="law-plot"
-              viewBox="0 0 300 100"
-              class="w-full text-accent"
-              role="img"
-              aria-labelledby="law-axis"
-            >
-              <polyline fill="none" stroke="currentColor" stroke-width="2" />
-              <g id="law-levels"></g>
-            </svg>
-            <p id="law-axis"></p>
-          </div>
-          <div id="trend-controls" class="filters" hidden>
-            <label>
-              Trend series<select id="trend"></select>
-            </label>
-            <label>
-              Property
-              <select id="property">
-                <option value="electronegativity">Electronegativity</option>
-                <option value="weight">Atomic weight</option>
-                <option value="number">Atomic number</option>
-                <option value="radius">Atomic radius</option>
-                <option value="ionization">Ionization energy</option>
-              </select>
-            </label>
-          </div>
-          <div class="filters">
-            <label>
-              Scale
-              <select id="scale">
-                <option value="pentatonic">Pentatonic</option>
-                <option value="chromatic">Chromatic</option>
-                <option value="major">Major</option>
-                <option value="minor">Minor</option>
-              </select>
-            </label>
-            <label>
-              Root note
-              <select id="root">
-                <option value="0">C</option>
-                <option value="1">C♯</option>
-                <option value="2">D</option>
-                <option value="3">D♯</option>
-                <option value="4">E</option>
-                <option value="5">F</option>
-                <option value="6">F♯</option>
-                <option value="7">G</option>
-                <option value="8">G♯</option>
-                <option value="9">A</option>
-                <option value="10">A♯</option>
-                <option value="11">B</option>
-              </select>
-            </label>
             <label>
               Pitch range
               <select id="range">
@@ -204,16 +257,6 @@ const page = routes.find((r) => r.id === 'create')!
                 <option value="low">Low</option>
                 <option value="high">High</option>
               </select>
-            </label>
-          </div>
-          <div class="filters">
-            <label>
-              Volume <output id="volume-value"></output>
-              <input id="volume" type="range" min="0" max="100" step="1" value="60" />
-            </label>
-            <label>
-              Duration <output id="duration-value"></output>
-              <input id="duration" type="range" min="1" max="12" step="0.5" value="4" />
             </label>
             <label>
               Speed <output id="speed-value"></output>
@@ -226,63 +269,39 @@ const page = routes.find((r) => r.id === 'create')!
               Loop
             </label>
             <label class="check">
-              <input type="checkbox" id="particles" checked />
+              <input type="checkbox" id="particles" checked aria-describedby="particles-help" />
               Particles
             </label>
           </div>
-          <div class="actions" id="transport-controls">
-            <button class="primary" id="play">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none" />
-              </svg>
-              Play
-            </button>
-            <button id="pause" disabled>
-              Pause
-            </button>
-            <button id="stop" disabled>
-              Stop
-            </button>
-            <button id="restart">Restart</button>
-          </div>
-          <p id="status" role="status">
-            Loading studio…
+          <p class="small" id="particles-help">
+            Dots follow the audio peaks when motion is enabled.
           </p>
-        </section>
-      </div>
-      <div class="studio-column studio-output">
-        <section class="studio-block stack" id="studio-visuals" aria-labelledby="view-title">
-          <div class="studio-heading">
-            <h2 id="view-title">Structure view</h2>
-            <span>Drag to rotate &middot; scroll to zoom</span>
-          </div>
-          <StructurePanel studio />
-        </section>
-        <section
-          class="studio-block stack"
-          id="studio-plots"
-          aria-labelledby="spectrum-title roll-title"
-        >
+        </details>
+      </section>
+      <section id="studio-plots" class="studio-block" aria-labelledby="spectrum-title roll-title">
+        <div>
           <div class="studio-heading">
             <h3 id="spectrum-title">Live spectrum</h3>
             <span id="spectrum-status">idle</span>
           </div>
           <canvas id="spectrum" aria-label="Frequency spectrum from playback"></canvas>
-          <h3 id="roll-title">Piano roll</h3>
+        </div>
+        <div>
+          <div class="studio-heading">
+            <h3 id="roll-title">Piano roll</h3>
+            <span>Pitch over time</span>
+          </div>
           <canvas id="roll" aria-label="Pitches and timing"></canvas>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
     <section class="studio-export">
-      <h2>Export &amp; share</h2>
+      <div>
+        <h2 class="step">
+          <span>04</span> Export &amp; share
+        </h2>
+        <p class="small">Save the audio, notes or image, or share your settings.</p>
+      </div>
       <div class="actions" id="exports">
         <button id="wav">Download WAV</button>
         <button id="midi">Download MIDI</button>
@@ -295,7 +314,7 @@ const page = routes.find((r) => r.id === 'create')!
     <p class="sr" id="play-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
     <div id="mobile-transport" role="group" aria-label="Playback controls" hidden>
       <span id="transport-formula"></span>
-      <button type="button" id="mobile-play">
+      <button type="button" id="mobile-play" class="primary">
         Play
       </button>
       <button type="button" id="mobile-stop" disabled>
@@ -318,153 +337,421 @@ const page = routes.find((r) => r.id === 'create')!
 </script>
 
 <style is:global>
-  body:has(#studio-input) {
-    --studio-accent: #5eead4;
-    --studio-on: #04201c;
-    --studio-width: calc(100% - 128px);
-  }
-  :root[data-theme='light'] body:has(#studio-input) {
-    --studio-accent: #0f766e;
-    --studio-on: white;
-  }
-  body:has(#studio-input) :is(main.wrap, .bar, .foot) {
-    width: var(--studio-width);
-  }
   [data-page='studio'] .page-head {
     margin: 0;
-    padding: 52px 0 36px;
+    padding: clamp(1.75rem, 3vw, 3rem) 0 1.6rem;
   }
   [data-page='studio'] .page-head h1 {
-    font-size: 68px;
-    font-weight: 800;
-    letter-spacing: -0.055em;
+    font: 730 clamp(2.2rem, 4vw, 3.5rem)/1.06 var(--heading);
+    letter-spacing: -0.05em;
+    margin: 0 0 0.55rem;
   }
-  [data-page='studio'] .kicker {
-    color: var(--studio-accent);
-  }
-  .studio-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
-    align-items: flex-start;
-  }
-  .studio-column,
-  .studio-export {
-    min-width: 0;
-    padding: 36px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 3px;
-  }
-  .studio-column,
-  .studio-block {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    min-width: 0;
-  }
-  .studio-lab {
-    flex: 0.45 1 500px;
-  }
-  .studio-output {
-    flex: 1 1 600px;
-    gap: 24px;
-  }
-  .studio-grid h2,
-  .studio-export h2 {
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -0.035em;
-  }
-  .studio-grid h3 {
-    font-size: 22px;
-    font-weight: 800;
-  }
-  .studio-grid .studio-group {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    color: var(--studio-accent);
-    font: 700 12px/1.4 var(--mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  .studio-group::after {
-    content: '';
-    flex: 1;
-    border-top: 1px solid var(--border);
-  }
-  .studio-lab .studio-group {
-    margin-top: 8px;
-  }
-  .studio-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 16px;
-    flex-wrap: wrap;
-  }
-  .studio-heading span,
-  .studio-caption {
-    font-size: 14px;
+  [data-page='studio'] .page-head p {
+    font-size: 1rem;
     color: var(--muted);
   }
-  #spectrum-status {
-    font: 12px var(--mono);
+  .studio-grid {
+    display: grid;
+    grid-template-columns: minmax(370px, 0.92fr) minmax(0, 1.48fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'formula view' 'sound view' 'plots view';
+    gap: 1rem;
+  }
+  @media (min-width: 981px) {
+    [data-page='studio'] .page-head {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      padding: clamp(1.4rem, 2vw, 2rem) 0;
+    }
+    [data-page='studio'] .page-head h1 {
+      font-size: clamp(2.25rem, 3.2vw, 3rem);
+      margin: 0;
+    }
+  }
+  .studio-block,
+  .studio-export {
+    min-width: 0;
+    padding: clamp(1rem, 1.7vw, 1.6rem);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    gap: 0.9rem;
+  }
+  .studio-heading,
+  .studio-export {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+  }
+  .studio-heading > span,
+  .studio-caption {
+    font: 0.82rem/1.45 var(--sans);
+    color: var(--muted);
+  }
+  [data-page='studio'] .step {
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    font: 660 1.38rem/1.3 var(--heading);
+    letter-spacing: -0.035em;
+  }
+  .step > span {
+    font: 600 0.86rem/1.2 var(--mono);
+    color: var(--accent);
+    letter-spacing: 0.035em;
   }
   .studio-grid [hidden],
-  .studio-grid :is(#input-tip, #chem-error, #picks, [data-facts]):empty,
+  .studio-grid :is(#picks, #status, #input-tip, #chem-error, #paste-note):empty,
   .studio-export #export-status:empty {
     display: none;
   }
-  .studio-grid label,
-  .studio-grid legend,
-  #toggle-heading {
+  .studio-grid :is(label, legend, #toggle-heading) {
     color: var(--muted);
-    font: 600 16px/1.35 var(--sans);
+    font: 550 0.87rem/1.4 var(--sans);
   }
-  .studio-grid fieldset {
-    border: 0;
+  .studio-grid :is(fieldset, select, details, .filters > label) {
     min-width: 0;
     max-width: 100%;
+  }
+  .studio-grid fieldset {
     margin: 0;
     padding: 0;
+    border: 0;
   }
   .studio-grid legend,
   #toggle-heading {
     padding: 0;
-    margin: 0 0 8px;
+    margin: 0 0 0.35rem;
   }
   .studio-grid button,
-  .studio-export button {
-    white-space: nowrap;
+  .studio-grid #presets button,
+  #picks button {
+    min-height: 44px;
+    min-width: 44px;
   }
-  .studio-grid :is(select, #q),
-  #transport-controls button,
-  .studio-export button {
-    min-height: 56px;
-  }
-  .studio-grid :is(#presets, #picks) button {
+  #law-controls a,
+  #scientist-context a {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
   }
-  .studio-grid .filters {
-    align-items: end;
+  #law-controls #law-plot {
+    width: 100%;
+    height: auto;
   }
-  #studio-options .structure-controls {
-    border: 0;
-    padding: 0;
-    background: transparent;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 20px;
+  #scientist-context {
+    overflow-wrap: anywhere;
   }
-  .structure-modes {
+  #studio-input {
+    grid-area: formula;
+  }
+  #studio-input #add {
+    color: var(--accent);
+    font-size: 0.875rem;
+    padding: 0.4rem 0.75rem;
+    border-color: var(--border);
+  }
+  #studio-input #add::before {
+    content: '+' / '';
+    font: 500 1.2rem var(--mono);
+  }
+  #studio-input #q {
+    margin-top: -0.5rem;
+    font: 600 clamp(1.3rem, 2vw, 1.65rem)/1.3 var(--mono);
+    padding: 0.72rem 1rem;
+  }
+  #studio-input #q[aria-invalid='true'] {
+    border-color: var(--error);
+  }
+  #studio-input :is(#input-tip, #paste-note, #chem-error),
+  #export-status,
+  #status,
+  #law-controls {
+    overflow-wrap: anywhere;
+  }
+  #paste-note,
+  #studio-input #presets [aria-current='true'] {
+    color: var(--accent);
+  }
+  #studio-input #presets button {
+    padding: 0.4rem 0.58rem;
+    background: var(--bg);
+    border-color: var(--border);
+    font-size: 0.9rem;
+  }
+  #studio-input #presets button:is(:hover, [aria-current='true']) {
+    border-color: var(--accent);
+  }
+  #studio-visuals,
+  #law-controls {
+    grid-area: view;
+    align-self: stretch;
+    min-width: 0;
+  }
+  #studio-options .structure-modes {
     display: flex;
-    align-items: flex-end;
-    gap: 16px 22px;
+    align-items: center;
+    gap: 0.8rem 1.3rem;
     flex-wrap: wrap;
   }
+  #studio-options .structure-modes legend {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #more-presets {
+    display: none;
+  }
+  #studio-options .structure-modes fieldset:last-child {
+    flex: 1 1 16rem;
+  }
+  #studio-options .structure-controls {
+    gap: 1rem;
+  }
+  #studio-options .structure-controls .structure-toggles {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #studio-options .structure-controls .structure-toggles button {
+    flex: 1 0 auto;
+    padding-inline: 0.55rem;
+  }
+  #studio-visuals .structure-panel {
+    display: block;
+  }
+  #studio-visuals .structure-viewport:not(:has(> p)):not(.is-reaction) {
+    height: clamp(210px, 60cqi, 440px);
+  }
+  #studio-visuals .structure-sheet:fullscreen .structure-viewport {
+    height: 100%;
+  }
+  .studio-caption {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+  }
+  .studio-caption a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #studio-sound {
+    grid-area: sound;
+  }
+  #studio-sound #interpretation {
+    font: 500 0.76rem/1.4 var(--mono);
+    color: var(--lime);
+  }
+  #studio-sound .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  #studio-sound output {
+    font: 0.82rem var(--mono);
+    color: var(--ink);
+  }
+  #studio-sound input[type='range'] {
+    padding: 0;
+    margin: 0;
+    min-height: 44px;
+  }
+  #mode-help {
+    margin-top: -0.35rem;
+  }
+  #transport-controls {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) repeat(3, auto);
+    gap: 0.45rem;
+  }
+  #transport-controls button {
+    font-size: 0.87rem;
+    min-height: 52px;
+    padding-inline: 0.68rem;
+  }
+  #transport-controls #play {
+    font: 670 1.14rem var(--heading);
+  }
+  #play::before {
+    content: '';
+    border: solid transparent;
+    border-width: 6px 0 6px 10px;
+    border-left-color: currentColor;
+  }
+  #status {
+    font: 0.8rem/1.45 var(--mono);
+    color: var(--muted);
+    margin-top: -0.3rem;
+    max-height: 4.5rem;
+    overflow: auto;
+  }
+  #advanced {
+    border-top: 1px solid var(--border);
+  }
+  #advanced summary {
+    cursor: pointer;
+    min-height: 44px;
+    padding-block: 0.85rem;
+    font: 600 0.9rem var(--sans);
+  }
+  #advanced[open] summary {
+    color: var(--accent);
+  }
+  #advanced .chips {
+    gap: 1.3rem;
+  }
+  #studio-plots {
+    grid-area: plots;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.1rem;
+  }
+  #studio-plots h3 {
+    font: 650 1.1rem var(--heading);
+  }
+  #studio-plots canvas {
+    display: block;
+    width: 100%;
+    height: 115px;
+    margin-top: 0.8rem;
+  }
+  #studio-plots #spectrum {
+    height: 72px;
+  }
+  #studio-plots #spectrum-status {
+    font-size: 0.76rem;
+  }
+  .studio-export {
+    margin-top: 1rem;
+  }
+  .studio-export .small {
+    margin-top: 0.4rem;
+  }
+  .studio-export #export-status {
+    flex-basis: 100%;
+  }
+  #pick-grid .mini-table {
+    grid-template-columns: repeat(18, minmax(44px, 1fr));
+    min-width: 872px;
+  }
+  #pick-grid button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #picker {
+    width: min(960px, 94vw);
+  }
+  #picker .mini-table button {
+    background: var(--fill);
+    color: var(--symbol);
+    border: 1px solid var(--border);
+  }
+  #picker .mini-table [aria-pressed='true'] {
+    outline: 2px solid var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  #picker .mini-table button:is(:focus-visible, :hover) {
+    outline: 3px solid var(--fg);
+    outline-offset: 0;
+  }
+  @media (max-width: 980px) {
+    .studio-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'formula' 'view' 'sound' 'plots';
+      grid-template-rows: auto;
+    }
+    #studio-visuals .structure-viewport:not(:has(> p)):not(.is-reaction) {
+      height: clamp(200px, 70cqi, 400px);
+    }
+    #picker .mini-table {
+      min-width: 0;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    }
+    #picker .mini-table button {
+      grid-area: auto !important;
+    }
+  }
+  @media (max-width: 720px) {
+    [data-page='studio'] .page-head {
+      padding: 1.15rem 0;
+    }
+    .studio-grid {
+      gap: 0.85rem;
+    }
+    .studio-grid :is(select, #q) {
+      font-size: 1rem;
+    }
+    #studio-input #presets button {
+      padding: 0.4rem 0.48rem;
+    }
+    #transport-controls {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #transport-controls #play {
+      grid-column: 1/-1;
+    }
+    #transport-controls button {
+      min-height: 44px;
+    }
+    #transport-controls #play {
+      min-height: 54px;
+    }
+    #studio-input #more-presets {
+      display: inline-flex;
+      font: 550 0.84rem var(--sans);
+      color: var(--accent);
+    }
+    #studio-input
+      #presets:has(#more-presets[aria-expanded='false'])
+      button[data-formula]:nth-child(n + 6) {
+      display: none;
+    }
+    #studio-options .structure-modes {
+      justify-content: space-between;
+    }
+    #studio-options .structure-modes fieldset:last-child {
+      flex-basis: 100%;
+    }
+    #studio-options #visualizer {
+      min-width: 7rem;
+    }
+    #studio-input.studio-block {
+      gap: 0.68rem;
+    }
+    [data-page='studio'] .page-head p {
+      font-size: 0.9rem;
+    }
+    #studio-options .structure-controls {
+      gap: 0.8rem;
+    }
+    #studio-options .structure-controls .segments label {
+      padding-inline: 0.3rem;
+      font-size: 0.81rem;
+    }
+    #studio-sound #transport-controls {
+      order: 1;
+    }
+    #studio-sound #status {
+      order: 2;
+    }
+    .studio-export #exports {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .studio-export #share {
+      grid-column: 1/-1;
+    }
+  }
+
   .segments,
   .atom-choices {
     display: flex;
@@ -516,11 +803,6 @@ const page = routes.find((r) => r.id === 'create')!
     padding-inline: 18px;
     border-radius: 3px;
   }
-  #studio-options [data-toggle][aria-pressed='true'] {
-    color: var(--studio-on);
-    background: var(--studio-accent);
-    border-color: var(--studio-accent);
-  }
   .structure-inspect {
     display: flex;
     align-items: end;
@@ -548,340 +830,6 @@ const page = routes.find((r) => r.id === 'create')!
   .structure-inspect output {
     order: 1;
     flex-basis: 100%;
-  }
-  #studio-visuals,
-  #studio-plots {
-    gap: 20px;
-  }
-  #studio-visuals .structure-panel {
-    display: block;
-  }
-  #studio-visuals .structure-work {
-    display: grid;
-    gap: 20px;
-  }
-  #studio-visuals .structure-figure {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    height: auto;
-    aspect-ratio: 720/560;
-    border-radius: 3px;
-  }
-  #studio-visuals .structure-hint {
-    display: flex;
-    align-items: center;
-    padding: 12px 130px 8px 20px;
-    min-height: 48px;
-    font: 13px/1.35 var(--mono);
-  }
-  #studio-visuals .structure-stage {
-    grid-row: 2;
-    height: 100%;
-    min-width: 0;
-  }
-  #studio-visuals .structure-stage:has(> canvas) {
-    grid-area: 1 / 1 / -1 / -1;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  #studio-visuals .structure-figure > :is(.structure-hint, figcaption) {
-    z-index: 1;
-    pointer-events: none;
-  }
-  #studio-visuals .structure-figure > figcaption {
-    grid-row: 3;
-  }
-  #studio-visuals .structure-stage:has(> svg) {
-    width: 89%;
-    justify-self: center;
-  }
-  .view-badge {
-    position: absolute;
-    top: 14px;
-    right: 16px;
-    z-index: 1;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: var(--stage);
-    padding: 6px 10px;
-    color: var(--ink);
-    font: 700 12px/1 var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    pointer-events: none;
-  }
-  #studio-visuals .structure-figure > figcaption {
-    padding: 8px 20px 16px;
-    align-items: center;
-    gap: 6px 12px;
-  }
-  #studio-visuals [data-name] {
-    font: 500 16px var(--sans);
-  }
-  #studio-visuals [data-name] b {
-    font-size: 32px;
-  }
-  #studio-visuals [data-form-caption]:not(:empty) {
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    padding: 3px 10px;
-    font: 12px var(--mono);
-  }
-  #studio-visuals [data-legend] {
-    margin-left: auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font: 14px var(--sans);
-  }
-  [data-legend] span::before {
-    content: '';
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    background: var(--element-color);
-    border-radius: 50%;
-    margin-right: 6px;
-  }
-  #studio-visuals .structure-stats {
-    margin: 0;
-    gap: 12px;
-  }
-  #studio-visuals .structure-stats span {
-    flex: 1 1 150px;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    padding: 14px 18px;
-    border-radius: 3px;
-    color: var(--muted);
-    font: 12px/1.3 var(--mono);
-    letter-spacing: 0.06em;
-  }
-  #studio-visuals .structure-stats strong {
-    margin-top: 4px;
-    color: var(--fg);
-    font: 700 24px/1.15 var(--mono);
-    letter-spacing: 0;
-  }
-  :root[data-theme='light'] #studio-visuals .structure-stats span {
-    background: #eef5f9;
-    border-color: #bcd2de;
-  }
-  .studio-caption {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 10px;
-    color: var(--muted);
-  }
-  #studio-plots {
-    border-top: 1px solid var(--border);
-    padding-top: 24px;
-  }
-  #studio-plots canvas {
-    width: 100%;
-    display: block;
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    background: var(--stage);
-  }
-  #spectrum {
-    height: 130px;
-  }
-  #roll {
-    height: 200px;
-  }
-  .studio-export {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-top: 24px;
-  }
-  .studio-export #export-status {
-    flex-basis: 100%;
-  }
-  @media (max-width: 1260px) {
-    body:has(#studio-input) {
-      --studio-width: min(860px, calc(100% - 128px));
-    }
-    .studio-grid {
-      flex-wrap: nowrap;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 16px;
-    }
-    .studio-column {
-      display: contents;
-    }
-    .studio-block,
-    .studio-export,
-    #studio-plots {
-      width: 100%;
-      padding: 28px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 3px;
-    }
-    #studio-input {
-      order: 1;
-    }
-    #studio-visuals {
-      order: 2;
-    }
-    #studio-options {
-      order: 3;
-    }
-    #studio-sound {
-      order: 4;
-    }
-    #studio-plots {
-      order: 5;
-    }
-    .studio-lab .studio-group {
-      margin: 0;
-    }
-    .studio-export {
-      margin-top: 16px;
-    }
-  }
-  @media (max-width: 960px) {
-    body:has(#studio-input) .bar {
-      min-height: 84px;
-      padding-right: 54px;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    body:has(#studio-input) .navtools {
-      position: absolute;
-      top: 22px;
-      right: 64px;
-    }
-  }
-  @media (max-width: 780px) {
-    body:has(#studio-input) .bar {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-      padding: 14px 0 0;
-    }
-    body:has(#studio-input) #nav {
-      position: static;
-      display: flex;
-      flex-flow: row nowrap;
-      gap: 22px;
-      width: 100%;
-      overflow-x: auto;
-      scrollbar-width: none;
-      background: transparent;
-      padding: 0;
-      border: 0;
-    }
-    body:has(#studio-input) #nav a {
-      min-height: 44px;
-      flex: none;
-      font-size: 15px;
-    }
-    body:has(#studio-input) #menu {
-      display: none;
-    }
-  }
-  @media (max-width: 720px) {
-    body:has(#studio-input) {
-      --studio-width: calc(100% - 32px);
-    }
-    body:has(#studio-input) .navtools {
-      right: 16px;
-      top: 14px;
-    }
-    [data-page='studio'] .page-head {
-      padding: 32px 0 24px;
-    }
-    [data-page='studio'] .page-head h1 {
-      font-size: 42px;
-    }
-    .studio-block,
-    .studio-export,
-    #studio-plots {
-      padding: 20px;
-      border-radius: 3px;
-    }
-    .studio-grid h2,
-    .studio-export h2 {
-      font-size: 26px;
-    }
-    #studio-visuals .structure-figure {
-      width: calc(100% + 16px);
-      margin-inline: -8px;
-      aspect-ratio: 1;
-      border-radius: 3px;
-      grid-template-rows: 40px minmax(0, 1fr) auto;
-    }
-    #studio-visuals .structure-hint,
-    #studio-visuals [data-legend] {
-      display: none;
-    }
-    #studio-visuals .structure-figure > figcaption {
-      padding: 4px 16px 14px;
-    }
-    #studio-visuals [data-name] b {
-      font-size: 26px;
-    }
-    #studio-visuals .structure-stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
-    #studio-visuals .structure-stats span {
-      padding: 10px clamp(6px, 2vw, 12px);
-    }
-    #studio-visuals .structure-stats strong {
-      font-size: 18px;
-    }
-    .structure-inspect [data-pick-wrap] {
-      flex-basis: 100%;
-    }
-    .atom-choices {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      padding-block: 2px;
-    }
-    #studio-options .segments {
-      flex-wrap: wrap;
-    }
-    #studio-options .segments label {
-      padding-inline: clamp(8px, 2.2vw, 14px);
-    }
-    #studio-sound .filters,
-    #transport-controls,
-    .studio-export #exports {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    #studio-sound .filters label {
-      min-width: 0;
-    }
-    #studio-sound .filters label:has(#range),
-    #studio-sound .filters label:has(input[type='range']),
-    .studio-export #share {
-      grid-column: 1/-1;
-    }
-    #studio-sound select {
-      font-size: 16px;
-    }
-    .studio-export {
-      align-items: stretch;
-      flex-direction: column;
-    }
-    .studio-export button {
-      padding-inline: 5px;
-      font-size: 15px;
-    }
   }
 
   #mobile-transport {

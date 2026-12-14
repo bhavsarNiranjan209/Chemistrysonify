@@ -3,24 +3,15 @@ import FeaturedScientists from '../components/FeaturedScientists.astro'
 import Page from '../layouts/Page.astro'
 import { routes } from '../core/navigation'
 import { href } from '../lib/paths'
-import cardH2O from '../assets/card-H2O.webp'
-import cardCO2 from '../assets/card-CO2.webp'
-import cardCH4 from '../assets/card-CH4.webp'
-import cardNH3 from '../assets/card-NH3.webp'
-import referenceH2O from '../assets/reference-H2O.webp'
-import referenceCO2 from '../assets/reference-CO2.webp'
-import referenceCH4 from '../assets/reference-CH4.webp'
-import referenceNH3 from '../assets/reference-NH3.webp'
-import referenceHero from '../assets/reference-water.webp'
-import referenceSmall from '../assets/reference-water-small.webp?inline'
-import waterPoster from '../assets/water-poster.webp'
+import { homePoster } from '../viz/home-poster'
+import { elementFill } from '../viz/palette'
 import StructurePanel from '../components/StructurePanel.astro'
 import presets from '../data/studio-presets.json'
 import conformers from '../data/conformers.json'
-import { atomColor, candidates, displayFormula, elementInfo } from '../viz/reference-structures'
+import { candidates, displayFormula, elementInfo } from '../viz/reference-structures'
 const exhibit = presets[0]
 const model = candidates(exhibit.formula, exhibit.name)[0]
-const legend = new Map(model.atoms.map((atom) => [atom.el, atomColor(atom)]))
+const legend = new Map(model.atoms.map((atom) => [atom.el, elementFill(atom.el)]))
 const source = Object.values(conformers).find((r) => r.name === exhibit.name)!
 const page = routes.find((r) => r.id === 'home')!
 ---
@@ -30,19 +21,7 @@ const page = routes.find((r) => r.id === 'home')!
     <section class="hero">
       <div class="hero-copy">
         <div class="kicker">
-          <span class="signalmark">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M2 12h3l2-7 3 15 4-17 3 14 2-5h3" />
-            </svg>
-          </span>
+          <span class="signalmark" aria-hidden="true"></span>
           Interactive chemistry lab
         </div>
         <h1>
@@ -98,16 +77,13 @@ const page = routes.find((r) => r.id === 'home')!
           data-formula={exhibit.formula}
           data-name={exhibit.name}
         >
-          <picture>
-            <source media="(max-width:780px)" srcset={referenceSmall} />
-            <img
-              src={referenceHero.src}
-              fetchpriority="high"
-              width={waterPoster.width}
-              height={waterPoster.height}
-              alt={exhibit.name + ' molecular model. ' + model.shape}
-            />
-          </picture>
+          <img
+            src={homePoster(model, true)}
+            fetchpriority="high"
+            width="460"
+            height="260"
+            alt={exhibit.name + ' molecular model. ' + model.shape}
+          />
           <span class="model-note" role="status"></span>
         </div>
         <figcaption>
@@ -124,8 +100,8 @@ const page = routes.find((r) => r.id === 'home')!
           <div class="legend">
             {Array.from(legend, ([symbol, color]) => (
               <span>
-                <svg width="7" height="7" aria-hidden="true">
-                  <rect width="7" height="7" rx="3.5" fill={color} />
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <circle cx="6" cy="6" r="5.25" stroke="var(--bond)" fill={color} />
                 </svg>
                 {elementInfo.get(symbol)!.name}
               </span>
@@ -156,9 +132,9 @@ const page = routes.find((r) => r.id === 'home')!
           <div class="card-art" data-card-molecule>
             <span class="formula-tag">H₂O</span>
             <img
-              src={referenceH2O.src}
-              width={cardH2O.width}
-              height={cardH2O.height}
+              src={homePoster(candidates('H2O')[0])}
+              width="180"
+              height="134"
               loading="lazy"
               decoding="async"
               alt="Water, Bent geometry"
@@ -189,9 +165,9 @@ const page = routes.find((r) => r.id === 'home')!
           <div class="card-art" data-card-molecule>
             <span class="formula-tag">CO₂</span>
             <img
-              src={referenceCO2.src}
-              width={cardCO2.width}
-              height={cardCO2.height}
+              src={homePoster(candidates('CO2')[0])}
+              width="180"
+              height="134"
               loading="lazy"
               decoding="async"
               alt="Carbon dioxide, Linear geometry"
@@ -226,9 +202,9 @@ const page = routes.find((r) => r.id === 'home')!
           <div class="card-art" data-card-molecule>
             <span class="formula-tag">CH₄</span>
             <img
-              src={referenceCH4.src}
-              width={cardCH4.width}
-              height={cardCH4.height}
+              src={homePoster(candidates('CH4')[0])}
+              width="180"
+              height="134"
               loading="lazy"
               decoding="async"
               alt="Methane, Tetrahedral geometry"
@@ -259,9 +235,9 @@ const page = routes.find((r) => r.id === 'home')!
           <div class="card-art" data-card-molecule>
             <span class="formula-tag">NH₃</span>
             <img
-              src={referenceNH3.src}
-              width={cardNH3.width}
-              height={cardNH3.height}
+              src={homePoster(candidates('NH3')[0])}
+              width="180"
+              height="134"
               loading="lazy"
               decoding="async"
               alt="Ammonia, Trigonal pyramidal geometry"
@@ -350,6 +326,80 @@ const page = routes.find((r) => r.id === 'home')!
   import '../client/home'
 </script>
 <style>
+  .hero .exhibit {
+    background: var(--bg);
+    border-color: var(--border);
+  }
+  .exhibit-top {
+    position: static;
+    margin: 1rem 5% 0;
+  }
+  .exhibit-top .technical {
+    color: var(--accent);
+    border: 0;
+    padding-inline: 0;
+  }
+  .hero-model {
+    height: clamp(214px, 23vw, 354px);
+  }
+  .hero-model .model-note {
+    top: 0;
+    left: 5%;
+    color: var(--muted);
+    font: 400 0.75rem/1.45 var(--sans);
+  }
+  .exhibit > figcaption {
+    margin: 0 5%;
+    border-top: 1px solid var(--border);
+    padding-block: 1rem;
+    gap: 0.85rem;
+  }
+  .exhibit strong {
+    font-family: var(--mono);
+  }
+  .exhibit .legend {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.8rem;
+  }
+  .exhibit .legend svg {
+    width: 12px;
+    height: 12px;
+  }
+  .exhibit .geometry-badge {
+    margin-left: 0;
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .exhibit [data-explore-exhibit] {
+    font-size: 0.86rem;
+    color: var(--accent);
+    padding-inline: 0.8rem;
+  }
+  .featured .card-art {
+    background: var(--bg);
+    padding: 2.2rem 0.4rem 0.25rem;
+  }
+  .featured .formula-tag {
+    font: 600 1rem var(--mono);
+    border: 0;
+    background: none;
+  }
+  .featured .molecule-card {
+    border-color: var(--border);
+  }
+  .featured .card-caption {
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 780px) {
+    .exhibit .legend {
+      flex-direction: row;
+    }
+    .exhibit [data-explore-exhibit] {
+      flex-grow: 1;
+    }
+  }
   .card-art :global(.card-upgrade) {
     position: absolute;
     inset: 0;

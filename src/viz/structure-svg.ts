@@ -1,14 +1,8 @@
-import {
-  atomColor,
-  bondColor,
-  atomLabel,
-  type Structure,
-  type Appearance,
-  type Pair,
-} from './reference-structures'
+import { atomLabel, type Structure, type Appearance, type Pair } from './reference-structures'
+import { elementFill, symbolInk } from './palette'
+import { freeDirection, lonePairDots } from './structure-annotations'
 import { diagramLayout } from './geometry'
 const ns = 'http://www.w3.org/2000/svg'
-let serial = 0
 function node(tag: string, attrs: Record<string, string | number>, value?: string) {
   const e = document.createElementNS(ns, tag)
   for (const [key, v] of Object.entries(attrs)) e.setAttribute(key, String(v))
@@ -22,20 +16,33 @@ export function structureSVG(
   width = 540,
   height = 320,
   orbit?: Pair,
+  studio = false,
 ) {
   const svg = node('svg', {
+    'shape-rendering': 'geometricPrecision',
     viewBox: '0 0 ' + width + ' ' + height,
     role: onPick ? 'group' : 'img',
     'aria-label': s.name + ' structure',
   }) as SVGSVGElement
-  const id = 'mol-' + ++serial + '-',
-    defs = node('defs', {})
-  svg.append(defs)
   const skeletal = opts.style === 'skeletal'
   const layout = diagramLayout(s, width, height, orbit)
   const pts = layout.points,
     scale = layout.scale,
     k = Math.min(1, scale / 95)
+  // Homonuclear pairs in a flat Studio diagram should read as equal atoms.
+  // Only the ink sizes and framing change. Keep the projected sites intact.
+  const pair =
+    studio &&
+    opts.style === 'atoms' &&
+    s.atoms.length === 2 &&
+    s.bonds[0]?.kind === 'covalent' &&
+    s.atoms[0].el === s.atoms[1].el
+  const pairRadius = pair ? Math.min(36, height * 0.105, ...layout.radii) : 0
+  if (pair) {
+    const left = (pts[0][0] + pts[1][0] - width) / 2
+    const top = (pts[0][1] + pts[1][1] - height) / 2
+    svg.setAttribute('viewBox', [left, top, width, height].join(' '))
+  }
   const line = (p: Pair, q: Pair, c: string, sw: number, extra = {}) =>
     svg.append(
       node('line', {
@@ -49,21 +56,32 @@ export function structureSVG(
         ...extra,
       }),
     )
-  const label = (p: Pair, t: string) => {
-    const w = t.length * 6.6 + 12
+  const label = (position: Pair, t: string, quiet = false) => {
+    const w = t.length * 7.2 + 10
+    const p = [
+      Math.max(w / 2 + 1, Math.min(width - w / 2 - 1, position[0])),
+      Math.max(11, Math.min(height - 11, position[1])),
+    ]
     svg.append(
       node('rect', {
         x: p[0] - w / 2,
         y: p[1] - 10,
         width: w,
         height: 19,
-        rx: 9,
-        fill: 'var(--panel)',
-        stroke: 'var(--line)',
+        rx: 2,
+        fill: 'var(--bg)',
+        stroke: quiet ? 'none' : 'var(--border)',
       }),
       node(
         'text',
-        { x: p[0], y: p[1] + 3.5, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 11 },
+        {
+          x: p[0],
+          y: p[1] + 4,
+          'text-anchor': 'middle',
+          fill: quiet ? 'var(--muted)' : 'var(--accent)',
+          'font-size': 12,
+          'font-weight': 600,
+        },
         t,
       ),
     )
@@ -77,7 +95,7 @@ export function structureSVG(
         cy: layout.origin[1],
         r: r * scale,
         fill: 'none',
-        stroke: 'var(--muted)',
+        stroke: 'var(--control)',
         'stroke-width': 1,
       }),
     )
@@ -102,20 +120,17 @@ export function structureSVG(
       for (let i = 1; i <= 8; i++) line(point(i / 9, -i * k), point(i / 9, i * k), bond, 2 * k)
     } else
       for (let i = 0; i < (b.order ?? 1); i++) {
-        const d = (i - ((b.order ?? 1) - 1) / 2) * 7 * k,
-          sw = Math.max(
-            1.3,
-            (opts.style === 'lewis' || skeletal ? 2.6 : b.order === 1 ? 7.5 : 5.2) * k,
-          )
+        const d = (i - ((b.order ?? 1) - 1) / 2) * Math.max(4, 7.5 * k, pairRadius * 0.32)
+        const thin = opts.style === 'lewis' || skeletal
+        const sw = Math.max(
+          1.4,
+          (thin ? 2 : b.order === 1 ? 4 : 2.6) * k,
+          pairRadius * (b.order === 1 ? 0.44 : 0.14),
+        )
         const dash = ['ionic', 'contact', 'coordination'].includes(b.kind)
           ? { 'stroke-dasharray': '4 5' }
           : {}
-        if (opts.style === 'lewis' || skeletal)
-          line(point(0, d), point(1, d), 'var(--ink)', sw, dash)
-        else {
-          line(point(0, d), point(0.5, d), bondColor(s.atoms[b.a]), sw, dash)
-          line(point(0.5, d), point(1, d), bondColor(s.atoms[b.b]), sw, dash)
-        }
+        line(point(0, d), point(1, d), thin ? 'var(--ink)' : bond, sw, dash)
       }
     if (opts.length) label(point(0.5, 15), b.length.toFixed(2) + ' Å')
   }
@@ -131,7 +146,8 @@ export function structureSVG(
       center[0] + r * Math.cos(t),
       center[1] + r * Math.sin(t),
     ]
-    const rad = Math.min(38, Math.hypot(p[0] - center[0], p[1] - center[1]) * 0.4)
+    const length = Math.hypot(p[0] - center[0], p[1] - center[1])
+    const rad = Math.max(layout.radii[v] + 10, Math.min(56, length * 0.4))
     svg.append(
       node('path', {
         d:
@@ -146,25 +162,21 @@ export function structureSVG(
           ' ' +
           polar(tb, rad),
         fill: 'none',
-        stroke: 'var(--accent)',
-        'stroke-width': 2,
+        stroke: 'var(--muted)',
+        'stroke-width': 1,
+        'stroke-dasharray': '3 3',
       }),
     )
-    label(polar(ta + delta / 2, rad + 13), s.angle.degrees + '°')
+    label(
+      polar(ta + delta / 2, Math.max(rad + 14, Math.min(length * 0.93, rad + 26))),
+      s.angle.degrees + '°',
+      true,
+    )
   }
   for (const i of layout.order) {
     const a = s.atoms[i]
-    const [x, y] = pts[i],
-      color = atomColor(a)
-    const gradient = node('radialGradient', { id: id + i, cx: '33%', cy: '26%', r: '80%' })
-    for (const [off, shade] of [
-      ['0%', '#ffffff'],
-      ['28%', color],
-      ['100%', `color-mix(in srgb, ${color} 38%, #050910)`],
-    ])
-      gradient.append(node('stop', { offset: off, 'stop-color': shade, 'stop-opacity': 1 }))
-    defs.append(gradient)
-    const radius = layout.radii[i]
+    const [x, y] = pts[i]
+    const radius = pairRadius || layout.radii[i]
     const literal = a.shell === undefined && (opts.style === 'lewis' || skeletal)
     const g = node('g', {
       ...(onPick
@@ -172,33 +184,32 @@ export function structureSVG(
         : {}),
       'aria-label': atomLabel(a, i),
       'data-atom': i,
-      opacity: 0.72 + 0.28 * layout.depth[i],
-      ...(!literal ? { class: 'structure-ball' } : {}),
     })
     const r = literal ? Math.min(radius, 10) : radius
     g.append(
+      node('title', {}, atomLabel(a, i)),
       node('circle', {
         cx: x,
         cy: y,
         r,
-        fill: literal ? 'transparent' : 'url(#' + id + i + ')',
-        stroke: opts.selected === i ? 'var(--accent)' : 'transparent',
-        'stroke-width': 3,
+        fill: literal ? 'transparent' : a.shell ? 'var(--accent)' : elementFill(a.el),
+        stroke: literal || a.shell ? 'none' : 'var(--bond)',
+        'stroke-width': 1.25,
       }),
     )
-    if (!a.shell && opts.labels && r >= 3) {
+    if (!a.shell && opts.labels) {
+      const fontSize = Math.min(24, Math.max(10, r * (a.el.length > 1 ? 1 : 1.35)))
       g.append(
         node(
           'text',
           {
             x,
-            y: y + 1,
+            y: y + fontSize * 0.35,
             'text-anchor': 'middle',
-            'dominant-baseline': 'middle',
-            'font-size': Math.min(22, r * (a.el.length > 1 ? 0.95 : 1.25)),
-            'font-weight': 750,
-            fill: literal ? 'var(--ink)' : 'var(--atom-ink)',
-            stroke: literal ? 'var(--panel)' : 'none',
+            'font-size': fontSize,
+            'font-weight': 600,
+            fill: literal ? 'var(--ink)' : symbolInk(a.el),
+            stroke: literal ? 'var(--bg)' : 'none',
             'stroke-width': 3,
             'paint-order': 'stroke',
           },
@@ -223,38 +234,20 @@ export function structureSVG(
         const p = pts[b.a === i ? b.b : b.a]
         return Math.atan2(p[1] - y, p[0] - x)
       })
-    function free() {
-      let best = 0,
-        max = -1
-      for (let j = 0; j < 36; j++) {
-        const t = (j * Math.PI) / 18,
-          clear = Math.min(
-            Math.PI,
-            ...occupied.map((v) => Math.abs(Math.atan2(Math.sin(v - t), Math.cos(v - t)))),
-          )
-        if (clear > max) {
-          best = t
-          max = clear
-        }
-      }
-      occupied.push(best)
-      return best
-    }
-    if (opts.lone && !skeletal)
-      for (let n = 0; n < (a.pairs ?? 0); n++) {
-        const t = free()
-        for (const offset of [-2.8, 2.8])
-          svg.append(
-            node('circle', {
-              cx: x + (r + 7) * Math.cos(t) - offset * Math.sin(t),
-              cy: y + (r + 7) * Math.sin(t) + offset * Math.cos(t),
-              r: 1.8,
-              fill: 'var(--accent)',
-            }),
-          )
-      }
+    if (opts.lone && !skeletal && a.pairs)
+      lonePairDots(a.pairs, r, occupied, (dx, dy) => {
+        svg.append(
+          node('circle', {
+            cx: x + dx,
+            cy: y + dy,
+            r: 1.6,
+            fill: 'var(--muted)',
+            'pointer-events': 'none',
+          }),
+        )
+      })
     if (a.formal || (opts.polar && a.partial)) {
-      const t = free()
+      const t = freeDirection(occupied)
       label(
         [x + (r + 15) * Math.cos(t), y + (r + 15) * Math.sin(t)],
         a.formal ? (a.formal > 0 ? '+' : '') + a.formal : a.partial! > 0 ? 'δ+' : 'δ−',
@@ -276,7 +269,7 @@ export function structureSVG(
           x = width - 64,
           y = 52
         const tip: Pair = [x + dx * 14, y + dy * 14]
-        line([x - dx * 14, y - dy * 14], tip, '#ff7a90', 2)
+        line([x - dx * 14, y - dy * 14], tip, 'var(--lime)', 2)
         svg.append(
           node('polygon', {
             points: [
@@ -286,7 +279,7 @@ export function structureSVG(
             ]
               .map((v) => v.join(','))
               .join(' '),
-            fill: '#ff7a90',
+            fill: 'var(--lime)',
           }),
         )
       }

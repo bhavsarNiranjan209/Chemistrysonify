@@ -67,24 +67,27 @@ const Wrapper = disclosure ? 'details' : 'div'
       </label>
     )}
     <div class="structure-work">
-      <figure class="structure-figure">
-        <p class="structure-hint" data-view-hint></p>
+      <figure class="structure-sheet">
+        <figcaption class="flex flex-wrap items-center justify-between gap-2">
+          <strong data-name></strong>
+          <span data-view-badge></span>
+        </figcaption>
         <div
-          class="structure-stage"
+          class="structure-viewport"
           data-stage
           id={stageId}
           tabindex="0"
           role="group"
           aria-label="Explore structure"
         ></div>
-        {studio && <span class="view-badge" data-view-badge></span>}
-        <figcaption>
-          <strong data-name></strong>
+        <div class="structure-key flex flex-wrap items-center justify-between gap-2">
           <span data-form-caption></span>
-          {studio && <span data-legend></span>}
-        </figcaption>
+          <span data-legend></span>
+        </div>
+        <p data-view-hint></p>
       </figure>
-      <div class="structure-stats" data-stats></div>
+      <output data-facts aria-live="polite"></output>
+      <div class="structure-readings" data-stats></div>
       {studio && (
         <div class="studio-caption">
           <p data-source-note></p>

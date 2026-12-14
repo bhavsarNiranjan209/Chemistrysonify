@@ -1,0 +1,157 @@
+---
+import { icon } from '../core/navigation'
+import { href } from '../lib/paths'
+import { siteConfig } from '../../site.config.js'
+
+const groups = [
+  {
+    heading: 'Product',
+    links: [
+      ['Create music', 'create/'],
+      ['Element library', 'library/'],
+      ['3D viewer', '3d/'],
+    ],
+  },
+  {
+    heading: 'Learn',
+    links: [
+      ['How it works', 'how-it-works/'],
+      ['Scientists', 'scientists/'],
+      ['All elements', 'elements/'],
+    ],
+  },
+  {
+    heading: 'Legal',
+    links: [
+      ['Privacy and use', 'about/'],
+      ['ASE licence', 'credits/ase-license.txt'],
+      ['Periodica licence', 'credits/periodica-license.txt'],
+    ],
+  },
+]
+---
+
+<footer>
+  <div class="wrap site-footer">
+    <div class="directory">
+      <div class="identity">
+        <a class="brand" href={href()}>
+          <span class="logo" set:html={icon('atom')} />
+          Chemistry<span class="brand-accent">Sonify</span>
+        </a>
+        <p>Hear chemistry through music.</p>
+        <a class="related" href={siteConfig.mathSonifyUrl}>
+          Also try MathSonify <Fragment set:html={icon('external')} />
+        </a>
+      </div>
+      {groups.map(({ heading, links }) => (
+        <div class="links">
+          <h2>{heading}</h2>
+          {links.map(([label, path]) => (
+            <a href={href(path)}>{label}</a>
+          ))}
+        </div>
+      ))}
+      <div class="sources">
+        <h2>Data credits</h2>
+        <p>PubChem, IUPAC CIAAW, Periodica, ASE, PubChem3D and wwPDB</p>
+        <a href={href('about/#credits')}>View sources</a>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© {new Date().getFullYear()} NiJo Bros</span>
+      <p>For education only. Consult laboratory references for safety guidance.</p>
+    </div>
+  </div>
+</footer>
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    font: 400 0.91rem/1.55 var(--sans);
+  }
+  .directory {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1.65fr) repeat(3, minmax(8rem, 1fr)) minmax(10rem, 1.35fr);
+    gap: clamp(1rem, 3vw, 3rem);
+    padding-block: clamp(2rem, 4vw, 3.75rem) 2rem;
+  }
+  .identity p {
+    margin-top: 0.85rem;
+  }
+  .site-footer h2 {
+    font: 600 0.76rem/1.4 var(--mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0.4rem 0 0.65rem;
+  }
+  .site-footer a {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .links a {
+    color: var(--ink);
+  }
+  .site-footer a:hover,
+  .site-footer a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .related {
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+  .related :global(svg) {
+    width: 0.94rem;
+    height: 0.94rem;
+  }
+  .sources p {
+    padding-block: 0.55rem 0.2rem;
+    line-height: 1.75;
+  }
+  .colophon {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    color: var(--muted);
+    padding: 1.25rem 0 1.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+  }
+  .colophon span {
+    font-family: var(--mono);
+  }
+  @media (max-width: 1020px) {
+    .directory {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .identity {
+      grid-column: 1/-1;
+    }
+  }
+  @media (max-width: 700px) {
+    .directory {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem 0.9rem;
+      padding-bottom: 1.5rem;
+    }
+    .site-footer h2 {
+      margin-bottom: 0.3rem;
+    }
+    .sources p {
+      line-height: 1.6;
+    }
+    .links,
+    .sources {
+      overflow-wrap: anywhere;
+    }
+    .colophon {
+      flex-direction: column-reverse;
+    }
+  }
+</style>

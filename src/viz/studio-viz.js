@@ -1,4 +1,4 @@
-import { readPalette } from './palette.ts'
+import { elementFill, readPalette } from './palette.ts'
 
 const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 const noteName = (midi) => names[midi % 12] + (Math.floor(midi / 12) - 1)
@@ -6,12 +6,13 @@ function readColors() {
   const color = readPalette()
   return {
     bg: color('--stage'),
-    grid: color('--grid'),
+    grid: color('--border'),
     text: color('--fg'),
     muted: color('--muted'),
-    low: color('--atom-o'),
-    high: color('--atom-h'),
-    atom: (symbol) => color('--atom-' + symbol.toLowerCase()) || color('--atom-other'),
+    low: color('--accent'),
+    high: color('--lime'),
+    edge: color('--line'),
+    atom: elementFill,
   }
 }
 
@@ -36,15 +37,17 @@ function background(panel, color) {
   panel.ctx.fillRect(0, 0, panel.width, panel.height)
 }
 
-function drawSpectrum(panel, buffer, colors) {
+function drawSpectrum(panel, buffer, colors, particles) {
   const { ctx, width, height } = panel
   background(panel, colors.bg)
   const segments = Math.max(1, Math.min(56, Math.floor(width / 5)))
   const pitch = width / segments
   const count = buffer?.length || 0
-  const gradient = ctx.createLinearGradient(0, 0, width, 0)
-  gradient.addColorStop(0, colors.low)
-  gradient.addColorStop(1, colors.high)
+  if (!count) {
+    ctx.fillStyle = colors.grid
+    ctx.fillRect(0, Math.floor(height / 2), width, 1)
+    return
+  }
   for (let index = 0; index < segments; index++) {
     // Pool FFT bins onto a logarithmic axis, retaining narrow real spectral peaks.
     const first = Math.floor((count + 1) ** (index / segments)) - 1
@@ -55,9 +58,16 @@ function drawSpectrum(panel, buffer, colors) {
     let peak = 0
     for (let bin = first; bin < end; bin++) peak = Math.max(peak, buffer[bin])
     const level = peak / 255
-    ctx.fillStyle = level > 0.001 ? gradient : colors.grid
+    ctx.fillStyle = level > 0.001 ? (level > 0.75 ? colors.high : colors.low) : colors.grid
     const size = Math.max(2, level * Math.max(1, height - 8))
     ctx.fillRect(index * pitch + 1, height - size - 2, Math.max(1, pitch - 2), size)
+    // One flat marker at the measured peak of each audible band.
+    if (particles && level > 0.08) {
+      ctx.fillStyle = colors.high
+      ctx.beginPath()
+      ctx.arc((index + 0.5) * pitch, height - size - 5, 1.5, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
 }
 
@@ -95,6 +105,8 @@ function drawRoll(panel, events, span, position, sounding, colors, minMidi, maxM
   for (const event of events) {
     const length = Math.max(2, (event.duration / span) * area)
     const isActive = sounding && position >= event.start && position < event.start + event.duration
+    ctx.fillStyle = colors.edge
+    ctx.fillRect(x(event.start), y(event.midi) - 3.5, length, 7)
     ctx.fillStyle = isActive ? colors.text : colors.atom(event.symbol)
     ctx.fillRect(x(event.start), y(event.midi) - 2.5, length, isActive ? 6 : 5)
   }
@@ -151,7 +163,7 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
       analyser.getByteFrequencyData(samples)
       bins = samples
     }
-    drawSpectrum(dimensions[0], bins, colors)
+    drawSpectrum(dimensions[0], bins, colors, options.particles && !motion.matches)
     drawRoll(dimensions[1], events, span, seconds, playing, colors, minMidi, maxMidi)
   }
   function resize() {

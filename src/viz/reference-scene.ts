@@ -8,12 +8,10 @@ import {
   Color,
   Object3D,
   InstancedMesh,
-  MeshPhysicalMaterial,
   MeshBasicMaterial,
+  ShaderMaterial,
   SphereGeometry,
   CylinderGeometry,
-  AmbientLight,
-  DirectionalLight,
   Raycaster,
   BufferGeometry,
   Line,
@@ -24,18 +22,62 @@ import {
   type Material,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import {
-  atomColor,
-  bondColor,
-  type Appearance,
-  type Structure,
-  type Point,
-} from './reference-structures'
+import { atomLabel, type Appearance, type Structure, type Point } from './reference-structures'
+import { lonePairDots } from './structure-annotations'
 import { modelRadii, preferredAngle } from './geometry'
-import { readPalette } from './palette'
+import { elementFill, readPalette, symbolInk } from './palette'
 
 const sceneUnitsPerAngstrom = 1.7
 const vector = (p: Point) => new Vector3(...p).multiplyScalar(sceneUnitsPerAngstrom)
+
+// A single solid fill and a screen-width contour on the existing instanced spheres.
+// The normal changes with the camera, so the edge follows the visible silhouette
+// even where two space-filling atoms overlap. No lighting or extra picking surfaces.
+function flatAtoms(shells: boolean, pixelRatio: number) {
+  return new ShaderMaterial({
+    uniforms: {
+      edge: { value: new Color() },
+      accent: { value: new Color() },
+      hover: { value: -1 },
+      selected: { value: -1 },
+      pulse: { value: -1 },
+      shells: { value: shells },
+      pixelRatio: { value: pixelRatio },
+    },
+    vertexShader: `
+      uniform int hover, selected, pulse;
+      uniform bool shells;
+      uniform vec3 edge, accent;
+      varying vec3 fill, outline, surfaceNormal, toEye;
+      varying float weight;
+      void main() {
+        vec4 p = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        bool activeSite = gl_InstanceID == pulse;
+        bool marked = activeSite || gl_InstanceID == hover || gl_InstanceID == selected;
+        bool electron = shells && gl_InstanceID > 0;
+        fill = instanceColor;
+        outline = marked ? accent : edge;
+        weight = activeSite ? 4.0 : marked ? 2.5 : electron ? 0.0 : 1.25;
+        gl_Position = projectionMatrix * p;
+        toEye = -p.xyz;
+        surfaceNormal = normalMatrix * normal;
+      }`,
+    fragmentShader: `
+      uniform float pixelRatio;
+      varying vec3 fill, outline, surfaceNormal, toEye;
+      varying float weight;
+      void main() {
+        float facing = dot(normalize(surfaceNormal), normalize(toEye));
+        float d = facing * facing;
+        float pixel = max(0.000001, length(vec2(dFdx(d), dFdy(d))));
+        float border = min(weight * pixelRatio * pixel, 0.38);
+        // Antialias just the single pixel crossing the inner edge of the contour.
+        float coverage = weight == 0.0 ? 0.0 : clamp((border - d) / pixel + 0.5, 0.0, 1.0);
+        gl_FragColor = vec4(mix(fill, outline, coverage), 1.0);
+        #include <colorspace_fragment>
+      }`,
+  })
+}
 
 export function referenceScene(
   host: HTMLElement,
@@ -48,7 +90,7 @@ export function referenceScene(
   if (!gl) return
   const renderer = new WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
   renderer.setClearColor(readPalette(host)('--bg'), 0)
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.setPixelRatio(Math.min(Math.max(1.5, devicePixelRatio), 2))
   const scene = new Scene(),
     camera = new PerspectiveCamera(34, 1, 0.01, 1500),
     controls = new OrbitControls(camera, canvas)
@@ -68,29 +110,22 @@ export function referenceScene(
   host.append(canvas, overlay)
   const ctx = overlay.getContext('2d')!
   let color = readPalette(host)
-  const ambient = new AmbientLight(color('--white'), 0.48)
-  const lights = [
-    ambient,
-    ...[
-      [0xffffff, 2.65, -3, 4, 5],
-      [0x5eead4, 0.55, -5, 2, -4],
-      [0xb79cff, 0.25, 4, -4, 2],
-    ].map(([tint, power, x, y, z]) => {
-      const light = new DirectionalLight(tint, power)
-      light.position.set(x, y, z)
-      return light
-    }),
-  ]
-  // Keep the broad key highlight visible as the user orbits a molecule or a unit cell.
-  camera.add(...lights)
-  scene.add(camera)
+  const view = camera.clone()
   const materialColors = new Map<Color, string>()
   let dipole: ArrowHelper | undefined
-  let atomColors: Color[] = []
   function updatePalette() {
     color = readPalette(host)
     for (const [paint, token] of materialColors) paint.set(color(token))
-    atomColors = record?.atoms.map((atom) => new Color(atomColor(atom))) ?? []
+    // Instance colours are constant between model and theme changes.
+    if (record && balls) {
+      const mesh = balls
+      const paint = new Color()
+      record.atoms.forEach((atom, i) => {
+        mesh.setColorAt(i, paint.set(atom.shell ? color('--accent') : elementFill(atom.el)))
+      })
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    }
+    dipole?.setColor(new Color(color('--lime')))
     invalidate()
   }
   let group = new Group()
@@ -105,7 +140,8 @@ export function referenceScene(
     center = new Vector3(),
     extent = 1,
     distance = 5
-  let envelope: { point: Vector3; radius: number; longAxis?: Vector3 }[] = []
+  let envelope: { point: Vector3; radius: number }[] = []
+  let angleMark: Vector3 | undefined
   let frame = 0,
     visible = false,
     active = true,
@@ -183,7 +219,7 @@ export function referenceScene(
     }
     const right = new Vector3().crossVectors(camera.up, direction).normalize()
     const up = new Vector3().crossVectors(direction, right)
-    const vertical = 0.7 * Math.tan((camera.fov * Math.PI) / 360),
+    const vertical = 0.8 * Math.tan((camera.fov * Math.PI) / 360),
       horizontal = vertical * camera.aspect
     // Fit the four perspective planes to the actual surfaces and centre their silhouette.
     // World-axis bounding boxes leave asymmetric molecules off-centre at oblique angles.
@@ -191,8 +227,8 @@ export function referenceScene(
       const support = (sign: number) => {
         const normal = axis.clone().multiplyScalar(sign).addScaledVector(direction, slope)
         let outer = -Infinity
-        for (const { point, radius, longAxis } of envelope) {
-          const reach = Math.hypot(radius * normal.length(), longAxis?.dot(normal) ?? 0)
+        for (const { point, radius } of envelope) {
+          const reach = radius * normal.length()
           outer = Math.max(outer, point.dot(normal) - controls.target.dot(normal) + reach)
         }
         return outer
@@ -220,12 +256,43 @@ export function referenceScene(
     controls.update()
     invalidate()
   }
+  // Keep the orbit target, pan and requested zoom intact. Pull the drawing
+  // camera back only when a surface would cross a padded perspective plane.
+  const vertex = new Vector3()
+  function frameModel() {
+    view.copy(camera, false)
+    view.updateMatrixWorld()
+    const padding = Math.min(16, width / 10, height / 10)
+    const focalLength = height / (2 * Math.tan((view.fov * Math.PI) / 360))
+    const x = focalLength / (width / 2 - padding),
+      y = focalLength / (height / 2 - padding)
+    const rx = Math.hypot(1, x),
+      ry = Math.hypot(1, y)
+    let back = 0
+    for (const { point, radius } of envelope) {
+      vertex.copy(point).multiplyScalar(group.scale.x).applyMatrix4(view.matrixWorldInverse)
+      const r = radius * group.scale.x
+      back = Math.max(
+        back,
+        vertex.z + Math.abs(vertex.x) * x + r * rx,
+        vertex.z + Math.abs(vertex.y) * y + r * ry,
+      )
+    }
+    if (back > 0) {
+      view.translateZ(back)
+      view.far += back
+      view.updateProjectionMatrix()
+      view.updateMatrixWorld()
+    }
+  }
   function resize() {
     width = Math.max(1, host.clientWidth)
     height = Math.max(1, host.clientHeight)
     renderer.setSize(width, height, false)
-    overlay.width = width
-    overlay.height = height
+    const ratio = renderer.getPixelRatio()
+    overlay.width = Math.round(width * ratio)
+    overlay.height = Math.round(height * ratio)
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     fit(false)
   }
   const resizer = new ResizeObserver(resize)
@@ -260,6 +327,7 @@ export function referenceScene(
     record = s
     options = o
     hover = -1
+    canvas.title = ''
     canvas.setAttribute('aria-label', s.name + ' ' + o.style + ' model')
     const all = s.atoms.map((a) => vector(a.xyz))
     const bounds = [...all, ...(s.edges ?? []).flat().map(vector)]
@@ -275,16 +343,10 @@ export function referenceScene(
     envelope = pts.map((point, i) => ({ point, radius: target[i] }))
     sizes = target.map((r, i) => oldSizes[i] ?? (motion.matches ? r : r * 0.65))
     started = performance.now()
-    balls = new InstancedMesh(
-      new SphereGeometry(1, 36, 24),
-      new MeshPhysicalMaterial({
-        roughness: 0.29,
-        clearcoat: 1,
-        clearcoatRoughness: 0.25,
-        ior: 1.65,
-      }),
-      pts.length,
-    )
+    const material = flatAtoms(!!s.shellRadii, renderer.getPixelRatio())
+    materialColors.set(material.uniforms.edge.value, '--bond')
+    materialColors.set(material.uniforms.accent.value, '--accent')
+    balls = new InstancedMesh(new SphereGeometry(1, 48, 32), material, pts.length)
     balls.frustumCulled = false
     group.add(balls)
     extent = Math.max(
@@ -313,7 +375,7 @@ export function referenceScene(
         '--bond',
       )
     if (o.style !== 'spacefill') {
-      const parts: { p: Vector3; q: Vector3; radius: number; atom: number }[] = []
+      const parts: { p: Vector3; q: Vector3; radius: number }[] = []
       for (const b of s.bonds) {
         const a = pts[b.a],
           z = pts[b.b],
@@ -337,20 +399,20 @@ export function referenceScene(
             parts.push({
               p: p.clone().lerp(q, k / n),
               q: p.clone().lerp(q, (k + 1) / n),
-              atom: k < n / 2 ? b.a : b.b,
               radius: b.kind === 'ionic' ? 0.04 : o.style === 'sticks' ? 0.13 : 0.085,
             })
           }
         }
       }
       if (parts.length) {
+        const bondMaterial = new MeshBasicMaterial()
+        materialColors.set(bondMaterial.color, '--bond')
         const sticks = new InstancedMesh(
           new CylinderGeometry(1, 1, 1, 12),
-          new MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.3 }),
+          bondMaterial,
           parts.length,
         )
-        parts.forEach(({ p, q, radius, atom }, i) => {
-          sticks.setColorAt(i, new Color(bondColor(s.atoms[atom])))
+        parts.forEach(({ p, q, radius }, i) => {
           const dir = q.clone().sub(p)
           scratch.position.copy(p).lerp(q, 0.5)
           scratch.scale.set(radius, dir.length(), radius)
@@ -363,54 +425,7 @@ export function referenceScene(
         group.add(sticks)
       }
     }
-    if (o.lone && !s.shellRadii && !s.reaction) {
-      const geom = new SphereGeometry(1, 14, 10),
-        mat = new MeshBasicMaterial({
-          color: 0x5eead4,
-          transparent: true,
-          opacity: 0.24,
-          depthWrite: false,
-        })
-      let used = false
-      for (const [i, a] of s.atoms.entries()) {
-        if (!a.pairs) continue
-        const links = s.bonds
-          .filter((b) => b.a === i || b.b === i)
-          .map((b) => pts[b.a === i ? b.b : b.a].clone().sub(pts[i]).normalize())
-        const axis = links.reduce((acc, v) => acc.sub(v), new Vector3()).normalize()
-        if (axis.lengthSq() < 0.01) axis.set(0, 1, 0)
-        const side = axis
-            .clone()
-            .cross(Math.abs(axis.z) < 0.98 ? new Vector3(0, 0, 1) : new Vector3(1, 0, 0))
-            .normalize(),
-          normal = axis.clone().cross(side)
-        for (let j = 0; j < a.pairs; j++) {
-          const t = (2 * Math.PI * j) / a.pairs
-          const dir = axis.clone()
-          if (a.pairs > 1)
-            dir
-              .addScaledVector(side, 0.78 * Math.cos(t))
-              .addScaledVector(normal, 0.78 * Math.sin(t))
-              .normalize()
-          const mesh = new Mesh(geom, mat)
-          mesh.position.copy(pts[i]).addScaledVector(dir, target[i] + 0.42)
-          mesh.scale.set(0.2, 0.2, 0.37)
-          mesh.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), dir)
-          group.add(mesh)
-          envelope.push({
-            point: mesh.position,
-            radius: 0.2,
-            longAxis: dir.clone().multiplyScalar(Math.sqrt(0.37 ** 2 - 0.2 ** 2)),
-          })
-          used = true
-        }
-      }
-      if (!used) {
-        geom.dispose()
-        mat.dispose()
-        materialColors.delete(mat.color)
-      }
-    }
+    angleMark = undefined
     if (o.angle && s.angle) {
       const [i, v, j] = s.angle.ids,
         first = pts[i].clone().sub(pts[v]).normalize(),
@@ -419,15 +434,14 @@ export function referenceScene(
         ortho = last.clone().addScaledVector(first, -last.dot(first))
       if (ortho.lengthSq() < 0.000001) ortho.set(0, 1, 0).addScaledVector(first, -first.y)
       ortho.normalize()
-      path(
-        Array.from({ length: 32 }, (_, k) =>
-          pts[v]
-            .clone()
-            .addScaledVector(first, 0.46 * sceneUnitsPerAngstrom * Math.cos((angle * k) / 31))
-            .addScaledVector(ortho, 0.46 * sceneUnitsPerAngstrom * Math.sin((angle * k) / 31)),
-        ),
-        '--accent',
+      const arc = Array.from({ length: 33 }, (_, k) =>
+        pts[v]
+          .clone()
+          .addScaledVector(first, 0.46 * sceneUnitsPerAngstrom * Math.cos((angle * k) / 32))
+          .addScaledVector(ortho, 0.46 * sceneUnitsPerAngstrom * Math.sin((angle * k) / 32)),
       )
+      angleMark = arc[16]
+      path(arc, '--muted', true)
     }
     if (o.polar && s.dipole && s.atoms.every((a) => a.partial !== null)) {
       const d = pts.reduce(
@@ -435,7 +449,7 @@ export function referenceScene(
         new Vector3(),
       )
       if (d.lengthSq()) {
-        dipole = new ArrowHelper(d.normalize(), new Vector3(), extent * 0.93, 0xff7a90)
+        dipole = new ArrowHelper(d.normalize(), new Vector3(), extent * 0.93)
         group.add(dipole)
       }
     }
@@ -453,7 +467,6 @@ export function referenceScene(
     controls.autoRotate = options.rotate && !motion.matches
     changes = controls.update(dt)
     const ease = motion.matches ? 1 : Math.min(1, (now - started) / 230)
-    const paint = new Color()
     const progress = mapping ? Math.min(1, (now - animationStart) / 2200) : 0
     const t = progress * progress * (3 - 2 * progress)
     if (mapping && movingBonds) {
@@ -469,80 +482,162 @@ export function referenceScene(
       movingBonds.count = partsForAnimation.length
       movingBonds.instanceMatrix.needsUpdate = true
     }
-    const highlightColor = new Color(color('--white'))
+    if (balls.material instanceof ShaderMaterial) {
+      balls.material.uniforms.selected.value = options.selected
+      balls.material.uniforms.hover.value = hover
+      balls.material.uniforms.pulse.value = now < pulseEnd ? pulse : -1
+    }
     record.atoms.forEach((_, i) => {
       sizes[i] += (target[i] - sizes[i]) * ease
-      const highlight = i === hover || i === options.selected || (i === pulse && now < pulseEnd)
       scratch.position.copy(pts[i])
       if (mapping && i < mapping.length) scratch.position.lerp(pts[mapping[i]], t)
       scratch.quaternion.identity()
-      scratch.scale.setScalar(
-        (mapping && i >= mapping.length ? 0 : sizes[i]) * (highlight ? 1.15 : 1),
-      )
+      scratch.scale.setScalar(mapping && i >= mapping.length ? 0 : sizes[i])
       scratch.updateMatrix()
       balls!.setMatrixAt(i, scratch.matrix)
-      paint.copy(atomColors[i])
-      if (highlight) paint.lerp(highlightColor, 0.43)
-      balls!.setColorAt(i, paint)
     })
     balls.instanceMatrix.needsUpdate = true
-    if (balls.instanceColor) balls.instanceColor.needsUpdate = true
     group.scale.setScalar(
       options.vibrate && !motion.matches ? 1 + 0.014 * Math.sin(now * 0.008) : 1,
     )
-    renderer.render(scene, camera)
+    frameModel()
+    renderer.render(scene, view)
     ctx.clearRect(0, 0, width, height)
-    function textAt(p: Vector3, str: string, dy: number, pill = false, size = 12) {
-      const v = p.clone().multiplyScalar(group.scale.x).project(camera),
-        x = ((v.x + 1) * width) / 2,
-        y = ((1 - v.y) * height) / 2 + dy
-      ctx.font = 'bold ' + size + 'px system-ui'
+    function textAt(
+      p: Vector3,
+      str: string,
+      dy: number,
+      kind: 'tag' | 'symbol' | 'outside' | 'angle' = 'tag',
+      size = 12,
+      dx = 0,
+    ) {
+      const v = p.clone().multiplyScalar(group.scale.x).project(view)
+      ctx.font = '600 ' + size + 'px ' + color('--mono')
       ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      if (pill) {
-        const w = ctx.measureText(str).width + 10
-        ctx.fillStyle = color('--surface')
+      ctx.textBaseline = 'alphabetic'
+      const metrics = ctx.measureText(str),
+        w = metrics.width + 10
+      const x = Math.min(width - w / 2 - 1, Math.max(w / 2 + 1, ((v.x + 1) * width) / 2 + dx))
+      const y = Math.min(height - 11, Math.max(11, ((1 - v.y) * height) / 2 + dy))
+      if (kind === 'tag' || kind === 'angle') {
+        ctx.fillStyle = color('--bg')
         ctx.beginPath()
-        ctx.roundRect(x - w / 2, y - 8, w, 16, 8)
+        ctx.roundRect(x - w / 2, y - 10, w, 20, 2)
         ctx.fill()
-        ctx.strokeStyle = color('--accent')
-        ctx.stroke()
+        if (kind === 'tag') {
+          ctx.strokeStyle = color('--border')
+          ctx.stroke()
+        }
       }
-      ctx.fillStyle = color(pill ? '--accent' : '--atom-ink')
-      ctx.fillText(str, x, y)
+      ctx.fillStyle =
+        kind === 'angle'
+          ? color('--muted')
+          : kind === 'tag'
+            ? color('--accent')
+            : kind === 'outside'
+              ? color('--ink')
+              : symbolInk(str)
+      const baseline = y + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2
+      // Keep ink legible when a foreshortened stick crosses the letter.
+      if (kind === 'symbol' || kind === 'outside') {
+        ctx.save()
+        ctx.strokeStyle = kind === 'symbol' ? elementFill(str) : color('--bg')
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 2
+        ctx.strokeText(str, x, baseline)
+        ctx.restore()
+      }
+      ctx.fillText(str, x, baseline)
     }
-    // Keep symbols on the visible face of a sphere. Occluded or subpixel sites stay inspectable.
-    const projected = pts
-      .slice(0, mapping?.length ?? pts.length)
-      .map((position, i) => {
-        const p = mapping ? position.clone().lerp(pts[mapping[i]], t) : position
-        const v = p.clone().multiplyScalar(group.scale.x).applyMatrix4(camera.matrixWorldInverse)
-        const pixels = height / (-2 * v.z * Math.tan((camera.fov * Math.PI) / 360))
-        return { p, i, x: v.x * pixels, y: v.y * pixels, z: v.z, r: sizes[i] * pixels }
-      })
-      .sort((a, b) => b.z - a.z)
+    // Keep symbols on visible faces. Small reaction sites can use adjacent text
+    // pointing away from their bonds, without enlarging or moving the atoms.
+    const projected = pts.slice(0, mapping?.length ?? pts.length).map((position, i) => {
+      const p = mapping ? position.clone().lerp(pts[mapping[i]], t) : position
+      const v = p.clone().multiplyScalar(group.scale.x).applyMatrix4(view.matrixWorldInverse)
+      const pixels = height / (-2 * v.z * Math.tan((camera.fov * Math.PI) / 360))
+      return {
+        p,
+        i,
+        x: v.x * pixels,
+        y: v.y * pixels,
+        z: v.z,
+        r: sizes[i] * group.scale.x * pixels,
+      }
+    })
     const visibleFaces: typeof projected = []
-    for (const face of projected) {
+    for (const face of projected.toSorted((a, b) => b.z - a.z)) {
       const { p, i, x, y, r } = face,
         a = record.atoms[i]
-      if (r < 3 || visibleFaces.some((near) => Math.hypot(near.x - x, near.y - y) < near.r))
+      // Space-filling surfaces intersect. Shift the symbol towards the exposed
+      // part of the disk before testing whether a nearer atom hides its anchor.
+      const label = new Vector2(x, y)
+      if (options.style === 'spacefill' && options.labels) {
+        const offset = new Vector2()
+        for (const other of projected) {
+          if (i === other.i) continue
+          const dx = x - other.x,
+            dy = y - other.y
+          const overlap = r + other.r - Math.hypot(dx, dy)
+          if (overlap > 0) offset.add(new Vector2(dx, dy).setLength(overlap / 2))
+        }
+        label.add(offset.clampLength(0, 0.45 * r))
+      }
+      const outside = r < (record.reaction ? 12 : 7) && projected.length <= 32 && !record.shellRadii
+      if (
+        (!outside && r < 3) ||
+        visibleFaces.some((near) => Math.hypot(near.x - label.x, near.y - label.y) < near.r)
+      )
         continue
       visibleFaces.push(face)
-      const font = Math.min(22, r * (a.el.length > 1 ? 0.94 : 1.2))
-      if (options.labels && !a.shell) textAt(p, a.el, 0, false, font)
+      if (options.labels && !a.shell) {
+        if (outside) {
+          const offset = new Vector2()
+          for (const bond of record.bonds) {
+            if (bond.a !== i && bond.b !== i) continue
+            const other = projected[bond.a === i ? bond.b : bond.a]
+            if (other) offset.add(new Vector2(x - other.x, other.y - y).normalize())
+          }
+          if (offset.lengthSq() < 0.01) offset.set(0, -1)
+          offset.setLength(r + 7.5)
+          textAt(p, a.el, offset.y, 'outside', 12, offset.x)
+        } else {
+          const font = Math.min(24, Math.max(10, r * (a.el.length > 1 ? 1 : 1.35)))
+          textAt(p, a.el, y - label.y, 'symbol', font, label.x - x)
+        }
+      }
+      if (options.lone && a.pairs && !record.shellRadii && !record.reaction) {
+        const occupied = record.bonds
+          .filter((b) => b.a === i || b.b === i)
+          .map((b) => {
+            const other = projected[b.a === i ? b.b : b.a]
+            return Math.atan2(y - other.y, other.x - x)
+          })
+        ctx.fillStyle = color('--muted')
+        lonePairDots(a.pairs, r, occupied, (dx, dy) => {
+          ctx.beginPath()
+          ctx.arc(width / 2 + x + dx, height / 2 - y + dy, 1.6, 0, Math.PI * 2)
+          ctx.fill()
+        })
+      }
       if (r >= 8 && (a.formal || (options.polar && a.partial)))
         textAt(
           p,
           a.formal ? (a.formal > 0 ? '+' : '') + a.formal : a.partial! > 0 ? 'δ+' : 'δ−',
-          -r - 6,
-          true,
+          -r - 12,
         )
     }
-    if (options.angle && record.angle)
-      textAt(pts[record.angle.ids[1]], record.angle.degrees + '°', 24, true)
+    if (options.angle && record.angle && angleMark) {
+      const v = projected[record.angle.ids[1]]
+      const midpoint = angleMark.clone().multiplyScalar(group.scale.x).project(view)
+      const offset = new Vector2((midpoint.x * width) / 2 - v.x, v.y - (midpoint.y * height) / 2)
+      if (offset.lengthSq() < 0.001) offset.set(0, 1)
+      const clearance = 18 + 15 * Math.abs(offset.x / offset.length())
+      offset.setLength(Math.max(offset.length(), v.r) + clearance)
+      textAt(v.p, record.angle.degrees + '°', offset.y, 'angle', 12, offset.x)
+    }
     if (options.length)
       for (const b of record.bonds)
-        textAt(pts[b.a].clone().lerp(pts[b.b], 0.5), b.length.toFixed(2) + ' Å', -9, true)
+        textAt(pts[b.a].clone().lerp(pts[b.b], 0.5), b.length.toFixed(2) + ' Å', -9)
     if (mapping && progress < 1) invalidate()
     if (
       changes ||
@@ -561,7 +656,7 @@ export function referenceScene(
         (2 * (e.clientX - b.left)) / b.width - 1,
         1 - (2 * (e.clientY - b.top)) / b.height,
       ),
-      camera,
+      view,
     )
     return ray.intersectObject(balls)[0]?.instanceId ?? -1
   }
@@ -574,6 +669,7 @@ export function referenceScene(
   canvas.onpointermove = (e) => {
     if (!e.buttons && e.pointerType !== 'touch') {
       hover = hit(e)
+      canvas.title = record && hover >= 0 ? atomLabel(record.atoms[hover], hover) : ''
       invalidate()
     }
   }

@@ -1,11 +1,9 @@
-// This small blocking script runs before stylesheets so a saved theme is applied before paint.
 ;(() => {
-  let saved
+  let id
   try {
-    saved = localStorage.getItem('cs-theme')
+    id = localStorage.getItem('cs-theme')
   } catch {
-    /* Storage can be disabled. */
+    id = null
   }
-  const theme = saved === 'light' ? 'light' : 'dark'
-  document.documentElement.dataset.theme = theme
+  document.documentElement.dataset.theme = id === 'light' ? 'light' : 'dark'
 })()

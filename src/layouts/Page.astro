@@ -6,7 +6,9 @@ import '../styles/utilities.css'
 import { siteConfig } from '../../site.config.js'
 import { href } from '../lib/paths'
 import { routes, icon } from '../core/navigation'
+import SiteFooter from '../components/SiteFooter.astro'
 import ChemistryBackground from '../components/ChemistryBackground.astro'
+import motion from '../client/chemistry-background.ts?worker&url'
 import archivo from '../assets/fonts/archivo.woff2?url'
 import inter from '../assets/fonts/inter.woff2?url'
 interface Props {
@@ -16,6 +18,7 @@ interface Props {
   section?: string
 }
 const { title, description, path, section } = Astro.props
+const reading = /^(scientists|elements)\//.test(path) || path === 'about/' || path === '404.html'
 const fullTitle = title + ' · ChemistrySonify'
 const url = new URL(href(path), siteConfig.siteUrl).href
 const image = new URL(href('og-image.png'), siteConfig.siteUrl).href
@@ -37,6 +40,7 @@ const structured = JSON.stringify({
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="theme-color" content="#000000" />
+    <!-- Apply the saved theme before paint, including when storage is disabled. -->
     <script is:inline src={href('theme-init.js')}></script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -57,9 +61,20 @@ const structured = JSON.stringify({
     <script type="application/ld+json" is:inline set:html={structured}></script>
     <script>
       import '../core/shared.js'
+      // Keep initial reference pages inside their script budget.
+      const module = document.body.dataset.motion
+      if (module)
+        addEventListener(
+          'pointermove',
+          (e) =>
+            import(/* @vite-ignore */ module).then(() =>
+              dispatchEvent(new CustomEvent('firstpointer', { detail: e })),
+            ),
+          { once: true },
+        )
     </script>
   </head>
-  <body>
+  <body data-motion={reading ? motion : undefined}>
     <a class="skip" href="#main">
       Skip to content
     </a>
@@ -100,21 +115,13 @@ const structured = JSON.stringify({
         </div>
       </div>
     </header>
-    {(path === '' || path === '/' || path === 'create/' || path === 'library/') && (
-      <ChemistryBackground hero={path === '' || path === '/'} />
-    )}
+    {!reading && <script is:inline type="module" src={motion}></script>}
+    <ChemistryBackground
+      reading={reading}
+      rows={path === 'scientists/' ? 81 : path === 'elements/' ? 36 : 18}
+      hero={path === '' || path === '/'}
+    />
     <slot />
-    <footer>
-      <div class="wrap foot">
-        <a class="brand" href={href()}>
-          <span class="logo" set:html={icon('atom')} />
-          Chemistry<span class="brand-accent">Sonify</span>
-        </a>
-        <span>Runs in your browser.</span>
-        <a class="sibling" href={siteConfig.mathSonifyUrl}>
-          Also try MathSonify <Fragment set:html={icon('external')} />
-        </a>
-      </div>
-    </footer>
+    <SiteFooter />
   </body>
 </html>

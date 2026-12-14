@@ -1,14 +1,20 @@
 ---
 interface Props {
   hero: boolean
+  reading: boolean
+  rows: number
 }
-const { hero } = Astro.props
+const { hero, reading, rows } = Astro.props
+const symbols = ['NaCl', 'H₂O', 'C', 'CH₄', 'He', 'O', 'Cl', 'N']
 ---
 
-<div class:list={['chemistry-background', { 'chemistry-hero': hero }]} aria-hidden="true">
-  <div class="marks">
+<div
+  class:list={['chemistry-background', { 'chemistry-hero': hero, 'reading-background': reading }]}
+  aria-hidden="true"
+>
+  <div class="marks" data-rows={reading ? rows : undefined}>
     <span class="mark oxygen">
-      O <small>8</small>
+      <small>8</small>O
     </span>
     <span class="mark water">
       H<sub>2</sub>O
@@ -26,140 +32,194 @@ const { hero } = Astro.props
       <circle cx="52" cy="28" r="2" fill="currentColor" />
     </svg>
     <span class="mark salt">NaCl</span>
+    <span class="mark carbon">
+      <small>6</small>C
+    </span>
+    <span class="mark helium">
+      <small>2</small>He
+    </span>
     <svg class="mark bonds" viewBox="0 0 52 28" fill="none" stroke="currentColor">
       <path d="m4 23 21-18 23 14" />
       <circle cx="4" cy="23" r="2" fill="currentColor" />
       <circle cx="25" cy="5" r="2" fill="currentColor" />
       <circle cx="48" cy="19" r="2" fill="currentColor" />
     </svg>
+    {reading &&
+      Array.from({ length: rows - 9 }, (_, i) => (
+        <span class:list={['mark', { water: i % 3 === 1, oxygen: i % 3 === 0 }]}>
+          {symbols[i % symbols.length]}
+        </span>
+      ))}
   </div>
 </div>
 
 <style>
   .chemistry-background {
     position: absolute;
-    inset: 76px 0 auto;
-    height: 10rem;
-    overflow: clip;
+    inset-inline: 0;
     z-index: -1;
     pointer-events: none;
-    color: var(--ink);
-    font: 400 1rem var(--mono);
-  }
-  .chemistry-hero {
-    height: 34rem;
+    user-select: none;
+    overflow: clip;
+    font: 500 clamp(0.8rem, 1.25vw, 1rem)/1 var(--mono);
+    color: var(--muted);
   }
   .marks {
     position: absolute;
     inset: 0;
-    opacity: 0.09;
   }
   .mark {
     position: absolute;
-    width: auto;
+    width: max-content;
     height: auto;
+    visibility: hidden;
+    opacity: 0.31;
   }
-  .oxygen {
-    left: 3%;
-    top: 66%;
+  .mark[data-placed][data-in-view] {
+    visibility: visible;
   }
-  .water {
-    left: 24%;
-    top: 9%;
+  .mark small {
+    font-size: 0.64em;
+    vertical-align: sub;
+    margin-right: 0.15em;
+  }
+  .mark sub {
+    font-size: 0.72em;
+  }
+  .water,
+  .shells,
+  .helium {
+    color: var(--accent);
+  }
+  .oxygen,
+  .bonds {
+    color: var(--lime);
+    opacity: 0.26;
   }
   .hexagon {
-    width: 30px;
-    right: 15%;
-    top: 16%;
-  }
-  .methane {
-    right: 30%;
-    bottom: 16%;
+    width: clamp(22px, 2.6vw, 35px);
   }
   .shells {
-    width: 46px;
-    right: 4%;
-    bottom: 18%;
-  }
-  .salt {
-    right: 34%;
-    top: 27%;
+    width: clamp(31px, 4vw, 52px);
   }
   .bonds {
-    width: 43px;
-    left: 38%;
-    bottom: 8%;
+    width: clamp(30px, 3.6vw, 48px);
   }
-  @media (max-width: 780px) {
-    .chemistry-background {
-      top: 64px;
+  svg.mark {
+    stroke-width: 1.3;
+    opacity: 0.38;
+  }
+  :global([data-theme='light']) .mark {
+    opacity: 0.34;
+  }
+  :global([data-theme='light']) svg.mark {
+    opacity: 0.41;
+  }
+  .page-mark {
+    width: 30px;
+    height: 30px;
+    margin: -15px;
+    text-align: center;
+    font-size: 0.72rem;
+    line-height: 30px;
+  }
+  svg.page-mark {
+    width: 26px;
+    height: 26px;
+    margin: -13px;
+  }
+  .page-mark.small-mark {
+    width: 10px;
+    height: 10px;
+    margin: -5px;
+    font-size: 0.56rem;
+    line-height: 10px;
+    --narrow: 0.16;
+  }
+  .small-mark small {
+    display: none;
+  }
+  /* Reading routes have a CSS-only scatter until pointer interaction. */
+  .reading-background {
+    top: 5rem;
+    bottom: 0;
+    --rows: 18;
+  }
+  .reading-background .marks {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    grid-template-rows: repeat(auto-fill, minmax(max(165px, 100% / var(--rows)), 1fr));
+    align-items: center;
+    --gutter: max(2.25vw, calc(25% - 330px));
+  }
+  .marks[data-rows='36'] {
+    --rows: 36;
+  }
+  .marks[data-rows='81'] {
+    --rows: 81;
+  }
+  .reading-background .mark {
+    position: relative;
+    margin-inline: calc(var(--gutter) - 14px);
+    width: 28px;
+    text-align: center;
+    font-size: 0.7rem;
+  }
+  .reading-background:not([data-observed]) .mark {
+    visibility: visible;
+  }
+  .reading-background .mark:nth-child(even) {
+    justify-self: end;
+  }
+  .reading-background .mark:nth-child(4n + 2) {
+    top: -1.5rem;
+  }
+  .reading-background .mark:nth-child(5n) {
+    top: 1rem;
+  }
+  @media (max-width: 1080px) {
+    .reading-background .mark {
+      margin: 0 calc(max(9px, var(--gutter)) - 5px);
+      width: 10px;
+      font-size: 0.56rem;
+      --narrow: 0.16;
     }
-    .chemistry-hero {
-      height: 23rem;
-    }
-    .bonds,
-    .salt {
-      display: none;
+    .reading-background span.mark {
+      writing-mode: vertical-rl;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .marks {
-      transition: transform 2.6s ease-out;
-      transform: translate(var(--pointer-x, 0px), var(--pointer-y, 0px));
+    .mark[data-placed] {
+      --depth: 4;
+      transform: translate(
+        calc(var(--pointer-x, 0px) * var(--depth) * var(--narrow, 1)),
+        calc(var(--pointer-y, 0px) * var(--depth))
+      );
+      transition: transform 1.5s cubic-bezier(0.12, 0.8, 0.24, 1);
+      animation: drift 88s ease-in-out infinite alternate paused;
     }
-    .mark {
-      animation: drift 100s ease-in-out infinite alternate paused;
+    .mark[data-placed]:nth-child(3n + 2) {
+      --depth: 8;
     }
-    .mark:nth-child(even) {
+    .mark[data-placed]:nth-child(3n) {
+      --depth: 6;
+    }
+    .mark[data-placed]:nth-child(even) {
       animation-direction: alternate-reverse;
-      animation-duration: 130s;
+      animation-duration: 114s;
     }
-    [data-moving] .mark {
+    .mark[data-moving][data-placed] {
       animation-play-state: running;
     }
+    /* Keep drift independent of the pointer transform on each mark. */
     @keyframes drift {
       from {
-        transform: translate(-3px, 2px);
+        translate: -1.5px 1px;
       }
       to {
-        transform: translate(4px, -4px);
+        translate: 1.5px -1.5px;
       }
     }
   }
 </style>
-
-<script>
-  const background = document.querySelector<HTMLElement>('.chemistry-background')
-  const marks = background?.querySelector<HTMLElement>('.marks')
-  if (background && marks) {
-    const motion = matchMedia('(prefers-reduced-motion: no-preference)')
-    const pointer = matchMedia('(pointer: fine)')
-    let visible = false
-
-    function syncMotion() {
-      const moving = visible && !document.hidden && motion.matches
-      background?.toggleAttribute('data-moving', moving)
-      for (const animation of marks?.getAnimations() ?? []) {
-        if (moving) animation.play()
-        else animation.pause()
-      }
-    }
-
-    new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? false
-      syncMotion()
-    }).observe(background)
-    document.addEventListener('visibilitychange', syncMotion)
-    motion.addEventListener('change', syncMotion)
-
-    window.addEventListener(
-      'pointermove',
-      (event) => {
-        if (!background.hasAttribute('data-moving') || !pointer.matches) return
-        marks.style.setProperty('--pointer-x', `${(event.clientX / innerWidth - 0.5) * 6}px`)
-        marks.style.setProperty('--pointer-y', `${(event.clientY / innerHeight - 0.5) * 6}px`)
-      },
-      { passive: true },
-    )
-  }
-</script>

@@ -1,3 +1,5 @@
+import { studioInput } from '../ui/studio-input.ts'
+import { elementFill, symbolInk } from '../viz/palette.ts'
 import { mountMobileTransport } from './mobile-transport.ts'
 import { readContext, showContext } from './scientist-context.ts'
 import { mountLawControls } from './law-controls.ts'
@@ -88,14 +90,7 @@ const view = $('#visualizer')
 const viewValue = () => view.querySelector(':checked').value
 if (params.get('view') === '3d') view.querySelector('[value="3d"]').checked = true
 const grid = $('.studio-grid')
-const compactStudio = matchMedia('(max-width: 1260px)')
-function placeViewer() {
-  const block = $('#studio-visuals')
-  if (compactStudio.matches) $('#studio-options').before(block)
-  else $('.studio-output').prepend(block)
-}
-placeViewer()
-compactStudio.addEventListener('change', placeViewer)
+const describeInput = studioInput(q, compounds)
 const refHost = document.querySelector('[data-reference-viewer]')
 const refPanel = (await import('./structure-panel.ts')).mountStructurePanel(refHost, params, grid)
 let modelStyle = ['spacefill', 'sticks'].includes(params.get('style'))
@@ -204,6 +199,7 @@ function mount() {
   visual?.destroy()
   visual = mountStudioVisuals(hosts, counts, score, {
     formula: normalizedFormula,
+    particles: $('#particles').checked,
     caption: scientist
       ? scientist.person.name + ' · ' + scientist.item.title
       : lawMode()
@@ -286,7 +282,9 @@ function refresh(write = true) {
         ? 'Net charge ' + (parsed.charge > 0 ? '+' : '') + parsed.charge
         : normalizedFormula === 'CO'
           ? 'CO is carbon monoxide. Use Co for cobalt.'
-          : ''
+          : normalizedFormula === 'Co'
+            ? 'Co is cobalt. Use CO for carbon monoxide.'
+            : ''
     }
     if (mode.value === 'reaction' && !reaction) throw Error(English.messages.enterReaction)
     if (!lawMode() && mode.value !== 'trend') {
@@ -308,6 +306,7 @@ function refresh(write = true) {
     score = []
   }
   structureError = validStructureInput ? '' : error
+  describeInput(mode.value, error)
   $('#chem-error').textContent = error
   showPicks()
   updateView()
@@ -442,6 +441,9 @@ function openPicker() {
       })
       const [x, y] = position(el)
       b.style.gridArea = y + ' / ' + x
+      b.style.setProperty('--fill', elementFill(el.symbol))
+      b.style.setProperty('--symbol', symbolInk(el.symbol))
+      b.title = el.name
       b.setAttribute('aria-label', el.symbol + ' · ' + el.name)
       grid.append(b)
     }

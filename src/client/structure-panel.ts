@@ -8,7 +8,6 @@ import {
   structures,
   type Pair,
   displayFormula,
-  atomColor,
   atomFacts,
   atomLabel,
   reactionParts,
@@ -17,6 +16,7 @@ import {
   type Appearance,
   type Structure,
 } from '../viz/reference-structures'
+import { elementFill } from '../viz/palette'
 import { structureSVG } from '../viz/structure-svg'
 import type { referenceScene } from '../viz/reference-scene'
 type Scene = NonNullable<ReturnType<typeof referenceScene>>
@@ -49,6 +49,18 @@ function message(s: string) {
   p.textContent = s
   return p
 }
+
+function geometryCaption(model?: Structure) {
+  if (!model) return ''
+  if (model.shellRadii) return 'Bohr model · neutral atom'
+  if (model.edges) return 'Unit cell'
+  if (model.source.includes('idealised geometry')) return 'Idealised geometry'
+  if (model.source.startsWith('https://pubchem.ncbi.nlm.nih.gov/compound/'))
+    return 'PubChem structure'
+  if (model.atoms.length === 1) return model.shape
+  return 'Reference structure'
+}
+
 type OptionsHost = HTMLSelectElement | HTMLDivElement
 
 function setChoices(
@@ -100,6 +112,9 @@ export function mountStructurePanel(
     choice = el<HTMLSelectElement>('choice'),
     form = el<HTMLSelectElement>('form'),
     pick = el<OptionsHost>('pick')
+  for (const button of scope.querySelectorAll<HTMLButtonElement>('#presets button[data-formula]')) {
+    button.textContent = displayFormula(button.dataset.formula!)
+  }
   const opts: Appearance = { ...defaults }
   let orbit: Pair | undefined
   let initialForm = params.get('form')
@@ -117,17 +132,36 @@ export function mountStructurePanel(
     pulseTimer = 0,
     pickedKey = ''
   const media = matchMedia('(prefers-reduced-motion: reduce)')
+  function showFacts(model: Structure, i: number) {
+    const facts = el('facts')
+    const [name, site, ...fields] = atomFacts(model, i).split(' · ')
+    const title = document.createElement('strong')
+    title.textContent = name + ' · ' + site
+    facts.replaceChildren(title)
+    for (const field of fields) {
+      const row = document.createElement('span')
+      const parts = field.match(
+        /^(Formal charge|Partial charge|Electronegativity|Neighbours|Lone pairs|Atomic weight|site occupancy) (.+)$/,
+      )
+      if (parts) {
+        const value = document.createElement('b')
+        value.textContent = parts[2]
+        row.append(parts[1] + ' ', value)
+      } else row.textContent = field
+      facts.append(row)
+    }
+  }
   function chosen(i: number) {
     opts.selected = i
     if (pick instanceof HTMLSelectElement) pick.value = String(i)
     else
       for (const radio of pick.querySelectorAll('input')) radio.checked = radio.value === String(i)
-    el('facts').textContent = current && i >= 0 ? atomFacts(current, i) : ''
+    if (current && i >= 0) showFacts(current, i)
+    else el('facts').replaceChildren()
     scene?.select(i)
     for (const g of stage.querySelectorAll<SVGElement>('[data-atom]')) {
       const selected = Number(g.dataset.atom) === i
       g.setAttribute('aria-pressed', String(selected))
-      g.querySelector('circle')?.setAttribute('stroke', selected ? 'var(--accent)' : 'transparent')
     }
   }
   function abandon() {
@@ -147,6 +181,7 @@ export function mountStructurePanel(
         stage.clientWidth,
         stage.clientHeight,
         orbit,
+        Boolean(stage.closest('#studio-visuals')),
       ),
     )
     if (focused !== undefined)
@@ -173,7 +208,7 @@ export function mountStructurePanel(
               p.record,
               { ...opts, style: svgStyle, labels: true },
               (id) => {
-                el('facts').textContent = atomFacts(p.record!, id)
+                showFacts(p.record!, id)
               },
               200,
               160,
@@ -203,12 +238,16 @@ export function mountStructurePanel(
     const available = current?.shellRadii ? [styles[0]] : styles
     opts.style = available.length === 1 ? available[0][0] : three ? glStyle : svgStyle
     setChoices(appearance, available, opts.style, 'studio-style', available.length === 1)
-    const badge = el('view-badge')
-    if (badge) badge.textContent = three ? '3D model' : '2D structure'
+    el('view-badge').textContent = three ? '3D model' : '2D structure'
+    stage.classList.toggle('is-reaction', Boolean(inputs.reaction))
+    stage.classList.toggle(
+      'is-short',
+      Boolean(current && !current.shellRadii && current.atoms.length <= 3),
+    )
     stage.setAttribute('aria-label', inputs.reaction?.equation ?? current?.name ?? 'Structure')
     el('view-hint').textContent =
       three && current
-        ? 'Drag or use the arrow keys to rotate. Scroll or pinch to zoom.'
+        ? 'Drag or use arrows to rotate. Scroll or pinch to zoom. Right-drag or use two fingers to pan. Press 0 to reset.'
         : current || inputs.reaction
           ? 'Select an atom to inspect it.'
           : ''
@@ -218,13 +257,14 @@ export function mountStructurePanel(
       ...(current && !inputs.reaction ? [current.name + ' · '] : []),
       formula,
     )
-    el('form-caption').textContent = current?.shellRadii
-      ? 'Neutral atom'
-      : current?.edges
-        ? 'Unit cell'
-        : badge
-          ? (current?.shape ?? '')
-          : ''
+    if (three && current && opts.vibrate)
+      el('view-hint').append(' Vibration pulses the entire model. It is an illustrative effect.')
+    el('form-caption').textContent =
+      inputs.reaction && !inputs.error
+        ? three
+          ? 'Illustrative rearrangement'
+          : 'Reaction scheme'
+        : geometryCaption(current)
     for (const b of el('toggles').querySelectorAll<HTMLButtonElement>('button')) {
       const k = b.dataset.toggle as Toggle
       b.hidden = !three && (k === 'rotate' || k === 'vibrate')
@@ -248,7 +288,9 @@ export function mountStructurePanel(
       fallbackNote,
       inputs.note,
       current?.shape ?? '',
-      current?.source.startsWith('https://') ? '' : current?.source,
+      current?.source.startsWith('https://')
+        ? ''
+        : current?.source.replace(' · idealised geometry', ''),
     ]
       .filter(Boolean)
       .join(' · ')
@@ -283,6 +325,7 @@ export function mountStructurePanel(
       const tile = document.createElement('span'),
         reading = document.createElement('strong')
       reading.textContent = value
+      if (value === 'Not available') reading.dataset.missing = ''
       tile.append(name, reading)
       stats.append(tile)
     }
@@ -292,22 +335,19 @@ export function mountStructurePanel(
         const atoms = current.atoms.map((a, i) => [String(i), atomLabel(a, i)])
         if (pick instanceof HTMLSelectElement) atoms.unshift(['-1', 'Select an atom'])
         setChoices(pick, atoms, String(opts.selected), 'studio-atom')
-        const legend = el('legend')
-        if (legend) {
-          const species = new Map(current.atoms.filter((a) => !a.shell).map((a) => [a.el, a]))
-          legend.replaceChildren(
-            ...Array.from(species, ([symbol, atom]) => {
-              const entry = document.createElement('span')
-              entry.style.setProperty('--element-color', atomColor(atom))
-              entry.textContent = elementInfo.get(symbol)?.name ?? symbol
-              return entry
-            }),
-          )
-        }
+        const species = new Set(current.atoms.filter((a) => !a.shell).map((a) => a.el))
+        el('legend').replaceChildren(
+          ...Array.from(species, (symbol) => {
+            const entry = document.createElement('span')
+            entry.style.setProperty('--element-color', elementFill(symbol))
+            entry.textContent = elementInfo.get(symbol)?.name ?? symbol
+            return entry
+          }),
+        )
       }
     } else {
       pickedKey = ''
-      el('legend')?.replaceChildren()
+      el('legend').replaceChildren()
     }
     if (!three || !current) {
       scene?.dispose()

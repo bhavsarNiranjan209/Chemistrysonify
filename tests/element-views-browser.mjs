@@ -46,13 +46,11 @@ export async function verifyElementViews(page, base, elements, models, records) 
         assert.equal(await stage.locator('[data-atom]').count(), crystals[element.symbol])
       }
       if (atomColors[element.symbol]) {
-        assert.equal(
-          await stage
-            .locator('radialGradient stop:nth-child(2)')
-            .first()
-            .getAttribute('stop-color'),
-          atomColors[element.symbol],
-        )
+        assert.equal(await svg.locator('radialGradient, linearGradient').count(), 0)
+        const fills = await svg
+          .locator('[data-atom] circle')
+          .evaluateAll((atoms) => atoms.map((atom) => atom.getAttribute('fill')))
+        assert.deepEqual(fills, Array(particles).fill(atomColors[element.symbol]), element.name)
       }
     }
     assert.equal(
@@ -75,7 +73,16 @@ export async function verifyElementViews(page, base, elements, models, records) 
   await page.goto(base + 'library/')
   const tile = (symbol) => page.locator('.tile[data-sym="' + symbol + '"]')
   const crystals = { Fe: 9, Cu: 14, Si: 18 }
-  const atomColors = { Fe: '#dfa16b', Si: '#7bd88f', Na: '#d6bcfc', O: '#2dd4bf', Xe: '#c4dc6e' }
+  const atomColors = {
+    Fe: '#c18361',
+    Si: '#90bdb9',
+    Na: '#c39ade',
+    O: '#c5373e',
+    Xe: '#b6c2e7',
+    H: '#ffffff',
+    C: '#41454b',
+    N: '#365bc0',
+  }
   for (const element of elements) {
     await tile(element.symbol).click()
     await panel.waitFor()

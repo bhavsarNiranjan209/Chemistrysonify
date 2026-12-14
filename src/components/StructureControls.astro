@@ -30,6 +30,7 @@ const Group = segmented ? 'div' : Fragment
       </label>
     )}
   </Group>
+  <slot name="viewer" />
   <Group>
     {segmented && <strong id="toggle-heading">Show on structure</strong>}
     <div
@@ -50,7 +51,6 @@ const Group = segmented ? 'div' : Fragment
         Inspect atom <select data-pick></select>
       </label>
     )}
-    <output data-facts aria-live="polite"></output>
     <button type="button" data-reset-view>
       Reset view
     </button>

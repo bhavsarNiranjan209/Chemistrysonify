@@ -1,10 +1,13 @@
 import { categoryIndex } from '../ui/category-colour.ts'
+import { categoryLegend, elementName, styleCategoryTile } from '../ui/periodic-table.ts'
 import { English } from '../i18n/en.js'
 import { $, node, button, options, route, read, save, table } from '../core/dom.js'
 import { catalog } from '../core/catalog.js'
 import { fields, valueOf, position, populateTrends, closeDialog } from '../ui/elements.js'
 import { makeScore, noteName } from '../audio/score.ts'
 const { elements } = await catalog()
+const { legend, entries } = categoryLegend(elements)
+$('#catalog').before(legend)
 const bySymbol = new Map(elements.map((e) => [e.symbol, e]))
 const loadPicks = (key) => {
   const stored = read(key, [])
@@ -58,8 +61,14 @@ function render() {
   $('#list').setAttribute('aria-pressed', view === 'list')
   $('#sort').disabled = view === 'periodic'
   $('#result').textContent = rows.length + ' of 118 elements'
-  $('#colour-key').textContent = 'Colour and tile label · ' + colorKey.selectedOptions[0].text
+  const categories = view === 'periodic' && key === 'category'
+  legend.hidden = !categories || !rows.length
+  for (const item of entries.values()) item.removeAttribute('data-active')
+  $('#colour-key').textContent = categories
+    ? 'Category colours · period shades'
+    : 'Colour and tile label · ' + colorKey.selectedOptions[0].text
   const host = $('#catalog')
+  host.toggleAttribute('data-categories', categories)
   host.replaceChildren()
   host.className = ''
   host.removeAttribute('role')
@@ -127,23 +136,22 @@ function render() {
     b.dataset.y = y
     b.dataset.sym = e.symbol
     b.style.gridArea = y + ' / ' + x
-    b.style.setProperty('--tile', color(e))
     b.style.setProperty('--delay', Math.min(x, 18) * 7 + 'ms')
-    b.setAttribute(
-      'aria-description',
-      [
-        'Atomic number ' + e.number,
-        e.category,
-        colorKey.selectedOptions[0].text + ' ' + valueOf(e, key),
-      ].join(', '),
-    )
     b.tabIndex = rows[0] === e ? 0 : -1
-    b.append(
-      node('small', e.number),
-      node('strong', e.symbol),
-      node('span', e.name),
-      node('span', String(valueOf(e, key)), 'category-code'),
-    )
+    b.append(node('small', e.number), node('strong', e.symbol), elementName(e.name))
+    if (categories) styleCategoryTile(b, e, entries)
+    else {
+      b.style.setProperty('--tile', color(e))
+      b.setAttribute(
+        'aria-description',
+        [
+          'Atomic number ' + e.number,
+          e.category,
+          colorKey.selectedOptions[0].text + ' ' + valueOf(e, key),
+        ].join(', '),
+      )
+      b.append(node('span', String(valueOf(e, key)), 'category-code'))
+    }
     b.onfocus = () => host.querySelectorAll('.tile').forEach((t) => (t.tabIndex = t === b ? 0 : -1))
     b.onkeydown = (event) => {
       const direction = {
