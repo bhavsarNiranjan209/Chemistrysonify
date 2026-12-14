@@ -37,19 +37,80 @@ function background(panel, color) {
   panel.ctx.fillRect(0, 0, panel.width, panel.height)
 }
 
-function drawSpectrum(panel, buffer, colors, particles) {
+function drawSpectrum(panel, buffer, colors, particles, playing) {
   const { ctx, width, height } = panel
   background(panel, colors.bg)
+
   const segments = Math.max(1, Math.min(56, Math.floor(width / 5)))
   const pitch = width / segments
   const count = buffer?.length || 0
+
+  // Amplitude axis (y-axis) - right side
+  const yAxisWidth = 36
+  const yAxisX = width - yAxisWidth - 6
+  const maxAmplitude = 255
+
+  // Draw amplitude axis ticks and labels
+  ctx.strokeStyle = colors.grid
+  ctx.lineWidth = 1
+  ctx.textAlign = 'right'
+  ctx.textBaseline = 'middle'
+  ctx.font = '10px ui-monospace, Consolas, monospace'
+  ctx.fillStyle = colors.muted
+
+  const numTicks = 5
+  for (let i = 0; i <= numTicks; i++) {
+    const amp = (numTicks - i) * (maxAmplitude / numTicks)
+    const y = height - 6 - (amp / maxAmplitude) * (height - 12)
+    ctx.beginPath()
+    ctx.moveTo(yAxisX, y)
+    ctx.lineTo(yAxisX + yAxisWidth, y)
+    ctx.stroke()
+    ctx.fillText(amp.toFixed(0), yAxisX - 4, y)
+  }
+
+  // Y-axis label
+  ctx.save()
+  ctx.translate(yAxisX - 14, (height - 6) / 2)
+  ctx.rotate(-Math.PI / 2)
+  ctx.fillStyle = colors.muted
+  ctx.font = '11px ui-monospace, Consolas, monospace'
+  ctx.fillText('Amplitude', 0, 0)
+  ctx.restore()
+
+  // Frequency axis (x-axis) labels at key points
+  // Note: with fftSize=512, frequency resolution is 22050/512 ≈ 43.1 Hz per bin
+  // Bin 0 = 0 Hz (DC), Bin 12 = ~500 Hz, Bin 46 = ~2kHz, Bin 92 = ~4kHz
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'top'
+  ctx.fillStyle = colors.muted
+
+  // Calculate x positions for key frequencies
+  // The bin-to-frequency mapping: frequency = bin * sampleRate / fftSize
+  // For bin positions that map to round frequencies:
+  const freqKeyPoints = [
+    { bin: 0, label: 'DC' },
+    { bin: 6, label: '250 Hz' },
+    { bin: 12, label: '500 Hz' },
+    { bin: 46, label: '2 kHz' },
+    { bin: 92, label: '4 kHz' },
+  ]
+
+  for (const { bin, label } of freqKeyPoints) {
+    const segmentIndex = (bin / count) * segments
+    if (segmentIndex >= 0 && segmentIndex < segments) {
+      const x = segmentIndex * pitch + pitch / 2
+      ctx.fillText(label, x - 25, height + 4)
+    }
+  }
+
   if (!count) {
     ctx.fillStyle = colors.grid
     ctx.fillRect(0, Math.floor(height / 2), width, 1)
     return
   }
+
   for (let index = 0; index < segments; index++) {
-    // Pool FFT bins onto a logarithmic axis, retaining narrow real spectral peaks.
     const first = Math.floor((count + 1) ** (index / segments)) - 1
     const end = Math.min(
       count,
@@ -58,16 +119,69 @@ function drawSpectrum(panel, buffer, colors, particles) {
     let peak = 0
     for (let bin = first; bin < end; bin++) peak = Math.max(peak, buffer[bin])
     const level = peak / 255
+
+    // Use theme colors (main branch design)
     ctx.fillStyle = level > 0.001 ? (level > 0.75 ? colors.high : colors.low) : colors.grid
-    const size = Math.max(2, level * Math.max(1, height - 8))
-    ctx.fillRect(index * pitch + 1, height - size - 2, Math.max(1, pitch - 2), size)
-    // One flat marker at the measured peak of each audible band.
-    if (particles && level > 0.08) {
+    const size = Math.max(2, level * Math.max(1, height - 8 - 24)) // Leave room for axis
+    const barX = index * pitch + 1
+    const barY = height - size - 6
+
+    if (level > 0.001) {
+      ctx.fillRect(barX, barY, Math.max(1, pitch - 2), size)
+    } else {
+      ctx.strokeStyle = colors.grid
+      ctx.strokeRect(barX, barY, Math.max(1, pitch - 2), size)
+    }
+  }
+
+  // Draw deterministic particles when playing (mapped to vibration, no random)
+  // Particles are computed from the actual sound frequency/amplitude
+  if (playing && particles && particles.length > 0) {
+    const particleHeight = height - 36 // Leave room for labels and caption
+    for (const p of particles) {
+      // Particle position determined by frequency and amplitude (deterministic mapping)
+      const freqBin = Math.floor((p.hz / 22050) * count) // Map Hz to bin
+      const freqIndex = Math.min(segments - 1, Math.max(0, Math.floor((freqBin / count) * segments)))
+      const x = freqIndex * pitch + pitch / 2
+
+      // Y position based on amplitude (higher amplitude = higher position, visual "vibration")
+      // This represents the intensity of atom/bond vibration in the sound
+      const y = particleHeight - (p.amplitude / 255) * particleHeight
+
+      // Size based on amplitude - larger = stronger vibration
+      const size = 1.5 + (p.amplitude / 255) * 3
+
+      // No shadowBlur, no glow, no gradients - flat colors only
       ctx.fillStyle = colors.high
       ctx.beginPath()
-      ctx.arc((index + 0.5) * pitch, height - size - 5, 1.5, 0, Math.PI * 2)
+      ctx.arc(x, y, size, 0, Math.PI * 2)
       ctx.fill()
+
+      // Particle trail to show vibration direction/movement (flat, no glow)
+      ctx.strokeStyle = colors.high + '44'
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.moveTo(x - size * 0.7, y)
+      ctx.lineTo(x + size * 0.7, y)
+      ctx.stroke()
     }
+  }
+
+  // Caption explaining what is vibrating (Artistic mapping, no fake physics)
+  ctx.fillStyle = colors.muted
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'bottom'
+  ctx.font = '10px ui-monospace, Consolas, monospace'
+
+  const captionY = height - 6
+  if (!playing || !buffer) {
+    // Idle state explanation
+    ctx.fillText('Spectrum displays frequency content from the audio.', 6, captionY)
+    ctx.fillText('Idle: bars hidden. Hover/Play to see active vibrations.', 6, captionY + 14)
+  } else {
+    // Playing state - explain the artistic mapping
+    ctx.fillText('Artistic mapping: amplitude→height = vibration strength', 6, captionY)
+    ctx.fillText('Particles = atom/bond vibrations mapped to sound (no physics)', 6, captionY + 16)
   }
 }
 
@@ -143,15 +257,50 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
     canvas.setAttribute('role', 'img')
     canvas.setAttribute('aria-label', baseLabels[i])
   })
+
+  // Generate deterministic particles from score for spectrum visualization
+  // Particles are mapped to atom/bond vibration frequencies (not random)
+  function computeParticles(buffer, playing) {
+    if (!playing || !buffer || events.length === 0) return []
+    const count = buffer.length
+    const particles = []
+
+    // Map each note in the score to potential particle positions
+    // Using deterministic seed based on note properties
+    for (const event of events) {
+      // Map MIDI to frequency
+      const hz = 440 * Math.pow(2, (event.midi - 69) / 12)
+
+      // Check if this note is currently sounding
+      const currentPosition = options._position ?? 0
+      if (currentPosition >= event.start && currentPosition < event.start + event.duration) {
+        // Map frequency to FFT bin
+        const freqBin = Math.min(count - 1, Math.floor((hz / 22050) * count))
+        const amplitude = event.gain || 0.5
+
+        particles.push({
+          hz: hz,
+          freqBin: freqBin,
+          amplitude: amplitude * 255,
+          symbol: event.symbol,
+          midi: event.midi,
+        })
+      }
+    }
+
+    return particles
+  }
+
   let samples = null
   let dimensions = []
-  let lastState = [0, null, false]
+  let lastState = [0, null, false, null]
   let colors = readColors()
   let lastPaint = -Infinity
   let disposed = false
+
   function paint(position, analyser, playing, force) {
     if (disposed || !dimensions.length) return
-    lastState = [position, analyser, playing]
+    lastState = [position, analyser, playing, force]
     const stamp = performance.now()
     if (!force && playing && stamp - lastPaint < (motion.matches || weakDevice ? 65 : 30)) return
     lastPaint = stamp
@@ -163,7 +312,13 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
       analyser.getByteFrequencyData(samples)
       bins = samples
     }
-    drawSpectrum(dimensions[0], bins, colors, options.particles && !motion.matches)
+    // Compute particles deterministically from score
+    const particles = computeParticles(bins, playing)
+
+    // Store position for particle computation
+    options._position = seconds
+
+    drawSpectrum(dimensions[0], bins, colors, particles, playing, options)
     drawRoll(dimensions[1], events, span, seconds, playing, colors, minMidi, maxMidi)
   }
   function resize() {
@@ -171,8 +326,8 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
     paint(...lastState, true)
   }
   const refresh = () => paint(...lastState, true)
-  const watcher = new ResizeObserver(resize)
-  panels.forEach((canvas) => watcher.observe(canvas))
+  const observer = new ResizeObserver(resize)
+  panels.forEach((canvas) => observer.observe(canvas))
   const theme = new MutationObserver(() => {
     colors = readColors()
     refresh()
@@ -184,7 +339,7 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
     frame: (position, analyser, isPlaying) => paint(position, analyser, Boolean(isPlaying), false),
     destroy() {
       disposed = true
-      watcher.disconnect()
+      observer.disconnect()
       theme.disconnect()
       motion.removeEventListener('change', refresh)
     },
