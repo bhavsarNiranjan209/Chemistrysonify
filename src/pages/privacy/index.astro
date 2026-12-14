@@ -1,0 +1,426 @@
+---
+import Page from '../../layouts/Page.astro'
+import { routes } from '../../core/navigation'
+import { siteConfig } from '../../../site.config.js'
+
+const page = routes.find((r) => r.id === 'privacy')!
+---
+
+<Page {...page}>
+  <main data-page="privacy" id="main" class="wrap">
+    <div class="page-head">
+      <div class="kicker">Privacy Policy</div>
+      <h1>Privacy</h1>
+      <p>
+        ChemistrySonify is a web-based music instrument that turns chemical formulas into music.
+        This Privacy Policy explains what data is collected, how it is used, your rights, and how
+        we protect your information.
+      </p>
+    </div>
+
+    <nav class="contents" aria-label="Contents">
+      <h2>Table of contents</h2>
+      <ul>
+        <li><a href="#data-collect">1. Data we collect</a></li>
+        <li><a href="#data-not-collect">2. Data we do NOT collect</a></li>
+        <li><a href="#sources">3. Scientific data sources</a></li>
+        <li><a href="#exports">4. Audio and image exports</a></li>
+        <li><a href="#age">5. Age restrictions</a></li>
+        <li><a href="#storage">6. How long we keep data</a></li>
+        <li><a href="#rights">7. Your rights</a></li>
+        <li><a href="#contact">8. Contact us</a></li>
+      </ul>
+    </nav>
+
+    <article class="reading">
+      <p>
+        <strong>Site URL:</strong> <a href={siteConfig.siteUrl}>{siteConfig.siteUrl}</a>
+        <em>(placeholder domain — update before deployment)</em>
+      </p>
+
+      <h2 id="data-collect">1. Data we collect</h2>
+      <p>
+        We collect <strong>only</strong> what you explicitly create or save using the site during your
+        session. All data remains stored in your browser and is never sent to any server.
+      </p>
+
+      <h3>Favorites (elements and scientists you mark)</h3>
+      <p>
+        When you click the heart icon on an element or scientist, we store your choice in
+        <code>localStorage</code> under the key <code>cs-favourites</code>. This creates a persistent
+        list that follows you between visits to the site, but stays entirely on your device.
+      </p>
+      <p>
+        The favorites data includes only the element symbol (like "H" for hydrogen) or scientist ID.
+        We store this information in a simple JSON array format, for example:
+        <code>["H", "He", "Li", "Be"]</code> for elements or <code>["curie", "darwin"]</code> for
+        scientists. No personal information is attached to these entries. Each time you access
+        ChemistrySonify, the favorites list is loaded from your browser's storage and displayed
+        in the Library sidebar, allowing you to quickly revisit your most-watched items.
+      </p>
+      <p>
+        You can clear these favorites by clearing your browser's data for this site, or by using
+        the "Clear all favorites" button in the Library if browser storage is available. This
+        will remove all elements and scientists from your personal collection, resetting the
+        favorites list to empty. The process is entirely client-side, meaning no request is
+        sent to any server when you mark or remove items from your collection.
+      </p>
+
+      <h3>Basket (items for export)</h3>
+      <p>
+        Items you add to the export basket are stored in <code>localStorage</code> under the key
+        <code>cs-basket</code>. This lets you build up a collection of chemical species before
+        exporting them as a single WAV, MIDI, or PNG file. The basket persists until you clear it
+        with the "Clear basket" button or clear your browser data.
+      </p>
+      <p>
+        Each basket entry records the complete formula or scientist identifier, allowing multiple
+        items to be combined into one export file. When you choose to export, the system iterates
+        through each item in your basket, generates the corresponding audio or visual output, and
+        combines them into a single downloadable file. This is particularly useful for educators
+        who want to create audio examples of related compounds, or for researchers who need to
+        compile multiple molecular structures into one presentation.
+      </p>
+      <p>
+        The basket data structure stores each item with its complete specification, ensuring that
+        formulas are preserved exactly as you entered them. You can add the same item multiple times
+        if you wish, and each instance will appear in the final export in the order you added them.
+      </p>
+
+      <h3>Theme preference</h3>
+      <p>
+        When you switch between light and dark mode using the theme button in the navigation, we
+        save your preference in <code>localStorage</code> under the key <code>cs-theme</code>. This
+        ensures the site remembers your choice on future visits. The value is either "light" or "dark".
+      </p>
+      <p>
+        The theme setting is applied at page load time, before any content is rendered, ensuring that
+        you never experience a flash of incorrectly themed content. The theme-initialization script
+        runs before the page is displayed, reading your preference and applying the appropriate
+        CSS variables before the first paint. This provides a smooth, seamless transition between
+        sessions regardless of your system's default theme or the time of day.
+      </p>
+
+      <h3>URL sharing</h3>
+      <p>
+        When you share a link to a specific formula or scientist, the relevant data is encoded
+        directly in the URL as parameters (like <code>?q=H2O</code>). No server logs are created,
+        and the URL can be bookmarked, emailed, or shared on social media. Anyone with the link
+        can view the same content, but no record is kept of who accessed it.
+      </p>
+      <p>
+        The URL parameters are designed to be human-readable and shareable. For example, a link
+        to a formula might look like: <code>/create/?q=H2O</code> or <code>/create/?q=NaCl</code>.
+        For scientists, the link format is: <code>/scientists/?id=curie</code> for Marie Curie's
+        items. These URLs work on all modern browsers and do not require the recipient to have
+        any special software or configuration to access.
+      </p>
+
+      <h3>Scientist Play links</h3>
+      <p>
+        When you click "Play" on a scientist's item, we temporarily hold the target URL in
+        <code>sessionStorage</code> under the key <code>scientist-play</code>. This allows the
+        audio player to access the content while staying on the current page. The data is cleared
+        when you use it (clicking Play) or when you close the browser tab.
+      </p>
+      <p>
+        This mechanism enables a smooth transition when playing audio from scientist profiles.
+        Rather than navigating away from the page, the audio opens in a modal player at the top
+        of the screen. The sessionStorage key ensures that navigation away from the page or
+        closing the tab automatically cleans up the temporary reference, preventing stale data
+        from being played in future sessions.
+      </p>
+
+      <h2 id="data-not-collect">2. Data we do NOT collect</h2>
+      <p>
+        ChemistrySonify is designed as a privacy-first experience. We do not collect any of the
+        following:
+      </p>
+
+      <ul>
+        <li><strong>Analytics or tracking scripts.</strong> We do not use Google Analytics, Plausible,
+          Fathom, or any other analytics service. We cannot know who visited, which pages they viewed,
+          or how long they stayed.</li>
+        <li><strong>Cookies for advertising or personalization.</strong> We do not set cookies,
+          nor do we use third-party cookies for any purpose. Your browser may set its own session
+          cookies, but we do not read or write them.</li>
+        <li><strong>Personal data for identification.</strong> We do not ask for your name, email,
+          location, or any other personally identifiable information from you, unless you provide
+          it voluntarily in an email.</li>
+        <li><strong>IP address logging.</strong> No logs of your IP address, device information,
+          browser type, or operating system are ever recorded or stored.</li>
+        <li><strong>IndexedDB or Cache API data.</strong> We do not use the IndexedDB or Cache
+          Storage APIs. All persistent storage is only in <code>localStorage</code> and the single
+          <code>sessionStorage</code> key mentioned above.</li>
+      </ul>
+
+      <h2 id="sources">3. Scientific data sources</h2>
+      <p>
+        All element properties, scientist biographies, and chemical structure data come from
+        publicly available scientific databases. We cite these sources here:
+      </p>
+
+      <ul>
+        <li>
+          <strong><a href="https://pubchem.ncbi.nlm.nih.gov/">PubChem</a> (NIH)</strong>: Provides
+          element identities, electron configurations, physical properties, periodic table families,
+          discovery dates, and compound formulas. PubChem is a comprehensive database of chemical
+          molecules and their properties, maintained by the National Center for Biotechnology
+          Information at the U.S. National Library of Medicine. Data is retrieved via their
+          public API with appropriate attribution.
+        </li>
+        <li>
+          <strong><a href="https://iupac.org">IUPAC CIAAW</a> (Commission on Isotopic
+          Abundances and Atomic Weights)</strong>: Provides the 2024 abridged standard atomic weights
+          for elements. These values account for natural isotopic variations and are updated
+          periodically as measurement techniques improve. The latest revision was released in 2021
+          with updates continuing through 2024.
+        </li>
+        <li>
+          <strong><a href="https://periodica.data">Periodica.Data</a> (Bluegrams)</strong>:
+          Provides periodic table positions, discovery credits, and elemental properties. This
+          project is licensed under the BSD 3-Clause License, allowing free use with attribution.
+          The community-driven project maintains data for all 118 confirmed elements.
+        </li>
+        <li>
+          <strong><a href="https://pubchem.ncbi.nlm.nih.gov/docs/3d">PubChem3D</a> (NCBI)</strong>:
+          Provides 3D conformer coordinates for 58 compounds used in the structure visualization.
+          These coordinates are generated using multiple computational methods and represent
+          possible molecular geometries. We use these under the terms of the original contributors'
+          rights, which allow for educational use and research.
+        </li>
+        <li>
+          <strong><a href="https://wiki.fysik.su.se/ase">ASE (Atomic Simulation Environment)</a>
+          </strong>: Provides G2 coordinates for H₂, OH, NO₂ molecules. Licensed under LGPL-2.1-or-later,
+          allowing use in open-source projects with proper attribution. This library is widely used
+          in computational chemistry for preparing initial molecular configurations.
+        </li>
+        <li>
+          <strong><a href="https://www.rcsb.org">wwPDB (RCSB Protein Data Bank)</a></strong>:
+          Provides ideal Cartesian coordinates and atomic connectivity for the vincristine R1Q
+          component. This database entry is dedicated to the public domain under CC0 1.0,
+          meaning it can be freely used for any purpose without restriction.
+        </li>
+      </ul>
+
+      <p>
+        These sources are updated periodically. When new data becomes available, we review it
+        and update our site accordingly. Data is fetched from these sources during our build
+        process, not at runtime, ensuring that your browser does not need to make requests to
+        external databases. You can review the full source list in
+        <a href="/about/">the About page</a> and the site footer. Each source may have its own
+        terms of use; we recommend checking their sites for the most current information.
+      </p>
+
+      <p>
+        <strong>Our data integration process:</strong> We download the latest data from each source
+        and process it into our own data files, which are then bundled with the site build. This
+        approach reduces network requests during usage and ensures that the data is always
+        available even if external sources become temporarily unavailable. The processed data
+        retains the original attribution and follows each source's licensing requirements.
+      </p>
+
+      <h2 id="exports">4. Audio and image exports</h2>
+      <p>
+        When you export your chemical compositions as WAV, MIDI, or PNG files, the following
+        is true:
+      </p>
+
+      <ul>
+        <li>
+          <strong>Generation happens in your browser only.</strong> All audio synthesis uses the
+          Web Audio API, and all image rendering uses the Canvas element. We never send your
+          formula or data to any server for processing. The entire export operation runs locally
+          using JavaScript code that executes in your browser's sandbox environment.
+        </li>
+        <li>
+          <strong>No upload required.</strong> Nothing is uploaded, transmitted, or stored by us
+          during the export process. The files are created locally and offered to you as a download.
+          The browser's native download mechanism handles saving the files to your device.
+        </li>
+        <li>
+          <strong>File content.</strong> Exported WAV and MIDI files contain only the musical
+          representation of your chemical data. PNG images contain the 2D molecular diagram with
+          colors mapped to elements. No metadata or identifying information beyond what you
+          included in your formula is present. The WAV files are 16-bit, 44.1 kHz, stereo format.
+          MIDI files use standard MIDI messages for note on/off events with velocity values.
+        </li>
+        <li>
+          <strong>File ownership.</strong> You own any files you create using ChemistrySonify.
+          There are no licensing restrictions on files you export, and you are free to use them
+          for any purpose - educational presentations, performances, recordings, or sharing with
+          others. The ownership of the underlying chemical data remains as defined by its
+          original sources, but the exported audio and visual files are yours to use freely.
+        </li>
+        <li>
+          <strong>Sharing responsibility.</strong> Once you download and share the file (via email,
+          cloud storage, or physical media), you control where it goes. We have no visibility into
+          how you use or share the exported content. The files travel independently of this site
+          once downloaded.
+        </li>
+        <li>
+          <strong>Export limits.</strong> While there is no hard limit on the number of items you
+          can export, very large formulas may take longer to process. The maximum number of atoms
+          per formula is currently set to prevent memory issues in the browser. For extremely
+          complex molecules, consider breaking them into smaller fragments for individual exports.
+        </li>
+      </ul>
+
+      <h2 id="age">5. Age restrictions</h2>
+      <p>
+        <strong>Minimum age 14 years or older.</strong> This site is not designed for or intended
+        for children under the age of 14.
+      </p>
+
+      <p>
+        We do not knowingly collect information from children under 14, and we do not target
+        this site to young children. If you are a parent or guardian and believe we have
+        inadvertently collected information from a child under 14, please contact us immediately
+        using the email address below so we can address it promptly.
+      </p>
+
+      <p>
+        This age restriction aligns with common privacy regulations like COPPA (Children's Online
+        Privacy Protection Act) in the United States. If we ever implement account-based features
+        in the future, we will ensure full COPPA compliance before accepting registrations from
+        users under 14.
+      </p>
+
+      <h2 id="storage">6. How long we keep data</h2>
+      <p>
+        Since all data is stored locally in your browser, the duration depends entirely on your
+        browser's behavior and your settings:
+      </p>
+
+      <ul>
+        <li>
+          <strong>localStorage keys (<code>cs-theme</code>, <code>cs-favourites</code>,
+          <code>cs-basket</code>)</strong>: These persist until you manually clear them. You can
+          clear these specifically through your browser's privacy settings, or clear all site data.
+          In most browsers, this data remains indefinitely until you delete it.
+        </li>
+        <li>
+          <strong>sessionStorage (<code>scientist-play</code>)</strong>: This is session-only
+          storage. It is automatically cleared by your browser when you close the tab or window,
+          or when the browsing session ends. It is also cleared immediately when you use it (click
+          Play).
+        </li>
+        <li>
+          <strong>URL parameters</strong>: When you share a link, the data is in the URL but
+          doesn't persist anywhere. If you save the URL as a bookmark, your browser may store
+          it. Clearing browsing data clears these bookmarks.
+        </li>
+        <li>
+          <strong>Server-side: nothing</strong>. This is a fully static site hosted on a CDN
+          (Content Delivery Network). We do not run any servers that store user data. If we ever
+          add server-based features in the future, we will update this policy and delete data when
+          no longer needed.
+        </li>
+      </ul>
+
+      <h2 id="rights">7. Your rights</h2>
+      <p>
+        Because we collect no personal data on our servers, certain privacy rights that apply
+        to server-stored data don't apply in the same way. Instead, what we give you is full
+        control over your data while it remains in your browser.
+      </p>
+
+      <h3>Right to access our data</h3>
+      <p>
+        Since we store no personal data about you on our servers, there is no personal data to
+        access. What data exists about your usage is stored locally in your browser and belongs
+        to you:
+      </p>
+      <ul>
+        <li>Your favorites list, if you've marked any elements or scientists</li>
+        <li>Your basket contents, if you've added items for export</li>
+        <li>Your theme preference</li>
+        <li>Your session history (what you've viewed in the current session only)</li>
+      </ul>
+
+      <h3>Data portability</h3>
+      <p>
+        You have the right to access and port your data to another service or application.
+        Your favorites list can be copied from localStorage, and your exported files (WAV,
+        MIDI, PNG) are already portable formats that can be used anywhere. The basket contents
+        are also stored in a standard JSON format that can be imported by other applications
+        with similar functionality.
+      </p>
+
+      <h3>How to access or delete your local data</h3>
+      <p>
+        To view or delete the data stored in your browser, you can:
+      </p>
+      <ol>
+        <li>Open your browser's developer tools (usually F12 or Ctrl+Shift+I)</li>
+        <li>Go to the "Application" or "Storage" tab</li>
+        <li>Find "localStorage" under "Cookies and Site Data" or similar</li>
+        <li>Look for keys starting with "cs-" (cs-theme, cs-favourites, cs-basket)</li>
+        <li>Delete the entries or clear all site data</li>
+      </ol>
+      <p>
+        Alternatively, most browsers let you clear site data through their settings:
+      </p>
+      <ol>
+        <li>Go to your browser's settings or preferences</li>
+        <li>Search for "clear browsing data" or similar</li>
+        <li>Choose this site as a site to clear (or clear all)</li>
+        <li>Make sure "Cookies and other site data" and "Cached images and files" are selected,
+          or use the advanced options to select specific storage types</li>
+      </ol>
+      <p>
+        <strong>Using the site interface:</strong> You can also manage your data through the
+        site's Library section, where you can view your favorites and clear your basket using
+        the provided buttons. These actions perform the equivalent of the manual steps above,
+        but in a more convenient interface.
+      </p>
+
+      <h3>Right to erasure</h3>
+      <p>
+        For complete erasure of your data, you need to clear it from your browser as described
+        above. There is no "Delete Account" because there is no account, and no server-side data
+        to delete. All data is yours and remains in your control.
+      </p>
+
+      <h3>Restrictions</h3>
+      <p>
+        Under privacy laws like the GDPR, California Consumer Privacy Act (CCPA), and similar
+        regulations worldwide, you have rights regarding personal data. Because ChemistrySonify
+        collects no personal data on servers, most of these rights are exercised through
+        clearing your browser's local storage, as described above. We do not sell, trade, or
+        rent your data to third parties because we do not collect or store your data at all.
+      </p>
+
+      <h2 id="contact">8. Contact us</h2>
+      <p>
+        Questions about this Privacy Policy, concerns about your data, or requests regarding
+        privacy should be directed to us via email:
+      </p>
+
+      <p class="contact-email">
+        <strong>chemistrysonify@gmail.com</strong>
+      </p>
+
+      <p>
+        <strong>Interim contact:</strong> chemistrysonify@gmail.com is the active, working email
+        address for privacy and other inquiries. This email is checked regularly and will receive
+        a response.
+      </p>
+
+      <p>
+        <strong>Planned domain emails:</strong> Once the <code>chemistrysonify.com</code> domain
+        is purchased and email is configured, we plan to offer additional addresses:
+      </p>
+      <ul>
+        <li><code>hello@chemistrysonify.com</code> — general inquiries and welcomes</li>
+        <li><code>support@chemistrysonify.com</code> — technical assistance and bug reports</li>
+        <li><code>privacy@chemistrysonify.com</code> — privacy policy questions and requests</li>
+        <li><code>legal@chemistrysonify.com</code> — legal notices and formal matters</li>
+      </ul>
+
+      <p class="small">
+        <em>Last updated: December 2026 (placeholder until launch)</em>
+      </p>
+    </article>
+  </main>
+</Page>
