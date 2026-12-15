@@ -279,13 +279,20 @@ const page = routes.find((r) => r.id === 'create')!
         </details>
       </section>
       <section id="studio-plots" class="studio-block" aria-labelledby="spectrum-title roll-title">
-        <div>
+        <figure>
           <div class="studio-heading">
             <h3 id="spectrum-title">Live spectrum</h3>
             <span id="spectrum-status">idle</span>
           </div>
-          <canvas id="spectrum" aria-label="Frequency spectrum from playback"></canvas>
-        </div>
+          <canvas
+            id="spectrum"
+            aria-label="Frequency spectrum from playback"
+            aria-describedby="spectrum-caption"
+          ></canvas>
+          <figcaption id="spectrum-caption">
+            Bar height shows audio amplitude. Optional dots follow the notes.
+          </figcaption>
+        </figure>
         <div>
           <div class="studio-heading">
             <h3 id="roll-title">Piano roll</h3>
@@ -373,7 +380,7 @@ const page = routes.find((r) => r.id === 'create')!
   .studio-export {
     min-width: 0;
     padding: clamp(1rem, 1.7vw, 1.6rem);
-    background: var(--bg);
+    background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 3px;
     gap: 0.9rem;
@@ -484,6 +491,8 @@ const page = routes.find((r) => r.id === 'create')!
   }
   #studio-input #presets button:is(:hover, [aria-current='true']) {
     border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on);
   }
   #studio-visuals,
   #law-controls {
@@ -627,6 +636,9 @@ const page = routes.find((r) => r.id === 'create')!
   }
   #studio-plots #spectrum-status {
     font-size: 0.76rem;
+  }
+  #spectrum-caption {
+    display: none;
   }
   .studio-export {
     margin-top: 1rem;
@@ -775,8 +787,8 @@ const page = routes.find((r) => r.id === 'create')!
   }
   #studio-options .segments label:has(:checked),
   #studio-options .atom-choices label:has(:checked) {
-    background: var(--fg);
-    color: var(--bg);
+    background: var(--accent);
+    color: var(--on);
   }
   #studio-options :is(.segments, .atom-choices) input {
     position: absolute;
@@ -789,7 +801,7 @@ const page = routes.find((r) => r.id === 'create')!
     cursor: inherit;
   }
   #studio-options label:has(input[type='radio']:focus-visible) {
-    outline: 2px solid var(--studio-accent);
+    outline: 2px solid currentColor;
     outline-offset: -3px;
   }
   #studio-options fieldset:has(input:disabled) {
@@ -836,6 +848,12 @@ const page = routes.find((r) => r.id === 'create')!
     display: none;
   }
   @media (max-width: 780px) {
+    #spectrum-caption {
+      display: block;
+      margin-top: 0.5rem;
+      color: var(--muted);
+      font: 400 0.875rem/1.45 var(--sans);
+    }
     /* The fixed dock has its own strip below the scrolling document. */
     html:has(#mobile-transport) {
       overflow: hidden;

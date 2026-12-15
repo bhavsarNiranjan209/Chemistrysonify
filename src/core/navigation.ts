@@ -3,9 +3,9 @@ export const routes = [
     id: 'home',
     path: '',
     label: 'Home',
-    title: 'Turn Chemistry Into Music',
+    title: 'Turn Chemistry Into Sound',
     description:
-      'Play a formula, explore the periodic table and turn element properties into music in your browser.',
+      'Play a formula, explore the periodic table and turn element properties into sound in your browser.',
   },
   {
     id: 'create',

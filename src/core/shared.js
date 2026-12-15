@@ -3,7 +3,7 @@ const theme = document.querySelector('#theme')
 const chromeColor = document.querySelector('meta[name="theme-color"]')
 function describeTheme() {
   const dark = page.theme === 'dark'
-  chromeColor.content = dark ? '#000000' : '#ffffff'
+  chromeColor.content = dark ? '#080a0c' : '#ffffff'
   theme.ariaLabel = dark ? 'Switch to light theme' : 'Switch to dark theme'
 }
 describeTheme()

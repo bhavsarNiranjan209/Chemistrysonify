@@ -1,21 +1,23 @@
-/* Interface colors. The category indices follow the sorted element categories. */
+/* MathSonify interface. Data colours are independent of the interface. */
 :root {
   color-scheme: dark;
   --black: #000000;
   --white: #ffffff;
-  --bg: var(--black);
-  --near-black: #0a0a0a;
-  --surface: var(--near-black);
-  --raised: #171717;
-  --stage: #050505;
-  --border: #333333;
-  --line: #767676;
-  --fg: #fafafa;
-  --muted: var(--atom-other);
-  --accent: #46d9c2;
-  --lime: #bedb60;
-  --accent-ink: var(--black);
-  --alert: #ff6b6b;
+  --bg: #080a0c;
+  --surface: #101316;
+  --sunken: #0c0e11;
+  --stage: var(--sunken);
+  --raised: var(--stage);
+  --border: #292d32;
+  --line: var(--border);
+  --fg: #f2f2f0;
+  --secondary: #a7abb0;
+  --muted: var(--secondary);
+  --faint: #8e949a;
+  --accent: #e8e8e6;
+  --lime: var(--muted);
+  --accent-ink: var(--bg);
+  --alert: var(--ink);
   --gray: #8a8a8a;
   --bond: var(--gray);
 
@@ -27,8 +29,8 @@
   --atom-other: #a3a3a3;
   --bond-highlight: color-mix(in srgb, var(--bond) 45%, var(--white));
   --bond-shadow: color-mix(in srgb, var(--bond) 68%, var(--black));
-  --numeric-low: var(--fg);
-  --numeric-high: var(--line);
+  --numeric-low: #fafafa;
+  --numeric-high: #767676;
   --category-0: #5ad1b5; /* Actinide */
   --category-1: var(--atom-h); /* Alkali metal */
   --category-2: #f2a65a; /* Alkaline earth metal */
@@ -39,11 +41,11 @@
   --category-7: #f08fc0; /* Nonmetal */
   --category-8: #4fd1c5; /* Post-transition metal */
   --category-9: #e8b64c; /* Transition metal */
-  --category-10: var(--muted);
+  --category-10: var(--atom-other);
 
   --scrim: color-mix(in srgb, var(--black) 60%, transparent);
   --panel: var(--surface);
-  --soft: var(--raised);
+  --soft: var(--stage);
   --ink: var(--fg);
   --on: var(--accent-ink);
   --focus: var(--accent);
@@ -60,19 +62,18 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --bg: var(--white);
-  --surface: var(--white);
-  --raised: #f4f4f4;
-  --stage: #f7f7f7;
-  --border: #e2e2e2;
-  --line: var(--gray);
-  --fg: var(--near-black);
-  --muted: #5c5c5c;
-  --accent: #00695e;
-  --lime: #486300;
+  --surface: #eeeeee;
+  --sunken: #ebebeb;
+  --border: var(--black);
+  --fg: var(--black);
+  --secondary: #404040;
+  --faint: #606060;
+  --accent: var(--black);
   --accent-ink: var(--white);
-  --alert: #a92820;
   --bond: #737373;
 
+  --numeric-low: #0a0a0a;
+  --numeric-high: #8a8a8a;
   --category-0: #0f8a6d;
   --category-1: #7c5ce0;
   --category-2: #b85a14;
@@ -83,12 +84,34 @@
   --category-7: #b8408a;
   --category-8: #0c7f8a;
   --category-9: #946200;
+  --category-10: #5c5c5c;
+}
+/* The SVG and WebGL renderers read these values from their host. Keep
+   shells, dipoles, pulse rings, guides and annotations in their original colours. */
+:is(.structure-viewport, #hero-model) {
+  --bg: var(--black);
+  --accent: #46d9c2;
+  --lime: #bedb60;
+  --line: #767676;
+  --control: var(--line);
+  --muted: #a3a3a3;
+  --ink: #fafafa;
+  --border: #333333;
+}
+[data-theme='light'] :is(.structure-viewport, #hero-model) {
+  --bg: var(--white);
+  --accent: #00695e;
+  --lime: #486300;
+  --line: #8a8a8a;
+  --muted: #5c5c5c;
+  --ink: #0a0a0a;
+  --border: #e2e2e2;
 }
 * {
   box-sizing: border-box;
 }
 html {
-  scrollbar-color: var(--line) var(--bg);
+  scrollbar-color: var(--faint) var(--bg);
   scroll-padding-top: 5rem;
 }
 body {
@@ -690,9 +713,13 @@ select {
   min-height: 44px;
   border: 1px solid var(--control);
   border-radius: 3px;
-  background: var(--bg);
+  background: var(--stage);
   padding: 8px 12px;
   color: var(--ink);
+}
+input::placeholder {
+  color: var(--faint);
+  opacity: 1;
 }
 input[type='range'] {
   accent-color: var(--accent);
@@ -724,9 +751,9 @@ input[type='range'] {
 }
 .seg button[aria-pressed='true'],
 button[aria-pressed='true'] {
-  background: var(--soft);
-  color: var(--fg);
-  border-color: var(--fg);
+  background: var(--accent);
+  color: var(--on);
+  border-color: var(--accent);
 }
 .chips button,
 .chips a {
@@ -914,7 +941,7 @@ dd {
   border-left: 3px solid var(--border);
 }
 .pipeline li.in-view {
-  border-color: var(--line);
+  border-color: var(--faint);
 }
 .pipeline li::marker {
   color: var(--fg);

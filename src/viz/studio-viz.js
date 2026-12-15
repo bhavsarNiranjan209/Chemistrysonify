@@ -1,4 +1,4 @@
-import { elementFill, readPalette } from './palette.ts'
+import { readPalette } from './palette.ts'
 
 const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 const noteName = (midi) => names[midi % 12] + (Math.floor(midi / 12) - 1)
@@ -9,10 +9,10 @@ function readColors() {
     grid: color('--border'),
     text: color('--fg'),
     muted: color('--muted'),
-    low: color('--accent'),
-    high: color('--lime'),
+    low: color('--muted'),
+    high: color('--accent'),
     edge: color('--line'),
-    atom: elementFill,
+    note: color('--faint'),
   }
 }
 
@@ -37,16 +37,18 @@ function background(panel, color) {
   panel.ctx.fillRect(0, 0, panel.width, panel.height)
 }
 
-function drawSpectrum(panel, buffer, colors, particles, playing) {
+function drawSpectrum(panel, buffer, colors, particles, playing, externalCaption) {
   const { ctx, width, height } = panel
   background(panel, colors.bg)
 
   const segments = Math.max(1, Math.min(56, Math.floor(width / 5)))
-  const pitch = width / segments
+  // On phones, keep the tick values beside the bars and the axis title in the caption.
+  const plotWidth = externalCaption ? width - 40 : width
+  const pitch = plotWidth / segments
   const count = buffer?.length || 0
 
   // Amplitude axis (y-axis) - right side
-  const yAxisWidth = 36
+  const yAxisWidth = externalCaption ? 6 : 36
   const yAxisX = width - yAxisWidth - 6
   const maxAmplitude = 255
 
@@ -69,14 +71,15 @@ function drawSpectrum(panel, buffer, colors, particles, playing) {
     ctx.fillText(amp.toFixed(0), yAxisX - 4, y)
   }
 
-  // Y-axis label
-  ctx.save()
-  ctx.translate(yAxisX - 14, (height - 6) / 2)
-  ctx.rotate(-Math.PI / 2)
-  ctx.fillStyle = colors.muted
-  ctx.font = '11px ui-monospace, Consolas, monospace'
-  ctx.fillText('Amplitude', 0, 0)
-  ctx.restore()
+  if (!externalCaption) {
+    ctx.save()
+    ctx.translate(yAxisX - 14, (height - 6) / 2)
+    ctx.rotate(-Math.PI / 2)
+    ctx.fillStyle = colors.muted
+    ctx.font = '11px ui-monospace, Consolas, monospace'
+    ctx.fillText('Amplitude', 0, 0)
+    ctx.restore()
+  }
 
   // Frequency axis (x-axis) labels at key points
   // Note: with fftSize=512, frequency resolution is 22050/512 ≈ 43.1 Hz per bin
@@ -98,7 +101,7 @@ function drawSpectrum(panel, buffer, colors, particles, playing) {
 
   for (const { bin, label } of freqKeyPoints) {
     const segmentIndex = (bin / count) * segments
-    if (segmentIndex >= 0 && segmentIndex < segments) {
+    if (!externalCaption && segmentIndex >= 0 && segmentIndex < segments) {
       const x = segmentIndex * pitch + pitch / 2
       ctx.fillText(label, x - 25, height + 4)
     }
@@ -106,7 +109,7 @@ function drawSpectrum(panel, buffer, colors, particles, playing) {
 
   if (!count) {
     ctx.fillStyle = colors.grid
-    ctx.fillRect(0, Math.floor(height / 2), width, 1)
+    ctx.fillRect(0, Math.floor(height / 2), plotWidth, 1)
     return
   }
 
@@ -167,6 +170,8 @@ function drawSpectrum(panel, buffer, colors, particles, playing) {
     }
   }
 
+  if (externalCaption) return
+
   // Caption explaining what is vibrating (Artistic mapping, no fake physics)
   ctx.fillStyle = colors.muted
   ctx.textAlign = 'left'
@@ -221,7 +226,7 @@ function drawRoll(panel, events, span, position, sounding, colors, minMidi, maxM
     const isActive = sounding && position >= event.start && position < event.start + event.duration
     ctx.fillStyle = colors.edge
     ctx.fillRect(x(event.start), y(event.midi) - 3.5, length, 7)
-    ctx.fillStyle = isActive ? colors.text : colors.atom(event.symbol)
+    ctx.fillStyle = isActive ? colors.high : colors.note
     ctx.fillRect(x(event.start), y(event.midi) - 2.5, length, isActive ? 6 : 5)
   }
   if (position > 0 || sounding) {
@@ -293,6 +298,7 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
 
   let samples = null
   let dimensions = []
+  let externalCaption = false
   let lastState = [0, null, false, null]
   let colors = readColors()
   let lastPaint = -Infinity
@@ -318,10 +324,11 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
     // Store position for particle computation
     options._position = seconds
 
-    drawSpectrum(dimensions[0], bins, colors, particles, playing, options)
+    drawSpectrum(dimensions[0], bins, colors, particles, playing, externalCaption)
     drawRoll(dimensions[1], events, span, seconds, playing, colors, minMidi, maxMidi)
   }
   function resize() {
+    externalCaption = Boolean(document.getElementById('spectrum-caption')?.offsetHeight)
     dimensions = panels.map((panel) => (panel.hidden ? null : resizePanel(panel)))
     paint(...lastState, true)
   }

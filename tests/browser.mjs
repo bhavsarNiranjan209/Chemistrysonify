@@ -66,7 +66,7 @@ try {
   })
   await page.goto(base)
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
-  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#000000')
+  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#080a0c')
   await page.locator('#theme').click()
   assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#ffffff')
   await page.reload()
