@@ -7,17 +7,16 @@ const groups = [
   {
     heading: 'Product',
     links: [
-      ['Create music', 'create/'],
-      ['Element library', 'library/'],
-      ['3D viewer', '3d/'],
+      ['Studio', 'create/'],
+      ['Library', 'library/'],
+      ['Scientists', 'scientists/'],
     ],
   },
   {
     heading: 'Learn',
     links: [
       ['How it works', 'how-it-works/'],
-      ['Scientists', 'scientists/'],
-      ['All elements', 'elements/'],
+      ['About', 'about/'],
     ],
   },
   {
@@ -26,22 +25,26 @@ const groups = [
       ['Privacy', 'privacy/'],
       ['Terms', 'terms/'],
       ['Contact', 'contact/'],
-      ['ASE licence', 'credits/ase-license.txt'],
-      ['Periodica licence', 'credits/periodica-license.txt'],
+    ],
+  },
+  {
+    heading: 'Credits',
+    links: [
+      ['Data credits and licences', 'about/#credits'],
     ],
   },
 ]
 ---
 
-<footer>
-  <div class="wrap site-footer">
+<footer class="site-footer">
+  <div class="wrap">
     <div class="directory">
       <div class="identity">
         <a class="brand" href={href()}>
           <span class="logo" set:html={icon('atom')} />
           Chemistry<span class="brand-accent">Sonify</span>
         </a>
-        <p>Turn chemistry into sound.</p>
+        <p class="tagline">Turn chemistry into sound</p>
         <a class="related" href={siteConfig.mathSonifyUrl}>
           Also try MathSonify <Fragment set:html={icon('external')} />
         </a>
@@ -54,31 +57,39 @@ const groups = [
           ))}
         </div>
       ))}
-      <div class="sources">
-        <h2>Data credits</h2>
-        <p>PubChem, IUPAC CIAAW, Periodica, ASE, PubChem3D and wwPDB</p>
-        <a href={href('about/#credits')}>View sources</a>
-      </div>
     </div>
-    <div class="colophon">
-      <span>© {new Date().getFullYear()} NiJo Bros</span>
-      <p>For education only. Consult laboratory references for safety guidance.</p>
+    <div class="sources">
+      <p class="data-credits">Data credits: PubChem, IUPAC CIAAW, Periodica, ASE, PubChem3D and wwPDB</p>
+      <p class="safety-note">Not for laboratory safety decisions.</p>
     </div>
   </div>
+  <div class="bottom">
+    <p>© 2026 ChemistrySonify. All chemical formulas sonified deterministically.</p>
+  </div>
 </footer>
+
 <style>
+  @media (prefers-reduced-motion: reduce) {
+    .site-footer {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
+<style is:global>
   .site-footer {
     border-top: 1px solid var(--line);
     font: 400 0.91rem/1.55 var(--sans);
   }
   .directory {
     display: grid;
-    grid-template-columns: minmax(14rem, 1.65fr) repeat(3, minmax(8rem, 1fr)) minmax(10rem, 1.35fr);
+    grid-template-columns: minmax(14rem, 1.65fr) repeat(4, minmax(8rem, 1fr)) minmax(10rem, 1.35fr);
     gap: clamp(1rem, 3vw, 3rem);
     padding-block: clamp(2rem, 4vw, 3.75rem) 2rem;
   }
-  .identity p {
+  .identity p.tagline {
     margin-top: 0.85rem;
+    color: var(--muted);
   }
   .site-footer h2 {
     font: 600 0.76rem/1.4 var(--mono);
@@ -105,28 +116,29 @@ const groups = [
   .related {
     gap: 0.4rem;
     margin-top: 0.5rem;
+    color: var(--muted);
   }
   .related :global(svg) {
     width: 0.94rem;
     height: 0.94rem;
   }
-  .sources p {
-    padding-block: 0.55rem 0.2rem;
-    line-height: 1.75;
-  }
-  .colophon {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
+  .data-credits {
+    margin: 0;
     color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .safety-note {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .bottom {
     padding: 1.25rem 0 1.75rem;
     border-top: 1px solid var(--border);
     font-size: 0.8rem;
-  }
-  .colophon span {
-    font-family: var(--mono);
+    color: var(--muted);
+    text-align: center;
   }
   @media (max-width: 1020px) {
     .directory {
@@ -138,22 +150,53 @@ const groups = [
   }
   @media (max-width: 700px) {
     .directory {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(14rem, 1.8fr) 1fr;
+      grid-template-areas:
+        'brand brand'
+        'product learn'
+        'legal credits'
+        'sources sources';
       gap: 1.15rem 0.9rem;
       padding-bottom: 1.5rem;
+    }
+    .identity {
+      grid-area: brand;
+    }
+    .links {
+      grid-area: auto;
+    }
+    .sources {
+      grid-area: sources;
+      margin-top: 0.5rem;
     }
     .site-footer h2 {
       margin-bottom: 0.3rem;
     }
-    .sources p {
-      line-height: 1.6;
+    .data-credits,
+    .safety-note {
+      line-height: 1.5;
     }
-    .links,
     .sources {
       overflow-wrap: anywhere;
     }
-    .colophon {
-      flex-direction: column-reverse;
+    .bottom {
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+  }
+  @media (max-width: 560px) {
+    .directory {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'brand'
+        'product'
+        'learn'
+        'legal'
+        'credits'
+        'sources';
+    }
+    .sources {
+      grid-area: sources;
     }
   }
 </style>
