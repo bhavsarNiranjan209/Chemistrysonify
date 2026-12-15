@@ -453,3 +453,99 @@
 [data-explore-exhibit] {
   pointer-events: auto;
 }
+/* Keep the sound controls with the image, including in fullscreen. */
+#studio-visuals .structure-sheet {
+  background: var(--stage);
+}
+#studio-visuals .structure-sheet > figcaption {
+  padding-top: 0.65rem;
+}
+#studio-visuals [data-name] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@container (max-width: 375px) {
+  #studio-visuals .structure-sheet > figcaption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.15rem;
+  }
+  #studio-visuals [data-expand] {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  #studio-visuals [data-view-badge] {
+    font-size: 0.68rem;
+  }
+}
+#studio-visuals [data-expand] {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+#studio-visuals [data-expand] svg {
+  display: block;
+  width: 100%;
+}
+#studio-visuals .structure-sheet:fullscreen {
+  overflow: auto;
+}
+#studio-visuals .structure-sheet:fullscreen .structure-viewport {
+  min-height: 190px;
+  flex: 1 1 0;
+}
+[data-cinema] {
+  padding: 0.85rem var(--inset);
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+}
+[data-cinema] [role='group'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#studio-visuals [data-cinema] button {
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  padding: 0.5rem clamp(0.5rem, 2cqi, 0.9rem);
+  font: 550 0.84rem/1.25 var(--sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+#studio-visuals [data-cinema] button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+[data-cinema] button span {
+  display: inline-block;
+  min-width: 2.4rem;
+  padding: 0.18rem 0.35rem;
+  font: 600 0.75rem/1.2 var(--mono);
+  background: var(--panel);
+  color: var(--muted);
+  border-radius: 2px;
+}
+[data-cinema] [aria-pressed='true'] span {
+  color: var(--on);
+  background: var(--accent);
+}
+#studio-visuals :is([data-expand], [data-cinema] button):enabled:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+[data-motion-note] {
+  display: block;
+  margin-top: 0.6rem;
+  font: 450 0.8rem/1.45 var(--sans);
+  color: var(--muted);
+}
+@container (max-width: 450px) {
+  [data-cinema] button {
+    flex: 1 1 auto;
+  }
+}

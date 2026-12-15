@@ -1,6 +1,7 @@
 import { atomLabel, type Structure, type Appearance, type Pair } from './reference-structures'
 import { elementFill, symbolInk } from './palette'
 import { freeDirection, lonePairDots } from './structure-annotations'
+import { siteMotion, type Presentation } from './cinema'
 import { diagramLayout } from './geometry'
 const ns = 'http://www.w3.org/2000/svg'
 function node(tag: string, attrs: Record<string, string | number>, value?: string) {
@@ -43,8 +44,9 @@ export function structureSVG(
     const top = (pts[0][1] + pts[1][1] - height) / 2
     svg.setAttribute('viewBox', [left, top, width, height].join(' '))
   }
+  let layer: SVGElement = svg
   const line = (p: Pair, q: Pair, c: string, sw: number, extra = {}) =>
-    svg.append(
+    layer.append(
       node('line', {
         x1: p[0],
         y1: p[1],
@@ -62,7 +64,7 @@ export function structureSVG(
       Math.max(w / 2 + 1, Math.min(width - w / 2 - 1, position[0])),
       Math.max(11, Math.min(height - 11, position[1])),
     ]
-    svg.append(
+    layer.append(
       node('rect', {
         x: p[0] - w / 2,
         y: p[1] - 10,
@@ -88,18 +90,21 @@ export function structureSVG(
   }
   for (const [a, b] of layout.edges)
     line(a, b, 'var(--line)', 1, { 'stroke-dasharray': '4 4', 'data-cell-edge': '' })
-  for (const r of s.shellRadii ?? [])
-    svg.append(
-      node('circle', {
-        cx: layout.origin[0],
-        cy: layout.origin[1],
-        r: r * scale,
-        fill: 'none',
-        stroke: 'var(--control)',
-        'stroke-width': 1,
-      }),
-    )
-  for (const b of s.bonds) {
+  const tracks = (s.shellRadii ?? []).map((r) => {
+    const track = node('circle', {
+      cx: layout.origin[0],
+      cy: layout.origin[1],
+      r: r * scale,
+      fill: 'none',
+      stroke: 'var(--control)',
+      'stroke-width': 1,
+    })
+    svg.append(track)
+    return track
+  })
+  const links = s.bonds.map((b) => {
+    layer = node('g', { 'data-link': b.a + '-' + b.b })
+    svg.append(layer)
     const p = pts[b.a],
       q = pts[b.b],
       dx = q[0] - p[0],
@@ -110,7 +115,7 @@ export function structureSVG(
     const bond = 'var(--bond)'
     const point = (t: number, d: number): Pair => [p[0] + dx * t + nx * d, p[1] + dy * t + ny * d]
     if (b.stereo === 'wedge')
-      svg.append(
+      layer.append(
         node('polygon', {
           points: [p, point(1, 8 * k), point(1, -8 * k)].map((v) => v.join(',')).join(' '),
           fill: bond,
@@ -125,6 +130,9 @@ export function structureSVG(
         const sw = Math.max(
           1.4,
           (thin ? 2 : b.order === 1 ? 4 : 2.6) * k,
+          studio && !thin && b.order === 1
+            ? Math.min(layout.radii[b.a], layout.radii[b.b]) * 0.28
+            : 0,
           pairRadius * (b.order === 1 ? 0.44 : 0.14),
         )
         const dash = ['ionic', 'contact', 'coordination'].includes(b.kind)
@@ -133,8 +141,13 @@ export function structureSVG(
         line(point(0, d), point(1, d), thin ? 'var(--ink)' : bond, sw, dash)
       }
     if (opts.length) label(point(0.5, 15), b.length.toFixed(2) + ' Å')
-  }
-  if (opts.angle && s.angle) {
+    return { layer, a: b.a, b: b.b, p, dx, dy, len }
+  })
+  layer = svg
+  const guide = opts.angle && s.angle ? node('g', {}) : undefined
+  if (guide && s.angle) {
+    layer = guide
+    svg.append(guide)
     const [a, v, b] = s.angle.ids,
       center = pts[v],
       p = pts[a],
@@ -148,7 +161,7 @@ export function structureSVG(
     ]
     const length = Math.hypot(p[0] - center[0], p[1] - center[1])
     const rad = Math.max(layout.radii[v] + 10, Math.min(56, length * 0.4))
-    svg.append(
+    guide.append(
       node('path', {
         d:
           'M ' +
@@ -173,6 +186,7 @@ export function structureSVG(
       true,
     )
   }
+  const sites: { g: SVGElement; ring: SVGElement; r: number }[] = []
   for (const i of layout.order) {
     const a = s.atoms[i]
     const [x, y] = pts[i]
@@ -185,20 +199,29 @@ export function structureSVG(
       'aria-label': atomLabel(a, i),
       'data-atom': i,
     })
-    const r = literal ? Math.min(radius, 10) : radius
+    const r = literal ? Math.min(radius, studio ? 16 : 10) : radius
     g.append(
       node('title', {}, atomLabel(a, i)),
       node('circle', {
         cx: x,
         cy: y,
         r,
-        fill: literal ? 'transparent' : a.shell ? 'var(--accent)' : elementFill(a.el),
+        fill: literal
+          ? studio
+            ? 'var(--stage)'
+            : 'transparent'
+          : a.shell
+            ? 'var(--accent)'
+            : elementFill(a.el),
         stroke: literal || a.shell ? 'none' : 'var(--bond)',
         'stroke-width': 1.25,
       }),
     )
-    if (!a.shell && opts.labels) {
-      const fontSize = Math.min(24, Math.max(10, r * (a.el.length > 1 ? 1 : 1.35)))
+    if (!a.shell && (studio || opts.labels)) {
+      const fontSize = Math.min(
+        opts.labels ? 24 : 12,
+        Math.max(literal ? 14 : 10, r * (a.el.length > 1 ? 1 : 1.35)),
+      )
       g.append(
         node(
           'text',
@@ -209,7 +232,7 @@ export function structureSVG(
             'font-size': fontSize,
             'font-weight': 600,
             fill: literal ? 'var(--ink)' : symbolInk(a.el),
-            stroke: literal ? 'var(--bg)' : 'none',
+            stroke: literal ? (studio ? 'var(--stage)' : 'var(--bg)') : 'none',
             'stroke-width': 3,
             'paint-order': 'stroke',
           },
@@ -227,7 +250,18 @@ export function structureSVG(
         }
       })
     }
-    svg.append(g)
+    const ring = node('ellipse', {
+      cx: x,
+      cy: y,
+      fill: 'none',
+      stroke: 'var(--accent)',
+      'stroke-width': 1.7,
+      'pointer-events': 'none',
+      visibility: 'hidden',
+    })
+    sites[i] = { g, ring, r }
+    svg.append(ring, g)
+    layer = g
     const occupied = s.bonds
       .filter((b) => b.a === i || b.b === i)
       .map((b) => {
@@ -236,11 +270,12 @@ export function structureSVG(
       })
     if (opts.lone && !skeletal && a.pairs)
       lonePairDots(a.pairs, r, occupied, (dx, dy) => {
-        svg.append(
-          node('circle', {
+        g.append(
+          node('ellipse', {
             cx: x + dx,
             cy: y + dy,
-            r: 1.6,
+            rx: 1.6,
+            ry: 1.6,
             fill: 'var(--muted)',
             'pointer-events': 'none',
           }),
@@ -254,6 +289,7 @@ export function structureSVG(
       )
     }
   }
+  layer = svg
   if (opts.polar && s.dipole !== null) {
     const p: Pair = [width - 64, 24]
     label(p, s.dipole.toFixed(2) + ' D')
@@ -285,5 +321,67 @@ export function structureSVG(
       }
     }
   }
-  return svg
+  // Keep the SVG nodes (including keyboard focus) intact throughout playback.
+  const display = pts.map(([x, y]): Pair => [x, y])
+  const cx = svg.viewBox.baseVal.x + width / 2,
+    cy = svg.viewBox.baseVal.y + height / 2
+  const travel = Math.min(6, scale * 0.075)
+  function present({ sound, spread, sites: count }: Presentation) {
+    tracks.forEach((track, i) => {
+      const active = sound?.levels.get(s.atoms[0].el + ':' + (i + 1))
+      track.setAttribute('stroke', active ? 'var(--accent)' : 'var(--control)')
+    })
+    if (guide) guide.setAttribute('visibility', spread ? 'hidden' : 'visible')
+    const shrink = 1 - 0.24 * spread
+    for (const [i, site] of sites.entries()) {
+      const { g, ring, r } = site
+      const [x, y] = pts[i]
+      const wave = siteMotion(s.atoms[i], i, sound)
+      const px = x + (x - cx) * spread * 0.095 + wave.x * travel
+      const py = y + (y - cy) * spread * 0.095 + wave.y * travel
+      display[i][0] = px
+      display[i][1] = py
+      if (count !== Infinity || g.hasAttribute('visibility'))
+        g.setAttribute('visibility', i < count ? 'visible' : 'hidden')
+      g.setAttribute(
+        'transform',
+        'matrix(' + [shrink, 0, 0, shrink, px - x * shrink, py - y * shrink].join(' ') + ')',
+      )
+      const atom = s.atoms[i]
+      if (
+        wave.ring &&
+        i < count &&
+        (!atom.shell || sound?.levels.has(atom.el + ':' + atom.shell))
+      ) {
+        const radius =
+          r * shrink +
+          (atom.shell ? 1 + wave.ring * 2 : (atom.pairs && opts.lone ? 10 : 4) + wave.ring * 6)
+        ring.setAttribute('visibility', 'visible')
+        ring.setAttribute('cx', String(px))
+        ring.setAttribute('cy', String(py))
+        ring.setAttribute('rx', String(radius))
+        ring.setAttribute('ry', String(radius))
+      } else if (ring.getAttribute('visibility') !== 'hidden')
+        ring.setAttribute('visibility', 'hidden')
+    }
+    // Align the whole stroke group, including multiple bonds and stereo wedges.
+    for (const { layer, a, b, p, dx, dy, len } of links) {
+      const [x, y] = display[a]
+      const u = display[b][0] - x,
+        v = display[b][1] - y
+      const cos = (u * dx + v * dy) / (len * len),
+        sin = (v * dx - u * dy) / (len * len)
+      layer.setAttribute(
+        'transform',
+        'matrix(' +
+          [cos, sin, -sin, cos, x - cos * p[0] + sin * p[1], y - sin * p[0] - cos * p[1]].join(
+            ' ',
+          ) +
+          ')',
+      )
+      if (count !== Infinity || layer.hasAttribute('visibility'))
+        layer.setAttribute('visibility', Math.max(a, b) < count ? 'visible' : 'hidden')
+    }
+  }
+  return Object.assign(svg, { present })
 }

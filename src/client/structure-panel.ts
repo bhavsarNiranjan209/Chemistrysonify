@@ -1,3 +1,4 @@
+import { cinemaControls } from './cinema-controls'
 import {
   candidates,
   atomic,
@@ -6,6 +7,7 @@ import {
   defaults,
   elementStats,
   structures,
+  type Atom,
   type Pair,
   displayFormula,
   atomFacts,
@@ -54,7 +56,7 @@ function message(s: string) {
 function geometryCaption(model?: Structure) {
   if (!model) return ''
   if (model.shellRadii) return 'Bohr model · neutral atom'
-  if (model.edges) return 'Unit cell'
+  if (model.edges?.length) return 'Unit cell'
   if (model.source.includes('idealised geometry')) return 'Idealised geometry'
   if (model.source.startsWith('https://pubchem.ncbi.nlm.nih.gov/compound/'))
     return 'PubChem structure'
@@ -105,6 +107,7 @@ export function mountStructurePanel(
   panel: HTMLElement,
   params = new URLSearchParams(),
   scope = panel,
+  previewAtom?: (atom: Atom, phase?: number) => HTMLElement,
 ) {
   const el = <T extends HTMLElement>(name: string) => scope.querySelector<T>('[data-' + name + ']')!
   const stage = el('stage'),
@@ -133,12 +136,20 @@ export function mountStructurePanel(
     pulseTimer = 0,
     pickedKey = ''
   const media = matchMedia('(prefers-reduced-motion: reduce)')
-  function showFacts(model: Structure, i: number) {
+  let diagrams: ReturnType<typeof structureSVG>[] = []
+  const cinema = panel.querySelector('[data-cinema]')
+    ? cinemaControls(panel, (state) => {
+        if (scene) scene.present(state)
+        else for (const svg of diagrams) svg.present(state)
+      })
+    : undefined
+  function showFacts(model: Structure, i: number, phase?: number) {
     const facts = el('facts')
     const [name, site, ...fields] = atomFacts(model, i).split(' · ')
     const title = document.createElement('strong')
     title.textContent = name + ' · ' + site
     facts.replaceChildren(title)
+    if (previewAtom) facts.append(previewAtom(model.atoms[i], phase))
     for (const field of fields) {
       const row = document.createElement('span')
       const parts = field.match(
@@ -157,7 +168,8 @@ export function mountStructurePanel(
     if (pick instanceof HTMLSelectElement) pick.value = String(i)
     else
       for (const radio of pick.querySelectorAll('input')) radio.checked = radio.value === String(i)
-    if (current && i >= 0) showFacts(current, i)
+    if (current && i >= 0)
+      showFacts(current, i, reaction ? Number(i >= reaction.map.length) : undefined)
     else el('facts').replaceChildren()
     scene?.select(i)
     for (const g of stage.querySelectorAll<SVGElement>('[data-atom]')) {
@@ -166,6 +178,8 @@ export function mountStructurePanel(
     }
   }
   function abandon() {
+    cinema?.cancel()
+    diagrams = []
     revision++
     scene?.dispose()
     scene = undefined
@@ -174,17 +188,18 @@ export function mountStructurePanel(
   function drawSVG() {
     if (!current || panel.hidden || scene || !stage.clientWidth || !stage.clientHeight) return
     const focused = (document.activeElement as SVGElement | null)?.dataset?.atom
-    stage.replaceChildren(
-      structureSVG(
-        current,
-        { ...opts, style: svgStyle },
-        chosen,
-        stage.clientWidth,
-        stage.clientHeight,
-        orbit,
-        Boolean(stage.closest('#studio-visuals')),
-      ),
+    const svg = structureSVG(
+      current,
+      { ...opts, style: svgStyle },
+      chosen,
+      stage.clientWidth,
+      stage.clientHeight,
+      orbit,
+      Boolean(cinema),
     )
+    diagrams = [svg]
+    stage.replaceChildren(svg)
+    if (cinema) svg.present(cinema.state)
     if (focused !== undefined)
       stage
         .querySelector<SVGElement>('[data-atom="' + focused + '"]')
@@ -209,7 +224,7 @@ export function mountStructurePanel(
               p.record,
               { ...opts, style: svgStyle, labels: true },
               (id) => {
-                showFacts(p.record!, id)
+                showFacts(p.record!, id, j)
               },
               200,
               160,
@@ -221,10 +236,18 @@ export function mountStructurePanel(
       })
     })
     stage.replaceChildren(strip)
+    diagrams = Array.from(strip.querySelectorAll('svg')) as ReturnType<typeof structureSVG>[]
   }
   async function render() {
     const token = ++revision,
       three = inputs.view === '3d' && !fallbackNote
+    diagrams = []
+    cinema?.configure(
+      current,
+      three,
+      Boolean(inputs.reaction && !three && !inputs.error),
+      reaction?.map,
+    )
     const styles = three
       ? [
           ['ballstick', 'Ball and stick'],
@@ -252,13 +275,18 @@ export function mountStructurePanel(
         : current || inputs.reaction
           ? 'Select an atom to inspect it.'
           : ''
+    if (previewAtom && (current || inputs.reaction)) {
+      el('view-hint').textContent =
+        (three && current ? el('view-hint').textContent + ' ' : '') +
+        'Select an atom to inspect it and hear its score note.'
+    }
     const formula = document.createElement('b')
     formula.textContent = displayFormula(inputs.reaction?.equation ?? current?.formula ?? species)
     el('name').replaceChildren(
       ...(current && !inputs.reaction ? [current.name + ' · '] : []),
       formula,
     )
-    if (three && current && opts.vibrate)
+    if (!cinema && three && current && opts.vibrate)
       el('view-hint').append(' Vibration pulses the entire model. It is an illustrative effect.')
     el('form-caption').textContent =
       inputs.reaction && !inputs.error
@@ -418,6 +446,7 @@ export function mountStructurePanel(
       }
     }
     scene.model(current, opts)
+    if (cinema) scene.present(cinema.state)
     if (orbit) scene.orient(...orbit)
   }
   function select() {
@@ -490,11 +519,17 @@ export function mountStructurePanel(
     species = next.formula ?? next.choices?.[0] ?? ''
     select()
   }
+  if (cinema) {
+    const morph = el('play-reaction')
+    morph.textContent = 'Reactants → products'
+    panel.querySelector('[data-cinema] [role="group"]')!.append(morph)
+  }
   if (dimension) dimension.onchange = () => update(inputs)
   for (const [k, name] of Object.entries(toggleNames)) {
+    if (cinema && k === 'vibrate') continue
     const b = document.createElement('button')
     b.type = 'button'
-    b.textContent = name
+    b.textContent = cinema && k === 'labels' ? 'Large labels' : name
     b.dataset.toggle = k
     b.onclick = () => {
       const key = k as Toggle
@@ -516,6 +551,7 @@ export function mountStructurePanel(
   choice.onchange = select
   form.onchange = select
   el('reset-view').onclick = () => {
+    cinema?.reset()
     chosen(-1)
     orbit = undefined
     scene?.reset()
@@ -548,6 +584,7 @@ export function mountStructurePanel(
   const api = {
     update,
     pulse,
+    audio: cinema?.audio,
     orient(yaw: number, pitch: number) {
       orbit = [yaw, pitch]
       if (scene) scene.orient(yaw, pitch)

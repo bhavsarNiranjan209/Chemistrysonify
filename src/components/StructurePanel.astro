@@ -71,6 +71,25 @@ const Wrapper = disclosure ? 'details' : 'div'
         <figcaption class="flex flex-wrap items-center justify-between gap-2">
           <strong data-name></strong>
           <span data-view-badge></span>
+          {studio && (
+            <button
+              data-expand
+              type="button"
+              hidden
+              aria-label="Enter fullscreen"
+              title="Fullscreen"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d="M8 3H3v5m9-5h5v5M3 12v5h5m9-5v5h-5" />
+              </svg>
+            </button>
+          )}
         </figcaption>
         <div
           class="structure-viewport"
@@ -84,6 +103,25 @@ const Wrapper = disclosure ? 'details' : 'div'
           <span data-form-caption></span>
           <span data-legend></span>
         </div>
+        {studio && (
+          <div data-cinema hidden>
+            <div role="group" aria-label="Molecular cinema">
+              <button type="button" data-toggle="vibrate" aria-pressed="false">
+                Vibration <span aria-hidden="true"></span>
+              </button>
+              <button type="button" data-spread aria-pressed="false">
+                Explode
+              </button>
+              <button type="button" data-camera aria-pressed="false">
+                Sound camera
+              </button>
+              <button type="button" data-build hidden>
+                Build cell
+              </button>
+            </div>
+            <small data-motion-note></small>
+          </div>
+        )}
         <p data-view-hint></p>
       </figure>
       <output data-facts aria-live="polite"></output>

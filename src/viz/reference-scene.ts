@@ -23,6 +23,7 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { atomLabel, type Appearance, type Structure, type Point } from './reference-structures'
+import { siteMotion, type Presentation } from './cinema'
 import { lonePairDots } from './structure-annotations'
 import { modelRadii, preferredAngle } from './geometry'
 import { elementFill, readPalette, symbolInk } from './palette'
@@ -140,8 +141,15 @@ export function referenceScene(
     center = new Vector3(),
     extent = 1,
     distance = 5
+  const studio = Boolean(host.closest('#studio-visuals'))
+  let presentation: Presentation = { spread: 0, sites: Infinity, camera: false }
+  let shown: Vector3[] = []
+  const axisY = new Vector3(0, 1, 0),
+    from = new Vector3(),
+    to = new Vector3(),
+    axis = new Vector3()
   let envelope: { point: Vector3; radius: number }[] = []
-  let angleMark: Vector3 | undefined
+  let angleMark: Vector3 | undefined, angleGuide: Line | undefined
   let frame = 0,
     visible = false,
     active = true,
@@ -154,11 +162,17 @@ export function referenceScene(
     width = 1,
     height = 1,
     changes = false
-  let mapping: number[] | undefined,
+  let manualMap: number[] | undefined,
     animationStart = 0,
     movingBonds: InstancedMesh | undefined
-  let partsForAnimation: { a: number; b: number }[] = [],
-    originalBonds = new Float32Array(0)
+  let partsForAnimation: {
+    a: number
+    b: number
+    start: number
+    end: number
+    offset: Vector3
+    radius: number
+  }[] = []
   let sizes: number[] = [],
     target: number[] = [],
     started = 0
@@ -192,6 +206,9 @@ export function referenceScene(
       controls.update()
     }
     camera.aspect = width / height
+    // Fit against reference sites even when reset or resized mid-note.
+    // frameModel separately protects displaced sites against clipping.
+    for (let i = 0; i < pts.length; i++) shown[i].copy(pts[i])
     const direction = camera.position.clone().sub(controls.target).normalize()
     if (reset || !direction.length()) {
       hover = -1
@@ -261,6 +278,16 @@ export function referenceScene(
   const vertex = new Vector3()
   function frameModel() {
     view.copy(camera, false)
+    const sound = presentation.sound
+    if (presentation.camera && sound && !motion.matches) {
+      const sweep = Math.sin(sound.time * 0.68) * 0.14
+      view.position
+        .sub(controls.target)
+        .applyAxisAngle(axisY, sweep)
+        .multiplyScalar(1 - 0.028 * sound.peak)
+        .add(controls.target)
+      view.lookAt(controls.target)
+    }
     view.updateMatrixWorld()
     const padding = Math.min(16, width / 10, height / 10)
     const focalLength = height / (2 * Math.tan((view.fov * Math.PI) / 360))
@@ -306,6 +333,7 @@ export function referenceScene(
     }
   })
   observer.observe(host)
+  const tracks: Color[] = []
   function path(points: Vector3[], token: string, dashed = false) {
     const length = points[0].distanceTo(points.at(-1)!)
     const material = dashed
@@ -316,12 +344,13 @@ export function referenceScene(
     if (dashed) line.computeLineDistances()
     group.add(line)
     for (const point of points) envelope.push({ point, radius: 0 })
+    return line
   }
   function model(s: Structure, o: Appearance) {
     const same = record?.id === s.id
     const oldSizes = same ? sizes.slice() : []
     clear()
-    mapping = undefined
+    manualMap = undefined
     movingBonds = undefined
     partsForAnimation = []
     record = s
@@ -340,7 +369,8 @@ export function referenceScene(
     center = s.shellRadii ? new Vector3() : min.add(max).multiplyScalar(0.5)
     pts = all.map((p) => p.sub(center))
     target = modelRadii(s, o.style).map((r) => r * sceneUnitsPerAngstrom)
-    envelope = pts.map((point, i) => ({ point, radius: target[i] }))
+    shown = pts.map((p) => p.clone())
+    envelope = shown.map((point, i) => ({ point, radius: target[i] }))
     sizes = target.map((r, i) => oldSizes[i] ?? (motion.matches ? r : r * 0.65))
     started = performance.now()
     const material = flatAtoms(!!s.shellRadii, renderer.getPixelRatio())
@@ -361,18 +391,21 @@ export function referenceScene(
         '--line',
         true,
       )
+    tracks.length = 0
     for (const [k, r] of (s.shellRadii ?? []).entries())
-      path(
-        Array.from({ length: 81 }, (_, j) =>
-          new Vector3(
-            r * Math.cos((j * Math.PI) / 40),
-            r * Math.sin((j * Math.PI) / 40) * Math.cos(0.28 * k),
-            r * Math.sin((j * Math.PI) / 40) * Math.sin(0.28 * k),
-          )
-            .multiplyScalar(sceneUnitsPerAngstrom)
-            .sub(center),
-        ),
-        '--bond',
+      tracks.push(
+        path(
+          Array.from({ length: 81 }, (_, j) =>
+            new Vector3(
+              r * Math.cos((j * Math.PI) / 40),
+              r * Math.sin((j * Math.PI) / 40) * Math.cos(0.28 * k),
+              r * Math.sin((j * Math.PI) / 40) * Math.sin(0.28 * k),
+            )
+              .multiplyScalar(sceneUnitsPerAngstrom)
+              .sub(center),
+          ),
+          '--bond',
+        ).material.color,
       )
     if (o.style !== 'spacefill') {
       const parts: { p: Vector3; q: Vector3; radius: number }[] = []
@@ -392,14 +425,23 @@ export function referenceScene(
             q = z
               .clone()
               .addScaledVector(side, (j - (strokes - 1) / 2) * 0.15 * sceneUnitsPerAngstrom)
+          const radius =
+            b.kind === 'ionic' ? 0.04 : o.style === 'sticks' ? 0.13 : studio ? 0.058 : 0.085
           const n = b.kind === 'ionic' ? 10 : 2
           for (let k = 0; k < n; k++) {
             if (n > 2 && k % 2) continue
-            partsForAnimation.push({ a: b.a, b: b.b })
+            partsForAnimation.push({
+              a: b.a,
+              b: b.b,
+              start: k / n,
+              end: (k + 1) / n,
+              offset: p.clone().sub(a),
+              radius,
+            })
             parts.push({
               p: p.clone().lerp(q, k / n),
               q: p.clone().lerp(q, (k + 1) / n),
-              radius: b.kind === 'ionic' ? 0.04 : o.style === 'sticks' ? 0.13 : 0.085,
+              radius,
             })
           }
         }
@@ -420,11 +462,12 @@ export function referenceScene(
           scratch.updateMatrix()
           sticks.setMatrixAt(i, scratch.matrix)
         })
+        sticks.frustumCulled = false
         movingBonds = sticks
-        originalBonds = new Float32Array(sticks.instanceMatrix.array)
         group.add(sticks)
       }
     }
+    angleGuide = undefined
     angleMark = undefined
     if (o.angle && s.angle) {
       const [i, v, j] = s.angle.ids,
@@ -441,7 +484,7 @@ export function referenceScene(
           .addScaledVector(ortho, 0.46 * sceneUnitsPerAngstrom * Math.sin((angle * k) / 32)),
       )
       angleMark = arc[16]
-      path(arc, '--muted', true)
+      angleGuide = path(arc, '--muted', true)
     }
     if (o.polar && s.dipole && s.atoms.every((a) => a.partial !== null)) {
       const d = pts.reduce(
@@ -467,19 +510,50 @@ export function referenceScene(
     controls.autoRotate = options.rotate && !motion.matches
     changes = controls.update(dt)
     const ease = motion.matches ? 1 : Math.min(1, (now - started) / 230)
-    const progress = mapping ? Math.min(1, (now - animationStart) / 2200) : 0
+    const sound = motion.matches ? undefined : presentation.sound
+    const mapping = manualMap ?? (sound?.progress !== undefined ? presentation.mapping : undefined)
+    const progress = manualMap
+      ? motion.matches
+        ? 1
+        : Math.min(1, (now - animationStart) / 2200)
+      : (sound?.progress ?? 0)
     const t = progress * progress * (3 - 2 * progress)
-    if (mapping && movingBonds) {
-      partsForAnimation.forEach((part, i) => {
-        const product = part.a >= mapping!.length
-        const mask = product ? Math.max(0, (t - 0.82) / 0.18) : Math.max(0, 1 - t / 0.18)
-        const matrices = movingBonds!.instanceMatrix.array
-        // Keep each endpoint fixed and shrink its bonds before the atoms travel.
-        for (let j = 0; j < 12; j++) matrices[i * 16 + j] = originalBonds[i * 16 + j] * mask
+    const limit = Math.min(presentation.sites, pts.length)
+    const nucleus = record.atoms[0]
+    tracks.forEach((paint, i) => {
+      const active = sound?.levels.get(nucleus.el + ':' + (i + 1))
+      paint.set(color(active ? '--accent' : '--bond'))
+    })
+    const waves = record.atoms.map((a, i) => siteMotion(a, i, sound))
+    shown.forEach((p, i) => {
+      const wave = waves[i]
+      p.copy(pts[i]).multiplyScalar(1 + presentation.spread * 0.65)
+      const travel = Math.min(target[i] * 0.3, 0.11)
+      p.x += wave.x * travel
+      p.y += wave.y * travel
+      p.z += wave.z * travel
+    })
+    if (movingBonds && (mapping || studio)) {
+      // Reconnect each existing stroke (including ionic gaps) to its displaced sites.
+      partsForAnimation.forEach(({ a, b, start, end, offset, radius }, i) => {
+        from.copy(shown[a]).lerp(shown[b], start).add(offset)
+        to.copy(shown[a]).lerp(shown[b], end).add(offset)
+        axis.subVectors(to, from)
+        scratch.position.copy(from).lerp(to, 0.5)
+        scratch.quaternion.setFromUnitVectors(axisY, axis.normalize())
+        scratch.scale.set(radius, from.distanceTo(to), radius)
+        if (mapping) {
+          const product = a >= mapping.length
+          // Fade the old bonds out before the sites separate. Introduce only
+          // known product bonds as the corresponding sites arrive.
+          scratch.scale.multiplyScalar(
+            product ? Math.max(0, (t - 0.82) / 0.18) : Math.max(0, 1 - t / 0.18),
+          )
+        }
+        if (a >= limit || b >= limit) scratch.scale.setScalar(0)
+        scratch.updateMatrix()
+        movingBonds!.setMatrixAt(i, scratch.matrix)
       })
-      movingBonds.visible = t < 0.18 || t > 0.82
-      // Collapse the opposite endpoint's cylinders while its atoms are travelling.
-      movingBonds.count = partsForAnimation.length
       movingBonds.instanceMatrix.needsUpdate = true
     }
     if (balls.material instanceof ShaderMaterial) {
@@ -489,18 +563,21 @@ export function referenceScene(
     }
     record.atoms.forEach((_, i) => {
       sizes[i] += (target[i] - sizes[i]) * ease
-      scratch.position.copy(pts[i])
-      if (mapping && i < mapping.length) scratch.position.lerp(pts[mapping[i]], t)
+      scratch.position.copy(shown[i])
+      if (mapping && i < mapping.length) scratch.position.lerp(shown[mapping[i]], t)
       scratch.quaternion.identity()
       scratch.scale.setScalar(mapping && i >= mapping.length ? 0 : sizes[i])
       scratch.updateMatrix()
       balls!.setMatrixAt(i, scratch.matrix)
     })
+    balls.count = limit
+    balls.boundingSphere = null
     balls.instanceMatrix.needsUpdate = true
     group.scale.setScalar(
-      options.vibrate && !motion.matches ? 1 + 0.014 * Math.sin(now * 0.008) : 1,
+      !studio && options.vibrate && !motion.matches ? 1 + 0.014 * Math.sin(now * 0.008) : 1,
     )
     frameModel()
+    if (angleGuide) angleGuide.visible = !presentation.spread
     renderer.render(scene, view)
     ctx.clearRect(0, 0, width, height)
     function textAt(
@@ -551,8 +628,8 @@ export function referenceScene(
     }
     // Keep symbols on visible faces. Small reaction sites can use adjacent text
     // pointing away from their bonds, without enlarging or moving the atoms.
-    const projected = pts.slice(0, mapping?.length ?? pts.length).map((position, i) => {
-      const p = mapping ? position.clone().lerp(pts[mapping[i]], t) : position
+    const projected = shown.slice(0, mapping?.length ?? limit).map((position, i) => {
+      const p = mapping ? position.clone().lerp(shown[mapping[i]], t) : position
       const v = p.clone().multiplyScalar(group.scale.x).applyMatrix4(view.matrixWorldInverse)
       const pixels = height / (-2 * v.z * Math.tan((camera.fov * Math.PI) / 360))
       return {
@@ -589,7 +666,22 @@ export function referenceScene(
       )
         continue
       visibleFaces.push(face)
-      if (options.labels && !a.shell) {
+      const spotlight = waves[i].ring
+      if (spotlight && (!a.shell || sound?.levels.has(a.el + ':' + a.shell))) {
+        ctx.beginPath()
+        ctx.lineWidth = 1.7
+        ctx.strokeStyle = color('--accent')
+        ctx.arc(
+          width / 2 + x,
+          height / 2 - y,
+          r + (a.shell ? 1 + spotlight * 2 : (a.pairs && options.lone ? 10 : 4) + spotlight * 6),
+          0,
+          2 * Math.PI,
+        )
+        ctx.stroke()
+        ctx.lineWidth = 1
+      }
+      if ((studio || options.labels) && !a.shell) {
         if (outside) {
           const offset = new Vector2()
           for (const bond of record.bonds) {
@@ -601,7 +693,10 @@ export function referenceScene(
           offset.setLength(r + 7.5)
           textAt(p, a.el, offset.y, 'outside', 12, offset.x)
         } else {
-          const font = Math.min(24, Math.max(10, r * (a.el.length > 1 ? 1 : 1.35)))
+          const font = Math.min(
+            options.labels ? 24 : 12,
+            Math.max(10, r * (a.el.length > 1 ? 1 : 1.35)),
+          )
           textAt(p, a.el, y - label.y, 'symbol', font, label.x - x)
         }
       }
@@ -610,7 +705,7 @@ export function referenceScene(
           .filter((b) => b.a === i || b.b === i)
           .map((b) => {
             const other = projected[b.a === i ? b.b : b.a]
-            return Math.atan2(y - other.y, other.x - x)
+            return other ? Math.atan2(y - other.y, other.x - x) : 0
           })
         ctx.fillStyle = color('--muted')
         lonePairDots(a.pairs, r, occupied, (dx, dy) => {
@@ -626,7 +721,13 @@ export function referenceScene(
           -r - 12,
         )
     }
-    if (options.angle && record.angle && angleMark) {
+    if (
+      !presentation.spread &&
+      options.angle &&
+      record.angle &&
+      angleMark &&
+      record.angle.ids[1] < limit
+    ) {
       const v = projected[record.angle.ids[1]]
       const midpoint = angleMark.clone().multiplyScalar(group.scale.x).project(view)
       const offset = new Vector2((midpoint.x * width) / 2 - v.x, v.y - (midpoint.y * height) / 2)
@@ -635,15 +736,16 @@ export function referenceScene(
       offset.setLength(Math.max(offset.length(), v.r) + clearance)
       textAt(v.p, record.angle.degrees + '°', offset.y, 'angle', 12, offset.x)
     }
-    if (options.length)
+    if (options.length && !mapping)
       for (const b of record.bonds)
-        textAt(pts[b.a].clone().lerp(pts[b.b], 0.5), b.length.toFixed(2) + ' Å', -9)
-    if (mapping && progress < 1) invalidate()
+        if (b.a < limit && b.b < limit)
+          textAt(shown[b.a].clone().lerp(shown[b.b], 0.5), b.length.toFixed(2) + ' Å', -9)
+    if (manualMap && progress < 1) invalidate()
     if (
       changes ||
       ease < 1 ||
       (options.rotate && !motion.matches) ||
-      (options.vibrate && !motion.matches) ||
+      (!studio && options.vibrate && !motion.matches) ||
       now < pulseEnd
     )
       invalidate()
@@ -660,13 +762,14 @@ export function referenceScene(
     )
     return ray.intersectObject(balls)[0]?.instanceId ?? -1
   }
-  let down = [0, 0]
+  let down: [number, number, number] | undefined
   let lastTap: { x: number; y: number; time: number } | undefined
   canvas.onpointerdown = (e) => {
-    down = [e.clientX, e.clientY]
+    down = e.isPrimary && e.button === 0 ? [e.clientX, e.clientY, e.pointerId] : undefined
     if (e.pointerType === 'touch') hover = -1
   }
   canvas.onpointermove = (e) => {
+    if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) >= 5) down = undefined
     if (!e.buttons && e.pointerType !== 'touch') {
       hover = hit(e)
       canvas.title = record && hover >= 0 ? atomLabel(record.atoms[hover], hover) : ''
@@ -678,10 +781,17 @@ export function referenceScene(
     invalidate()
   }
   canvas.onpointercancel = () => {
+    down = undefined
     lastTap = undefined
   }
   canvas.onpointerup = (e) => {
-    if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) >= 5) {
+    const start = down
+    down = undefined
+    if (
+      !start ||
+      e.pointerId !== start[2] ||
+      Math.hypot(e.clientX - start[0], e.clientY - start[1]) >= 5
+    ) {
       lastTap = undefined
       return
     }
@@ -703,6 +813,7 @@ export function referenceScene(
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '0', '+', '=', '-'].includes(e.key))
       return
     e.preventDefault()
+    override()
     if (e.key === '0') {
       fit()
       return
@@ -726,6 +837,16 @@ export function referenceScene(
     controls.update()
     invalidate()
   }
+  const override = () => {
+    if (!presentation.camera) return
+    // Hand the current viewpoint to the user's orbit without a jump.
+    if (presentation.sound) {
+      camera.position.copy(view.position)
+      camera.quaternion.copy(view.quaternion)
+    }
+    host.dispatchEvent(new Event('cameraoverride'))
+  }
+  controls.addEventListener('start', override)
   const hidden = () => invalidate()
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
@@ -743,6 +864,10 @@ export function referenceScene(
   resize()
   return {
     model,
+    present(state: Presentation) {
+      presentation = state
+      invalidate()
+    },
     snapshot() {
       // A WebGL drawing buffer can be cleared after presentation. Copy this frame immediately.
       draw(performance.now(), true)
@@ -755,12 +880,12 @@ export function referenceScene(
       return image
     },
     rearrange: (map: number[]) => {
-      mapping = map
+      manualMap = map
       animationStart = performance.now() - (motion.matches ? 2200 : 0)
       invalidate()
     },
     reset: () => {
-      if (mapping && record) model(record, options)
+      if (manualMap && record) model(record, options)
       fit()
     },
     pulse: (i: number) => {
@@ -793,6 +918,7 @@ export function referenceScene(
       theme.disconnect()
       resizer.disconnect()
       observer.disconnect()
+      controls.removeEventListener('start', override)
       controls.dispose()
       host.removeEventListener('keydown', key)
       motion.removeEventListener('change', invalidate)

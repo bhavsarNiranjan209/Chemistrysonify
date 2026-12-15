@@ -1,14 +1,15 @@
 import { recovery, soundProblem } from '../ui/recovery.ts'
 import { categoryIndex } from '../ui/category-colour.ts'
-import { categoryLegend, elementName, styleCategoryTile } from '../ui/periodic-table.ts'
+import { categoryLegend, elementName, tilePreview } from '../ui/periodic-table.ts'
 import { English } from '../i18n/en.js'
 import { $, node, button, options, route, read, save, table } from '../core/dom.js'
 import { catalog } from '../core/catalog.js'
 import { fields, valueOf, position, populateTrends, closeDialog } from '../ui/elements.js'
 import { makeScore, noteName } from '../audio/score.ts'
 const { elements } = await catalog()
-const { legend, entries } = categoryLegend(elements)
+const { legend, entries, syncLegend } = categoryLegend(elements, $('#catalog'))
 $('#catalog').before(legend)
+const preview = tilePreview(entries)
 const bySymbol = new Map(elements.map((e) => [e.symbol, e]))
 const loadPicks = (key) => {
   const stored = read(key, [])
@@ -76,13 +77,14 @@ function render() {
   $('#result').textContent = rows.length + ' of 118 elements'
   const categories = view === 'periodic' && key === 'category'
   legend.hidden = !categories || !rows.length
-  for (const item of entries.values()) item.removeAttribute('data-active')
+  preview.dismiss()
   $('#colour-key').textContent = categories
     ? 'Category colours · period shades'
     : 'Colour and tile label · ' + colorKey.selectedOptions[0].text
   const host = $('#catalog')
   host.toggleAttribute('data-categories', categories)
   host.replaceChildren()
+  if (legend.hidden) syncLegend()
   host.className = ''
   host.removeAttribute('role')
   host.removeAttribute('aria-label')
@@ -161,16 +163,22 @@ function render() {
       grouped.set(y, group)
       host.append(group)
     }
-    const b = button('', (ev) => open(e, ev.currentTarget), 'tile')
+    const b = button(
+      '',
+      (ev) => {
+        if (preview.opensDrawer(ev, e)) open(e, ev.currentTarget)
+      },
+      'tile',
+    )
     b.dataset.x = x
     b.dataset.y = y
     b.dataset.sym = e.symbol
+    if (categories) b.dataset.category = e.category
     b.style.gridArea = y + ' / ' + x
     b.style.setProperty('--delay', Math.min(x, 18) * 7 + 'ms')
     b.tabIndex = rows[0] === e ? 0 : -1
     b.append(node('small', e.number), node('strong', e.symbol), elementName(e.name))
-    if (categories) styleCategoryTile(b, e, entries)
-    else {
+    if (!categories) {
       b.style.setProperty('--tile', color(e))
       b.setAttribute(
         'aria-description',
@@ -182,6 +190,7 @@ function render() {
       )
       b.append(node('span', String(valueOf(e, key)), 'category-code'))
     }
+    preview.bind(b, e)
     b.onfocus = () => host.querySelectorAll('.tile').forEach((t) => (t.tabIndex = t === b ? 0 : -1))
     b.onkeydown = (event) => {
       const direction = {
@@ -213,6 +222,7 @@ function render() {
     cell.append(b)
     grouped.get(y).append(cell)
   })
+  if (categories) syncLegend()
   first = false
 }
 async function hear(el, live = $('#library-message')) {

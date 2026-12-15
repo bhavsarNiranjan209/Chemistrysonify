@@ -1,3 +1,4 @@
+import { atomPreview } from './atom-preview.ts'
 import { studioInput } from '../ui/studio-input.ts'
 import { formulaProblem, soundProblem } from '../ui/recovery.ts'
 import { elementFill, symbolInk } from '../viz/palette.ts'
@@ -93,12 +94,21 @@ if (params.get('view') === '3d') view.querySelector('[value="3d"]').checked = tr
 const grid = $('.studio-grid')
 const describeInput = studioInput(q, compounds)
 const refHost = document.querySelector('[data-reference-viewer]')
-const refPanel = (await import('./structure-panel.ts')).mountStructurePanel(refHost, params, grid)
+const preview = atomPreview(() => ({
+  score,
+  instrument: $('#instrument').value,
+  volume: Number($('#volume').value) / 100,
+}))
+const refPanel = (await import('./structure-panel.ts')).mountStructurePanel(
+  refHost,
+  params,
+  grid,
+  preview.select,
+)
 let modelStyle = ['spacefill', 'sticks'].includes(params.get('style'))
   ? params.get('style')
   : 'ballstick'
 let presetName = ''
-let lastPulse = ''
 refHost.addEventListener('structurestyle', (event) => {
   modelStyle = event.detail
   syncLocation()
@@ -174,6 +184,8 @@ function transportTitle() {
 }
 const mobile = mountMobileTransport(() => transport(state))
 function transport(next) {
+  preview.stop()
+  if (next !== 'playing') refPanel.audio?.(0, [], null)
   state = next
   $('#spectrum-status').textContent = next === 'playing' ? 'live' : 'idle'
   $('#pause').disabled = next !== 'playing'
@@ -188,7 +200,6 @@ function transport(next) {
 }
 function stop() {
   soundNotice.replaceChildren()
-  lastPulse = ''
   generation++
   engine.stop()
   cancelAnimationFrame(frameId)
@@ -333,15 +344,9 @@ function refresh(write = true) {
 function drawFrame() {
   const p = engine.position(),
     active = score.filter((e) => p >= e.start && p < e.start + e.duration)
-  const pulse = active.map((n) => n.symbol + '@' + n.start).join(',')
-  if (pulse !== lastPulse) {
-    lastPulse = pulse
-    for (const n of active) {
-      const i = refPanel.symbol(n.symbol)
-      if (i >= 0) window.ChemVisuals.pulseAtom(i)
-    }
-  }
-  visual.frame(p, engine.getAnalyser(), true)
+  const analyser = engine.getAnalyser()
+  refPanel.audio?.(p, active, analyser, score)
+  visual.frame(p, analyser, true)
   const label = active.map((e) => e.symbol + ' ' + noteName(e.midi)).join(' · ')
   if (label && $('#status').textContent !== label) $('#status').textContent = label
   if (state === 'playing') frameId = requestAnimationFrame(drawFrame)
@@ -427,6 +432,7 @@ for (const key of [...settings, 'trend', 'property']) {
     key === 'volume'
       ? () => {
           engine.setVolume(Number(c.value) / 100)
+          preview.setVolume(Number(c.value) / 100)
           $('#volume-value').textContent = c.value + '%'
           syncLocation()
         }
