@@ -6,49 +6,34 @@ interface Props {
   person: CollectionEntry<'scientists'>['data']
 }
 const { person } = Astro.props
-const names = person.name.trim().split(/\s+/)
-const initials = [names[0], ...(names.length > 1 ? [names.at(-1)!] : [])]
-  .map((name) => Array.from(name)[0])
-  .join('')
-  .toUpperCase()
 ---
 
 <div data-scientist-profile>
-  <header class="scientist-profile-head">
-    <span
-      class="scientist-avatar"
-      data-avatar={String((person.number - 1) % 10)}
-      aria-hidden="true"
-    >
-      {initials}
-    </span>
-    <div>
-      <h1 class="scientist-profile-name" id="scientist-profile-title">
-        {person.name}
-      </h1>
-      <div class="scientist-profile-meta">
-        <p class="scientist-years">{displayYears(person.years)}</p>
-        <span class="scientist-field-pill">{person.fieldLabel}</span>
-      </div>
-      <p class="scientist-tagline">{person.tagline}</p>
-    </div>
-  </header>
-
-  <section class="scientist-biography" aria-labelledby="scientist-biography-title">
-    <h2 class="scientist-section-label" id="scientist-biography-title">
-      Biography
+  <div class="profile-intro">
+    <p class="profile-meta">
+      <span class="archive-date">{displayYears(person.years)}</span>
+      {person.fieldLabel}
+    </p>
+    <h1 class="profile-name" id="scientist-profile-title">
+      {person.name}
+    </h1>
+    <p>{person.tagline}</p>
+  </div>
+  <section class="profile-story" aria-labelledby="scientist-biography-title">
+    <h2 id="scientist-biography-title" class="profile-heading">
+      Story
     </h2>
     <p>{person.biography}</p>
   </section>
-
   <section aria-labelledby="scientist-work-title">
-    <h2 class="scientist-section-label" id="scientist-work-title">
-      Famous reactions and molecules
-    </h2>
-    <div class="scientist-work-list">
-      {person.items.map((item) => (
-        <ScientistItem slug={person.slug} {item} />
-      ))}
+    <div class="profile-work-heading">
+      <h2 class="profile-heading" id="scientist-work-title">
+        Selected work
+      </h2>
+      <p>Studio turns chemistry into sound through artistic mappings.</p>
     </div>
+    {person.items.map((item, i) => (
+      <ScientistItem slug={person.slug} {item} position={i + 1} />
+    ))}
   </section>
 </div>

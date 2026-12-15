@@ -42,53 +42,52 @@ const link = (person: Person) => href('scientists/' + person.slug + '/')
 <Page
   title={s.name}
   description={
-    s.name +
-    ' (' +
-    displayYears(s.years) +
-    ') · ' +
-    s.fieldsRaw +
-    ' · ' +
-    s.items.filter((i) => i.status === 'ready').length +
-    ' items you can hear.'
+    s.name + ' (' + displayYears(s.years) + ') · ' + s.fieldLabel + '. ' + s.tagline + '.'
   }
   path={'scientists/' + s.slug + '/'}
   section="scientists"
 >
-  <main id="main" class="wrap">
-    <article class="scientist-detail">
-      <a href={href('scientists/')}>Chemistry scientists</a>
-      <ScientistProfile person={s} />
-
-      <section class="mt-8 rounded-panel border border-line bg-panel p-4">
-        <h2>Where they sit in the timeline</h2>
-        <p>
-          {s.era} · {s.birthYear} · {index + 1} of {total}
-        </p>
-        <nav aria-label="Timeline neighbours" class="flex flex-wrap justify-between gap-3">
-          {prev && (
-            <a rel="prev" href={link(prev)}>
-              ← {prev.name}
-            </a>
-          )}
-          {next && (
-            <a rel="next" href={link(next)}>
-              {next.name} →
-            </a>
-          )}
-        </nav>
-      </section>
-      {related.length > 0 && (
-        <section class="mt-8">
-          <h2>Related scientists</h2>
-          <ul>
-            {related.map((p) => (
-              <li>
-                <a href={link(p)}>{p.name}</a> · {p.birthYear}
-              </li>
-            ))}
-          </ul>
-        </section>
+  <main id="main" class="wrap archive-detail">
+    <div class="archive-return">
+      <a href={href('scientists/')}>
+        <span aria-hidden="true">←</span> All scientists
+      </a>
+      <span>
+        {index + 1} of {total}
+      </span>
+    </div>
+    <ScientistProfile person={s} />
+    <nav class="archive-neighbours" aria-label="Timeline neighbours">
+      {prev && (
+        <a rel="prev" href={link(prev)}>
+          <span>← Previous</span>
+          {prev.name}
+        </a>
       )}
-    </article>
+      {next && (
+        <a rel="next" href={link(next)}>
+          <span>Next →</span>
+          {next.name}
+        </a>
+      )}
+    </nav>
+    {related.length > 0 && (
+      <section class="archive-related">
+        <h2>Related scientists</h2>
+        <ul>
+          {related.map((p) => (
+            <li>
+              <a href={link(p)}>
+                <span class="archive-date">{displayYears(p.years)}</span>
+                <strong>
+                  {p.name} <span aria-hidden="true">↗</span>
+                </strong>
+                <span>{p.fieldLabel}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
   </main>
 </Page>

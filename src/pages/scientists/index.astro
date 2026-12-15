@@ -3,25 +3,12 @@ import { getCollection } from 'astro:content'
 import Page from '../../layouts/Page.astro'
 import dialogModule from '../../client/scientist-dialog.ts?worker&url'
 import StructurePanel from '../../components/StructurePanel.astro'
-import { displayYears, eras, fields, typeNames, typeIcons } from '../../chem/scientist-types'
+import { displayYears, eras, fields, typeNames } from '../../chem/scientist-types'
 import { elementChips } from '../../lib/scientist-chips'
-import { categoryIndex } from '../../ui/category-colour'
 import elements from '../../data/elements.json'
 import { href } from '../../lib/paths'
 import '../../styles/scientists.css'
 
-const subtitle =
-  "Explore the minds behind history's great reactions and equations, and listen to their chemistry translated into sound."
-const marks = {
-  Physical: '∿',
-  Organic: '⬡',
-  Inorganic: '◇',
-  Biochemistry: '✳',
-  Analytical: '⌖',
-  Materials: '▧',
-}
-const categories = [...new Set(elements.map((e) => e.category))].sort()
-const colours = new Map(elements.map((e) => [e.symbol, categoryIndex(categories, e.category)]))
 const people = (await getCollection('scientists'))
   .map(({ data: p }) => {
     const names = p.name.trim().split(/\s+/)
@@ -42,89 +29,126 @@ const people = (await getCollection('scientists'))
 const cards = [...people].sort((a, b) => a.birthYear - b.birthYear || a.name.localeCompare(b.name))
 const displayedElements = new Set(cards.flatMap((person) => person.chips))
 const types = Object.keys(typeNames) as (keyof typeof typeNames)[]
+
+const total = people.reduce((n, p) => n + p.items.length, 0)
+const playable = people.reduce((n, p) => n + p.ready.length, 0)
+const symbols = elements.filter((e) => displayedElements.has(e.symbol))
+const subtitle =
+  'Explore ' +
+  people.length +
+  ' scientists by field and era. Read their stories and hear artistic interpretations of their work in ChemistrySonify Studio.'
 ---
 
 <Page title="Famous Scientists" description={subtitle} path="scientists/">
   <main id="main" class="wrap scientist-directory">
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a href={href('')}>Home</a> <span aria-hidden="true">/</span>{' '}
-      <span aria-current="page">Scientists</span>
-    </nav>
-    <header class="scientist-head">
-      <span class="head-pill">Hear the scientists</span>
-      <h1>Famous Scientists</h1>
-      <p>{subtitle}</p>
-    </header>
+    <div class="archive-hero">
+      <div>
+        <h1>Famous Scientists</h1>
+        <p>Discover the people behind the chemistry. Hear their work in Studio.</p>
+      </div>
+      <dl class="archive-stats">
+        <dt>Scientists</dt>
+        <dd>{people.length}</dd>
+        <dt>Items</dt>
+        <dd>{total}</dd>
+        <dt>Playable</dt>
+        <dd>{playable}</dd>
+      </dl>
+    </div>
     <section
       id="directory-filters"
       aria-label="Directory controls"
       data-script={href('scientists/filter.js')}
     >
-      <div class="scientist-search">
-        <label for="scientist-query" class="sr">
-          Search by name
-        </label>
-        <span aria-hidden="true">⌕</span>
-        <input id="scientist-query" type="search" placeholder="Search by name" autocomplete="off" />
-        <button data-clear-query aria-label="Clear search" hidden>
-          ×
+      <div class="archive-toolbar">
+        <div class="archive-search">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <label class="sr" for="scientist-query">
+            Search by name
+          </label>
+          <input
+            id="scientist-query"
+            type="search"
+            placeholder="Search by name"
+            autocomplete="off"
+          />
+          <button data-clear-query aria-label="Clear search" hidden>
+            ×
+          </button>
+        </div>
+        <button id="filters-toggle" aria-expanded="false" aria-controls="filter-options">
+          <svg
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+            <circle cx="9.5" cy="7" r="2.5" />
+            <circle cx="14.5" cy="17" r="2.5" />
+          </svg>
+          Filters
+        </button>
+        <div id="filter-options">
+          {(['era', 'type'] as const).map((group) => (
+            <details class="filter-menu">
+              <summary>{group === 'era' ? 'Era' : 'Type'}</summary>
+              <fieldset>
+                <legend class="sr">{group === 'era' ? 'Birth era' : 'Item type'}</legend>
+                {(group === 'era' ? eras : types).map((value) => (
+                  <label>
+                    <input type="checkbox" name={group} value={value} />
+                    {group === 'era' ? value : typeNames[value as keyof typeof typeNames]}
+                  </label>
+                ))}
+              </fieldset>
+            </details>
+          ))}
+          <label class="archive-sort">
+            <span class="sr">Sort by</span>
+            <select id="directory-sort">
+              <option value="time">Chronological</option>
+              <option value="name">A to Z</option>
+              <option value="ready">Most playable</option>
+            </select>
+          </label>
+        </div>
+        <button id="random-scientist" aria-haspopup="dialog">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-4m4-5c1.5-2 2.5-3 4-3h3m-3-3 3 3-3 3" />
+          </svg>
+          Random scientist
         </button>
       </div>
-      <div class="field-pills" role="group" aria-label="Fields">
+      <div class="archive-fields" role="group" aria-label="Fields">
         <button data-all aria-pressed="true">
           All <small>{people.length}</small>
         </button>
         {fields.map((f) => (
           <button data-field={f} aria-pressed="false">
-            <span aria-hidden="true" class="field-mark">
-              {marks[f]}
-            </span>
             {f} <small>{people.filter((p) => p.fields.includes(f)).length}</small>
           </button>
         ))}
       </div>
-      <button id="filters-toggle" aria-expanded="false" aria-controls="filter-options">
-        Filters
-      </button>
-      <div id="filter-options">
-        {(['era', 'type'] as const).map((group) => (
-          <details class="filter-menu">
-            <summary>{group === 'era' ? 'Era' : 'Type'}</summary>
-            <fieldset>
-              <legend class="sr">{group === 'era' ? 'Eras' : 'Item types'}</legend>
-              {(group === 'era' ? eras : types).map((value) => (
-                <label>
-                  <input type="checkbox" name={group} value={value} />
-                  {group === 'type'
-                    ? typeIcons[value as keyof typeof typeIcons] +
-                      ' ' +
-                      value +
-                      ' · ' +
-                      typeNames[value as keyof typeof typeNames]
-                    : value}
-                </label>
-              ))}
-            </fieldset>
-          </details>
-        ))}
-        <label class="scientist-sort">
-          Sort{' '}
-          <select id="directory-sort">
-            <option value="time">Chronological</option>
-            <option value="name">A to Z</option>
-            <option value="ready">Most items to hear</option>
-          </select>
-        </label>
-        <div class="view-toggle" role="group" aria-label="View">
-          <button data-view="cards" aria-pressed="true">
-            Cards
-          </button>
-          <button data-view="table" aria-pressed="false">
-            Table
-          </button>
-        </div>
-      </div>
-      <div class="filter-status">
+      <div class="archive-status">
         <output id="scientist-count" aria-live="polite">
           {people.length} of {people.length} scientists
         </output>
@@ -132,36 +156,38 @@ const types = Object.keys(typeNames) as (keyof typeof typeNames)[]
         <button data-clear-all hidden>
           Clear all
         </button>
+        <div class="archive-view" role="group" aria-label="View">
+          <button data-view="cards" aria-pressed="true" aria-label="Cards" title="Cards">
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z" />
+            </svg>
+          </button>
+          <button data-view="table" aria-pressed="false" aria-label="Table" title="Table">
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <path d="M2 2h16v16H2zM2 7h16M2 12.5h16M7 7v11" />
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
-    <p class="directory-note">
-      Explore the elements that appear in the scientists’ written formulas.
-    </p>
-    <ul class="element-chips" aria-label="Explore the elements">
-      {elements
-        .filter((e) => displayedElements.has(e.symbol))
-        .map((e) => (
-          <li data-colour={colours.get(e.symbol)} data-atom={e.symbol}>
-            <a
-              href={href('library/#' + e.symbol.toLowerCase())}
-              aria-label={'Explore ' + e.symbol + ' in the element library'}
-            >
-              {e.symbol}
-            </a>
-          </li>
-        ))}
-    </ul>
-    <StructurePanel
-      disclosure="Explore the elements on these cards"
-      choices={elements
-        .filter((element) => displayedElements.has(element.symbol))
-        .map((element) => element.symbol)}
-    />
     <div id="empty-state" hidden>
       <h2>No matching scientists</h2>
+      <p>Try a shorter name or remove a filter.</p>
       <button data-clear-all>Clear all</button>
     </div>
-    <ul class="scientist-cards" id="scientist-list">
+    <ul id="scientist-list">
       {cards.map((p) => (
         <li
           data-person
@@ -172,30 +198,28 @@ const types = Object.keys(typeNames) as (keyof typeof typeNames)[]
           data-fields={p.fields.join('|')}
           data-types={[...new Set(p.items.map((i) => i.type))].join('|')}
           data-ready={p.ready.length}
-          data-field={p.fields[0]}
         >
           <article data-open-scientist={p.slug} data-profile-url={p.link}>
-            <div class="scientist-card-identity">
-              <span class="scientist-avatar" data-avatar={(p.number - 1) % 10} aria-hidden="true">
+            <div class="archive-id">
+              <span class="scientist-avatar" aria-hidden="true">
                 {p.initials}
               </span>
               <div>
-                <h2>{p.name}</h2>
-                <p class="scientist-years">{p.years}</p>
+                <p class="archive-date">{p.years}</p>
+                <p>{p.fieldLabel}</p>
               </div>
             </div>
+            <h2>{p.name}</h2>
             <p class="scientist-tagline">{p.tagline}</p>
             <div class="card-bottom">
-              <p>
-                {p.items.length} {p.items.length === 1 ? 'item' : 'items'}
-              </p>
+              <p>{p.items.length} items</p>
               <a
                 href={p.link}
                 data-open-scientist={p.slug}
-                aria-label={'View scientist · ' + p.name}
+                aria-label={'Profile · ' + p.name}
                 aria-haspopup="dialog"
               >
-                View scientist <span aria-hidden="true">→</span>
+                Profile <span aria-hidden="true">→</span>
               </a>
             </div>
           </article>
@@ -204,8 +228,22 @@ const types = Object.keys(typeNames) as (keyof typeof typeNames)[]
             href={p.link}
             data-open-scientist={p.slug}
             aria-haspopup="dialog"
+            aria-label={
+              p.ready.length
+                ? 'Hear ' + p.name + "'s work as music, " + p.ready.length + ' playable'
+                : 'Read only · ' + p.name
+            }
           >
-            Hear {p.name}'s work as music <span aria-hidden="true">→</span>
+            {p.ready.length ? (
+              <>
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M4 2 14 8 4 14Z" />
+                </svg>
+                {p.ready.length} playable
+              </>
+            ) : (
+              'Read only'
+            )}
           </a>
         </li>
       ))}
@@ -214,36 +252,28 @@ const types = Object.keys(typeNames) as (keyof typeof typeNames)[]
       {Array.from({ length: Math.ceil(people.length / 10) }, (_, i) => (
         <div role="row">
           {people.slice(i * 10, i * 10 + 10).map((p) => (
-            <div role="gridcell" data-field={p.fields[0]} data-number={p.number}>
+            <div role="gridcell" data-number={p.number}>
               <a
                 href={p.link}
                 data-open-scientist={p.slug}
                 aria-haspopup="dialog"
                 tabindex={p.number === 1 ? 0 : -1}
-                aria-label={
-                  p.number +
-                  '. ' +
-                  p.name +
-                  ', ' +
-                  p.years +
-                  ', ' +
-                  p.fields.join(', ') +
-                  ', ' +
-                  p.ready.length +
-                  ' items to hear'
-                }
+                aria-label={[
+                  p.number,
+                  p.name,
+                  p.years,
+                  p.fieldLabel,
+                  p.ready.length + ' playable',
+                ].join(', ')}
               >
-                <span class="tile-number">
-                  {p.number}
-                  <b aria-hidden="true">{marks[p.fields[0]]}</b>
-                </span>
+                <span class="archive-index">{String(p.number).padStart(3, '0')}</span>
                 <strong>{p.initials}</strong>
                 <span class="table-name">{p.name}</span>
                 <span class="tile-preview" aria-hidden="true">
                   <b>{p.name}</b>
                   <span>{p.years}</span>
-                  <span>{p.fields.join(' · ')}</span>
-                  <span>{p.ready.length} items to hear</span>
+                  <span>{p.fieldLabel}</span>
+                  <span>{p.ready.length} playable</span>
                 </span>
               </a>
             </div>
@@ -251,21 +281,36 @@ const types = Object.keys(typeNames) as (keyof typeof typeNames)[]
         </div>
       ))}
     </div>
+    <section class="archive-elements">
+      <h2>Elements in this collection</h2>
+      <ul class="element-chips" aria-label="Explore the elements">
+        {symbols.map((e) => (
+          <li data-atom={e.symbol}>
+            <a
+              href={href('library/#' + e.symbol.toLowerCase())}
+              aria-label={'Explore ' + e.symbol + ' in the element library'}
+            >
+              {e.symbol}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <StructurePanel disclosure="View element structures" choices={symbols.map((e) => e.symbol)} />
+    </section>
     <dialog
       id="scientist-dialog"
       class="scientist-dialog"
       data-module={dialogModule}
       aria-labelledby="scientist-dialog-title"
     >
-      <button
-        type="button"
-        class="scientist-dialog-close"
-        data-close-scientist
-        aria-label="Close scientist"
-        autofocus
-      >
-        ×
-      </button>
+      <div class="archive-dialog-bar">
+        <a data-profile-link>
+          Open full profile <span aria-hidden="true">↗</span>
+        </a>
+        <button type="button" data-close-scientist aria-label="Close scientist" autofocus>
+          ×
+        </button>
+      </div>
       <div data-scientist-dialog-content></div>
     </dialog>
   </main>

@@ -54,12 +54,14 @@ export function mountFilters(bar: HTMLElement) {
     search = find<HTMLInputElement>('scientist-query'),
     sort = find<HTMLSelectElement>('directory-sort'),
     toggle = find('filters-toggle'),
+    random = find<HTMLButtonElement>('random-scientist'),
     chips = find('active-filters'),
     empty = find('empty-state')
   const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-person]'), (el) => {
     const d = el.dataset
     return {
       el,
+      profile: el.querySelector<HTMLAnchorElement>('a[data-open-scientist]')!,
       number: Number(d.number),
       year: Number(d.year),
       name: d.name!,
@@ -109,7 +111,8 @@ export function mountFilters(bar: HTMLElement) {
     if (ordered.some((p, i) => list.children[i] !== p.el)) list.append(...ordered.map((p) => p.el))
     for (const p of cards) p.el.hidden = !numbers.has(p.number)
     list.hidden = table
-    grid.hidden = !table
+    grid.hidden = !table || !numbers.size
+    random.disabled = !numbers.size
     if (table)
       for (const a of tiles) {
         const dim = !numbers.has(Number(a.parentElement!.dataset.number))
@@ -141,8 +144,12 @@ export function mountFilters(bar: HTMLElement) {
         const b = document.createElement('button')
         b.dataset.remove = group
         b.dataset.value = value
-        b.textContent = value + ' ×'
-        b.setAttribute('aria-label', 'Remove ' + value + ' filter')
+        const label =
+          group === 'type'
+            ? inputs.find((i) => i.value === value)?.labels?.[0]?.textContent?.trim()
+            : value
+        b.textContent = (label || value) + ' ×'
+        b.setAttribute('aria-label', 'Remove ' + (label || value) + ' filter')
         return b
       }),
     )
@@ -165,15 +172,33 @@ export function mountFilters(bar: HTMLElement) {
   function closeMenus() {
     for (const d of bar.querySelectorAll('details[open]')) d.removeAttribute('open')
   }
-  document.addEventListener('click', (ev) => {
+  function dismissOutside(ev: Event) {
     const target = ev.target as Element
     for (const d of bar.querySelectorAll('details[open]'))
       if (!d.contains(target)) d.removeAttribute('open')
-  })
+  }
+  document.addEventListener('click', dismissOutside)
+  document.addEventListener('focusin', dismissOutside)
   empty.querySelector('button')!.onclick = clearAll
   bar.addEventListener('click', (ev) => {
     const b = (ev.target as Element).closest('button')
     if (!b) return
+    if (b === random) {
+      // The directory's delegated opener handles this same click and restores focus here.
+      const results = cards.filter(({ el }) => !el.hidden)
+      const pool =
+        results.length > 1
+          ? results.filter(
+              ({ profile }) => profile.dataset.openScientist !== random.dataset.openScientist,
+            )
+          : results
+      const chosen = pool[Math.floor(Math.random() * pool.length)]
+      if (chosen) {
+        random.dataset.openScientist = chosen.profile.dataset.openScientist!
+        random.dataset.profileUrl = chosen.profile.href
+      }
+      return
+    }
     if (b === toggle) {
       toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'))
       closeMenus()

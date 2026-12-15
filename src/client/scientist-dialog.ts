@@ -23,6 +23,7 @@ function sourceLink(slug: string) {
 async function openScientist(slug: string, trigger?: HTMLElement, updateURL = false) {
   const link = sourceLink(slug)
   if (!link) return
+  dialog.querySelector<HTMLAnchorElement>('[data-profile-link]')!.href = link.href
   const token = ++revision
   opener = trigger?.matches('article')
     ? (trigger.querySelector<HTMLAnchorElement>('a') ?? link)
@@ -71,6 +72,8 @@ async function openScientist(slug: string, trigger?: HTMLElement, updateURL = fa
       disclosure.hidden = false
     content.replaceChildren(copy)
     document.dispatchEvent(new Event('structure-disclosures-added'))
+    if (trigger?.classList.contains('scientist-hear'))
+      copy.querySelector('#scientist-work-title')?.scrollIntoView({ block: 'start' })
   } catch {
     if (token !== revision || !dialog.open) return
     status.textContent = 'The scientist could not load. '
