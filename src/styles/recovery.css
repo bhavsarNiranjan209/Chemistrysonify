@@ -41,15 +41,8 @@
 }
 .recovery[data-state] > button {
   min-height: 44px;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  background: var(--bg);
   font: 600 0.875rem var(--sans);
   padding-inline: 14px;
-}
-.recovery[data-state] > button:hover {
-  background: var(--accent);
-  color: var(--on);
 }
 #basket .recovery {
   border: 0;
@@ -73,20 +66,10 @@
 .load-failure .recovery strong {
   font-size: clamp(1.45rem, 3vw, 2rem);
 }
-#catalog .recovery button,
-.load-failure .recovery button {
-  background: var(--accent);
+:where(#catalog, .load-failure) .recovery button:enabled {
+  --button-fill: var(--accent);
+  --button-edge: var(--accent);
   color: var(--on);
-}
-#catalog .recovery button:hover,
-.load-failure .recovery button:hover {
-  text-decoration: underline;
-}
-.load-failure .recovery button:disabled {
-  color: var(--muted);
-  background: var(--bg);
-  border-color: var(--border);
-  text-decoration: none;
 }
 .recovery:is([data-state='formula'], [data-state='model'], [data-state='sound']) {
   --space: 14px;

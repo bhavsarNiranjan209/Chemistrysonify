@@ -235,12 +235,6 @@
   font: 550 0.86rem/1.25 var(--sans);
   white-space: normal;
 }
-.structure-toggles button[aria-pressed='true'],
-#studio-options .structure-toggles [data-toggle][aria-pressed='true'] {
-  color: var(--accent);
-  background: var(--soft);
-  border-color: var(--accent);
-}
 .structure-toggles button[aria-pressed='true']::before {
   content: '';
   width: 0.42rem;
@@ -252,10 +246,6 @@
 .structure-controls [data-reset-view]::before {
   content: '↺' / '';
   font: 1.15rem/1 var(--sans);
-}
-.structure-controls [data-play-reaction] {
-  color: var(--accent);
-  border-color: var(--accent);
 }
 .structure-scheme {
   display: flex;
@@ -372,24 +362,7 @@
   text-align: center;
 }
 #studio-options .segments label + label {
-  border-left: 1px solid var(--control);
-}
-#studio-options .structure-controls :is(.segments, .atom-choices) label:has(:checked) {
-  position: relative;
-  background: var(--soft);
-  color: var(--accent);
-  font-weight: 600;
-}
-#studio-options .structure-controls :is(.segments, .atom-choices) label:has(:checked)::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  border-bottom: 2px solid var(--accent);
-}
-#studio-options .structure-controls label:has(input[type='radio']:focus-visible) {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-  z-index: 1;
+  border-left: 1px solid var(--button-edge);
 }
 #studio-options .structure-inspect [data-pick-wrap] {
   flex-basis: 12rem;
@@ -400,12 +373,6 @@
   padding: 0;
   max-height: 10rem;
   overflow: auto;
-}
-#studio-options .structure-controls .atom-choices label:has(:focus-visible) {
-  outline-offset: -5px;
-}
-#studio-options .structure-controls .atom-choices label:has(:checked:focus-visible) {
-  outline-color: var(--focus);
 }
 #studio-options .structure-controls .atom-choices label {
   min-width: 44px;
@@ -481,9 +448,6 @@
   width: 44px;
   height: 44px;
   padding: 11px;
-  color: var(--muted);
-  background: transparent;
-  border: 1px solid var(--border);
 }
 #studio-visuals [data-expand] svg {
   display: block;
@@ -508,18 +472,12 @@
 }
 #studio-visuals [data-cinema] button {
   min-height: 44px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--ink);
   padding: 0.5rem clamp(0.5rem, 2cqi, 0.9rem);
   font: 550 0.84rem/1.25 var(--sans);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-}
-#studio-visuals [data-cinema] button[aria-pressed='true'] {
-  border-color: var(--accent);
 }
 [data-cinema] button span {
   display: inline-block;
@@ -533,10 +491,6 @@
 [data-cinema] [aria-pressed='true'] span {
   color: var(--on);
   background: var(--accent);
-}
-#studio-visuals :is([data-expand], [data-cinema] button):enabled:hover {
-  border-color: var(--accent);
-  color: var(--ink);
 }
 [data-motion-note] {
   display: block;

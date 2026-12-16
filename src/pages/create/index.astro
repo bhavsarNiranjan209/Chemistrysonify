@@ -456,10 +456,8 @@ const page = routes.find((r) => r.id === 'create')!
     grid-area: formula;
   }
   #studio-input #add {
-    color: var(--accent);
     font-size: 0.875rem;
     padding: 0.4rem 0.75rem;
-    border-color: var(--border);
   }
   #studio-input #add::before {
     content: '+' / '';
@@ -479,20 +477,12 @@ const page = routes.find((r) => r.id === 'create')!
   #law-controls {
     overflow-wrap: anywhere;
   }
-  #paste-note,
-  #studio-input #presets [aria-current='true'] {
+  #paste-note {
     color: var(--accent);
   }
   #studio-input #presets button {
     padding: 0.4rem 0.58rem;
-    background: var(--bg);
-    border-color: var(--border);
     font-size: 0.9rem;
-  }
-  #studio-input #presets button:is(:hover, [aria-current='true']) {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on);
   }
   #studio-visuals,
   #law-controls {
@@ -663,12 +653,12 @@ const page = routes.find((r) => r.id === 'create')!
   #picker .mini-table button {
     background: var(--fill);
     color: var(--symbol);
-    border: 1px solid var(--border);
+    border: 1px solid var(--button-edge);
   }
   #picker .mini-table [aria-pressed='true'] {
-    outline: 2px solid var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+    background: var(--accent);
+    color: var(--on);
+    border: 3px solid var(--fill);
   }
   #picker .mini-table button:is(:focus-visible, :hover) {
     outline: 3px solid var(--fg);
@@ -719,7 +709,6 @@ const page = routes.find((r) => r.id === 'create')!
     #studio-input #more-presets {
       display: inline-flex;
       font: 550 0.84rem var(--sans);
-      color: var(--accent);
     }
     #studio-input
       #presets:has(#more-presets[aria-expanded='false'])
@@ -770,7 +759,7 @@ const page = routes.find((r) => r.id === 'create')!
     min-width: 0;
   }
   .segments {
-    border: 1px solid var(--line);
+    border: 1px solid var(--button-edge);
     border-radius: 3px;
     overflow: hidden;
     max-width: 100%;
@@ -783,12 +772,18 @@ const page = routes.find((r) => r.id === 'create')!
     min-height: 48px;
     cursor: pointer;
     color: var(--fg);
+    background: var(--button-fill);
     white-space: nowrap;
   }
-  #studio-options .segments label:has(:checked),
-  #studio-options .atom-choices label:has(:checked) {
-    background: var(--accent);
+  #studio-options :is(.segments, .atom-choices) label:has(:checked) {
+    --button-fill: var(--accent);
     color: var(--on);
+  }
+  #studio-options :is(.segments, .atom-choices) label:has(:enabled):hover {
+    background: color-mix(in srgb, var(--button-fill) 90%, currentColor);
+  }
+  #studio-options :is(.segments, .atom-choices) label:has(:enabled):active {
+    background: color-mix(in srgb, var(--button-fill) 80%, currentColor);
   }
   #studio-options :is(.segments, .atom-choices) input {
     position: absolute;
@@ -801,8 +796,8 @@ const page = routes.find((r) => r.id === 'create')!
     cursor: inherit;
   }
   #studio-options label:has(input[type='radio']:focus-visible) {
-    outline: 2px solid currentColor;
-    outline-offset: -3px;
+    outline: 3px solid currentColor;
+    outline-offset: -5px;
   }
   #studio-options fieldset:has(input:disabled) {
     opacity: 0.55;
@@ -831,7 +826,7 @@ const page = routes.find((r) => r.id === 'create')!
   #studio-options .atom-choices label {
     min-height: 46px;
     padding-inline: 12px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--button-edge);
     border-radius: 3px;
     font: 700 15px var(--mono);
   }
@@ -905,10 +900,6 @@ const page = routes.find((r) => r.id === 'create')!
       white-space: nowrap;
       text-overflow: ellipsis;
       font-family: var(--mono);
-    }
-    #play[aria-disabled='true'] {
-      opacity: 0.6;
-      cursor: default;
     }
   }
 </style>

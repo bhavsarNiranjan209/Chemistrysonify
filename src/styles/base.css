@@ -50,6 +50,8 @@
   --on: var(--accent-ink);
   --focus: var(--accent);
   --control: var(--line);
+  --button-edge: #686e76;
+  --button-fill: var(--panel);
   --plot: var(--stage);
   --plot-ink: var(--fg);
   --mint: var(--accent);
@@ -70,6 +72,7 @@
   --faint: #606060;
   --accent: var(--black);
   --accent-ink: var(--white);
+  --button-edge: #55595e;
   --bond: #737373;
 
   --numeric-low: #0a0a0a;
@@ -164,7 +167,12 @@ p {
 }
 a {
   color: var(--accent);
-  text-underline-offset: 4px;
+  text-decoration: none;
+}
+:where(p, dd) a:not(.btn):hover,
+.element-library-head a:hover,
+.sibling:hover {
+  color: var(--muted);
 }
 svg {
   width: 1.2em;
@@ -178,15 +186,17 @@ select {
   font: inherit;
 }
 button,
-.btn {
+.btn,
+.hear,
+:where(.featured .section-head) > a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
   min-height: 44px;
-  background: var(--panel);
-  color: var(--ink);
-  border: 1px solid var(--control);
+  background: var(--button-fill);
+  color: var(--fg);
+  border: 1px solid var(--button-edge);
   border-radius: 3px;
   padding: 0.58rem 1rem;
   font-size: 0.94rem;
@@ -194,24 +204,34 @@ button,
   text-decoration: none;
   cursor: pointer;
 }
-button:hover,
-.btn:hover {
-  border-color: var(--fg);
-  color: var(--fg);
-}
-button:disabled,
-.btn[aria-disabled='true'] {
-  opacity: 0.55;
-  cursor: default;
-}
+/* Shared states for actions, toggles and button-like choices. */
 .primary,
-.primary:hover {
-  background: var(--accent);
+button:is([aria-pressed='true'], [aria-current='true'], [aria-expanded='true']),
+.list-element[data-selected] {
+  --button-fill: var(--accent);
+  --button-edge: var(--accent);
   color: var(--on);
-  border-color: var(--accent);
 }
-.primary:hover {
-  text-decoration: underline;
+:where(
+  button:not(.tile, .special-art),
+  .btn,
+  .hear,
+  .filter-menu summary,
+  .featured .section-head > a
+):not(:disabled, [aria-disabled='true']) {
+  &:hover {
+    border-color: var(--fg);
+    background: color-mix(in srgb, var(--button-fill) 90%, currentColor);
+  }
+  &:active {
+    background: color-mix(in srgb, var(--button-fill) 80%, currentColor);
+  }
+}
+:is(button, .btn):is(:disabled, [aria-disabled='true']) {
+  background: var(--stage);
+  border-color: color-mix(in srgb, var(--button-edge) 50%, var(--panel));
+  color: var(--faint);
+  cursor: not-allowed;
 }
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -308,16 +328,20 @@ nav a {
   font-size: 0.93rem;
   font-weight: 560;
   color: var(--muted);
-  border-bottom: 2px solid transparent;
-  padding-top: 2px;
   white-space: nowrap;
 }
-nav a:hover,
-nav a[aria-current] {
-  color: var(--accent);
+.bar nav a {
+  margin-inline: -0.4rem;
+  padding: 0.38rem 0.4rem;
+  border-radius: 3px;
 }
-nav a[aria-current] {
-  border-color: var(--accent);
+.bar nav a:hover {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 10%, var(--bg));
+}
+.bar nav a[aria-current] {
+  color: var(--on);
+  background: var(--accent);
 }
 .navtools {
   margin-left: auto;
@@ -325,7 +349,6 @@ nav a[aria-current] {
 }
 .sibling {
   color: var(--fg);
-  text-decoration: underline;
   font-size: 0.86rem;
   font-weight: 560;
   white-space: nowrap;
@@ -339,9 +362,6 @@ nav a[aria-current] {
   width: 44px;
   height: 44px;
   padding: 0;
-  border-color: var(--line);
-  background: var(--panel);
-  border-radius: 3px;
 }
 .icon-btn svg {
   width: 20px;
@@ -403,7 +423,6 @@ nav a[aria-current] {
 .hero h1 em {
   color: var(--fg);
   font-style: normal;
-  text-decoration: underline;
 }
 .lead {
   font-size: clamp(1.08rem, 1.55vw, 1.42rem);
@@ -616,13 +635,9 @@ nav a[aria-current] {
   margin-top: 4px;
 }
 .hear {
-  display: flex;
-  align-items: center;
   gap: 3px;
-  min-height: 44px;
-  color: var(--fg);
+  padding-inline: 0.55rem;
   font-size: 0.84rem;
-  text-decoration: underline;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -640,9 +655,6 @@ nav a[aria-current] {
   text-decoration: none;
   border-top: 1px solid var(--line);
   padding: 20px 0;
-}
-.explore a h3 {
-  text-decoration: underline;
 }
 .explore a svg {
   color: var(--fg);
@@ -748,12 +760,6 @@ input[type='range'] {
 }
 .seg button:last-child {
   border-radius: 0 3px 3px 0;
-}
-.seg button[aria-pressed='true'],
-button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--on);
-  border-color: var(--accent);
 }
 .chips button,
 .chips a {
@@ -1222,12 +1228,7 @@ dd {
 }
 .list-element {
   font-weight: 600;
-  color: var(--fg);
-  background: transparent;
-  border: 0;
-  padding-inline: 0;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  padding-inline: 0.75rem;
 }
 
 /* Contact page email cards */

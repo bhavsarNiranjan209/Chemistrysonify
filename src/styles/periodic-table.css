@@ -40,7 +40,7 @@
 .periodic-legend ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 0.8rem;
+  gap: 4px 0.8rem;
   padding: 0;
   margin: 0.25rem 0 0;
   list-style: none;
@@ -48,8 +48,6 @@
 .periodic-legend button {
   gap: 0.55rem;
   padding: 0.35rem 0.5rem;
-  background: transparent;
-  border: 1px solid transparent;
   text-align: left;
   font: 500 0.825rem/1.3 var(--sans);
 }
@@ -63,19 +61,13 @@
   font: 500 0.78rem/1 var(--mono);
 }
 .periodic-legend button[aria-pressed='true'] {
-  color: var(--on);
-  background: var(--accent);
   font-weight: 650;
-}
-.periodic-legend button:enabled:hover {
-  border-color: var(--fg);
 }
 .periodic-legend button:focus-visible {
   outline-offset: 0;
 }
-.periodic-legend li[data-active] button span:last-of-type {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.periodic-legend li[data-active] button {
+  border-color: var(--fg);
 }
 .periodic-legend .category-strip {
   display: flex;
@@ -192,11 +184,6 @@
   outline: 2px solid var(--fg);
   outline-offset: 0;
   z-index: 1;
-}
-#catalog.table-view .tile:is(:focus-visible, [aria-describedby], [data-selected]) strong {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
 }
 #catalog.table-view .tile:focus-visible {
   outline: 3px solid var(--focus);
