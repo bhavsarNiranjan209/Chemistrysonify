@@ -20,6 +20,10 @@ ChemistrySonify uses reported chemical properties to compose a score. Element an
 | Trend    | **Artistic.** In increasing atomic number, play the selected period or group using available values of electronegativity, radius or first ionization energy. Scale the subset minimum and maximum linearly to the first and last eligible pitch. Equal values use the middle eligible pitch. Skip unknown values.                                                                                       |
 | Reaction | **Artistic.** Split the duration between reactants and products. Open two scale degrees above the mapped pitches and resolve to the element pitches. Each side weights elements by the square root of its aggregate atom counts, including equation coefficients.                                                                                                                                       |
 
+## Special Chemistry previews
+
+**Artistic.** Library cards play one three-second preview with the Bell instrument and the default C pentatonic palette. A neutral element uses Element mode, a compound uses Chord mode and an equation uses Reaction mode. The selected CID determines the structure. Only composition enters the score, so two isomers can sound alike. A monomer or enzyme substrate represents its own composition. The sound is a musical interpretation.
+
 ## Rendering and exports
 
 **Artistic.** Speed divides the requested duration. Concurrent voice weights share 70% total amplitude, with weights below one retaining attenuation. Sine, Triangle, Sawtooth and Square use native oscillators. Piano combines four harmonic or slightly stretched partials with a fast attack and decay. Pluck blends a triangle fundamental, a sine harmonic and a fixed-seed filtered noise transient. Bell combines four partly inharmonic sine partials. Pad layers gently detuned triangles and sines with a slower envelope. A compressor and bounded waveshaper limit transient peaks.

@@ -19,9 +19,9 @@ export const routes = [
     id: 'library',
     path: 'library/',
     label: 'Library',
-    title: 'Element library',
+    title: 'Library · Special Chemistry and elements',
     description:
-      'Explore and compare all 118 elements, hear their notes and bring a collection into the studio.',
+      'Play Special Chemistry formulas and reactions, inspect 2D and 3D models and compare all 118 elements.',
   },
   {
     id: 'scientists',

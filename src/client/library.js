@@ -55,7 +55,7 @@ function clearFilters() {
   for (const key of filters) $('#' + key).value = ''
   onlyFav = false
   $('#fav-filter').setAttribute('aria-pressed', 'false')
-  render()
+  $('#search').dispatchEvent(new Event('input'))
   findElements()
 }
 function render() {

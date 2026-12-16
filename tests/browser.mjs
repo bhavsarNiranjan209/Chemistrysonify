@@ -1,5 +1,6 @@
 import { verifyMobileTransport } from './mobile-transport-browser.mjs'
 import { verifyDirectory } from './scientists-browser.mjs'
+import { verifySpecial } from './special-browser.mjs'
 import { verifyHomeModel } from './home-viewer-browser.mjs'
 import { verifyViewer } from './viewer-browser.mjs'
 import { readRules, headersAt } from './host-headers.mjs'
@@ -58,6 +59,7 @@ try {
     colorScheme: 'light',
     acceptDownloads: true,
   })
+  await verifySpecial(browser, base)
   const page = await context.newPage(),
     errors = []
   page.on('pageerror', (e) => errors.push(e.message))

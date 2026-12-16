@@ -1,0 +1,165 @@
+---
+import { collections } from '../data/special'
+import { icon } from '../core/navigation'
+import { validateSpecial } from '../lib/special-catalog'
+import { displayFormula } from '../viz/reference-structures'
+import StructurePanel from './StructurePanel.astro'
+import SpecialMolecule from './SpecialMolecule.astro'
+import '../styles/special.css'
+
+validateSpecial()
+const entries = collections.flatMap((group, category) =>
+  group.items.map((item, index) => ({ item, category, index })),
+)
+const featured = [1, 2, 7, 6, 0, 4, 5, 3]
+const cards = [
+  ...featured.map((c) => entries.find((e) => e.category === c)!),
+  ...entries.filter((e) => e.index !== 0),
+]
+const chips = [
+  'Catalysts & Enzymes',
+  'Blood & Body',
+  'Reactions',
+  'Everyday',
+  'Materials',
+  'Energy',
+  'Space',
+  'Food',
+]
+---
+
+<section aria-labelledby="special-title" id="special">
+  <div class="special-hero page-head">
+    <div>
+      <div class="kicker">
+        Library <span aria-hidden="true">/</span> {entries.length} entries
+      </div>
+      <h1 id="special-title">Special Chemistry</h1>
+      <p>Hear a formula, explore a reaction or turn a molecule in 3D.</p>
+    </div>
+    <button type="button" class="special-art" data-curcumin aria-label="View curcumin in 3D">
+      <SpecialMolecule />
+      <span>
+        Curcumin <Fragment set:html={icon('external')} />
+      </span>
+    </button>
+  </div>
+  <div class="special-tools">
+    <label class="special-search">
+      <span class="sr">Search special chemistry and elements</span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="1.75"
+        fill="none"
+      >
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input type="search" id="search" placeholder="Name, formula or atomic number" />
+    </label>
+    <label class="special-only check">
+      <input id="special-only" type="checkbox" />
+      Special only
+    </label>
+    <a class="btn" id="jump-elements" href="#elements">
+      118 elements <span aria-hidden="true">↓</span>
+    </a>
+  </div>
+  <div class="special-chips" role="group" aria-label="Special Chemistry categories">
+    {collections.map((group, i) => (
+      <button
+        data-category-id={i}
+        aria-pressed="false"
+        title={group.name}
+        aria-label={group.name + ', ' + group.items.length + ' entries'}
+      >
+        {chips[i]} <span>{group.items.length}</span>
+      </button>
+    ))}
+  </div>
+  <div class="special-bar flex flex-wrap items-center justify-between gap-2">
+    <h2 id="special-heading" aria-live="polite">
+      Featured
+    </h2>
+    <div class="flex items-center gap-2">
+      <button id="special-all">View all {entries.length}</button>
+      <div class="special-arrows flex gap-2">
+        <button data-prev aria-label="Previous featured cards" aria-controls="special-cards">
+          ←
+        </button>
+        <button data-next aria-label="Next featured cards" aria-controls="special-cards">
+          →
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="special-cards" class="is-featured" aria-labelledby="special-heading" role="region">
+    {cards.map(({ item, category, index }) => (
+      <article class="special-card" data-group={category} data-index={index} hidden={index !== 0}>
+        <div class="special-meta flex items-center justify-between gap-2">
+          <span class="special-badge">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M8 0 10 6 16 8 10 10 8 16 6 10 0 8 6 6Z" />
+            </svg>
+            Special
+          </span>
+          <span>{chips[category]}</span>
+        </div>
+        <h3>{item.name}</h3>
+        <div class="special-formula">
+          {displayFormula(item.formula).replace(
+            /([A-Za-z₀-₉])([+-])(?= |$)/g,
+            (_, a, s) => a + (s === '+' ? '⁺' : '⁻'),
+          )}
+        </div>
+        <p>{item.caption}</p>
+        <div class="special-actions flex items-center gap-2">
+          <button
+            data-action="play"
+            class="primary"
+            aria-label={'Play ' + item.name}
+            aria-describedby="special-mapping"
+          >
+            <span>Play</span>
+          </button>
+          <button data-action="2d" aria-label={'View ' + item.name + ' in 2D'}>
+            2D
+          </button>
+          <button data-action="3d" aria-label={'View ' + item.name + ' in 3D'}>
+            3D
+          </button>
+          <a
+            href={item.source}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={'Source for ' + item.name}
+            aria-label={'Source for ' + item.name + ' (new tab)'}
+            set:html={icon('external')}
+          />
+        </div>
+      </article>
+    ))}
+  </div>
+  <p id="special-empty" hidden>
+    Try a different name or formula, or clear the filters.
+  </p>
+  <div class="special-foot flex flex-wrap items-center justify-between gap-2">
+    <p id="special-mapping">
+      <strong>Artistic</strong> · Each element has a pitch. Atom counts shape the volume of each
+      note in a chord.
+    </p>
+    <p id="special-message" role="status"></p>
+  </div>
+</section>
+<template id="special-template">
+  <dialog id="special-model" aria-labelledby="model-name">
+    <button class="close" aria-label="Close model">
+      ×
+    </button>
+    <h2 id="model-name"></h2>
+    <p data-context></p>
+    <StructurePanel showDimension />
+  </dialog>
+</template>

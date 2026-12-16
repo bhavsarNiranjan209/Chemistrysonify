@@ -370,11 +370,21 @@ export function atomFacts(s: Structure, i: number) {
   ].join(' · ')
 }
 
-export type Reaction = { species: string[][]; coefficients: number[]; equation: string }
+export type Reaction = {
+  species: string[][]
+  coefficients: number[]
+  equation: string
+  records?: Structure[]
+}
 export function reactionParts(r: Reaction) {
   let index = 0
   return r.species.map((side) =>
     side.map((formula) => {
+      // Curated equations can distinguish species with identical compositions by position.
+      if (r.records) {
+        const record = r.records[index]
+        return { formula, count: r.coefficients[index++], record, example: false }
+      }
       const rows = candidates(formula)
       const example = rows.length > 1 && presets.find((p) => p.formula === formula)
       const named =

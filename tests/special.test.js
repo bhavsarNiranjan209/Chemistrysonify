@@ -1,0 +1,53 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { collections } from '../src/data/special.ts'
+import { validateSpecial } from '../src/lib/special-catalog.ts'
+import { specialScore } from '../src/chem/special.ts'
+import { specialInputs } from '../src/viz/special-structures.ts'
+import { reactionGeometry, reactionParts, atomic } from '../src/viz/reference-structures.ts'
+
+const entries = collections.flatMap((group) => group.items)
+test('Special Chemistry checks source, geometry, atom counts and charges', () => {
+  assert.deepEqual(
+    collections.map((g) => g.items.length),
+    [20, 18, 24, 20, 20, 18, 16, 20],
+  )
+  assert.equal(entries.length, 156)
+  validateSpecial()
+  const broken = structuredClone(collections)
+  broken[0].items[0].formula = 'H2O'
+  assert.throws(() => validateSpecial(broken), /NEEDS DATA/)
+  broken[0].items[0].source = 'https://example.org'
+  assert.throws(() => validateSpecial(broken), /Invalid source/)
+})
+test('Every special entry has a deterministic score and a resolved structure', () => {
+  entries.forEach((item) => {
+    const score = specialScore(item)
+    assert.ok(
+      score.length && score.every((n) => n.hz > 0 && n.duration > 0 && n.gain > 0),
+      item.name,
+    )
+    assert.deepEqual(score, specialScore(item))
+    const view = specialInputs(item)
+    if (view.reaction) {
+      assert.equal(view.reaction.isBalanced, true)
+      assert.ok(reactionGeometry(view.reaction), item.name)
+      assert.deepEqual(new Set(score.map((note) => note.phase)), new Set([0, 1]))
+    } else if (view.records) {
+      assert.equal(view.records[0].name, item.name)
+      assert.ok(view.records[0].bonds.length)
+    } else assert.ok(atomic(view.formula).shellRadii.length)
+  })
+})
+test('Sucrose hydrolysis keeps its two isomeric products distinct', () => {
+  const item = entries.find((row) => row.name === 'Sucrose hydrolysis')
+  const products = reactionParts(specialInputs(item).reaction)[1]
+  assert.deepEqual(
+    products.map((p) => p.formula),
+    ['C6H12O6', 'C6H12O6'],
+  )
+  assert.deepEqual(
+    products.map((p) => p.record.name),
+    ['D-Glucose', 'D-Fructose'],
+  )
+})

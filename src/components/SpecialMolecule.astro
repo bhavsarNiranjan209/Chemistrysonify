@@ -1,0 +1,31 @@
+---
+import { specialStructure } from '../viz/special-structures'
+import { diagramLayout } from '../viz/geometry'
+
+const model = specialStructure(969516, 'C21H20O6', 'Curcumin')
+const { points, radii, order } = diagramLayout(model, 430, 184)
+const ink: Record<string, string> = { C: 'var(--atom-c)', O: 'var(--atom-o)', H: 'var(--atom-h)' }
+---
+
+<svg class="special-molecule" viewBox="0 0 430 184" aria-hidden="true" fill="none">
+  {model.bonds.map(({ a, b, order }) => (
+    <line
+      x1={points[a][0]}
+      y1={points[a][1]}
+      x2={points[b][0]}
+      y2={points[b][1]}
+      stroke="var(--muted)"
+      stroke-width={order === 2 ? 3.6 : 1.65}
+    />
+  ))}
+  {order.map((i) => (
+    <circle
+      cx={points[i][0]}
+      cy={points[i][1]}
+      r={radii[i] * 1.16}
+      fill={ink[model.atoms[i].el]}
+      stroke="var(--bg)"
+      stroke-width="1.1"
+    />
+  ))}
+</svg>

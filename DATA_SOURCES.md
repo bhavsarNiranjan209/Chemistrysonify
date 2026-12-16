@@ -35,6 +35,16 @@ These values support classroom comparisons. The source pages provide measurement
 
 `src/data/compounds.json` maps lowercase names to conventional formulas. The checked PubChem CIDs are water 962, carbon dioxide 280, methane 297, ammonia 222, sodium chloride 5234, D-glucose 5793, caffeine 2519, acetic acid 176, ethanol 702 and sucrose 5988. Conventional spellings such as NH3, NaCl and CH3COOH preserve atom counts from the source’s molecular formulas. “Table salt” resolves to sodium chloride.
 
+## Library Special Chemistry
+
+The 16 December 2026 snapshot pairs 156 subjects in `src/data/special.ts` with their references. Each card links to its PubChem element or compound, Royal Society of Chemistry resource or IUPAC entry. The category and short description are editorial. Enzyme examples identify the substrate or cofactor being scored. Polymer examples identify their building blocks. The formula describes the named species, including its charge. A single reference form does not specify the dominant form in blood or a material's bulk structure.
+
+The [PubChem PUG REST](https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest) fields are CID, Title and MolecularFormula. The compact records in `src/data/special-structures.json` include 113 computed conformers. Each atom stores atomic number, x, y and z in ångströms and formal charge in elementary charge units. Bonds store two zero-based indices in that conformer's atom order and the bond order. Hydrogen (CID 783) has no PubChem conformer ID. Its two sites use the [NIST CCCBDB experimental H₂ geometry](https://cccbdb.nist.gov/expgeom2x.asp?casno=1333740). Neutral atoms use the PubChem shell populations above. These are reference models with no implied sample temperature. Unknown partial charges, dipoles and angles remain null.
+
+Reaction cards carry the reference for the net change, including the [RSC carbon cycle](https://edu.rsc.org/download?ac=517230) and [IUPAC water autoprotolysis](https://goldbook.iupac.org/terms/view/A00532). Protons in water are written as hydronium with water included to conserve atoms. Species IDs follow the written order, so glucose and fructose have distinct structures even in the same equation. Coefficients express conservation only. The illustrations omit mechanisms and experimental conditions.
+
+To review a new snapshot, run `node scripts/import-special.mjs` and inspect the changed identities and conformer IDs. Normal builds work offline. The Library build checks atom counts, charge, connectivity indices, source hosts and equation balance. Mark unresolved identities **NEEDS DATA** and keep them outside the playable catalog until the source and model agree.
+
 ## Refreshing the data
 
 Download the three sources below to a temporary directory. Their SHA-256 digests identify the reviewed snapshots. Review upstream changes and any new nulls before replacing the bundled data.
