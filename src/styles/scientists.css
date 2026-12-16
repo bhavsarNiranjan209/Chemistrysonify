@@ -349,8 +349,38 @@
   height: 56px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--on);
+  color: #FFFFFF;
   font: 600 1.2rem/1 var(--sans);
+}
+.scientist-avatar[data-avatar="0"] {
+  background: #2F7D32;
+}
+.scientist-avatar[data-avatar="1"] {
+  background: #007A87;
+}
+.scientist-avatar[data-avatar="2"] {
+  background: #1565C0;
+}
+.scientist-avatar[data-avatar="3"] {
+  background: #6A1B9A;
+}
+.scientist-avatar[data-avatar="4"] {
+  background: #AD1457;
+}
+.scientist-avatar[data-avatar="5"] {
+  background: #C62828;
+}
+.scientist-avatar[data-avatar="6"] {
+  background: #BF360C;
+}
+.scientist-avatar[data-avatar="7"] {
+  background: #4E7A27;
+}
+.scientist-avatar[data-avatar="8"] {
+  background: #00695C;
+}
+.scientist-avatar[data-avatar="9"] {
+  background: #4527A0;
 }
 .scientist-card-identity h2 {
   font:
