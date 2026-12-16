@@ -201,7 +201,7 @@ const subtitle =
         >
           <article data-open-scientist={p.slug} data-profile-url={p.link}>
             <div class="archive-id">
-              <span class="scientist-avatar" aria-hidden="true">
+              <span class="scientist-avatar" data-avatar={(p.number - 1) % 10} aria-hidden="true">
                 {p.initials}
               </span>
               <div>
