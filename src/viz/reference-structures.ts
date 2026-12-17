@@ -139,6 +139,14 @@ function base(symbol: string): Structure {
 function site(el: string, xyz: Point): Atom {
   return { el, xyz, xy: projection(xyz), formal: 0, partial: null, pairs: null }
 }
+// Illustrative rings share a shallow, symmetric fan about the opening view.
+// Keep adjacent tracks separate even at the seventh shell.
+export function shellPoint(radius: number, phase: number, index: number, count: number): Point {
+  const tilt = (index - (count - 1) / 2) * 0.075
+  const y = radius * Math.sin(phase)
+  return [radius * Math.cos(phase), y * Math.cos(tilt), y * Math.sin(tilt)]
+}
+
 export function atomic(symbol: string): Structure {
   const e = elementInfo.get(symbol)!,
     s = base(symbol)
@@ -153,7 +161,7 @@ export function atomic(symbol: string): Structure {
       const x = r * Math.cos(t),
         y = r * Math.sin(t)
       s.atoms.push({
-        ...site(symbol, [x, y * Math.cos(0.28 * k), y * Math.sin(0.28 * k)]),
+        ...site(symbol, shellPoint(r, t, k, shells.length)),
         xy: [x, -y],
         shell: k + 1,
       })

@@ -106,6 +106,9 @@
   stroke: var(--accent);
   stroke-width: 3;
 }
+.structure-viewport [data-atom]:is([aria-pressed='true'], :hover, :focus-visible) [data-detail] {
+  opacity: 1;
+}
 .structure-viewport [data-atom][data-pulse] circle {
   stroke: var(--accent);
   stroke-width: 4;
@@ -312,7 +315,7 @@
   font: 600 1rem/1 var(--mono);
 }
 .structure-scheme figure {
-  flex: 1 0 72px;
+  flex: 1 0 min(174px, 72%);
   min-width: 0;
   margin: 0;
   text-align: center;
@@ -323,15 +326,8 @@
 }
 .structure-scheme svg {
   width: 100%;
-  height: clamp(85px, 28cqi, 160px);
-}
-@container (max-width: 420px) {
-  .structure-scheme [data-atom] text {
-    font-size: 21px;
-  }
-  .structure-scheme [data-atom] circle {
-    stroke-width: 2;
-  }
+  height: auto;
+  max-height: 160px;
 }
 @container (max-width: 550px) {
   .structure-work,

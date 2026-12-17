@@ -22,6 +22,7 @@ import {
 import { elementFill } from '../viz/palette'
 import { recovery } from '../ui/recovery'
 import { structureSVG } from '../viz/structure-svg'
+import { repeatedCell } from '../viz/structure-annotations'
 import type { referenceScene } from '../viz/reference-scene'
 type Scene = NonNullable<ReturnType<typeof referenceScene>>
 
@@ -318,6 +319,13 @@ export function mountStructurePanel(
         formula,
       )
     }
+    if (current?.edges?.length) {
+      el('view-hint').append(' Dashed lines mark the unit cell boundaries.')
+    }
+    if (current && !current.shellRadii && current.atoms.length > 15) {
+      el('view-hint').append(' Crowded labels appear on selection.')
+    }
+    if (schemeView) el('view-hint').append(' Scroll across to inspect each species.')
     if (!cinema && three && current && opts.vibrate)
       el('view-hint').append(' Vibration pulses the entire model. It is an illustrative effect.')
     el('form-caption').textContent =
@@ -423,11 +431,13 @@ export function mountStructurePanel(
         if (pick instanceof HTMLSelectElement) atoms.unshift(['-1', 'Select an atom'])
         setChoices(pick, atoms, String(opts.selected), 'studio-atom')
         const species = new Set(current.atoms.filter((a) => !a.shell).map((a) => a.el))
+        const sites = repeatedCell(current) ? current.atoms.length : 0
         el('legend').replaceChildren(
           ...Array.from(species, (symbol) => {
             const entry = document.createElement('span')
             entry.style.setProperty('--element-color', elementFill(symbol))
-            entry.textContent = elementInfo.get(symbol)?.name ?? symbol
+            const name = elementInfo.get(symbol)?.name ?? symbol
+            entry.textContent = sites ? symbol + ' · ' + name + ' · ' + sites + ' sites' : name
             return entry
           }),
         )
@@ -519,7 +529,9 @@ export function mountStructurePanel(
     syncStepper(overview ? undefined : parts, stepIndex)
     if (inputs.reaction) current = overview ? reaction?.s : activePart()?.record
     if (inputs.error) current = undefined
-    const next = parts ? stepIndex + ':' + current?.id : (current?.id ?? '')
+    const next = parts
+      ? inputs.reaction?.equation + ':' + stepIndex + ':' + current?.id
+      : (current?.id ?? '')
     if (next !== key) {
       opts.selected = -1
       pickedKey = ''

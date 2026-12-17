@@ -1,29 +1,41 @@
 ---
 import { specialStructure } from '../viz/special-structures'
 import { diagramLayout } from '../viz/geometry'
+import { bondStrokes } from '../viz/structure-annotations'
+import { elementFill } from '../viz/palette'
 
 const model = specialStructure(969516, 'C21H20O6', 'Curcumin')
 const { points, radii, order } = diagramLayout(model, 430, 184)
-const ink: Record<string, string> = { C: 'var(--atom-c)', O: 'var(--atom-o)', H: 'var(--atom-h)' }
 ---
 
 <svg class="special-molecule" viewBox="0 0 430 184" aria-hidden="true" fill="none">
-  {model.bonds.map(({ a, b, order }) => (
-    <line
-      x1={points[a][0]}
-      y1={points[a][1]}
-      x2={points[b][0]}
-      y2={points[b][1]}
-      stroke="var(--muted)"
-      stroke-width={order === 2 ? 3.6 : 1.65}
-    />
-  ))}
+  {model.bonds.map((bond) => {
+    const { a, b } = bond
+    const [x, y] = points[a]
+    const [u, v] = points[b]
+    const length = Math.hypot(u - x, v - y)
+    const angle = (Math.atan2(v - y, u - x) * 180) / Math.PI
+    return (
+      <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+        {bondStrokes(bond).map(({ offset }) => (
+          <line
+            x1="0"
+            x2={length}
+            y1={offset * 5}
+            y2={offset * 5}
+            stroke="var(--muted)"
+            stroke-width={offset ? 1.2 : 2}
+          />
+        ))}
+      </g>
+    )
+  })}
   {order.map((i) => (
     <circle
       cx={points[i][0]}
       cy={points[i][1]}
-      r={radii[i] * 1.16}
-      fill={ink[model.atoms[i].el]}
+      r={radii[i]}
+      fill={elementFill(model.atoms[i].el)}
       stroke="var(--bg)"
       stroke-width="1.1"
     />

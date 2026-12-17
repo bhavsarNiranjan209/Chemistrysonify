@@ -1,6 +1,14 @@
 import { atomLabel, type Structure, type Appearance, type Pair } from './reference-structures'
 import { elementFill, symbolInk } from './palette'
-import { freeDirection, lonePairDots } from './structure-annotations'
+import {
+  bondStrokes,
+  freeDirection,
+  labelSpace,
+  lonePairDots,
+  repeatedCell,
+  symbolPriority,
+  symbolSize,
+} from './structure-annotations'
 import { siteMotion, type Presentation } from './cinema'
 import { diagramLayout } from './geometry'
 const ns = 'http://www.w3.org/2000/svg'
@@ -30,10 +38,7 @@ export function structureSVG(
   const pts = layout.points,
     scale = layout.scale,
     k = Math.min(1, scale / 95)
-  // Homonuclear pairs in a flat Studio diagram should read as equal atoms.
-  // Only the ink sizes and framing change. Keep the projected sites intact.
   const pair =
-    studio &&
     opts.style === 'atoms' &&
     s.atoms.length === 2 &&
     s.bonds[0]?.kind === 'covalent' &&
@@ -43,6 +48,19 @@ export function structureSVG(
     const left = (pts[0][0] + pts[1][0] - width) / 2
     const top = (pts[0][1] + pts[1][1] - height) / 2
     svg.setAttribute('viewBox', [left, top, width, height].join(' '))
+  }
+  const space = labelSpace()
+  const labels = new Set<number>()
+  // Reserve heteroatom and charged labels before repeated backbone sites.
+  const cellKey = repeatedCell(s)
+  const priority = s.atoms.map((a, i) => [i, symbolPriority(a)])
+  for (const [i] of priority.sort((a, b) => b[1] - a[1])) {
+    const atom = s.atoms[i]
+    if (atom.shell || !(studio || opts.labels)) continue
+    const radius = pairRadius || layout.radii[i]
+    if (cellKey && radius < 8) continue
+    const size = symbolSize(atom.el, radius, opts.labels)
+    if (space(...pts[i], size * atom.el.length * 0.64, size)) labels.add(i)
   }
   let layer: SVGElement = svg
   const line = (p: Pair, q: Pair, c: string, sw: number, extra = {}) =>
@@ -64,6 +82,7 @@ export function structureSVG(
       Math.max(w / 2 + 1, Math.min(width - w / 2 - 1, position[0])),
       Math.max(11, Math.min(height - 11, position[1])),
     ]
+    if (!space(p[0], p[1], w, 19)) return
     layer.append(
       node('rect', {
         x: p[0] - w / 2,
@@ -89,7 +108,7 @@ export function structureSVG(
     )
   }
   for (const [a, b] of layout.edges)
-    line(a, b, 'var(--line)', 1, { 'stroke-dasharray': '4 4', 'data-cell-edge': '' })
+    line(a, b, 'var(--muted)', 1.4, { 'stroke-dasharray': '6 5', 'data-cell-edge': '' })
   const tracks = (s.shellRadii ?? []).map((r) => {
     const track = node('circle', {
       cx: layout.origin[0],
@@ -123,23 +142,26 @@ export function structureSVG(
       )
     else if (b.stereo === 'dash') {
       for (let i = 1; i <= 8; i++) line(point(i / 9, -i * k), point(i / 9, i * k), bond, 2 * k)
-    } else
-      for (let i = 0; i < (b.order ?? 1); i++) {
-        const d = (i - ((b.order ?? 1) - 1) / 2) * Math.max(4, 7.5 * k, pairRadius * 0.32)
-        const thin = opts.style === 'lewis' || skeletal
-        const sw = Math.max(
-          1.4,
-          (thin ? 2 : b.order === 1 ? 4 : 2.6) * k,
-          studio && !thin && b.order === 1
-            ? Math.min(layout.radii[b.a], layout.radii[b.b]) * 0.28
-            : 0,
-          pairRadius * (b.order === 1 ? 0.44 : 0.14),
-        )
-        const dash = ['ionic', 'contact', 'coordination'].includes(b.kind)
-          ? { 'stroke-dasharray': '4 5' }
+    } else {
+      const thin = opts.style === 'lewis' || skeletal
+      const radius = Math.min(
+        pairRadius || layout.radii[b.a],
+        pairRadius || layout.radii[b.b],
+        thin ? 9 : 32,
+      )
+      const strokes = bondStrokes(b)
+      for (const { offset, dash } of strokes) {
+        const d = offset * Math.max(4, radius)
+        const sw = thin
+          ? 1.7
+          : Math.max(1.15, radius * (strokes.length > 1 ? 0.24 : dash ? 0.23 : 0.4))
+        const step = len / (2 * dash || 1)
+        const pattern = dash
+          ? { 'stroke-dasharray': step + ' ' + step, 'stroke-linecap': 'butt' }
           : {}
-        line(point(0, d), point(1, d), thin ? 'var(--ink)' : bond, sw, dash)
+        line(point(0, d), point(1, d), thin ? 'var(--ink)' : bond, sw, pattern)
       }
+    }
     if (opts.length) label(point(0.5, 15), b.length.toFixed(2) + ' Å')
     return { layer, a: b.a, b: b.b, p, dx, dy, len }
   })
@@ -206,22 +228,14 @@ export function structureSVG(
         cx: x,
         cy: y,
         r,
-        fill: literal
-          ? studio
-            ? 'var(--stage)'
-            : 'transparent'
-          : a.shell
-            ? 'var(--accent)'
-            : elementFill(a.el),
+        fill: literal ? 'var(--stage)' : a.shell ? 'var(--accent)' : elementFill(a.el),
         stroke: literal || a.shell ? 'none' : 'var(--bond)',
-        'stroke-width': 1.25,
+        'stroke-width': cellKey ? Math.min(1, r * 0.28) : 1.25,
       }),
     )
     if (!a.shell && (studio || opts.labels)) {
-      const fontSize = Math.min(
-        opts.labels ? 24 : 12,
-        Math.max(literal ? 14 : 10, r * (a.el.length > 1 ? 1 : 1.35)),
-      )
+      const fontSize = symbolSize(a.el, r, opts.labels)
+      const halo = literal || r < fontSize * (a.el.length > 1 ? 0.86 : 0.61)
       g.append(
         node(
           'text',
@@ -231,8 +245,9 @@ export function structureSVG(
             'text-anchor': 'middle',
             'font-size': fontSize,
             'font-weight': 600,
-            fill: literal ? 'var(--ink)' : symbolInk(a.el),
-            stroke: literal ? (studio ? 'var(--stage)' : 'var(--bg)') : 'none',
+            ...(labels.has(i) ? {} : { 'data-detail': '', opacity: 0 }),
+            fill: halo ? 'var(--ink)' : symbolInk(a.el),
+            stroke: halo ? 'var(--stage)' : 'none',
             'stroke-width': 3,
             'paint-order': 'stroke',
           },
@@ -268,7 +283,7 @@ export function structureSVG(
         const p = pts[b.a === i ? b.b : b.a]
         return Math.atan2(p[1] - y, p[0] - x)
       })
-    if (opts.lone && !skeletal && a.pairs)
+    if (opts.lone && !skeletal && a.pairs && (r >= 8 || s.atoms.length <= 6))
       lonePairDots(a.pairs, r, occupied, (dx, dy) => {
         g.append(
           node('ellipse', {
