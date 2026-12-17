@@ -12,6 +12,7 @@ export function project([x, y, z]: Point, yaw: number, pitch: number): Point {
 // Cell boundaries are guides, not bonds. Size their sites in projection so
 // a long lattice constant cannot turn a rear site into a foreground disk.
 export function modelRadii(s: Structure, style: string) {
+  if (s.displayRadii) return s.displayRadii
   const radii = s.atoms.map((a) => atomRadius(a, style))
   if (style !== 'ballstick' || s.reaction || s.shellRadii) return radii
   const angle = preferredAngle(s, true)!
@@ -39,10 +40,10 @@ function displayRadii(s: Structure, points: Point[]) {
       const fraction = Math.min(1, size / 0.24)
       const dense = points.length > 32
       const room = Math.min(
-        separation[i] * (dense ? 0.4 : 0.345),
-        typical * (dense ? 0.48 : 0.34) * fraction,
+        separation[i] * (dense ? 0.4 : 0.295),
+        typical * (dense ? 0.48 : 0.29) * fraction,
       )
-      return room * (0.8 + 0.2 * depth)
+      return room * (0.76 + 0.24 * depth)
     }
     const factor = s.shellRadii ? 1 : s.atoms.length > 15 ? (a.el === 'H' ? 0.85 : 1.32) : 1.15
     return Math.min(separation[i] * 0.42, size * factor)
@@ -68,7 +69,11 @@ const cameraAngles = new WeakMap<Structure, Pair | null>()
 export function preferredAngle(s: Structure, camera = false): Pair | null {
   const cache = camera ? cameraAngles : angles
   if (cache.has(s)) return cache.get(s)!
-  if (s.shellRadii) return camera ? [0, 0] : null
+  if (s.shellRadii || s.reaction) return camera ? [0, 0] : null
+  if (camera && s.atoms.length === 2 && !s.edges?.length) {
+    const [p, q] = s.atoms.map((a) => a.xyz)
+    return [Math.atan2(p[2] - q[2], q[0] - p[0]), 0]
+  }
   const radii = s.atoms.map((a) => atomRadius(a, 'ballstick'))
   let best: Pair | null = camera ? [0.245, 0.154] : null
   const authored = s.atoms.map((a): Point => (best ? project(a.xyz, ...best) : [...a.xy, a.xyz[2]]))
@@ -112,6 +117,17 @@ export function preferredAngle(s: Structure, camera = false): Pair | null {
           if (Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) < radii[i] * 1.3) crossings++
         }
       }
+      if (cell && points.length <= 32) {
+        // Favour a legible three-axis frame over a nearly edge-on face.
+        const foreshortening = Math.min(
+          ...segments.map(([a, b]) => {
+            const dx = a[0] - b[0],
+              dy = a[1] - b[1]
+            return Math.hypot(dx, dy) / Math.hypot(dx, dy, a[2] - b[2])
+          }),
+        )
+        candidate *= Math.min(1, foreshortening / 0.62)
+      }
       candidate /= 1 + crossings * (cell ? 0.18 : 0.45)
       if (candidate > score) {
         score = candidate
@@ -133,7 +149,7 @@ export function diagramLayout(s: Structure, width: number, height: number, orbit
   const back = Math.min(...depths),
     front = Math.max(...depths)
   const depth = depths.map((z) => (front > back ? (z - back) / (front - back) : 1))
-  const radii = displayRadii(s, points)
+  const radii = s.displayRadii ?? displayRadii(s, points)
   const bounds = points.flatMap(([x, y], i) => [
     [x - radii[i], y - radii[i]],
     [x + radii[i], y + radii[i]],
@@ -149,8 +165,8 @@ export function diagramLayout(s: Structure, width: number, height: number, orbit
     bottom = Math.max(...ys)
   const compact = s.shellRadii || s.edges?.length || points.length > 15
   const scale = Math.min(
-    (width * (compact ? 0.88 : 0.82)) / Math.max(0.01, right - left),
-    (height * (compact ? 0.86 : 0.79)) / Math.max(0.01, bottom - top),
+    (width * (compact ? 0.85 : 0.82)) / Math.max(0.01, right - left),
+    (height * (compact ? 0.85 : 0.79)) / Math.max(0.01, bottom - top),
   )
   const screen = (p: number[]): Pair => [
     width / 2 + (p[0] - (left + right) / 2) * scale,
@@ -159,6 +175,7 @@ export function diagramLayout(s: Structure, width: number, height: number, orbit
   return {
     points: points.map(screen),
     edges: edges.map((e) => e.map(screen)),
+    frame: edges.map(([a, b]) => [a, b].map((p) => [...screen(p), p[2]] as Point)),
     radii: radii.map((r) => r * scale),
     depth,
     scale,

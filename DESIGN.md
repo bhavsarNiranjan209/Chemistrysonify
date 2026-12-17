@@ -88,7 +88,7 @@ The Create visualizer offers a 2D schematic and an interactive 3D view. Geometry
 
 ### Structure viewer palette
 
-The 2D and 3D viewers share flat element colours. The catalogue category selects a family and the period selects its shade. The four transition-metal rows step from copper through bronze and steel to slate. The f-block rows share rose or olive. These matte metal and ceramic tones are display conventions. They do not describe measured sample colours.
+The 2D and 3D viewers share element colours. In 3D a soft directional light gives each sphere depth while preserving contrast behind its symbol. The catalogue category selects a family and the period selects its shade. The four transition-metal rows step from copper through pale blue and steel to slate. The f-block rows share rose or olive. These matte metal and ceramic tones are display conventions. They do not describe measured sample colours.
 
 The reactive nonmetals retain softened Corey–Pauling–Koltun (CPK) colours. Selenium follows sulfur in a deeper shade. Halogens step from pale to deeper greens, with conventional red-brown bromine and violet iodine. Credit for the colour conventions goes to the [Jmol element colour reference](https://jmol.sourceforge.net/jscolors/) and the [RasMol CPK table](https://www.umass.edu/microbio/chime/pe_beta/pe/shared/cpk-rgb.htm). The local hex values below apply only to structure viewers. The Home exhibit, Library and score keep their own palettes.
 
@@ -105,7 +105,7 @@ The table expands `src/viz/palette.ts` against all 118 catalogue symbols. Each o
 | Alkali metal          |      7 | Fr                                           | #6E4189 | White      |   7.55:1 |
 | Alkaline earth metal  |      2 | Be                                           | #F6CBA5 | Black      |  14.00:1 |
 | Alkaline earth metal  |      3 | Mg                                           | #EFB282 | Black      |  11.36:1 |
-| Alkaline earth metal  |      4 | Ca                                           | #DF9B65 | Black      |   9.01:1 |
+| Alkaline earth metal  |      4 | Ca                                           | #EDA775 | Black      |  10.39:1 |
 | Alkaline earth metal  |      5 | Sr                                           | #CE8552 | Black      |   7.10:1 |
 | Alkaline earth metal  |      6 | Ba                                           | #B96D3D | Black      |   5.32:1 |
 | Alkaline earth metal  |      7 | Ra                                           | #99542F | White      |   5.73:1 |
@@ -141,7 +141,7 @@ The table expands `src/viz/palette.ts` against all 118 catalogue symbols. Each o
 | Post-transition metal |      6 | Tl Pb Bi                                     | #838D9B | Black      |   6.25:1 |
 | Post-transition metal |      7 | Nh Fl Mc Lv                                  | #656F7E | White      |   5.09:1 |
 | Transition metal      |      4 | Sc Ti V Cr Mn Fe Co Ni Cu Zn                 | #C18361 | Black      |   6.69:1 |
-| Transition metal      |      5 | Y Zr Nb Mo Tc Ru Rh Pd Ag Cd                 | #AD8959 | Black      |   6.50:1 |
+| Transition metal      |      5 | Y Zr Nb Mo Tc Ru Rh Pd Ag Cd                 | #8CB6D2 | Black      |   9.74:1 |
 | Transition metal      |      6 | Hf Ta W Re Os Ir Pt Au Hg                    | #8193A6 | Black      |   6.66:1 |
 | Transition metal      |      7 | Rf Db Sg Bh Hs Mt Ds Rg Cn                   | #617288 | White      |   4.92:1 |
 

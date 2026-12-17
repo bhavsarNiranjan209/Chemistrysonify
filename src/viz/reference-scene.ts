@@ -1,5 +1,6 @@
 import {
   WebGLRenderer,
+  DoubleSide,
   PerspectiveCamera,
   OrthographicCamera,
   Scene,
@@ -30,7 +31,7 @@ import {
   type Structure,
   type Point,
 } from './reference-structures'
-import { siteMotion, type Presentation } from './cinema'
+import { bondVisibility, reactionTween, siteMotion, type Presentation } from './cinema'
 import {
   repeatedCell,
   symbolPriority,
@@ -39,16 +40,15 @@ import {
   lonePairDots,
   symbolSize,
 } from './structure-annotations'
+import { cellFaces } from './cell-frame'
 import { modelRadii, preferredAngle } from './geometry'
 import { elementFill, readPalette, symbolInk } from './palette'
 
 const sceneUnitsPerAngstrom = 1.7
 const vector = (p: Point) => new Vector3(...p).multiplyScalar(sceneUnitsPerAngstrom)
 
-// A single solid fill and a screen-width contour on the existing instanced spheres.
-// The normal changes with the camera, so the edge follows the visible silhouette
-// even where two space-filling atoms overlap. No lighting or extra picking surfaces.
-function flatAtoms(shells: boolean, pixelRatio: number) {
+// View-space lighting leaves the centre clear for symbols during orbit.
+function atomMaterial(shells: boolean, pixelRatio: number) {
   return new ShaderMaterial({
     uniforms: {
       edge: { value: new Color() },
@@ -79,6 +79,7 @@ function flatAtoms(shells: boolean, pixelRatio: number) {
       }`,
     fragmentShader: `
       uniform float pixelRatio;
+      uniform bool shells;
       varying vec3 fill, outline, surfaceNormal, toEye;
       varying float weight;
       void main() {
@@ -88,7 +89,13 @@ function flatAtoms(shells: boolean, pixelRatio: number) {
         float border = min(weight * pixelRatio * pixel, 0.38);
         // Antialias just the single pixel crossing the inner edge of the contour.
         float coverage = weight == 0.0 ? 0.0 : clamp((border - d) / pixel + 0.5, 0.0, 1.0);
-        gl_FragColor = vec4(mix(fill, outline, coverage), 1.0);
+        vec3 n = normalize(surfaceNormal);
+        float key = dot(n, normalize(vec3(-0.48,0.68,0.67)));
+        float rim = pow(1.0-clamp(facing,0.0,1.0),2.0);
+        float shine = pow(max(0.0,dot(n,normalize(vec3(-0.36,0.53,0.77)))),32.0);
+        vec3 surface = fill * (0.60 + 0.46 * max(0.0,key) + 0.10*facing);
+        surface += vec3(0.27 * shine + 0.085 * rim);
+        gl_FragColor = vec4(mix(shells ? fill : surface, outline, coverage), 1.0);
         #include <colorspace_fragment>
       }`,
   })
@@ -178,9 +185,7 @@ export function referenceScene(
     width = 1,
     height = 1,
     changes = false
-  let manualMap: number[] | undefined,
-    animationStart = 0,
-    movingBonds: InstancedMesh | undefined
+  let movingBonds: InstancedMesh | undefined
   let partsForAnimation: {
     a: number
     b: number
@@ -228,7 +233,7 @@ export function referenceScene(
     const direction = camera.position.clone().sub(controls.target).normalize()
     if (reset || !direction.length()) {
       hover = -1
-      if (record && !record.reaction) {
+      if (record) {
         const [yaw, pitch] = preferredAngle(record, true)!
         direction.set(
           Math.sin(yaw) * Math.cos(pitch),
@@ -250,7 +255,7 @@ export function referenceScene(
     const right = new Vector3().crossVectors(camera.up, direction).normalize()
     const up = new Vector3().crossVectors(direction, right)
     const vertical =
-        (projection === parallel ? 0.86 : 0.8) * Math.tan((camera.fov * Math.PI) / 360),
+        (projection === parallel ? 0.84 : 0.8) * Math.tan((camera.fov * Math.PI) / 360),
       horizontal = vertical * camera.aspect
     // Fit the four perspective planes to the actual surfaces and centre their silhouette.
     // World-axis bounding boxes leave asymmetric molecules off-centre at oblique angles.
@@ -404,14 +409,13 @@ export function referenceScene(
     const same = record?.id === s.id
     const oldSizes = same ? sizes.slice() : []
     clear()
-    manualMap = undefined
     movingBonds = undefined
     partsForAnimation = []
     record = s
     // The separation calculation uses an orthogonal projection. Perspective
     // can move a deep site across its neighbour in crowded opening poses.
     projection =
-      !s.reaction && (s.shellRadii || s.edges?.length || s.atoms.length > 15) ? parallel : view
+      s.reaction || s.shellRadii || s.edges?.length || s.atoms.length > 15 ? parallel : view
     camera.fov = projection === parallel || (s.reaction && s.atoms.length > 15) ? 9 : 26
     options = o
     hover = -1
@@ -430,9 +434,9 @@ export function referenceScene(
     target = modelRadii(s, o.style).map((r) => r * sceneUnitsPerAngstrom)
     shown = pts.map((p) => p.clone())
     envelope = shown.map((point, i) => ({ point, radius: target[i] }))
-    sizes = target.map((r, i) => oldSizes[i] ?? (motion.matches ? r : r * 0.65))
+    sizes = target.map((r, i) => oldSizes[i] ?? (motion.matches || s.reaction ? r : r * 0.65))
     started = performance.now()
-    const material = flatAtoms(!!s.shellRadii, renderer.getPixelRatio())
+    const material = atomMaterial(!!s.shellRadii, renderer.getPixelRatio())
     materialColors.set(material.uniforms.edge.value, '--bond')
     materialColors.set(material.uniforms.accent.value, '--accent')
     balls = new InstancedMesh(new SphereGeometry(1, 48, 32), material, pts.length)
@@ -444,12 +448,40 @@ export function referenceScene(
       ...pts.map((p, i) => p.length() + target[i]),
       ...(s.edges ?? []).flat().map((p) => vector(p).sub(center).length()),
     )
-    for (const [p, q] of s.edges ?? [])
-      path(
-        [p, q].map((v) => vector(v).sub(center)),
-        '--muted',
-        true,
-      )
+    if (s.edges?.length) {
+      const edges = s.edges.map((edge) => edge.map((p) => vector(p).sub(center)))
+      const radius = Math.min(...edges.map(([p, q]) => p.distanceTo(q))) * 0.0055
+      const wire = new MeshBasicMaterial({
+        color: color('--muted'),
+        transparent: true,
+        opacity: 0.76,
+      })
+      materialColors.set(wire.color, '--muted')
+      const cylinder = new CylinderGeometry(radius, radius, 1, 10)
+      for (const [a, b] of edges) {
+        const segment = new Mesh(cylinder, wire)
+        const direction = b.clone().sub(a)
+        segment.scale.y = direction.length()
+        segment.quaternion.setFromUnitVectors(axisY, direction.normalize())
+        segment.position.copy(a).lerp(b, 0.5)
+        group.add(segment)
+        envelope.push({ point: a, radius }, { point: b, radius })
+      }
+      for (const [i, face] of cellFaces(s.edges).entries()) {
+        const geometry = new BufferGeometry().setFromPoints(face.map((p) => vector(p).sub(center)))
+        geometry.setIndex([0, 1, 2, 0, 2, 3])
+        const plane = new MeshBasicMaterial({
+          color: color('--accent'),
+          side: DoubleSide,
+          transparent: true,
+          opacity: [0.048, 0.024, 0.012][i % 3],
+          depthWrite: false,
+        })
+        plane.forceSinglePass = true
+        materialColors.set(plane.color, '--accent')
+        group.add(new Mesh(geometry, plane))
+      }
+    }
     tracks.length = 0
     for (const [k, r] of (s.shellRadii ?? []).entries())
       tracks.push(
@@ -543,13 +575,11 @@ export function referenceScene(
     changes = controls.update(dt)
     const ease = motion.matches ? 1 : Math.min(1, (now - started) / 230)
     const sound = motion.matches ? undefined : presentation.sound
-    const mapping = manualMap ?? (sound?.progress !== undefined ? presentation.mapping : undefined)
-    const progress = manualMap
-      ? motion.matches
-        ? 1
-        : Math.min(1, (now - animationStart) / 2200)
-      : (sound?.progress ?? 0)
-    const t = progress * progress * (3 - 2 * progress)
+    const mapping =
+      presentation.transition !== undefined || sound?.progress !== undefined
+        ? presentation.mapping
+        : undefined
+    const t = reactionTween(presentation.transition ?? sound?.progress ?? 0)
     const limit = Math.min(presentation.sites, pts.length)
     const nucleus = record.atoms[0]
     tracks.forEach((paint, i) => {
@@ -585,9 +615,7 @@ export function referenceScene(
           const product = a >= mapping.length
           // Fade the old bonds out before the sites separate. Introduce only
           // known product bonds as the corresponding sites arrive.
-          scratch.scale.multiplyScalar(
-            product ? Math.max(0, (t - 0.82) / 0.18) : Math.max(0, 1 - t / 0.18),
-          )
+          scratch.scale.multiplyScalar(bondVisibility(t, product))
         }
         if (a >= limit || b >= limit) scratch.scale.setScalar(0)
         scratch.updateMatrix()
@@ -733,7 +761,7 @@ export function referenceScene(
         ctx.lineWidth = 1
       }
       if ((studio || options.labels) && !a.shell && (!cellKey || r >= 8 || i === focus)) {
-        if (outside && projected.length <= 15 && !record.edges?.length) {
+        if (outside && projected.length <= 15 && !record.edges?.length && !record.reaction) {
           const offset = new Vector2()
           for (const bond of record.bonds) {
             if (bond.a !== i && bond.b !== i) continue
@@ -794,7 +822,6 @@ export function referenceScene(
       for (const b of record.bonds)
         if (b.a < limit && b.b < limit)
           textAt(shown[b.a].clone().lerp(shown[b.b], 0.5), b.length.toFixed(2) + ' Å', -9)
-    if (manualMap && progress < 1) invalidate()
     if (
       changes ||
       ease < 1 ||
@@ -863,7 +890,7 @@ export function referenceScene(
   }
   canvas.ondblclick = () => fit()
   const key = (e: KeyboardEvent) => {
-    if (e.target !== host && e.target !== canvas) return
+    if (e.target !== keyboardHost && e.target !== host && e.target !== canvas) return
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '0', '+', '=', '-'].includes(e.key))
       return
     e.preventDefault()
@@ -898,7 +925,7 @@ export function referenceScene(
       camera.position.copy(view.position)
       camera.quaternion.copy(view.quaternion)
     }
-    host.dispatchEvent(new Event('cameraoverride'))
+    host.dispatchEvent(new Event('cameraoverride', { bubbles: true }))
   }
   controls.addEventListener('start', override)
   const hidden = () => invalidate()
@@ -909,7 +936,10 @@ export function referenceScene(
       fallback()
     }
   })
-  host.addEventListener('keydown', key)
+  const keyboardHost = host.parentElement?.parentElement?.matches('[data-stage]')
+    ? host.parentElement.parentElement
+    : host
+  keyboardHost.addEventListener('keydown', key)
   controls.addEventListener('change', invalidate)
   motion.addEventListener('change', invalidate)
   document.addEventListener('visibilitychange', hidden)
@@ -933,15 +963,7 @@ export function referenceScene(
       ctx.drawImage(overlay, 0, 0, image.width, image.height)
       return image
     },
-    rearrange: (map: number[]) => {
-      manualMap = map
-      animationStart = performance.now() - (motion.matches ? 2200 : 0)
-      invalidate()
-    },
-    reset: () => {
-      if (manualMap && record) model(record, options)
-      fit()
-    },
+    reset: () => fit(),
     pulse: (i: number) => {
       pulse = i
       pulseEnd = performance.now() + 260
@@ -974,7 +996,7 @@ export function referenceScene(
       observer.disconnect()
       controls.removeEventListener('start', override)
       controls.dispose()
-      host.removeEventListener('keydown', key)
+      keyboardHost.removeEventListener('keydown', key)
       motion.removeEventListener('change', invalidate)
       document.removeEventListener('visibilitychange', hidden)
       clear()

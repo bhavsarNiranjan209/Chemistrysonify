@@ -38,6 +38,7 @@ export interface Structure {
   dipole: number | null
   edges?: [Point, Point][]
   reaction?: boolean
+  displayRadii?: number[]
   shellRadii?: number[]
 }
 interface Form {

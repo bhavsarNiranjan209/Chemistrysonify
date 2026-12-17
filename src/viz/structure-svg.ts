@@ -9,7 +9,8 @@ import {
   symbolPriority,
   symbolSize,
 } from './structure-annotations'
-import { siteMotion, type Presentation } from './cinema'
+import { bondVisibility, reactionTween, siteMotion, type Presentation } from './cinema'
+import { cellFaces } from './cell-frame'
 import { diagramLayout } from './geometry'
 const ns = 'http://www.w3.org/2000/svg'
 function node(tag: string, attrs: Record<string, string | number>, value?: string) {
@@ -43,7 +44,7 @@ export function structureSVG(
     s.atoms.length === 2 &&
     s.bonds[0]?.kind === 'covalent' &&
     s.atoms[0].el === s.atoms[1].el
-  const pairRadius = pair ? Math.min(36, height * 0.105, ...layout.radii) : 0
+  const pairRadius = pair ? Math.min(height * 0.205, ...layout.radii) : 0
   if (pair) {
     const left = (pts[0][0] + pts[1][0] - width) / 2
     const top = (pts[0][1] + pts[1][1] - height) / 2
@@ -107,8 +108,26 @@ export function structureSVG(
       ),
     )
   }
-  for (const [a, b] of layout.edges)
-    line(a, b, 'var(--muted)', 1.4, { 'stroke-dasharray': '6 5', 'data-cell-edge': '' })
+  if (layout.frame.length) {
+    const frame = layout.frame
+    const center = frame.flat().reduce((sum, p) => sum + p[2], 0) / (2 * frame.length)
+    for (const [i, face] of cellFaces(frame).entries()) {
+      svg.append(
+        node('polygon', {
+          points: face.map(([x, y]) => x + ',' + y).join(' '),
+          fill: 'var(--accent)',
+          opacity: [0.055, 0.025, 0.012][i % 3],
+        }),
+      )
+    }
+    for (const [i, [a, b]] of layout.edges.entries()) {
+      const front = frame[i][0][2] + frame[i][1][2] >= center * 2
+      line(a, b, front ? 'var(--ink)' : 'var(--muted)', front ? 1.65 : 1.15, {
+        'data-cell-edge': '',
+        opacity: front ? 0.65 : 0.52,
+      })
+    }
+  }
   const tracks = (s.shellRadii ?? []).map((r) => {
     const track = node('circle', {
       cx: layout.origin[0],
@@ -233,6 +252,30 @@ export function structureSVG(
         'stroke-width': cellKey ? Math.min(1, r * 0.28) : 1.25,
       }),
     )
+    if (s.edges?.length && !literal && r > 6) {
+      g.append(
+        node('path', {
+          d:
+            'M ' +
+            (x - r * 0.78) +
+            ' ' +
+            y +
+            ' A ' +
+            r * 0.78 +
+            ' ' +
+            r * 0.78 +
+            ' 0 0 1 ' +
+            x +
+            ' ' +
+            (y - r * 0.78),
+          stroke: '#fff',
+          opacity: 0.52,
+          'stroke-width': Math.min(2, r * 0.1),
+          fill: 'none',
+          'stroke-linecap': 'round',
+        }),
+      )
+    }
     if (!a.shell && (studio || opts.labels)) {
       const fontSize = symbolSize(a.el, r, opts.labels)
       const halo = literal || r < fontSize * (a.el.length > 1 ? 0.86 : 0.61)
@@ -341,7 +384,9 @@ export function structureSVG(
   const cx = svg.viewBox.baseVal.x + width / 2,
     cy = svg.viewBox.baseVal.y + height / 2
   const travel = Math.min(6, scale * 0.075)
-  function present({ sound, spread, sites: count }: Presentation) {
+  function present({ sound, spread, sites: count, mapping, transition }: Presentation) {
+    const map = transition === undefined ? undefined : mapping
+    const t = reactionTween(transition ?? 0)
     tracks.forEach((track, i) => {
       const active = sound?.levels.get(s.atoms[0].el + ':' + (i + 1))
       track.setAttribute('stroke', active ? 'var(--accent)' : 'var(--control)')
@@ -352,11 +397,13 @@ export function structureSVG(
       const { g, ring, r } = site
       const [x, y] = pts[i]
       const wave = siteMotion(s.atoms[i], i, sound)
-      const px = x + (x - cx) * spread * 0.095 + wave.x * travel
-      const py = y + (y - cy) * spread * 0.095 + wave.y * travel
+      const endpoint = map && i < map.length ? pts[map[i]] : pts[i]
+      const px = x + (endpoint[0] - x) * t + (x - cx) * spread * 0.095 + wave.x * travel
+      const py = y + (endpoint[1] - y) * t + (y - cy) * spread * 0.095 + wave.y * travel
+      if (map) g.setAttribute('visibility', i < map.length ? 'visible' : 'hidden')
       display[i][0] = px
       display[i][1] = py
-      if (count !== Infinity || g.hasAttribute('visibility'))
+      if (!map && (count !== Infinity || g.hasAttribute('visibility')))
         g.setAttribute('visibility', i < count ? 'visible' : 'hidden')
       g.setAttribute(
         'transform',
@@ -394,6 +441,7 @@ export function structureSVG(
           ) +
           ')',
       )
+      if (map) layer.setAttribute('opacity', String(bondVisibility(t, a >= map.length)))
       if (count !== Infinity || layer.hasAttribute('visibility'))
         layer.setAttribute('visibility', Math.max(a, b) < count ? 'visible' : 'hidden')
     }

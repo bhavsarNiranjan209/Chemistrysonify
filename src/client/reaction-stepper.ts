@@ -27,7 +27,15 @@ export function reactionStepper(
   prev.onclick = () => go(index - 1)
   next.onclick = () => go(index + 1)
   function navigate(event: KeyboardEvent) {
-    if (root.hidden || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
+    if (
+      (event.target as Element).closest('[data-reaction-tools]') ||
+      root.hidden ||
+      event.shiftKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.metaKey
+    )
+      return
     const target = {
       ArrowLeft: index - 1,
       ArrowRight: index + 1,
@@ -40,7 +48,6 @@ export function reactionStepper(
     event.stopImmediatePropagation()
     go(target[event.key as keyof typeof target])
   }
-  root.addEventListener('keydown', navigate)
   stage.addEventListener('keydown', navigate, true)
 
   // Ignore vertical scrolling and multi-touch gestures used to pan and zoom.
@@ -80,7 +87,6 @@ export function reactionStepper(
       { passive: true },
     )
   }
-  bindSwipe(root)
   bindSwipe(stage)
 
   return (parts: Parts | undefined, selected: number) => {
@@ -89,8 +95,6 @@ export function reactionStepper(
     index = selected
     const entries = parts.flat()
     const part = entries[index]
-    get('step-num').textContent = String(index + 1)
-    get('step-count').textContent = String(entries.length)
     get('step-side').textContent = index < parts[0].length ? 'Reactant' : 'Product'
     get('species-formula').textContent = displayFormula(part.formula)
     get('species-coefficient').textContent = String(part.count)
@@ -111,7 +115,12 @@ export function reactionStepper(
       const dot = dots.children[i] as HTMLButtonElement
       dot.setAttribute(
         'aria-label',
-        'Step ' + (i + 1) + ', ' + entry.count + ' × ' + displayFormula(entry.formula),
+        (i < parts[0].length ? 'Reactant ' : 'Product ') +
+          (i + 1) +
+          ', ' +
+          entry.count +
+          ' × ' +
+          displayFormula(entry.formula),
       )
       dot.setAttribute('aria-current', i === index ? 'step' : 'false')
     })

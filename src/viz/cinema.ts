@@ -7,7 +7,17 @@ export interface Presentation {
   sites: number
   camera: boolean
   mapping?: number[]
+  transition?: number
   sound?: SoundFrame
+}
+
+// Smooth shared timing for both projected and flat reaction views.
+export function reactionTween(progress: number) {
+  const u = Math.min(1, Math.max(0, (progress - 0.08) / 0.82))
+  return u * u * (3 - 2 * u)
+}
+export function bondVisibility(t: number, product: boolean) {
+  return product ? Math.max(0, (t - 0.64) / 0.36) : Math.max(0, 1 - t / 0.36)
 }
 
 export interface SoundFrame {

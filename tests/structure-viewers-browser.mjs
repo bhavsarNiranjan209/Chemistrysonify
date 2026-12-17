@@ -234,7 +234,7 @@ try {
   await fallback.locator('[data-dimension]').selectOption('3d')
   await fallback.locator('[data-stage] canvas[role="img"]').waitFor()
   await fallback.goto(base + '3d/')
-  const projection = fallback.locator('#model-stage > svg')
+  const projection = fallback.locator('#model-stage [data-render] svg')
   await projection.waitFor()
   assert.equal(await projection.getAttribute('aria-label'), 'Water structure')
   const coordinates = () =>

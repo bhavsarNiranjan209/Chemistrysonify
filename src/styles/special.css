@@ -261,9 +261,6 @@
 #special-model [data-form-wrap] {
   display: none;
 }
-#special-model [data-stage].is-reaction {
-  height: clamp(255px, 55cqi, 360px);
-}
 @media (max-width: 1190px) {
   #special {
     --columns: 3;
