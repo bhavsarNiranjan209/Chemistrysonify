@@ -2,6 +2,7 @@
 import ScientistPlayLink from './ScientistPlayLink.astro'
 import { getCollection } from 'astro:content'
 import { href } from '../lib/paths'
+import { displayYears } from '../chem/scientist-types'
 const all = (await getCollection('scientists'))
   .map((s) => s.data)
   .sort((a, b) => a.slug.localeCompare(b.slug))
@@ -13,22 +14,97 @@ const selected = Array.from(
 )
 ---
 
-<section class="mt-8">
-  <h2>Featured scientists</h2>
-  <div class="grid gap-4 sm:grid-cols-3">
+<section>
+  <div class="section-head flex-wrap">
+    <h2>Featured scientists</h2>
+    <a class="btn" href={href('scientists/')}>
+      All scientists <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="people grid gap-4">
     {selected.map((s) => {
       const item = s.items.find((i) => i.status === 'ready')
+      const names = s.name.trim().split(/\s+/)
+      const initials = [names[0], ...(names.length > 1 ? [names.at(-1)!] : [])]
+        .map((name) => Array.from(name)[0])
+        .join('')
+        .toUpperCase()
       return (
-        <article class="rounded-panel border border-line bg-panel p-4">
-          <h3>
-            <a class="inline-flex min-h-8 items-center" href={href('scientists/' + s.slug + '/')}>
-              {s.name}
-            </a>
-          </h3>
-
+        <article class="flex flex-col justify-between gap-4 border border-line bg-panel p-5">
+          <a class="profile flex items-center gap-4" href={href('scientists/' + s.slug + '/')}>
+            <span class="scientist-avatar" data-avatar={(s.number - 1) % 10} aria-hidden="true">
+              {initials}
+            </span>
+            <div>
+              <h3>{s.name}</h3>
+              <p>{displayYears(s.years)}</p>
+            </div>
+          </a>
           {item && <ScientistPlayLink slug={s.slug} {item} featured />}
         </article>
       )
     })}
   </div>
 </section>
+<style>
+  .people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  article {
+    border-radius: 3px;
+    overflow-wrap: anywhere;
+  }
+  .profile:hover h3 {
+    color: var(--muted);
+  }
+  .profile p {
+    margin-top: 0.35rem;
+    font: 0.85rem var(--mono);
+  }
+  .scientist-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 3px;
+    color: var(--white);
+    font: 550 1.4rem var(--heading);
+    letter-spacing: -0.045em;
+  }
+  [data-avatar='0'] {
+    background: #2f7d32;
+  }
+  [data-avatar='1'] {
+    background: #007a87;
+  }
+  [data-avatar='2'] {
+    background: #1565c0;
+  }
+  [data-avatar='3'] {
+    background: #6a1b9a;
+  }
+  [data-avatar='4'] {
+    background: #ad1457;
+  }
+  [data-avatar='5'] {
+    background: #c62828;
+  }
+  [data-avatar='6'] {
+    background: #bf360c;
+  }
+  [data-avatar='7'] {
+    background: #4e7a27;
+  }
+  [data-avatar='8'] {
+    background: #00695c;
+  }
+  [data-avatar='9'] {
+    background: #4527a0;
+  }
+  @media (max-width: 780px) {
+    .people {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

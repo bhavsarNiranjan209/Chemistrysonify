@@ -1,7 +1,9 @@
 ---
 import FeaturedScientists from '../components/FeaturedScientists.astro'
 import Page from '../layouts/Page.astro'
-import { routes } from '../core/navigation'
+import SpecialMolecule from '../components/SpecialMolecule.astro'
+import { collections } from '../data/special'
+import { icon, routes } from '../core/navigation'
 import { href } from '../lib/paths'
 import { homePoster } from '../viz/home-poster'
 import { elementFill } from '../viz/palette'
@@ -9,7 +11,9 @@ import StructurePanel from '../components/StructurePanel.astro'
 import presets from '../data/studio-presets.json'
 import conformers from '../data/conformers.json'
 import { candidates, displayFormula, elementInfo } from '../viz/reference-structures'
-const exhibit = presets[0]
+const featured = presets.slice(0, 4)
+const exhibit = featured[0]
+const entries = collections.reduce((sum, group) => sum + group.items.length, 0)
 const model = candidates(exhibit.formula, exhibit.name)[0]
 const legend = new Map(model.atoms.map((atom) => [atom.el, elementFill(atom.el)]))
 const source = Object.values(conformers).find((r) => r.name === exhibit.name)!
@@ -20,56 +24,67 @@ const page = routes.find((r) => r.id === 'home')!
   <main data-page="home" id="main" class="wrap">
     <section class="hero">
       <div class="hero-copy">
-        <div class="kicker">
-          <span class="signalmark" aria-hidden="true"></span>
-          Interactive chemistry lab
+        <div class="hero-tools flex items-center justify-between gap-2">
+          <span class="kicker">
+            <Fragment set:html={icon('wave')} /> Formula player
+          </span>
+          <label class="language">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9.5" />
+              <ellipse cx="12" cy="12" rx="4" ry="9.5" />
+              <path d="M2.5 12h19" />
+            </svg>
+            <select disabled aria-label="Language" title="Only English is available">
+              <option lang="en" value="en">
+                English
+              </option>
+            </select>
+          </label>
         </div>
         <h1>
-          Turn chemistry
-          <br />
-          into <em>sound.</em>
+          Turn chemistry <br />
+          into sound.
         </h1>
-        <p class="lead">Type a formula. See its structure. Hear its sound.</p>
-        <div class="actions">
-          <a class="btn primary" href={href('create/')}>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none" />
-            </svg>
-            Start creating
-          </a>
-          <a class="btn" href={href('library/')}>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
-            Browse the library
-          </a>
-        </div>
+        <p class="lead">Enter a formula to hear its elements as a chord.</p>
+        <form id="formula-player">
+          <label for="home-formula">Chemical formula</label>
+          <div class="flex gap-2">
+            <input
+              id="home-formula"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="256"
+              required
+              value={exhibit.formula}
+              placeholder="e.g. CO2"
+              aria-describedby="player-status"
+            />
+            <button class="primary" type="submit">
+              <Fragment set:html={icon('play')} />
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5" y="5" width="14" height="14" fill="currentColor" />
+              </svg>
+              <span>Play</span>
+            </button>
+          </div>
+          <p id="player-status" role="status">
+            Artistic sonification · 3-second preview
+          </p>
+        </form>
       </div>
       <figure class="exhibit">
         <div class="exhibit-top">
           <span>
-            <i class="lamp"></i>Molecular viewer
+            <i class="lamp"></i>Water model
           </span>
-          <span class="technical">3D MODEL</span>
+          <span class="technical">3D EXAMPLE</span>
         </div>
         <div
           class="hero-model"
@@ -121,151 +136,69 @@ const page = routes.find((r) => r.id === 'home')!
     </dialog>
     <section class="featured">
       <div class="section-head">
-        <div>
-          <h2>Featured molecules</h2>
-          <p>Familiar formulas, each with its own sound.</p>
-        </div>
-        <a href={href('create/')}>Open studio</a>
+        <h2>Featured molecules</h2>
+        <a href={href('create/')}>
+          Start creating <span aria-hidden="true">→</span>
+        </a>
       </div>
       <div class="molecule-cards">
-        <article class="molecule-card pigment-0">
-          <div class="card-art" data-card-molecule>
-            <span class="formula-tag">H₂O</span>
-            <img
-              src={homePoster(candidates('H2O')[0])}
-              width="180"
-              height="134"
-              loading="lazy"
-              decoding="async"
-              alt="Water, Bent geometry"
-            />
-          </div>
-          <div class="card-caption">
-            <div>
-              <h3>Water</h3>
-              <p>Bent</p>
-            </div>
-            <a class="hear" aria-label="Hear it · Water in Create" href={href('create/?q=H2O')}>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none" />
-              </svg>
-              <span>Hear it</span>
-            </a>
-          </div>
-        </article>
-        <article class="molecule-card pigment-1">
-          <div class="card-art" data-card-molecule>
-            <span class="formula-tag">CO₂</span>
-            <img
-              src={homePoster(candidates('CO2')[0])}
-              width="180"
-              height="134"
-              loading="lazy"
-              decoding="async"
-              alt="Carbon dioxide, Linear geometry"
-            />
-          </div>
-          <div class="card-caption">
-            <div>
-              <h3>Carbon dioxide</h3>
-              <p>Linear</p>
-            </div>
-            <a
-              class="hear"
-              aria-label="Hear it · Carbon dioxide in Create"
-              href={href('create/?q=CO2')}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none" />
-              </svg>
-              <span>Hear it</span>
-            </a>
-          </div>
-        </article>
-        <article class="molecule-card pigment-2">
-          <div class="card-art" data-card-molecule>
-            <span class="formula-tag">CH₄</span>
-            <img
-              src={homePoster(candidates('CH4')[0])}
-              width="180"
-              height="134"
-              loading="lazy"
-              decoding="async"
-              alt="Methane, Tetrahedral geometry"
-            />
-          </div>
-          <div class="card-caption">
-            <div>
-              <h3>Methane</h3>
-              <p>Tetrahedral</p>
-            </div>
-            <a class="hear" aria-label="Hear it · Methane in Create" href={href('create/?q=CH4')}>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none" />
-              </svg>
-              <span>Hear it</span>
-            </a>
-          </div>
-        </article>
-        <article class="molecule-card pigment-3">
-          <div class="card-art" data-card-molecule>
-            <span class="formula-tag">NH₃</span>
-            <img
-              src={homePoster(candidates('NH3')[0])}
-              width="180"
-              height="134"
-              loading="lazy"
-              decoding="async"
-              alt="Ammonia, Trigonal pyramidal geometry"
-            />
-          </div>
-          <div class="card-caption">
-            <div>
-              <h3>Ammonia</h3>
-              <p>Trigonal pyramidal</p>
-            </div>
-            <a class="hear" aria-label="Hear it · Ammonia in Create" href={href('create/?q=NH3')}>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none" />
-              </svg>
-              <span>Hear it</span>
-            </a>
-          </div>
-        </article>
+        {featured.map(({ name, formula }) => {
+          const structure = candidates(formula, name)[0]
+          return (
+            <article class="molecule-card">
+              <div class="card-art" data-card-molecule>
+                <span class="formula-tag">{displayFormula(formula)}</span>
+                <img
+                  src={homePoster(structure)}
+                  width="180"
+                  height="134"
+                  loading="lazy"
+                  decoding="async"
+                  alt={name + ', ' + structure.shape + ' geometry'}
+                />
+                <button
+                  type="button"
+                  class="card-upgrade"
+                  data-structure={formula}
+                  aria-label={'Explore ' + formula + ' structure'}
+                />
+              </div>
+              <div class="card-caption">
+                <div>
+                  <h3>{name}</h3>
+                  <p>{structure.shape}</p>
+                </div>
+                <a
+                  class="hear"
+                  aria-label={'Hear it · ' + name + ' in Create'}
+                  href={href('create/?q=' + encodeURIComponent(formula))}
+                >
+                  <Fragment set:html={icon('play')} />
+                  Hear it
+                </a>
+              </div>
+            </article>
+          )
+        })}
       </div>
     </section>
+    <section class="collection">
+      <div>
+        <p class="kicker">
+          {entries} entries · {collections.length} categories
+        </p>
+        <h2>Special Chemistry</h2>
+        <p>Explore the chemistry of food, fuels, the atmosphere and more.</p>
+        <a class="btn" href={href('library/')}>
+          Browse the library <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <figure>
+        <SpecialMolecule />
+        <figcaption>Curcumin · {displayFormula('C21H20O6')}</figcaption>
+      </figure>
+    </section>
+    <FeaturedScientists />
     <section class="explore">
       <h2>Three ways to explore</h2>
       <div>
@@ -319,13 +252,92 @@ const page = routes.find((r) => r.id === 'home')!
         </a>
       </div>
     </section>
-    <FeaturedScientists />
   </main>
 </Page>
 <script>
   import '../client/home'
 </script>
 <style>
+  main {
+    --section-space: clamp(2.5rem, 4.5vw, 4rem);
+    display: grid;
+    gap: var(--section-space);
+  }
+  main > section {
+    min-width: 0;
+    margin: 0;
+  }
+  .hero {
+    padding: var(--section-space) 0 0;
+  }
+  .hero-copy {
+    min-width: 0;
+    padding: 0;
+  }
+  .hero h1 {
+    font-size: min(5.7vw, 5.3rem);
+    line-height: 1.02;
+    letter-spacing: -0.06em;
+    margin: 1.1rem 0;
+  }
+  .hero .lead {
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+  }
+  .language {
+    display: flex;
+    align-items: center;
+    position: relative;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .language svg {
+    position: absolute;
+    left: 0.65rem;
+    pointer-events: none;
+  }
+  .language select {
+    min-height: 36px;
+    margin: 0;
+    padding: 0 0.5rem 0 2rem;
+    color: inherit;
+    opacity: 1;
+    cursor: not-allowed;
+  }
+  #formula-player {
+    margin-top: 1.6rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  #formula-player > div {
+    margin-top: 0.5rem;
+  }
+  #home-formula {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    min-height: 54px;
+    border-color: var(--button-edge);
+    font: 500 1.25rem var(--mono);
+  }
+  #formula-player button {
+    min-width: clamp(6.25rem, 10vw, 8.5rem);
+    font-size: 1rem;
+    gap: 0.35rem;
+  }
+  #formula-player:not([data-active]) button svg:last-of-type,
+  #formula-player[data-active] button :global(svg:first-of-type) {
+    display: none;
+  }
+  #player-status {
+    margin-top: 0.6rem;
+    font-size: 0.83rem;
+    font-weight: 450;
+    overflow-wrap: anywhere;
+  }
+  #formula-player:has([aria-invalid]) #player-status {
+    color: var(--fg);
+    font-weight: 600;
+  }
   .hero .exhibit {
     background: var(--sunken);
     border-color: var(--border);
@@ -377,6 +389,9 @@ const page = routes.find((r) => r.id === 'home')!
     color: var(--accent);
     padding-inline: 0.8rem;
   }
+  .section-head {
+    flex-wrap: wrap;
+  }
   .featured .card-art {
     background: var(--sunken);
     padding: 2.2rem 0.4rem 0.25rem;
@@ -392,7 +407,53 @@ const page = routes.find((r) => r.id === 'home')!
   .featured .card-caption {
     border-top: 1px solid var(--border);
   }
+  .collection {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 1.25rem;
+    padding: clamp(1.35rem, 3vw, 2.75rem);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--stage);
+  }
+  .collection h2 {
+    margin-block: 0.65rem;
+  }
+  .collection .btn {
+    margin-top: 1.25rem;
+  }
+  .collection figure {
+    text-align: center;
+    font: 500 0.82rem var(--mono);
+    color: var(--muted);
+  }
+  .collection :global(.special-molecule) {
+    width: 100%;
+    height: auto;
+    max-height: 175px;
+    margin-bottom: 0.5rem;
+  }
+  .explore a:hover {
+    border-color: var(--fg);
+  }
+  .explore h3::after {
+    content: ' →';
+  }
   @media (max-width: 780px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 1.6rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.25rem, 12vw, 4.5rem);
+    }
+    .hero .lead {
+      max-width: none;
+    }
+    .hero-model {
+      height: clamp(205px, 50vw, 290px);
+    }
     .exhibit .legend {
       flex-direction: row;
     }
@@ -400,7 +461,39 @@ const page = routes.find((r) => r.id === 'home')!
       flex-grow: 1;
     }
   }
-  .card-art :global(.card-upgrade) {
+  @media (max-width: 640px) {
+    .section-head {
+      gap: 0.8rem;
+    }
+    .collection {
+      grid-template-columns: 1fr;
+    }
+    .collection :global(.special-molecule) {
+      max-height: 128px;
+    }
+    .card-caption {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex: 1;
+    }
+    .molecule-card {
+      display: flex;
+      flex-direction: column;
+    }
+    .card-caption h3 {
+      font-size: 1rem;
+    }
+    .card-art img {
+      height: 105px;
+    }
+    .explore > div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+  .card-art .card-upgrade {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -409,5 +502,10 @@ const page = routes.find((r) => r.id === 'home')!
     border: 0;
     border-radius: 0;
     cursor: pointer;
+    outline-offset: -4px;
+  }
+  .card-art .card-upgrade:hover {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--button-edge);
   }
 </style>
