@@ -99,6 +99,40 @@ const Wrapper = disclosure ? 'details' : 'div'
           role="group"
           aria-label="Explore structure"
         ></div>
+        <div data-reaction-stepper role="group" aria-label="Reaction species" hidden>
+          <button type="button" data-stepper-prev aria-label="Previous species">
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="m12 4-6 6 6 6" />
+            </svg>
+          </button>
+          <div class="species-step" role="status" aria-atomic="true">
+            <span>
+              Step <span data-step-num></span> of <span data-step-count></span> ·{' '}
+              <span data-step-side></span>
+            </span>
+            <strong>
+              <span data-species-coefficient></span> × <span data-species-formula></span>
+            </strong>
+          </div>
+          <button type="button" data-stepper-next aria-label="Next species">
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="m8 4 6 6-6 6" />
+            </svg>
+          </button>
+          <div data-stepper-dots></div>
+        </div>
         <div class="structure-key flex flex-wrap items-center justify-between gap-2">
           <span data-form-caption></span>
           <span data-legend></span>
@@ -175,10 +209,9 @@ const Wrapper = disclosure ? 'details' : 'div'
     true,
   )
   document.addEventListener('click', (event) => {
-    const button = (event.target as Element).closest<HTMLElement>('[data-view-3d]')
-    if (!button) return
-    const disclosure = button
-      .closest('[data-status]')
+    const disclosure = (event.target as Element)
+      .closest('[data-view-3d]')
+      ?.closest('[data-status]')
       ?.querySelector<HTMLDetailsElement>('[data-structure-disclosure]')
     if (!disclosure) return
     const dimension = disclosure.querySelector<HTMLSelectElement>('[data-dimension]')!

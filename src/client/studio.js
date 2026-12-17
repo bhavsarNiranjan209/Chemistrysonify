@@ -187,7 +187,9 @@ function transport(next) {
   preview.stop()
   if (next !== 'playing') refPanel.audio?.(0, [], null)
   state = next
-  $('#spectrum-status').textContent = next === 'playing' ? 'live' : 'idle'
+  const spectrumStatus = $('#spectrum-status')
+  spectrumStatus.dataset.status = next === 'playing' ? 'live' : 'idle'
+  spectrumStatus.textContent = spectrumStatus.dataset.status
   $('#pause').disabled = next !== 'playing'
   $('#stop').disabled = next === 'stopped'
   $('#play').textContent = next === 'paused' ? English.actions.resume : English.actions.play
