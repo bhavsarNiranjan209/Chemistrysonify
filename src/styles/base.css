@@ -684,7 +684,7 @@ nav a {
 }
 .panel + .panel,
 .panel + section {
-  margin-top: 20px;
+  margin-top: clamp(20px, 2.5vw, 32px);
 }
 .stack {
   display: flex;
