@@ -590,7 +590,7 @@ nav a {
 .molecule-cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: clamp(16px, 2vw, 24px);
 }
 .molecule-card {
   border: 1px solid var(--line);
