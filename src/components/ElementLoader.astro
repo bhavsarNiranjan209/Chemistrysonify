@@ -1,29 +1,31 @@
 ---
 import elements from '../data/elements.json'
-import { position } from '../ui/elements.js'
 import controller from '../client/element-loader.ts?worker&url'
 
-// Keep the dataset out of the client bundle. Use the Library's existing grid positions.
-const cells = elements.map((element) => [element.symbol, ...position(element)])
+const symbols = elements.toSorted((a, b) => a.number - b.number).map((element) => element.symbol)
 ---
 
-<div id="element-loader" hidden data-cells={JSON.stringify(cells)}>
-  <div class="sequence">
-    <div aria-hidden="true">
-      <div class="readout">
-        <strong></strong>
-        <div class="count">
-          <b></b> of {cells.length} elements
-        </div>
-      </div>
-      <div class="elements"></div>
-      <div class="track">
-        <div></div>
-      </div>
+<div id="element-loader" hidden data-symbols={symbols.join(' ')}>
+  <div class="sequence grid justify-items-center text-center">
+    <svg class="loader-atom" viewBox="0 0 80 80" aria-hidden="true">
+      {[0, 60, 120].map((angle) => (
+        <ellipse cx="40" cy="40" rx="34" ry="12" transform={`rotate(${angle} 40 40)`} />
+      ))}
+      <circle cx="40" cy="40" r="4.5" fill="var(--accent)" />
+      {[1.5, 1.9, 2.3].map((duration, index) => (
+        <g transform={`rotate(${index * 60} 40 40)`}>
+          <circle r="2.4" fill="currentColor" data-period={duration} />
+        </g>
+      ))}
+    </svg>
+    <div class="readout flex justify-center gap-2 font-mono" aria-hidden="true">
+      <b>{symbols[0]}</b>
+      <span>1</span>
     </div>
-    <div role="status" aria-live="polite">
-      Loading elements
-    </div>
+    <p>Turn chemistry into sound</p>
+    <span class="sr" role="status" aria-live="polite">
+      Loading ChemistrySonify
+    </span>
   </div>
 </div>
 <!-- Run independently of the page modules whose readiness we observe. -->
@@ -39,83 +41,42 @@ const cells = elements.map((element) => [element.symbol, ...position(element)])
     display: grid;
     place-items: center;
     background: var(--bg);
-    color: var(--ink);
+    color: var(--fg);
   }
   .sequence {
-    width: min(480px, calc(100vw - 36px), 120dvh);
-    font: 400 0.81rem/1.4 var(--mono);
-    color: var(--muted);
+    gap: 10px;
+    padding: 0 1rem;
+  }
+  .loader-atom {
+    width: min(80px, 40dvh);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  ellipse {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    opacity: 0.6;
   }
   .readout {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    margin-bottom: 18px;
-  }
-  strong {
-    font: 750 clamp(2.6rem, 10vw, 3.75rem)/0.93 var(--heading);
-    letter-spacing: -0.045em;
-    color: var(--ink);
-  }
-  .count {
-    width: 8rem;
-    font-size: 0.75rem;
-    text-align: right;
+    min-width: 7rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
   }
   b {
-    display: block;
-    font-size: 1.25rem;
-    color: var(--ink);
-  }
-  .elements {
-    display: grid;
-    grid-template-columns: repeat(18, minmax(0, 1fr));
-    gap: clamp(2px, 0.5vw, 3px);
-  }
-  .elements > :global(span) {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    border: 1px solid var(--border);
-    font-size: clamp(9px, 2.4vw, 12px);
+    color: var(--fg);
     font-weight: 600;
-    line-height: 1;
-    color: transparent;
   }
-  .elements > :global(.filled) {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-color: transparent;
+  .readout span:empty {
+    display: none;
   }
-  .elements > :global(.current) {
-    background: var(--faint);
-    color: var(--on);
-    border-color: transparent;
+  p {
+    font: 500 0.8125rem/1.4 var(--sans);
   }
-  .track {
-    height: 2px;
-    background: var(--border);
-    margin: 18px 0 12px;
-  }
-  .track div {
-    height: 100%;
-    transform-origin: left;
-    background: var(--accent);
-  }
-  @media (max-width: 360px), (max-height: 360px) {
-    .elements > :global(span) {
-      font-size: 0;
-    }
-  }
-  @media (max-height: 360px) {
-    .sequence {
-      width: min(calc(100vw - 36px), calc(190dvh - 206px));
-    }
-    .readout {
-      margin-bottom: 8px;
-    }
-    .track {
-      margin: 8px 0;
+  @media (prefers-reduced-motion: reduce) {
+    #element-loader:not([hidden]) {
+      display: none;
     }
   }
 </style>

@@ -38,4 +38,4 @@ The Create model selector displays each equation, its axes, the model parameters
 
 Curve heights are mapped artistically across two octaves. Dalton uses oxygen mass ratios multiplied by a common reference pitch within each series. The Balmer, Moseley and Planck models divide all frequencies in a series by the same power of two. WAV and playback retain the calculated frequencies. MIDI uses nearest semitones. Plot domains, sampling density, tempo and instrument are artistic choices.
 
-The 3D view receives the same note events as the transport. Aggregated element notes highlight matching atoms; shell voices highlight their reported shell, and reaction chords highlight the active side. Follow note moves the camera only when explicitly enabled. Reduced motion uses a fixed highlight and camera.
+The 3D view receives the same note events as the transport. Aggregated element notes highlight matching atoms; shell voices highlight the matching element, and reaction chords highlight the active side. Follow note moves the camera only when explicitly enabled. Reduced motion uses a fixed highlight and camera.

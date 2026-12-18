@@ -24,18 +24,13 @@ import {
   type Material,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import {
-  atomLabel,
-  shellPoint,
-  type Appearance,
-  type Structure,
-  type Point,
-} from './reference-structures'
+import { atomLabel, type Appearance, type Structure, type Point } from './reference-structures'
 import { bondVisibility, reactionTween, siteMotion, type Presentation } from './cinema'
 import {
   repeatedCell,
   symbolPriority,
   bondStrokes,
+  dotRadius,
   labelSpace,
   lonePairDots,
   symbolSize,
@@ -48,7 +43,7 @@ const sceneUnitsPerAngstrom = 1.7
 const vector = (p: Point) => new Vector3(...p).multiplyScalar(sceneUnitsPerAngstrom)
 
 // View-space lighting leaves the centre clear for symbols during orbit.
-function atomMaterial(shells: boolean, pixelRatio: number) {
+function atomMaterial(pixelRatio: number) {
   return new ShaderMaterial({
     uniforms: {
       edge: { value: new Color() },
@@ -56,12 +51,10 @@ function atomMaterial(shells: boolean, pixelRatio: number) {
       hover: { value: -1 },
       selected: { value: -1 },
       pulse: { value: -1 },
-      shells: { value: shells },
       pixelRatio: { value: pixelRatio },
     },
     vertexShader: `
       uniform int hover, selected, pulse;
-      uniform bool shells;
       uniform vec3 edge, accent;
       varying vec3 fill, outline, surfaceNormal, toEye;
       varying float weight;
@@ -69,17 +62,15 @@ function atomMaterial(shells: boolean, pixelRatio: number) {
         vec4 p = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
         bool activeSite = gl_InstanceID == pulse;
         bool marked = activeSite || gl_InstanceID == hover || gl_InstanceID == selected;
-        bool electron = shells && gl_InstanceID > 0;
         fill = instanceColor;
         outline = marked ? accent : edge;
-        weight = activeSite ? 4.0 : marked ? 2.5 : electron ? 0.0 : 1.25;
+        weight = activeSite ? 4.0 : marked ? 2.5 : 0.65;
         gl_Position = projectionMatrix * p;
         toEye = isOrthographic ? vec3(0.0, 0.0, 1.0) : -p.xyz;
         surfaceNormal = normalMatrix * normal;
       }`,
     fragmentShader: `
       uniform float pixelRatio;
-      uniform bool shells;
       varying vec3 fill, outline, surfaceNormal, toEye;
       varying float weight;
       void main() {
@@ -93,9 +84,9 @@ function atomMaterial(shells: boolean, pixelRatio: number) {
         float key = dot(n, normalize(vec3(-0.48,0.68,0.67)));
         float rim = pow(1.0-clamp(facing,0.0,1.0),2.0);
         float shine = pow(max(0.0,dot(n,normalize(vec3(-0.36,0.53,0.77)))),32.0);
-        vec3 surface = fill * (0.60 + 0.46 * max(0.0,key) + 0.10*facing);
-        surface += vec3(0.27 * shine + 0.085 * rim);
-        gl_FragColor = vec4(mix(shells ? fill : surface, outline, coverage), 1.0);
+        vec3 surface = fill * (0.18 + 0.80 * max(0.0,key) + 0.28*facing);
+        surface += vec3(0.42 * shine + 0.07 * rim);
+        gl_FragColor = vec4(mix(surface, outline, coverage), 1.0);
         #include <colorspace_fragment>
       }`,
   })
@@ -145,7 +136,7 @@ export function referenceScene(
       const mesh = balls
       const paint = new Color()
       record.atoms.forEach((atom, i) => {
-        mesh.setColorAt(i, paint.set(atom.shell ? color('--accent') : elementFill(atom.el)))
+        mesh.setColorAt(i, paint.set(elementFill(atom.el)))
       })
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     }
@@ -255,7 +246,7 @@ export function referenceScene(
     const right = new Vector3().crossVectors(camera.up, direction).normalize()
     const up = new Vector3().crossVectors(direction, right)
     const vertical =
-        (projection === parallel ? 0.84 : 0.8) * Math.tan((camera.fov * Math.PI) / 360),
+        (projection === parallel ? 0.9 : 0.84) * Math.tan((camera.fov * Math.PI) / 360),
       horizontal = vertical * camera.aspect
     // Fit the four perspective planes to the actual surfaces and centre their silhouette.
     // World-axis bounding boxes leave asymmetric molecules off-centre at oblique angles.
@@ -283,8 +274,7 @@ export function referenceScene(
     if (reset && envelope.length)
       controls.target.addScaledVector(right, x.offset).addScaledVector(up, y.offset)
     distance = dist
-    controls.minDistance =
-      dist * (record && !record.shellRadii && record.atoms.length > 15 ? 0.24 : 0.55)
+    controls.minDistance = dist * (record && record.atoms.length > 15 ? 0.24 : 0.55)
     controls.maxDistance = dist * 2.2
     camera.position
       .copy(controls.target)
@@ -320,7 +310,7 @@ export function referenceScene(
     if (projection === parallel) {
       const distanceToTarget = view.position.distanceTo(controls.target)
       let units = distanceToTarget / focalLength
-      if (distanceToTarget >= distance * 0.98 || record?.shellRadii) {
+      if (distanceToTarget >= distance * 0.98) {
         for (const { point, radius } of envelope) {
           vertex.copy(point).multiplyScalar(group.scale.x).applyMatrix4(view.matrixWorldInverse)
           const r = radius * group.scale.x
@@ -359,11 +349,7 @@ export function referenceScene(
     }
     // Honour deliberate detail zoom on large structures. Reset still fits
     // all sites, and orbiting or playing at normal scale retains the guard.
-    const detail =
-      record &&
-      !record.shellRadii &&
-      record.atoms.length > 15 &&
-      camera.position.distanceTo(controls.target) < distance * 0.98
+    const detail = record && camera.position.distanceTo(controls.target) < distance * 0.98
     if (back > 0 && !detail) {
       view.translateZ(back)
       view.far += back
@@ -392,7 +378,6 @@ export function referenceScene(
     }
   })
   observer.observe(host)
-  const tracks: Color[] = []
   function path(points: Vector3[], token: string, dashed = false) {
     const length = points[0].distanceTo(points.at(-1)!)
     const material = dashed
@@ -414,13 +399,12 @@ export function referenceScene(
     record = s
     // The separation calculation uses an orthogonal projection. Perspective
     // can move a deep site across its neighbour in crowded opening poses.
-    projection =
-      s.reaction || s.shellRadii || s.edges?.length || s.atoms.length > 15 ? parallel : view
+    projection = s.reaction || s.edges?.length || s.atoms.length > 15 ? parallel : view
     camera.fov = projection === parallel || (s.reaction && s.atoms.length > 15) ? 9 : 26
     options = o
     hover = -1
     canvas.title = ''
-    canvas.setAttribute('aria-label', s.name + ' ' + o.style + ' model')
+    canvas.setAttribute('aria-label', s.name + ' ball-and-stick model')
     const all = s.atoms.map((a) => vector(a.xyz))
     const bounds = [...all, ...(s.edges ?? []).flat().map(vector)]
     const min = new Vector3(Infinity, Infinity, Infinity),
@@ -429,14 +413,14 @@ export function referenceScene(
       min.min(v)
       max.max(v)
     })
-    center = s.shellRadii ? new Vector3() : min.add(max).multiplyScalar(0.5)
+    center = min.add(max).multiplyScalar(0.5)
     pts = all.map((p) => p.sub(center))
-    target = modelRadii(s, o.style).map((r) => r * sceneUnitsPerAngstrom)
+    target = modelRadii(s).map((r) => r * sceneUnitsPerAngstrom)
     shown = pts.map((p) => p.clone())
     envelope = shown.map((point, i) => ({ point, radius: target[i] }))
     sizes = target.map((r, i) => oldSizes[i] ?? (motion.matches || s.reaction ? r : r * 0.65))
     started = performance.now()
-    const material = atomMaterial(!!s.shellRadii, renderer.getPixelRatio())
+    const material = atomMaterial(renderer.getPixelRatio())
     materialColors.set(material.uniforms.edge.value, '--bond')
     materialColors.set(material.uniforms.accent.value, '--accent')
     balls = new InstancedMesh(new SphereGeometry(1, 48, 32), material, pts.length)
@@ -444,17 +428,16 @@ export function referenceScene(
     group.add(balls)
     extent = Math.max(
       0.65,
-      (s.shellRadii?.at(-1) ?? 0) * sceneUnitsPerAngstrom,
       ...pts.map((p, i) => p.length() + target[i]),
       ...(s.edges ?? []).flat().map((p) => vector(p).sub(center).length()),
     )
     if (s.edges?.length) {
       const edges = s.edges.map((edge) => edge.map((p) => vector(p).sub(center)))
-      const radius = Math.min(...edges.map(([p, q]) => p.distanceTo(q))) * 0.0055
+      const radius = Math.min(...edges.map(([p, q]) => p.distanceTo(q))) * 0.0035
       const wire = new MeshBasicMaterial({
         color: color('--muted'),
         transparent: true,
-        opacity: 0.76,
+        opacity: 0.25,
       })
       materialColors.set(wire.color, '--muted')
       const cylinder = new CylinderGeometry(radius, radius, 1, 10)
@@ -482,54 +465,53 @@ export function referenceScene(
         group.add(new Mesh(geometry, plane))
       }
     }
-    tracks.length = 0
-    for (const [k, r] of (s.shellRadii ?? []).entries())
-      tracks.push(
-        path(
-          Array.from({ length: 81 }, (_, j) =>
-            vector(shellPoint(r, (j * Math.PI) / 40, k, s.shellRadii!.length)).sub(center),
-          ),
-          '--bond',
-        ).material.color,
-      )
-    if (o.style !== 'spacefill') {
-      for (const b of s.bonds) {
-        const strokes = bondStrokes(b)
-        const size = Math.min(target[b.a], target[b.b])
-        for (const { offset, dash } of strokes) {
-          const radius =
-            strokes.length > 1
-              ? size * 0.135
-              : dash
-                ? size * 0.13
-                : o.style === 'sticks'
-                  ? size * 0.8
-                  : size * 0.26
-          const n = dash ? 2 * dash : 1
-          for (let k = 0; k < n; k += 2) {
-            partsForAnimation.push({
-              a: b.a,
-              b: b.b,
-              start: k / n,
-              end: (k + 1) / n,
-              offset: offset * size,
-              radius,
-            })
-          }
+    for (const b of s.bonds) {
+      const strokes = bondStrokes(b)
+      const size = Math.min(target[b.a], target[b.b])
+      for (const { offset, dash } of strokes) {
+        const radius = size * (strokes.length > 1 ? 0.145 : dash ? 0.16 : 0.275)
+        const n = dash ? 2 * dash : 1
+        for (let k = 0; k < n; k += 2) {
+          partsForAnimation.push({
+            a: b.a,
+            b: b.b,
+            start: k / n,
+            end: (k + 1) / n,
+            offset: offset * size,
+            radius,
+          })
         }
       }
-      if (partsForAnimation.length) {
-        const bondMaterial = new MeshBasicMaterial()
-        materialColors.set(bondMaterial.color, '--bond')
-        const sticks = new InstancedMesh(
-          new CylinderGeometry(1, 1, 1, 12),
-          bondMaterial,
-          partsForAnimation.length,
-        )
-        sticks.frustumCulled = false
-        movingBonds = sticks
-        group.add(sticks)
-      }
+    }
+    if (partsForAnimation.length) {
+      const bondMaterial = new ShaderMaterial({
+        uniforms: { base: { value: new Color() } },
+        vertexShader: `
+            varying vec3 normalView;
+            void main(){
+              normalView = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+              gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.0);
+            }`,
+        fragmentShader: `
+            uniform vec3 base;
+            varying vec3 normalView;
+            void main(){
+              vec3 n = normalize(normalView);
+              float key = max(0.0,dot(n,normalize(vec3(-0.45,0.62,0.68))));
+              float light = 0.32 + 0.96*key + 0.42*max(0.0,n.z);
+              gl_FragColor = vec4(base * light,1.0);
+              #include <colorspace_fragment>
+            }`,
+      })
+      materialColors.set(bondMaterial.uniforms.base.value, '--bond')
+      const sticks = new InstancedMesh(
+        new CylinderGeometry(1, 1, 1, 24),
+        bondMaterial,
+        partsForAnimation.length,
+      )
+      sticks.frustumCulled = false
+      movingBonds = sticks
+      group.add(sticks)
     }
     angleGuide = undefined
     angleMark = undefined
@@ -581,11 +563,6 @@ export function referenceScene(
         : undefined
     const t = reactionTween(presentation.transition ?? sound?.progress ?? 0)
     const limit = Math.min(presentation.sites, pts.length)
-    const nucleus = record.atoms[0]
-    tracks.forEach((paint, i) => {
-      const active = sound?.levels.get(nucleus.el + ':' + (i + 1))
-      paint.set(color(active ? '--accent' : '--bond'))
-    })
     const waves = record.atoms.map((a, i) => siteMotion(a, i, sound))
     shown.forEach((p, i) => {
       const wave = waves[i]
@@ -712,10 +689,7 @@ export function referenceScene(
     const visibleFaces: typeof projected = []
     const focus = hover >= 0 ? hover : options.selected
     const cellKey = repeatedCell(record)
-    const priority =
-      projection === parallel && options.style === 'ballstick' && !record.shellRadii
-        ? record.atoms.map(symbolPriority)
-        : undefined
+    const priority = projection === parallel ? record.atoms.map(symbolPriority) : undefined
     for (const face of projected.toSorted(
       (a, b) =>
         Number(b.i === focus) - Number(a.i === focus) ||
@@ -724,43 +698,29 @@ export function referenceScene(
     )) {
       const { p, i, x, y, r } = face,
         a = record.atoms[i]
-      // Space-filling surfaces intersect. Shift the symbol towards the exposed
-      // part of the disk before testing whether a nearer atom hides its anchor.
-      const label = new Vector2(x, y)
-      if (options.style === 'spacefill' && options.labels) {
-        const offset = new Vector2()
-        for (const other of projected) {
-          if (i === other.i) continue
-          const dx = x - other.x,
-            dy = y - other.y
-          const overlap = r + other.r - Math.hypot(dx, dy)
-          if (overlap > 0) offset.add(new Vector2(dx, dy).setLength(overlap / 2))
-        }
-        label.add(offset.clampLength(0, 0.45 * r))
-      }
-      const outside = r < (a.el.length > 1 ? 8.5 : 7) && !record.shellRadii
+      const outside = r < (a.el.length > 1 ? 8.5 : 7)
       if (
-        (i !== focus && !a.shell && r < 2.5) ||
-        visibleFaces.some((near) => Math.hypot(near.x - label.x, near.y - label.y) < near.r)
+        (i !== focus && r < 2.5) ||
+        visibleFaces.some((near) => Math.hypot(near.x - x, near.y - y) < near.r)
       )
         continue
       visibleFaces.push(face)
       const spotlight = waves[i].ring
-      if (spotlight && (!a.shell || sound?.levels.has(a.el + ':' + a.shell))) {
+      if (spotlight) {
         ctx.beginPath()
         ctx.lineWidth = 1.7
         ctx.strokeStyle = color('--accent')
         ctx.arc(
           width / 2 + x,
           height / 2 - y,
-          r + (a.shell ? 1 + spotlight * 2 : (a.pairs && options.lone ? 10 : 4) + spotlight * 6),
+          r + (a.pairs && options.lone ? 10 : 4) + spotlight * 6,
           0,
           2 * Math.PI,
         )
         ctx.stroke()
         ctx.lineWidth = 1
       }
-      if ((studio || options.labels) && !a.shell && (!cellKey || r >= 8 || i === focus)) {
+      if ((studio || options.labels) && (!cellKey || r >= 8 || i === focus)) {
         if (outside && projected.length <= 15 && !record.edges?.length && !record.reaction) {
           const offset = new Vector2()
           for (const bond of record.bonds) {
@@ -773,16 +733,10 @@ export function referenceScene(
           textAt(p, a.el, offset.y, 'outside', 12, offset.x)
         } else {
           const font = symbolSize(a.el, r, options.labels)
-          textAt(p, a.el, y - label.y, outside ? 'outside' : 'symbol', font, label.x - x)
+          textAt(p, a.el, 0, outside ? 'outside' : 'symbol', font)
         }
       }
-      if (
-        options.lone &&
-        a.pairs &&
-        (r >= 8 || projected.length <= 6) &&
-        !record.shellRadii &&
-        !record.reaction
-      ) {
+      if (options.lone && a.pairs && (r >= 8 || projected.length <= 6) && !record.reaction) {
         const occupied = record.bonds
           .filter((b) => b.a === i || b.b === i)
           .map((b) => {
@@ -792,7 +746,7 @@ export function referenceScene(
         ctx.fillStyle = color('--muted')
         lonePairDots(a.pairs, r, occupied, (dx, dy) => {
           ctx.beginPath()
-          ctx.arc(width / 2 + x + dx, height / 2 - y + dy, 1.6, 0, Math.PI * 2)
+          ctx.arc(width / 2 + x + dx, height / 2 - y + dy, dotRadius(r), 0, Math.PI * 2)
           ctx.fill()
         })
       }

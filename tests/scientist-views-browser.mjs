@@ -31,7 +31,7 @@ export async function verifyScientistViews(page, base, people, playables) {
       await section.locator('summary').click()
       const inline = section.locator('[data-reference-viewer]')
       await inline.waitFor()
-      assert.ok(await inline.locator('[data-appearance]').isVisible())
+      assert.equal(await inline.locator('[data-appearance]').count(), 0)
       let hasModel = false
       for (const view of ['2d', '3d']) {
         await inline.locator('[data-dimension]').selectOption(view)

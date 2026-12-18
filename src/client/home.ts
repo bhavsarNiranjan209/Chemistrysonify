@@ -76,7 +76,6 @@ async function mount() {
     }
     reference.model(candidates(host.dataset.formula!)[0], {
       ...defaults,
-      style: 'ballstick',
       angle: false,
     })
     prepared = true

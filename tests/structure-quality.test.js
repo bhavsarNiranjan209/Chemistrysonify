@@ -13,7 +13,7 @@ test('the calcium cell keeps all fourteen sites distinct from both opening direc
   assert.equal(diagram.edges.length, 12)
   const angle = preferredAngle(s, true)
   const points = s.atoms.map((a) => project(a.xyz, ...angle))
-  const radii = modelRadii(s, 'ballstick')
+  const radii = modelRadii(s)
   for (const view of [diagram, { points, radii }]) {
     view.points.forEach(([x, y], i) => {
       view.points.slice(0, i).forEach(([u, v], j) => {
@@ -26,7 +26,7 @@ test('the calcium cell keeps all fourteen sites distinct from both opening direc
 function checkOpeningView(s) {
   const angle = preferredAngle(s, true)
   const points = s.atoms.map((a) => project(a.xyz, ...angle))
-  const radii = modelRadii(s, 'ballstick')
+  const radii = modelRadii(s)
   points.forEach(([x, y], i) => {
     assert.ok(Number.isFinite(radii[i]) && radii[i] > 0, s.name)
     for (let j = 0; j < i; j++) {
@@ -38,14 +38,32 @@ function checkOpeningView(s) {
   })
 }
 
-test('every neutral atom separates its recorded electrons in the opening 3D view', () => {
+test('every neutral atom renders a single inspectable sphere', () => {
   for (const symbol of elementInfo.keys()) {
     const s = atomic(symbol)
     checkOpeningView(s)
-    for (const a of s.atoms.slice(1)) {
-      assert.ok(Math.abs(Math.hypot(...a.xyz) - s.shellRadii[a.shell - 1]) < 1e-8, s.name)
+    assert.deepEqual(
+      s.atoms.map((a) => a.el),
+      [symbol],
+    )
+    assert.equal(s.bonds.length, 0)
+  }
+})
+
+test('cell contacts use actual site pairs and carry no bond order', () => {
+  const cells = Array.from(elementInfo.keys(), standardForm).filter((s) => s.edges?.length)
+  for (const cell of cells) {
+    assert.ok(cell.bonds.length, cell.name)
+    for (const b of cell.bonds) {
+      const p = cell.atoms[b.a].xyz,
+        q = cell.atoms[b.b].xyz
+      assert.equal(b.kind, 'lattice')
+      assert.equal(b.order, null)
+      assert.equal(b.length, Math.hypot(...p.map((x, i) => x - q[i])))
     }
   }
+  assert.equal(standardForm('Sc').bonds.length, 16)
+  assert.equal(standardForm('Ca').bonds.length, 36)
 })
 
 test('the shared parallel view separates large conformers and all crystal sites', () => {

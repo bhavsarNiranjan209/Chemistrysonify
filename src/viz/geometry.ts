@@ -11,10 +11,9 @@ export function project([x, y, z]: Point, yaw: number, pitch: number): Point {
 
 // Cell boundaries are guides, not bonds. Size their sites in projection so
 // a long lattice constant cannot turn a rear site into a foreground disk.
-export function modelRadii(s: Structure, style: string) {
+export function modelRadii(s: Structure) {
   if (s.displayRadii) return s.displayRadii
-  const radii = s.atoms.map((a) => atomRadius(a, style))
-  if (style !== 'ballstick' || s.reaction || s.shellRadii) return radii
+  if (s.reaction) return s.atoms.map(atomRadius)
   const angle = preferredAngle(s, true)!
   const points = s.atoms.map((a) => project(a.xyz, ...angle))
   return displayRadii(s, points)
@@ -34,19 +33,25 @@ function displayRadii(s: Structure, points: Point[]) {
   })
   const typical = separation.toSorted((a, b) => a - b)[Math.floor(points.length / 2)]
   return s.atoms.map((a, i) => {
-    const size = atomRadius(a, 'ballstick')
+    const size = atomRadius(a)
     const depth = span ? (depths[i] - back) / span : 1
     if (cell && Number.isFinite(typical)) {
-      const fraction = Math.min(1, size / 0.24)
+      const fraction = Math.min(1, size / 0.39)
       const dense = points.length > 32
       const room = Math.min(
-        separation[i] * (dense ? 0.4 : 0.295),
-        typical * (dense ? 0.48 : 0.29) * fraction,
+        separation[i] * (dense ? 0.43 : 0.365),
+        typical * (dense ? 0.54 : 0.39) * fraction,
       )
-      return room * (0.76 + 0.24 * depth)
+      return room * (0.82 + 0.18 * depth)
     }
-    const factor = s.shellRadii ? 1 : s.atoms.length > 15 ? (a.el === 'H' ? 0.85 : 1.32) : 1.15
-    return Math.min(separation[i] * 0.42, size * factor)
+    // A close H contact should not shrink its heavier neighbour to H size.
+    let radius = size
+    for (const [j, other] of s.atoms.entries()) {
+      if (i === j) continue
+      const distance = Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1])
+      radius = Math.min(radius, (distance * 0.79 * size) / (size + atomRadius(other)))
+    }
+    return radius
   })
 }
 
@@ -69,12 +74,12 @@ const cameraAngles = new WeakMap<Structure, Pair | null>()
 export function preferredAngle(s: Structure, camera = false): Pair | null {
   const cache = camera ? cameraAngles : angles
   if (cache.has(s)) return cache.get(s)!
-  if (s.shellRadii || s.reaction) return camera ? [0, 0] : null
+  if (s.reaction) return camera ? [0, 0] : null
   if (camera && s.atoms.length === 2 && !s.edges?.length) {
     const [p, q] = s.atoms.map((a) => a.xyz)
     return [Math.atan2(p[2] - q[2], q[0] - p[0]), 0]
   }
-  const radii = s.atoms.map((a) => atomRadius(a, 'ballstick'))
+  const radii = s.atoms.map(atomRadius)
   let best: Pair | null = camera ? [0.245, 0.154] : null
   const authored = s.atoms.map((a): Point => (best ? project(a.xyz, ...best) : [...a.xy, a.xyz[2]]))
   // Face the plane of a measured three-site angle directly on reset.
@@ -155,18 +160,16 @@ export function diagramLayout(s: Structure, width: number, height: number, orbit
     [x + radii[i], y + radii[i]],
   ])
   for (const edge of edges) bounds.push(...edge)
-  const shell = s.shellRadii?.at(-1)
-  if (shell) bounds.push([-shell, -shell], [shell, shell])
   const xs = bounds.map((p) => p[0]),
     ys = bounds.map((p) => p[1])
   const left = Math.min(...xs),
     right = Math.max(...xs),
     top = Math.min(...ys),
     bottom = Math.max(...ys)
-  const compact = s.shellRadii || s.edges?.length || points.length > 15
+  const compact = s.edges?.length || points.length > 15
   const scale = Math.min(
-    (width * (compact ? 0.85 : 0.82)) / Math.max(0.01, right - left),
-    (height * (compact ? 0.85 : 0.79)) / Math.max(0.01, bottom - top),
+    (width * (compact ? 0.9 : 0.86)) / Math.max(0.01, right - left),
+    (height * (compact ? 0.9 : 0.82)) / Math.max(0.01, bottom - top),
   )
   const screen = (p: number[]): Pair => [
     width / 2 + (p[0] - (left + right) / 2) * scale,
@@ -179,7 +182,6 @@ export function diagramLayout(s: Structure, width: number, height: number, orbit
     radii: radii.map((r) => r * scale),
     depth,
     scale,
-    origin: screen([0, 0]),
     order: points.map((_, i) => i).sort((a, b) => depth[a] - depth[b]),
   }
 }

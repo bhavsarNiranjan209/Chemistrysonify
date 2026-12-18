@@ -345,6 +345,9 @@ try {
       'overflow at ' + path,
     )
     if (path === 'library/') {
+      assert.equal(await mobile.locator('#periodic').getAttribute('aria-pressed'), 'true')
+      assert.equal(await mobile.locator('#catalog .tile').count(), 118)
+      await mobile.locator('#list').click()
       assert.equal(await mobile.locator('#list').getAttribute('aria-pressed'), 'true')
       await mobile.locator('#search').fill('Iron')
       await mobile.getByRole('button', { name: 'Iron', exact: true }).click()

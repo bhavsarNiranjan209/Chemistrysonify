@@ -28,11 +28,7 @@ export function cinemaControls(panel: HTMLElement, present: (state: Presentation
     camera.disabled = media.matches || !enabled
     pressed(camera, state.camera)
     spread.hidden =
-      !record ||
-      !!record.shellRadii ||
-      !!record.edges?.length ||
-      !!record.reaction ||
-      record.atoms.length < 2
+      !record || !!record.edges?.length || !!record.reaction || record.atoms.length < 2
     pressed(spread, state.spread > 0)
     build.hidden =
       !record ||
@@ -44,13 +40,11 @@ export function cinemaControls(panel: HTMLElement, present: (state: Presentation
       ? 'Motion is off in your device settings.'
       : state.spread
         ? 'Exploded view · Measurements refer to the original structure.'
-        : record?.shellRadii && enabled
-          ? 'Artistic mapping · Rings show occupied shells. Motion follows playback.'
-          : state.mapping && enabled
-            ? 'Artistic mapping · Reaction playback moves atoms between the two sides.'
-            : enabled
-              ? 'Artistic mapping · Motion follows playback audio.'
-              : 'Artistic mapping · Turn on vibration to follow playback.'
+        : state.mapping && enabled
+          ? 'Artistic mapping · Reaction playback moves atoms between the two sides.'
+          : enabled
+            ? 'Artistic mapping · Motion follows playback audio.'
+            : 'Artistic mapping · Turn on vibration to follow playback.'
   }
   function cancel() {
     cancelAnimationFrame(animation)

@@ -49,12 +49,10 @@ export function atomPreview(settings: () => { score: Note[]; instrument: string;
   function select(atom: Atom, phase?: number) {
     stop()
     const { score, instrument, volume } = settings()
-    // Use the first matching score event, including the selected side or shell when scored.
+    // Match the selected side of a reaction when scored.
     const note = score.find(
       (n) =>
-        n.symbol === atom.el &&
-        (n.phase === undefined || phase === undefined || n.phase === phase) &&
-        (!n.shell || !atom.shell || atom.shell === n.shell),
+        n.symbol === atom.el && (n.phase === undefined || phase === undefined || n.phase === phase),
     )
     const row = document.createElement('span')
     const value = document.createElement('b')

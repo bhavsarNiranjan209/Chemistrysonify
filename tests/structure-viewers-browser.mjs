@@ -109,10 +109,8 @@ try {
   assert.match(await page.locator('[data-facts]').innerText(), /Oxygen/)
   await chooseView('3d')
   assert.equal(await page.locator('[data-pick] :checked').inputValue(), '0')
-  for (const style of ['spacefill', 'sticks', 'ballstick']) {
-    await page.locator('[data-appearance] input[value="' + style + '"]').check()
-    await stage.locator('canvas[role=img]').waitFor()
-  }
+  assert.equal(await page.locator('[data-appearance]').count(), 0)
+  await stage.locator('canvas[aria-label="Water ball-and-stick model"]').waitFor()
   await page.locator('#presets button[title="Glucose"]').click()
   await page.reload()
   await stage.locator('canvas[aria-label^="Glucose "]').waitFor()
@@ -143,11 +141,11 @@ try {
         .locator(view === '2d' ? 'svg[role=group]' : 'canvas[role=img]')
         .first()
         .waitFor()
-      assert.equal(await page.locator('[data-pick] input').count(), e.number + 1)
+      assert.equal(await page.locator('[data-pick] input').count(), 1)
       await page.locator('[data-form]').selectOption('standard')
       const form = elementModels[e.symbol].form
       const particles = !form
-        ? e.number + 1
+        ? 1
         : form.molecule
           ? records.find((r) => r.formula === form.molecule).atoms.length
           : form.monatomic

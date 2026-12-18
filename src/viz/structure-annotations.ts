@@ -34,7 +34,7 @@ export function repeatedCell(s: Structure) {
 }
 
 export function symbolSize(symbol: string, r: number, large: boolean) {
-  return Math.min(large ? 24 : 12, Math.max(11, r * (symbol.length > 1 ? 0.94 : 1.28)))
+  return Math.min(large ? 32 : 13, Math.max(11, r * (symbol.length > 1 ? 0.83 : 1.03)))
 }
 
 export function labelSpace() {
@@ -76,11 +76,41 @@ export function lonePairDots(
   occupied: number[],
   dot: (dx: number, dy: number) => void,
 ) {
+  // Two lone pairs on a terminal atom flank the outward bond axis.
+  const axis = count === 2 && occupied.length === 1 ? occupied[0] + Math.PI : undefined
+  const gap = Math.min(5, Math.max(2.5, radius * 0.07))
   for (let n = 0; n < count; n++) {
-    const angle = freeDirection(occupied)
+    const angle = axis === undefined ? freeDirection(occupied) : axis + (n ? 1 : -1) * 0.85
+    if (axis !== undefined) occupied.push(angle)
     const c = Math.cos(angle),
       s = Math.sin(angle)
-    for (const offset of [-2.5, 2.5])
-      dot((radius + 6) * c - offset * s, (radius + 6) * s + offset * c)
+    for (const offset of [-gap, gap])
+      dot((radius + gap + 4) * c - offset * s, (radius + gap + 4) * s + offset * c)
   }
+}
+export function dotRadius(radius: number) {
+  return Math.min(3.2, Math.max(1.6, radius * 0.045))
+}
+
+// Keep a band of the palette colour under the symbol. All SVG surfaces
+// use the same highlights and shadows as the interactive diagram.
+export function sphereStops(fill: string): [number, string][] {
+  const tint = (amount: number) =>
+    '#' +
+    [1, 3, 5]
+      .map((i) => {
+        const c = parseInt(fill.slice(i, i + 2), 16)
+        return Math.round(c * (1 - Math.abs(amount)) + 255 * Math.max(0, amount))
+          .toString(16)
+          .padStart(2, '0')
+      })
+      .join('')
+  return [
+    [0, tint(0.68)],
+    [0.17, tint(0.15)],
+    [0.36, fill],
+    [0.59, fill],
+    [0.91, tint(-0.52)],
+    [1, tint(-0.28)],
+  ]
 }

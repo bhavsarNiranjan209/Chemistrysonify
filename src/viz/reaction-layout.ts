@@ -19,7 +19,7 @@ export function reactionLayout(input: Reaction) {
   let offset = 0
   const templates = new Map<Structure, ReturnType<typeof template>>()
   function template(record: Structure) {
-    const sizes = modelRadii(record, 'ballstick')
+    const sizes = modelRadii(record)
     const angle = preferredAngle(record, true)!
     const points = record.atoms.map((a) => project(a.xyz, ...angle))
     const bounds = [0, 1, 2].map((k) => {

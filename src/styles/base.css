@@ -90,7 +90,7 @@
   --category-10: #5c5c5c;
 }
 /* The SVG and WebGL renderers read these values from their host. Keep
-   shells, dipoles, pulse rings, guides and annotations in their original colours. */
+   dipoles, pulse rings, guides and annotations in their original colours. */
 :is(.structure-viewport, #hero-model) {
   --bg: var(--black);
   --accent: #46d9c2;

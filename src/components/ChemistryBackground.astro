@@ -25,12 +25,9 @@ const symbols = ['NaCl', 'H₂O', 'C', 'CH₄', 'He', 'O', 'Cl', 'N']
     <span class="mark methane">
       CH<sub>4</sub>
     </span>
-    <svg class="mark shells" viewBox="0 0 56 56" fill="none" stroke="currentColor">
-      <circle cx="28" cy="28" r="11" />
-      <circle cx="28" cy="28" r="24" />
-      <circle cx="28" cy="28" r="1.5" fill="currentColor" />
-      <circle cx="52" cy="28" r="2" fill="currentColor" />
-    </svg>
+    <span class="mark nitrogen">
+      N<sub>2</sub>
+    </span>
     <span class="mark salt">NaCl</span>
     <span class="mark carbon">
       <small>6</small>C
@@ -87,7 +84,7 @@ const symbols = ['NaCl', 'H₂O', 'C', 'CH₄', 'He', 'O', 'Cl', 'N']
     font-size: 0.72em;
   }
   .water,
-  .shells,
+  .nitrogen,
   .helium {
     color: var(--muted);
   }
@@ -98,9 +95,6 @@ const symbols = ['NaCl', 'H₂O', 'C', 'CH₄', 'He', 'O', 'Cl', 'N']
   }
   .hexagon {
     width: clamp(22px, 2.6vw, 35px);
-  }
-  .shells {
-    width: clamp(31px, 4vw, 52px);
   }
   .bonds {
     width: clamp(30px, 3.6vw, 48px);

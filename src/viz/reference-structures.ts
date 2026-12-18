@@ -16,7 +16,6 @@ export interface Atom {
   partial: number | null
   pairs: number | null
   occupancy?: number
-  shell?: number
 }
 export interface Bond {
   a: number
@@ -39,7 +38,6 @@ export interface Structure {
   edges?: [Point, Point][]
   reaction?: boolean
   displayRadii?: number[]
-  shellRadii?: number[]
 }
 interface Form {
   molecule?: string
@@ -50,7 +48,36 @@ interface Form {
   sites?: Point[]
   source?: string
 }
-export const structures = raw as Structure[]
+// Display only. Preserve the source sites, reported bonds and atom indices.
+// Allow a small spread in first-neighbour distances (e.g. non-ideal hcp).
+function withCellContacts(s: Structure): Structure {
+  if (!s.edges?.length || s.bonds.length) return s
+  const nearest = s.atoms.map(() => Infinity)
+  const distance = (a: number, b: number) => {
+    const p = s.atoms[a].xyz,
+      q = s.atoms[b].xyz
+    return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
+  }
+  for (let a = 0; a < s.atoms.length; a++) {
+    for (let b = 0; b < a; b++) {
+      const d = distance(a, b)
+      if (d > 0) {
+        nearest[a] = Math.min(nearest[a], d)
+        nearest[b] = Math.min(nearest[b], d)
+      }
+    }
+  }
+  const bonds: Bond[] = []
+  for (let a = 0; a < s.atoms.length; a++) {
+    for (let b = 0; b < a; b++) {
+      const length = distance(a, b)
+      if (length > 0 && length <= 1.08 * Math.min(nearest[a], nearest[b]))
+        bonds.push({ a, b, length, order: null, kind: 'lattice', stereo: '' })
+    }
+  }
+  return { ...s, bonds }
+}
+export const structures = (raw as Structure[]).map(withCellContacts)
 export const elementInfo = new Map(elements.map((e) => [e.symbol, e]))
 export const metrics = formData as unknown as Record<
   string,
@@ -58,64 +85,15 @@ export const metrics = formData as unknown as Record<
     covalent: number | null
     vdw: number | null
     form: Form | null
-    shells?: number[]
-    shellNote?: string
   }
 >
-// Family swatches follow the Library palette. Common neighbours use distinct tints.
-const familyColors: Record<string, string> = {
-  Actinide: '#5ad1b5',
-  'Alkali metal': '#b79cff',
-  'Alkaline earth metal': '#f2a65a',
-  Halogen: '#6aa5ff',
-  Lanthanide: '#ff8fb0',
-  Metalloid: '#7bd88f',
-  'Noble gas': '#c4dc6e',
-  Nonmetal: '#f08fc0',
-  'Post-transition metal': '#4fd1c5',
-  'Transition metal': '#e8b64c',
-}
-// Members of a periodic group share their display swatch across every surface.
-const groupColors: Record<number, string> = {
-  1: '#b79cff',
-  2: '#f2a65a',
-  8: '#dfa16b',
-  14: '#f2b84b',
-  15: '#6aa5ff',
-  16: '#2dd4bf',
-}
-export function atomColor(atom: Atom) {
-  if (atom.shell) return '#85dacc'
-  const e = elementInfo.get(atom.el)!
-  if (e.category === 'Alkali metal') return '#d6bcfc'
-  if (e.category === 'Nonmetal' || e.category === 'Transition metal')
-    return groupColors[e.group ?? 0] ?? familyColors[e.category]
-  return familyColors[e.category] ?? '#aebac4'
-}
-export function bondColor(atom: Atom) {
-  const color = atomColor(atom).slice(1)
-  return (
-    '#' +
-    ['cf', 'd8', 'dc']
-      .map((tint, i) =>
-        Math.round(0.65 * parseInt(color.slice(2 * i, 2 * i + 2), 16) + 0.35 * parseInt(tint, 16))
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  )
-}
-
 export function atomLabel(atom: Atom, index: number) {
-  if (atom.shell === 0) return atom.el + ' nucleus'
-  if (atom.shell) return 'Electron ' + index + ' · shell ' + atom.shell
   return atom.el + ' ' + (index + 1)
 }
 
-export function atomRadius(atom: Atom, style: string) {
-  if (atom.shell !== undefined) return atom.shell ? 0.065 : 0.23
-  const r = metrics[atom.el]?.vdw ?? 1.5
-  return style === 'spacefill' ? 0.82 * r : style === 'sticks' ? 0.14 : (0.22 * r) / 1.7
+// Display sizes in model units, limited again by projected clearance.
+export function atomRadius(atom: Atom) {
+  return atom.el === 'H' ? 0.205 : (metrics[atom.el]?.vdw ?? 1.5) * 0.232
 }
 export const displayFormula = (s: string) =>
   s.replace(
@@ -140,39 +118,10 @@ function base(symbol: string): Structure {
 function site(el: string, xyz: Point): Atom {
   return { el, xyz, xy: projection(xyz), formal: 0, partial: null, pairs: null }
 }
-// Illustrative rings share a shallow, symmetric fan about the opening view.
-// Keep adjacent tracks separate even at the seventh shell.
-export function shellPoint(radius: number, phase: number, index: number, count: number): Point {
-  const tilt = (index - (count - 1) / 2) * 0.075
-  const y = radius * Math.sin(phase)
-  return [radius * Math.cos(phase), y * Math.cos(tilt), y * Math.sin(tilt)]
-}
-
 export function atomic(symbol: string): Structure {
-  const e = elementInfo.get(symbol)!,
-    s = base(symbol)
-  s.atoms.push({ ...site(symbol, [0, 0, 0]), shell: 0 })
-  s.shellRadii = []
-  const shells = e.shells ?? metrics[symbol].shells
-  shells?.forEach((n, k) => {
-    const r = 0.75 + 0.35 * k
-    s.shellRadii!.push(r)
-    for (let i = 0; i < n; i++) {
-      const t = (2 * Math.PI * i) / n + k
-      const x = r * Math.cos(t),
-        y = r * Math.sin(t)
-      s.atoms.push({
-        ...site(symbol, shellPoint(r, t, k, shells.length)),
-        xy: [x, -y],
-        shell: k + 1,
-      })
-    }
-  })
-  s.shape =
-    'Illustrative electron shells. ' +
-    (shells
-      ? 'Electrons per shell ' + shells.join(', ') + '. ' + (metrics[symbol].shellNote ?? '')
-      : 'Shell populations not available.')
+  const s = base(symbol)
+  s.atoms = [site(symbol, [0, 0, 0])]
+  s.shape = 'Neutral atom'
   return s
 }
 export function standardForm(symbol: string): Structure | undefined {
@@ -183,8 +132,7 @@ export function standardForm(symbol: string): Structure | undefined {
       (elementInfo.get(symbol)?.state === 'Liquid'
         ? 'Liquid at standard conditions with no repeating unit cell. '
         : 'No measured bulk structure is available in this collection. ') +
-      'Showing the neutral atom. ' +
-      s.shape
+      'Showing the neutral atom.'
     return s
   }
   if (form.molecule) return structures.find((r) => r.formula === form.molecule)
@@ -215,7 +163,7 @@ export function standardForm(symbol: string): Structure | undefined {
   s.edges = corners.flatMap((p, mask) =>
     [1, 2, 4].flatMap((bit) => (mask & bit ? [] : [[p, corners[mask | bit]] as [Point, Point]])),
   )
-  return s
+  return withCellContacts(s)
 }
 const normalizeName = (name: string) =>
   name
@@ -334,7 +282,6 @@ export function elementStats(symbol: string): [string, string][] {
   ]
 }
 export interface Appearance {
-  style: string
   lone: boolean
   angle: boolean
   polar: boolean
@@ -345,7 +292,6 @@ export interface Appearance {
   selected: number
 }
 export const defaults: Appearance = {
-  style: 'atoms',
   lone: true,
   angle: true,
   polar: false,
@@ -358,8 +304,6 @@ export const defaults: Appearance = {
 export function atomFacts(s: Structure, i: number) {
   const a = s.atoms[i],
     e = elementInfo.get(a.el)!
-  if (a.shell !== undefined)
-    return a.shell ? 'Electron · shell ' + a.shell : e.name + ' nucleus · ' + e.number + ' protons'
   const neighbors = s.bonds
     .filter((b) => b.a === i || b.b === i)
     .map((b) => s.atoms[b.a === i ? b.b : b.a].el)
@@ -398,11 +342,7 @@ export function reactionParts(r: Reaction) {
       const example = rows.length > 1 && presets.find((p) => p.formula === formula)
       const named =
         example && rows.find((r) => normalizeName(r.name) === normalizeName(example.name))
-      let record: Structure | undefined = rows.length === 1 ? rows[0] : named || undefined
-      if (elementInfo.has(formula)) {
-        const atom = atomic(formula)
-        record = { ...atom, atoms: [{ ...atom.atoms[0], shell: undefined }], shellRadii: undefined }
-      }
+      const record = rows.length === 1 ? rows[0] : named || undefined
       return { formula, count: r.coefficients[index++], record, example: Boolean(named) }
     }),
   )

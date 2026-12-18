@@ -38,7 +38,6 @@ type Inputs = {
   reaction?: Reaction | null
   view?: string
   error?: string
-  style?: string
   preferAtom?: boolean
 }
 type Toggle = 'lone' | 'angle' | 'polar' | 'length' | 'rotate' | 'vibrate' | 'labels'
@@ -59,7 +58,7 @@ function message(s: string) {
 
 function geometryCaption(model?: Structure) {
   if (!model) return ''
-  if (model.shellRadii) return 'Bohr model · neutral atom'
+  if (model.atoms.length === 1 && elementInfo.has(model.id)) return 'Neutral atom'
   if (model.edges?.length) return 'Unit cell'
   if (model.source.includes('idealised geometry')) return 'Idealised geometry'
   if (model.source.startsWith('https://pubchem.ncbi.nlm.nih.gov/compound/'))
@@ -117,7 +116,6 @@ export function mountStructurePanel(
   const windowEl = el('stage'),
     stage = el('render'),
     dimension = panel.querySelector<HTMLSelectElement>('[data-dimension]'),
-    appearance = el<OptionsHost>('appearance'),
     choice = el<HTMLSelectElement>('choice'),
     form = el<HTMLSelectElement>('form'),
     pick = el<OptionsHost>('pick')
@@ -135,8 +133,6 @@ export function mountStructurePanel(
     scene: Scene | undefined,
     revision = 0,
     fallbackNote = '',
-    svgStyle = 'atoms',
-    glStyle = 'ballstick',
     parts: ReturnType<typeof reactionParts> | undefined,
     stepIndex = 0,
     separate = false,
@@ -285,7 +281,7 @@ export function mountStructurePanel(
     const focused = (document.activeElement as SVGElement | null)?.dataset?.atom
     const svg = structureSVG(
       current,
-      { ...opts, style: overview ? 'atoms' : svgStyle },
+      opts,
       overview && !settled ? undefined : chosen,
       stage.clientWidth,
       stage.clientHeight,
@@ -309,27 +305,6 @@ export function mountStructurePanel(
     const part = activePart()
     diagrams = []
     cinema?.configure(current, three, schemeView)
-    const styles = three
-      ? [
-          ['ballstick', 'Ball and stick'],
-          ['spacefill', 'Space-filling'],
-          ['sticks', 'Sticks'],
-        ]
-      : [
-          ['atoms', 'Atoms'],
-          ['lewis', 'Lewis'],
-          ['skeletal', 'Bond lines'],
-        ]
-    const available = current?.shellRadii ? [styles[0]] : styles
-    opts.style = available.length === 1 ? available[0][0] : three ? glStyle : svgStyle
-    if (overview) opts.style = three ? 'ballstick' : 'atoms'
-    setChoices(
-      appearance,
-      available,
-      opts.style,
-      'studio-style',
-      available.length === 1 || overview,
-    )
     el('view-badge').textContent = three ? '3D model' : '2D structure'
     stage.classList.toggle('is-reaction', schemeView)
     windowEl.dataset.layout = parts
@@ -342,10 +317,7 @@ export function mountStructurePanel(
     el('reaction-tools').hidden = !parts
     togetherButton.setAttribute('aria-pressed', String(!separate))
     separateButton.setAttribute('aria-pressed', String(separate))
-    stage.classList.toggle(
-      'is-short',
-      Boolean(current && !current.shellRadii && current.atoms.length <= 3),
-    )
+    stage.classList.toggle('is-short', Boolean(current && current.atoms.length <= 3))
     windowEl.setAttribute(
       'aria-label',
       part
@@ -383,9 +355,13 @@ export function mountStructurePanel(
       )
     }
     if (current?.edges?.length) {
-      el('view-hint').append(' The frame marks the repeating unit cell.')
+      el('view-hint').append(
+        current.bonds.some((b) => b.kind === 'lattice')
+          ? ' The frame marks the unit cell. Sticks show near-neighbour distances within it. Bond orders are unknown.'
+          : ' The frame marks the repeating unit cell.',
+      )
     }
-    if (current && !current.shellRadii && current.atoms.length > 15) {
+    if (current && current.atoms.length > 15) {
       el('view-hint').append(' Crowded labels appear on selection.')
     }
     if (schemeView && three) el('view-hint').append(' Drag a molecule to rotate it.')
@@ -406,6 +382,10 @@ export function mountStructurePanel(
         : geometryCaption(current)
     for (const b of el('toggles').querySelectorAll<HTMLButtonElement>('button')) {
       const k = b.dataset.toggle as Toggle
+      if (k === 'length')
+        b.textContent = current?.bonds.some((b) => b.kind === 'lattice')
+          ? 'Site distance'
+          : toggleNames.length
       b.hidden = !three && (k === 'rotate' || k === 'vibrate')
       b.disabled =
         (k === 'angle' && !current?.angle && !schemeView) ||
@@ -503,7 +483,7 @@ export function mountStructurePanel(
         const atoms = current.atoms.map((a, i) => [String(i), atomLabel(a, i)])
         if (pick instanceof HTMLSelectElement) atoms.unshift(['-1', 'Select an atom'])
         setChoices(pick, atoms, String(opts.selected), 'studio-atom')
-        const species = new Set(current.atoms.filter((a) => !a.shell).map((a) => a.el))
+        const species = new Set(current.atoms.map((a) => a.el))
         const sites = repeatedCell(current) ? current.atoms.length : 0
         el('legend').replaceChildren(
           ...Array.from(species, (symbol) => {
@@ -578,7 +558,7 @@ export function mountStructurePanel(
         return
       }
     }
-    scene.model(current, overview ? { ...opts, style: 'ballstick', rotate: false } : opts)
+    scene.model(current, overview ? { ...opts, rotate: false } : opts)
     showFrame()
     if (orbit) scene.orient(...orbit)
   }
@@ -617,7 +597,6 @@ export function mountStructurePanel(
       opts.selected = -1
       pickedKey = ''
       el('facts').textContent = ''
-      if (!parts) svgStyle = 'atoms'
       key = next
     }
     void render()
@@ -657,7 +636,6 @@ export function mountStructurePanel(
       initialForm = null
     }
     if (selectionChanged) choice.replaceChildren()
-    if (next.style && next.style !== old.style) glStyle = next.style
     species = next.formula ?? next.choices?.[0] ?? ''
     select()
   }
@@ -674,14 +652,6 @@ export function mountStructurePanel(
       void render()
     }
     el('toggles').append(b)
-  }
-  appearance.onchange = (event) => {
-    const style = (event.target as HTMLSelectElement | HTMLInputElement).value
-    if (inputs.view === '3d' && !fallbackNote) {
-      glStyle = style
-      panel.dispatchEvent(new CustomEvent('structurestyle', { detail: glStyle }))
-    } else svgStyle = style
-    void render()
   }
   pick.onchange = (event) =>
     chosen(Number((event.target as HTMLInputElement | HTMLSelectElement).value))

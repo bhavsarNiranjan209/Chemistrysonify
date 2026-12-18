@@ -1,7 +1,7 @@
 ---
 import { specialStructure } from '../viz/special-structures'
 import { diagramLayout } from '../viz/geometry'
-import { bondStrokes } from '../viz/structure-annotations'
+import { bondStrokes, sphereStops } from '../viz/structure-annotations'
 import { elementFill } from '../viz/palette'
 
 const model = specialStructure(969516, 'C21H20O6', 'Curcumin')
@@ -9,6 +9,15 @@ const { points, radii, order } = diagramLayout(model, 430, 184)
 ---
 
 <svg class="special-molecule" viewBox="0 0 430 184" aria-hidden="true" fill="none">
+  <defs>
+    {[...new Set(model.atoms.map((a) => a.el))].map((el) => (
+      <radialGradient id={'curcumin-' + el} fx="30%" fy="23%">
+        {sphereStops(elementFill(el)).map(([offset, color]) => (
+          <stop offset={offset} stop-color={color} />
+        ))}
+      </radialGradient>
+    ))}
+  </defs>
   {model.bonds.map((bond) => {
     const { a, b } = bond
     const [x, y] = points[a]
@@ -24,7 +33,7 @@ const { points, radii, order } = diagramLayout(model, 430, 184)
             y1={offset * 5}
             y2={offset * 5}
             stroke="var(--muted)"
-            stroke-width={offset ? 1.2 : 2}
+            stroke-width={offset ? 1.5 : 2.65}
           />
         ))}
       </g>
@@ -35,9 +44,9 @@ const { points, radii, order } = diagramLayout(model, 430, 184)
       cx={points[i][0]}
       cy={points[i][1]}
       r={radii[i]}
-      fill={elementFill(model.atoms[i].el)}
+      fill={'url(#curcumin-' + model.atoms[i].el + ')'}
       stroke="var(--bg)"
-      stroke-width="1.1"
+      stroke-width="0.5"
     />
   ))}
 </svg>
