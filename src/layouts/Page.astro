@@ -3,6 +3,9 @@ import '../styles/fonts.css'
 import '../styles/base.css'
 import '../styles/contrast.css'
 import '../styles/utilities.css'
+import '../styles/languages.css'
+import LanguageSettings from '../components/LanguageSettings.astro'
+import languageScript from '../client/languages.ts?worker&url'
 import { siteConfig } from '../../site.config.js'
 import { href } from '../lib/paths'
 import { routes, icon } from '../core/navigation'
@@ -34,7 +37,7 @@ const structured = JSON.stringify({
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -66,6 +69,14 @@ const structured = JSON.stringify({
       // Studio scrolls the body on phones. Ignore scrolls inside tables and dialogs.
       const bar = document.querySelector<HTMLElement>('body > header')!
       const { body } = document
+      const loadLanguages = () => import(/* @vite-ignore */ body.dataset.languages!)
+      if (document.documentElement.lang !== 'en-US') void loadLanguages()
+      document.querySelectorAll<HTMLButtonElement>('[data-language]').forEach((button) => {
+        button.onclick = () =>
+          loadLanguages().then(() =>
+            document.querySelector<HTMLDialogElement>('#languages')!.showModal(),
+          )
+      })
       let last = 0
       function followScroll() {
         const top = Math.max(scrollY, body.scrollTop)
@@ -89,7 +100,7 @@ const structured = JSON.stringify({
         )
     </script>
   </head>
-  <body data-motion={reading ? motion : undefined}>
+  <body data-motion={reading ? motion : undefined} data-languages={languageScript}>
     {['', 'create/', 'library/', 'how-it-works/', '3d/'].includes(path) && <ElementLoader />}
     <a class="skip" href="#main">
       Skip to content
@@ -119,6 +130,13 @@ const structured = JSON.stringify({
           <a class="sibling" href={siteConfig.mathSonifyUrl}>
             Also try MathSonify <Fragment set:html={icon('external')} />
           </a>
+          <button
+            data-language
+            class="icon-btn"
+            aria-haspopup="dialog"
+            aria-label="Language settings"
+            set:html={icon('globe')}
+          />
           <button id="theme" class="icon-btn" aria-label="Switch theme" set:html={icon('sun')} />
           <button
             id="menu"
@@ -137,8 +155,17 @@ const structured = JSON.stringify({
       rows={path === 'scientists/' ? 81 : path === 'elements/' ? 36 : 18}
       hero={path === '' || path === '/'}
     />
+    {['privacy/', 'terms/', 'contact/'].includes(path) && (
+      <aside class="wrap translation-note">
+        <span>This is a machine translation.</span>
+        <button data-english lang="en" translate="no">
+          English
+        </button>
+      </aside>
+    )}
     <slot />
     {['', 'privacy/', 'terms/', 'contact/'].includes(path) && <PageMotion />}
     <SiteFooter />
+    <LanguageSettings />
   </body>
 </html>

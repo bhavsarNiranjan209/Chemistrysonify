@@ -2,6 +2,10 @@
 
 ChemistrySonify ships an offline snapshot of 118 elements and a small dictionary of familiar compound names. Changes to the reference websites do not alter saved scores until a new catalog ships.
 
+## Translated element names
+
+Localized element display names use [Wikidata labels](https://www.wikidata.org/wiki/Wikidata:SPARQL_tutorial/en) (CC0, snapshot 2026-12-18). Labels were matched to both the catalogue symbol (P246) and atomic number (P1086). Simplified Chinese prefers zh-hans. Where a name was missing in Māori or still used an obsolete temporary name in Malay, the catalogue name was retained. These labels have no effect on the source records, formula parser, or audio.
+
 ## Credits
 
 - NIH PubChem supplies element identities, configurations, physical properties, periodic families and discovery dates. [PubChem Periodic Table](https://pubchem.ncbi.nlm.nih.gov/periodic-table/)

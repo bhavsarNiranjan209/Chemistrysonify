@@ -1,4 +1,4 @@
-export {}
+import './scientist-view'
 const dialog = document.querySelector<HTMLDialogElement>('#scientist-dialog')!
 const content = dialog.querySelector<HTMLElement>('[data-scientist-dialog-content]')!
 const close = dialog.querySelector<HTMLButtonElement>('[data-close-scientist]')!

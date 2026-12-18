@@ -1,3 +1,4 @@
+const translated = (text) => document.localize?.(text) ?? text
 import { readPalette } from './palette.ts'
 
 const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
@@ -77,7 +78,7 @@ function drawSpectrum(panel, buffer, colors, particles, playing, externalCaption
     ctx.rotate(-Math.PI / 2)
     ctx.fillStyle = colors.muted
     ctx.font = '11px ui-monospace, Consolas, monospace'
-    ctx.fillText('Amplitude', 0, 0)
+    ctx.fillText(translated('Amplitude'), 0, 0)
     ctx.restore()
   }
 
@@ -144,7 +145,10 @@ function drawSpectrum(panel, buffer, colors, particles, playing, externalCaption
     for (const p of particles) {
       // Particle position determined by frequency and amplitude (deterministic mapping)
       const freqBin = Math.floor((p.hz / 22050) * count) // Map Hz to bin
-      const freqIndex = Math.min(segments - 1, Math.max(0, Math.floor((freqBin / count) * segments)))
+      const freqIndex = Math.min(
+        segments - 1,
+        Math.max(0, Math.floor((freqBin / count) * segments)),
+      )
       const x = freqIndex * pitch + pitch / 2
 
       // Y position based on amplitude (higher amplitude = higher position, visual "vibration")
@@ -181,12 +185,32 @@ function drawSpectrum(panel, buffer, colors, particles, playing, externalCaption
   const captionY = height - 6
   if (!playing || !buffer) {
     // Idle state explanation
-    ctx.fillText('Spectrum displays frequency content from the audio.', 6, captionY)
-    ctx.fillText('Idle: bars hidden. Hover/Play to see active vibrations.', 6, captionY + 14)
+    ctx.fillText(
+      translated('Spectrum displays frequency content from the audio.'),
+      6,
+      captionY,
+      width - 12,
+    )
+    ctx.fillText(
+      translated('Idle: bars hidden. Hover/Play to see active vibrations.'),
+      6,
+      captionY + 14,
+      width - 12,
+    )
   } else {
     // Playing state - explain the artistic mapping
-    ctx.fillText('Artistic mapping: amplitude→height = vibration strength', 6, captionY)
-    ctx.fillText('Particles = atom/bond vibrations mapped to sound (no physics)', 6, captionY + 16)
+    ctx.fillText(
+      translated('Artistic mapping: amplitude→height = vibration strength'),
+      6,
+      captionY,
+      width - 12,
+    )
+    ctx.fillText(
+      translated('Particles = atom/bond vibrations mapped to sound (no physics)'),
+      6,
+      captionY + 16,
+      width - 12,
+    )
   }
 }
 
@@ -341,6 +365,7 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
   })
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   motion.addEventListener('change', refresh)
+  document.addEventListener('localechange', refresh)
   resize()
   return {
     frame: (position, analyser, isPlaying) => paint(position, analyser, Boolean(isPlaying), false),
@@ -349,6 +374,7 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
       observer.disconnect()
       theme.disconnect()
       motion.removeEventListener('change', refresh)
+      document.removeEventListener('localechange', refresh)
     },
     snapshot(reference) {
       const canvas = document.createElement('canvas')
@@ -374,21 +400,21 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
       ctx.fillStyle = colors.muted
       ctx.font = '22px ui-monospace, Consolas, monospace'
       ctx.fillText(
-        options.caption || formula || description || 'Element score',
+        translated(options.caption || formula || description || 'Element score'),
         padding,
         91,
         content,
       )
       ctx.font = '19px system-ui, sans-serif'
       ctx.fillText(
-        `${options.interpretation ?? 'Artistic mapping'} · ${events.length} notes · ${span.toFixed(2)} s`,
+        `${translated(options.interpretation ?? 'Artistic mapping')} · ${translated('Number of notes')} ${events.length} · ${span.toFixed(2)} s`,
         padding,
         122,
       )
       let y = 163
       pictures.forEach(({ image, label }, index) => {
         ctx.fillStyle = colors.text
-        ctx.fillText(label, padding, y, content)
+        ctx.fillText(translated(label), padding, y, content)
         y += 13
         const factor = Math.min(content / image.width, heights[index] / image.height)
         const w = image.width * factor,

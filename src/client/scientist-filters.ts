@@ -86,6 +86,7 @@ export function mountFilters(bar: HTMLElement) {
   const motion = matchMedia('(prefers-reduced-motion:reduce)')
   let state = readDirectory(new URLSearchParams(location.search), choices)
   const defaults = () => readDirectory(new URLSearchParams(), choices)
+  document.addEventListener('localechange', () => render(false))
   function syncControls() {
     search.value = state.q
     sort.value = state.sort

@@ -182,7 +182,6 @@ const Wrapper = disclosure ? 'details' : 'div'
   </section>
 </Wrapper>
 <script>
-  let entry: HTMLScriptElement | undefined
   for (const disclosure of document.querySelectorAll<HTMLElement>('[data-structure-disclosure]'))
     disclosure.hidden = false
   document.addEventListener(
@@ -194,30 +193,12 @@ const Wrapper = disclosure ? 'details' : 'div'
         !disclosure.hasAttribute('data-structure-disclosure')
       )
         return
-      if (!disclosure.open || entry) return
-      entry = document.createElement('script')
-      entry.type = 'module'
-      entry.src = disclosure.dataset.module!
-      entry.onerror = () => {
-        entry?.remove()
-        entry = undefined
+      if (!disclosure.open) return
+      import(/* @vite-ignore */ disclosure.dataset.module!).catch(() => {
         const status = disclosure.querySelector<HTMLElement>('[data-load-error]')!
         status.textContent = 'The structure could not load. Close and reopen to retry.'
-      }
-      document.head.append(entry)
+      })
     },
     true,
   )
-  document.addEventListener('click', (event) => {
-    const disclosure = (event.target as Element)
-      .closest('[data-view-3d]')
-      ?.closest('[data-status]')
-      ?.querySelector<HTMLDetailsElement>('[data-structure-disclosure]')
-    if (!disclosure) return
-    const dimension = disclosure.querySelector<HTMLSelectElement>('[data-dimension]')!
-    dimension.value = '3d'
-    disclosure.open = true
-    dimension.dispatchEvent(new Event('change'))
-    disclosure.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-  })
 </script>

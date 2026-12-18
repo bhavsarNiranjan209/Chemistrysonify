@@ -196,7 +196,7 @@ export function standardForm(symbol: string): Structure | undefined {
   s.atoms = form.sites.map((p, i) => ({ ...site(symbol, p), occupancy: form.occupancies?.[i] }))
   if (form.occupancies)
     s.shape +=
-      ' · the refined cell includes partially occupied sites. Inspect a site for its occupancy.'
+      ' · The refined cell includes partially occupied sites. Inspect a site for its occupancy.'
   const corners = Array.from({ length: 8 }, (_, mask) =>
     form.cell!.reduce<Point>(
       (p, v, k) => p.map((x, i) => x + ((mask >> k) & 1) * v[i]) as Point,

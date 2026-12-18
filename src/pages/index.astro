@@ -28,29 +28,30 @@ const page = routes.find((r) => r.id === 'home')!
           <span class="kicker">
             <Fragment set:html={icon('wave')} /> Formula player
           </span>
-          <label class="language">
+          <button
+            data-language
+            aria-label="Language"
+            aria-describedby="current-language"
+            aria-haspopup="dialog"
+            class="language"
+          >
+            <Fragment set:html={icon('globe')} />
+            <span translate="no" id="current-language" data-locale-name>
+              English (US)
+            </span>
             <svg
-              viewBox="0 0 24 24"
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.6"
               aria-hidden="true"
             >
-              <circle cx="12" cy="12" r="9.5" />
-              <ellipse cx="12" cy="12" rx="4" ry="9.5" />
-              <path d="M2.5 12h19" />
+              <path d="m3 6 5 5 5-5" />
             </svg>
-            <select disabled aria-label="Language" title="Only English is available">
-              <option lang="en" value="en">
-                English
-              </option>
-            </select>
-          </label>
+          </button>
         </div>
-        <h1>
-          Turn chemistry <br />
-          into sound.
-        </h1>
+        <h1>Turn chemistry into sound.</h1>
         <p class="lead">Enter a formula to hear its elements as a chord.</p>
         <form id="formula-player">
           <label for="home-formula">Chemical formula</label>
@@ -284,24 +285,16 @@ const page = routes.find((r) => r.id === 'home')!
     font-size: clamp(1rem, 1.3vw, 1.2rem);
   }
   .language {
-    display: flex;
-    align-items: center;
-    position: relative;
+    padding: 0.5rem 0.75rem;
+    gap: 0.45rem;
     font-size: 0.85rem;
-    color: var(--muted);
   }
-  .language svg {
-    position: absolute;
-    left: 0.65rem;
-    pointer-events: none;
+  .hero-tools {
+    flex-wrap: wrap;
   }
-  .language select {
-    min-height: 36px;
-    margin: 0;
-    padding: 0 0.5rem 0 2rem;
-    color: inherit;
-    opacity: 1;
-    cursor: not-allowed;
+  .hero h1 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
   #formula-player {
     margin-top: 1.6rem;

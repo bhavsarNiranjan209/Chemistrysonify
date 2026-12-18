@@ -83,9 +83,7 @@ function setChoices(
   const inputs = [...host.querySelectorAll('input')]
   if (
     inputs.length !== items.length ||
-    inputs.some(
-      (input, i) => input.value !== items[i][0] || input.parentElement?.textContent !== items[i][1],
-    )
+    inputs.some((input, i) => input.value !== items[i][0] || input.dataset.label !== items[i][1])
   ) {
     host.replaceChildren(
       ...items.map(([value, text]) => {
@@ -94,6 +92,7 @@ function setChoices(
         radio.type = 'radio'
         radio.name = name
         radio.value = value
+        radio.dataset.label = text
         label.append(radio, text)
         return label
       }),

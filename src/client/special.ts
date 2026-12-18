@@ -41,10 +41,7 @@ export function setupSpecial() {
     if (!playing) return
     engine?.stop()
     playing.querySelector('span')!.textContent = 'Play'
-    playing.setAttribute(
-      'aria-label',
-      playing.getAttribute('aria-label')!.replace(/^Stop /, 'Play '),
-    )
+    playing.setAttribute('aria-label', 'Play ' + playing.dataset.itemName)
     playing.removeAttribute('data-playing')
     playing = undefined
     message.textContent = ''
@@ -54,6 +51,7 @@ export function setupSpecial() {
     stop()
     if (toggle) return
     playing = button
+    button.dataset.itemName = item.name
     button.querySelector('span')!.textContent = 'Stop'
     button.setAttribute('aria-label', 'Stop ' + item.name)
     button.setAttribute('data-playing', '')
@@ -90,6 +88,7 @@ export function setupSpecial() {
     const panel = dialog.querySelector<HTMLElement>('[data-reference-viewer]')!
     const context = dialog.querySelector<HTMLElement>('[data-context]')!
     dialog.querySelector('h2')!.textContent = item.name
+    dialog.dataset.itemName = item.name
     context.textContent = 'Loading model…'
     dialog.showModal()
     dialog.scrollTop = 0
@@ -98,7 +97,7 @@ export function setupSpecial() {
         import('./structure-panel'),
         import('../viz/special-structures'),
       ])
-      if (!dialog.open || dialog.querySelector('h2')!.textContent !== item.name) return
+      if (!dialog.open || dialog.dataset.itemName !== item.name) return
       viewer ??= mountStructurePanel(panel)
       panel.querySelector<HTMLSelectElement>('[data-dimension]')!.value = dimension
       context.textContent = item.caption
@@ -137,7 +136,10 @@ export function setupSpecial() {
     cards.forEach(({ card, group, searchable }) => {
       card.hidden = featured
         ? card.dataset.index !== '0'
-        : Boolean((selected && selected !== group) || !searchable.includes(query))
+        : Boolean(
+            (selected && selected !== group) ||
+            (!searchable.includes(query) && !normalise(card.textContent ?? '').includes(query)),
+          )
       if (!card.hidden) count++
     })
     get('#special-heading').textContent = featured
@@ -154,6 +156,7 @@ export function setupSpecial() {
     syncArrows()
   }
   search.addEventListener('input', render)
+  document.addEventListener('localechange', render)
   only.onchange = render
   get('#jump-elements').onclick = () => {
     only.checked = false
