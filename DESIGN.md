@@ -4,7 +4,7 @@
 
 ChemistrySonify has its own identity, distinct from MathSonify. Use pure black and pure white modes with the T5 Teal + Lime palette. Teal is the main accent and action colour. Lime is a tiny highlight only. Use flat colours, typography-led hierarchy, thin rules, real content in rows and the precision of a printed lab notebook. Keep the interface minimal and easy to use. The interface chrome excludes gradients, glows, glassmorphism, decorative blobs, fake spectrum bars or music lines, bubbly cards and generic purple or teal shine.
 
-The chemistry background is an irregular, very faint scattering with generous empty space. Use element symbols, formulas (H2O, CH4, NaCl), atomic numbers, a hexagon, electron-shell rings and bond lines or dots. Use it sparingly in the hero and open main surfaces, away from dense data tables. Avoid a three-mark composition, a grid or all-over decoration. Drift slowly using transforms and ease pointer response over 2.6 seconds, capped at three pixels per axis. Pause when the layer leaves the viewport or the tab is hidden. Reduced motion leaves the background completely still. The layer is decorative, ignores pointer input and takes up no layout space.
+The chemistry background is an irregular, very faint scattering with generous empty space. Use element symbols, formulas (H2O, CH4, NaCl), atomic numbers, a hexagon, and ball-and-stick motifs. Use it sparingly in the hero and open main surfaces, away from dense data tables. Avoid a three-mark composition, a grid or all-over decoration. Drift slowly using transforms and ease pointer response over 2.6 seconds, capped at three pixels per axis. Pause when the layer leaves the viewport or the tab is hidden. Reduced motion leaves the background completely still. The layer is decorative, ignores pointer input and takes up no layout space.
 
 ## Colour and contrast
 
@@ -84,13 +84,13 @@ Scientists cards use three, two and one column at the 1050px and 560px breakpoin
 
 Type badges pair a distinct glyph with the type code and label: ⇌ T1 Reaction, ƒ T2 Law / Formula, Δ T3 Kinetics and Energy, ⇄ T4 Equilibrium and Acid–Base, ± T5 Electrochemistry, λ T6 Spectrum, ⬡ T7 Molecule, ↗ T8 Periodic and Trends. All use accent text on the soft surface. Read-only rows explain their status in text.
 
-The Create visualizer offers a 2D schematic and an interactive 3D view. Geometry badges describe the source; text and atom inspection identify species in both themes. Each reaction side has its own species selector and focusable viewport. The viewer shares style and view in its URL. Reduced motion turns off inertia, orbital animation, camera following and automatic rotation.
+The Create visualizer offers a 2D schematic and an interactive 3D view. Geometry badges describe the source; text and atom inspection identify species in both themes. Each reaction side has its own species selector and focusable viewport. The viewer shares the dimension and selected subject in its URL. Reduced motion turns off inertia, camera following and automatic rotation.
 
 ### Structure viewer palette
 
-The 2D and 3D viewers share flat element colours. The catalogue category selects a family and the period selects its shade. The four transition-metal rows step from copper through bronze and steel to slate. The f-block rows share rose or olive. These matte metal and ceramic tones are display conventions. They do not describe measured sample colours.
+The 2D and 3D viewers share element colours. In 3D a soft directional light gives each sphere depth while preserving contrast behind its symbol. The catalogue category selects a family and the period selects its shade. The four transition-metal rows step from blue-grey through pale blue and steel to slate. The f-block rows share rose or olive. These matte metal and ceramic tones are display conventions. They do not describe measured sample colours.
 
-The reactive nonmetals retain softened Corey–Pauling–Koltun (CPK) colours. Selenium follows sulfur in a deeper shade. Halogens step from pale to deeper greens, with conventional red-brown bromine and violet iodine. Credit for the colour conventions goes to the [Jmol element colour reference](https://jmol.sourceforge.net/jscolors/) and the [RasMol CPK table](https://www.umass.edu/microbio/chime/pe_beta/pe/shared/cpk-rgb.htm). The local hex values below apply only to structure viewers. The Home exhibit, Library and score keep their own palettes.
+The reactive nonmetals retain softened Corey–Pauling–Koltun (CPK) colours. Selenium follows sulfur in a deeper shade. Halogens step from pale to deeper greens, with conventional red-brown bromine and violet iodine. Credit for the colour conventions goes to the [Jmol element colour reference](https://jmol.sourceforge.net/jscolors/) and the [RasMol CPK table](https://www.umass.edu/microbio/chime/pe_beta/pe/shared/cpk-rgb.htm). The Home exhibit and thumbnails share these sphere colours. The periodic table uses one category bar per family from the theme tokens.
 
 The table expands `src/viz/palette.ts` against all 118 catalogue symbols. Each opaque fill uses whichever of black and white gives the higher sRGB relative-luminance contrast. The ratios apply on both pure black and pure white backgrounds. A thin neutral edge separates atoms from the page.
 
@@ -105,7 +105,7 @@ The table expands `src/viz/palette.ts` against all 118 catalogue symbols. Each o
 | Alkali metal          |      7 | Fr                                           | #6E4189 | White      |   7.55:1 |
 | Alkaline earth metal  |      2 | Be                                           | #F6CBA5 | Black      |  14.00:1 |
 | Alkaline earth metal  |      3 | Mg                                           | #EFB282 | Black      |  11.36:1 |
-| Alkaline earth metal  |      4 | Ca                                           | #DF9B65 | Black      |   9.01:1 |
+| Alkaline earth metal  |      4 | Ca                                           | #EDA775 | Black      |  10.39:1 |
 | Alkaline earth metal  |      5 | Sr                                           | #CE8552 | Black      |   7.10:1 |
 | Alkaline earth metal  |      6 | Ba                                           | #B96D3D | Black      |   5.32:1 |
 | Alkaline earth metal  |      7 | Ra                                           | #99542F | White      |   5.73:1 |
@@ -140,14 +140,14 @@ The table expands `src/viz/palette.ts` against all 118 catalogue symbols. Each o
 | Post-transition metal |      5 | In Sn                                        | #9CA6B2 | Black      |   8.51:1 |
 | Post-transition metal |      6 | Tl Pb Bi                                     | #838D9B | Black      |   6.25:1 |
 | Post-transition metal |      7 | Nh Fl Mc Lv                                  | #656F7E | White      |   5.09:1 |
-| Transition metal      |      4 | Sc Ti V Cr Mn Fe Co Ni Cu Zn                 | #C18361 | Black      |   6.69:1 |
-| Transition metal      |      5 | Y Zr Nb Mo Tc Ru Rh Pd Ag Cd                 | #AD8959 | Black      |   6.50:1 |
+| Transition metal      |      4 | Sc Ti V Cr Mn Fe Co Ni Cu Zn                 | #91AABC | Black      |   8.68:1 |
+| Transition metal      |      5 | Y Zr Nb Mo Tc Ru Rh Pd Ag Cd                 | #8CB6D2 | Black      |   9.74:1 |
 | Transition metal      |      6 | Hf Ta W Re Os Ir Pt Au Hg                    | #8193A6 | Black      |   6.66:1 |
 | Transition metal      |      7 | Rf Db Sg Bh Hs Mt Ds Rg Cn                   | #617288 | White      |   4.92:1 |
 
 IBM Plex Mono labels start on. The named legend and inspector remain available when labels are hidden. Parallel strokes show bond order. A pair of muted dots denotes each recorded lone pair. Dots occupy open space between projected bonds and do not represent orbital directions. Angle values come from the model even when the arc is foreshortened. Teal rings indicate selection and sound pulses.
 
-The Bohr diagram uses the recorded shell populations with illustrative positions and radii. The 3D vibration control pulses the whole drawing as an illustration. Reduced motion disables automatic rotation and vibration while preserving manual camera controls.
+Single atoms use one labelled sphere. In cells without reported bonds, sticks mark short site distances with no assigned bond order. The 3D vibration control pulses the whole drawing as an illustration. Reduced motion disables automatic rotation and vibration while preserving manual camera controls.
 
 ## Mobile Studio playback
 

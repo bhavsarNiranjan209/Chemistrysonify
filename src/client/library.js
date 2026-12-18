@@ -17,7 +17,7 @@ const loadPicks = (key) => {
 }
 const basket = loadPicks('basket'),
   favourites = loadPicks('favourites')
-let view = matchMedia('(max-width:780px)').matches ? 'list' : 'periodic',
+let view = 'periodic',
   onlyFav = false,
   first = true,
   detail = null,
@@ -80,7 +80,7 @@ function render() {
   legend.hidden = !categories || !rows.length
   preview.dismiss()
   $('#colour-key').textContent = categories
-    ? 'Category colours · period shades'
+    ? 'Highlight a category to explore the table'
     : 'Colour and tile label · ' + colorKey.selectedOptions[0].text
   const host = $('#catalog')
   host.toggleAttribute('data-categories', categories)
@@ -157,6 +157,7 @@ function render() {
       const group = node('div', null, 'grid-row')
       group.setAttribute('role', 'row')
       group.setAttribute('aria-rowindex', y)
+      group.style.setProperty('--row', String(y))
       group.setAttribute(
         'aria-label',
         y <= 7 ? 'Period ' + y : y === 8 ? 'Lanthanides' : 'Actinides',

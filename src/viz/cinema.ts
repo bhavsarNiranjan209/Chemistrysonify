@@ -7,7 +7,17 @@ export interface Presentation {
   sites: number
   camera: boolean
   mapping?: number[]
+  transition?: number
   sound?: SoundFrame
+}
+
+// Smooth shared timing for both projected and flat reaction views.
+export function reactionTween(progress: number) {
+  const u = Math.min(1, Math.max(0, (progress - 0.08) / 0.82))
+  return u * u * (3 - 2 * u)
+}
+export function bondVisibility(t: number, product: boolean) {
+  return product ? Math.max(0, (t - 0.64) / 0.36) : Math.max(0, 1 - t / 0.36)
 }
 
 export interface SoundFrame {
@@ -31,13 +41,12 @@ export function soundMeter() {
     analyser.getByteFrequencyData(bins)
     const levels = new Map<string, number>()
     let peak = 0
-    for (const { symbol, hz, gain, shell } of active) {
+    for (const { symbol, hz, gain } of active) {
       const index = Math.round((hz * analyser.fftSize) / analyser.context.sampleRate)
       // Include the neighbouring bins when a note falls between FFT centres.
       const level = Math.max(bins[index - 1] ?? 0, bins[index] ?? 0, bins[index + 1] ?? 0) / 255
       const weight = level * Math.min(1, 0.68 + gain)
-      const key = shell ? symbol + ':' + shell : symbol
-      levels.set(key, Math.max(levels.get(key) ?? 0, weight))
+      levels.set(symbol, Math.max(levels.get(symbol) ?? 0, weight))
       peak = Math.max(peak, weight)
     }
     return { time, levels, peak }
@@ -46,10 +55,7 @@ export function soundMeter() {
 
 export function siteMotion(a: Atom, i: number, frame?: SoundFrame) {
   if (!frame?.peak) return { x: 0, y: 0, z: 0, ring: 0 }
-  const level =
-    a.shell === 0
-      ? frame.peak
-      : (a.shell && frame.levels.get(a.el + ':' + a.shell)) || frame.levels.get(a.el) || 0
+  const level = frame.levels.get(a.el) ?? 0
   const phase = frame.time * (20 + 2 * (i % 3)) + i * 2.4
   const amount = level * 0.85 + frame.peak * 0.28
   return {

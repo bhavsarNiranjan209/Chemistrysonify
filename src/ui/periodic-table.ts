@@ -1,15 +1,10 @@
-import { elementFill, symbolInk } from '../viz/palette'
 import '../styles/periodic-table.css'
 
 type Entry = (typeof import('../data/elements.json'))[number]
 
-// One swatch per distinct colour in atomic-number order, including the CPK exceptions.
+// One colour per category, using the theme tokens in catalogue order.
 export function categoryLegend(elements: Entry[], grid: HTMLElement) {
-  const shades = new Map<string, Set<string>>()
-  for (const e of elements) {
-    if (!shades.has(e.category)) shades.set(e.category, new Set())
-    shades.get(e.category)!.add(elementFill(e.symbol))
-  }
+  const categories = [...new Set(elements.map((e) => e.category))].sort()
   const legend = document.createElement('div')
   legend.className = 'periodic-legend'
   legend.setAttribute('role', 'group')
@@ -66,16 +61,13 @@ export function categoryLegend(elements: Entry[], grid: HTMLElement) {
       : 'All ' + tiles.length + ' elements shown without highlighting'
   }
   heading.append(title, control(''))
-  for (const [category, fills] of [...shades].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [index, category] of categories.entries()) {
     const entry = document.createElement('li')
     const strip = document.createElement('span')
     strip.className = 'category-strip'
     strip.setAttribute('aria-hidden', 'true')
-    for (const fill of fills) {
-      const sample = document.createElement('i')
-      sample.style.backgroundColor = fill
-      strip.append(sample)
-    }
+    const color = 'var(--category-' + index + ')'
+    entry.style.setProperty('--sample', color)
     entry.append(control(category, strip))
     entries.set(category, entry)
     list.append(entry)
@@ -128,9 +120,12 @@ export function tilePreview(entries: Map<string, HTMLLIElement>) {
   function show(button: HTMLButtonElement, element: Entry, touch = false) {
     dismiss()
     active = button
-    const { name, category, period, state } = element
-    title.textContent = name
-    intro.textContent = [category, 'Period ' + period, state].filter(Boolean).join(' · ')
+    const { name, category, period, state, symbol, number, group } = element
+    title.textContent = number + ' · ' + symbol + '  ' + name
+    tip.style.setProperty('--sample', button.style.getPropertyValue('--sample'))
+    intro.textContent = [category, 'Period ' + period, group && 'Group ' + group, state]
+      .filter(Boolean)
+      .join(' · ')
     hint.hidden = !touch
     if (touch) tapped = button
     marked = entries.get(category)
@@ -151,12 +146,16 @@ export function tilePreview(entries: Map<string, HTMLLIElement>) {
 
   function bind(button: HTMLButtonElement, element: Entry) {
     const { symbol, name, number, category } = element
-    button.style.setProperty('--sample', elementFill(symbol))
-    button.style.setProperty('--sample-ink', symbolInk(symbol))
+    const sample = entries.get(category)!.style.getPropertyValue('--sample')
+    button.style.setProperty('--sample', sample)
+    if (element.group) button.dataset.group = String(element.group)
     // Property views already expose the selected measurement in the button text.
     if (!button.querySelector('.category-code')) {
       button.setAttribute('aria-label', [number, symbol, name, category].join(' '))
-      button.setAttribute('aria-description', 'Period ' + element.period)
+      button.setAttribute(
+        'aria-description',
+        'Period ' + element.period + (element.group ? ', group ' + element.group : ''),
+      )
     }
     button.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'touch') show(button, element)

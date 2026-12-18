@@ -83,6 +83,11 @@ const page = routes.find((r) => r.id === 'library')!
         <span id="colour-key"></span>
       </div>
       <div class="scroll">
+        <div class="group-axis font-mono text-muted" aria-hidden="true">
+          {Array.from({ length: 18 }, (_, i) => (
+            <span>{i + 1}</span>
+          ))}
+        </div>
         <div id="catalog"></div>
       </div>
       <div class="panel stack">

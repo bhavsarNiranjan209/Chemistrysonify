@@ -90,7 +90,7 @@
   --category-10: #5c5c5c;
 }
 /* The SVG and WebGL renderers read these values from their host. Keep
-   shells, dipoles, pulse rings, guides and annotations in their original colours. */
+   dipoles, pulse rings, guides and annotations in their original colours. */
 :is(.structure-viewport, #hero-model) {
   --bg: var(--black);
   --accent: #46d9c2;
@@ -590,7 +590,7 @@ nav a {
 .molecule-cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: clamp(16px, 2vw, 24px);
 }
 .molecule-card {
   border: 1px solid var(--line);

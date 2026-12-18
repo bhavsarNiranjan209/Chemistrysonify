@@ -11,24 +11,14 @@ const Group = segmented ? 'div' : Fragment
     Structure <select data-choice></select>
   </label>
   <label data-form-wrap hidden>
-    Element view{' '}
+    Element form{' '}
     <select data-form>
       <option value="standard">Standard-state form</option>
-      <option value="atom">Neutral atom · electron shells</option>
+      <option value="atom">Single neutral atom</option>
     </select>
   </label>
   <Group class="structure-modes">
     <slot name="dimension" />
-    {segmented ? (
-      <fieldset>
-        <legend>Style</legend>
-        <div class="segments" data-appearance></div>
-      </fieldset>
-    ) : (
-      <label>
-        Style <select data-appearance></select>
-      </label>
-    )}
   </Group>
   <slot name="viewer" />
   <Group>
@@ -55,8 +45,5 @@ const Group = segmented ? 'div' : Fragment
       Reset view
     </button>
   </Group>
-  <button type="button" data-play-reaction hidden>
-    Play atom rearrangement
-  </button>
   <slot name="caption" />
 </div>

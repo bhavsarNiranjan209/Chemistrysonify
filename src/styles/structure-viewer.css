@@ -65,11 +65,66 @@
 .structure-viewport.is-short {
   height: clamp(190px, 63cqi, 332px);
 }
-.structure-viewport.is-reaction {
-  height: clamp(158px, 48cqi, 275px);
+.structure-window {
+  min-width: 0;
+  position: relative;
+  container: viewer / inline-size;
 }
-.structure-viewport:focus-visible {
+.structure-window:focus-visible {
   outline-offset: -4px;
+}
+.reaction-field {
+  position: relative;
+  min-width: 0;
+}
+.structure-viewport.is-reaction {
+  height: auto;
+  min-height: 0;
+  display: block;
+}
+[data-reaction-tools] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem var(--inset) 0;
+  gap: 0.5rem;
+}
+.reaction-layout {
+  display: inline-flex;
+}
+.reaction-layout button,
+[data-play-reaction] {
+  font: 600 0.84rem/1.2 var(--sans);
+  padding: 0.45rem 0.85rem;
+}
+.reaction-layout button:first-child {
+  border-radius: 3px 0 0 3px;
+}
+.reaction-layout button:last-child {
+  border-radius: 0 3px 3px 0;
+  margin-left: -1px;
+}
+.reaction-layout button[aria-pressed='true'] {
+  z-index: 1;
+}
+[data-play-reaction] {
+  color: var(--accent);
+}
+@container viewer (max-width: 460px) {
+  [data-reaction-tools] {
+    justify-content: center;
+  }
+  .reaction-layout {
+    flex: 1;
+  }
+  .reaction-layout button {
+    flex: 1;
+  }
+  [data-play-reaction] {
+    width: 100%;
+    min-height: 38px;
+  }
 }
 .structure-viewport > canvas,
 #hero-model > canvas {
@@ -106,42 +161,74 @@
   stroke: var(--accent);
   stroke-width: 3;
 }
+.structure-viewport [data-atom]:is([aria-pressed='true'], :hover, :focus-visible) [data-detail] {
+  opacity: 1;
+}
 .structure-viewport [data-atom][data-pulse] circle {
   stroke: var(--accent);
   stroke-width: 4;
 }
-[data-reaction-stepper] {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  align-items: center;
-  column-gap: 0.5rem;
-  margin-inline: var(--inset);
-  padding-top: 0.85rem;
-  border-block: 1px solid var(--border);
-  touch-action: pan-y pinch-zoom;
+.reaction-field:has([data-species-nav]:not([hidden])) {
+  padding: 2.7rem clamp(32px, 6cqi, 50px) 2.75rem;
 }
-[data-reaction-stepper] > button {
-  padding: 0;
+[data-species-nav] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
-.species-step {
-  text-align: center;
-  font: 500 0.82rem/1.45 var(--sans);
+[data-species-nav] button {
+  pointer-events: auto;
+}
+[data-species-nav] > button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 0 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  width: 44px;
+  height: 54px;
+  font: 400 2.5rem/1 var(--sans);
+}
+[data-species-nav] > button:disabled {
+  color: var(--faint);
+  opacity: 0.42;
+}
+[data-stepper-prev] {
+  left: 0;
+}
+[data-stepper-next] {
+  right: 0;
+}
+.species-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.25rem;
   color: var(--muted);
+  font: 500 0.85rem/1.3 var(--sans);
 }
-.species-step strong {
-  display: block;
-  margin-top: 0.2rem;
-  font: 600 clamp(1.12rem, 4cqi, 1.5rem)/1.3 var(--mono);
+.species-label strong {
+  font: 600 1.15rem/1.3 var(--mono);
   color: var(--fg);
 }
 [data-stepper-dots] {
-  grid-column: 1 / -1;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
-  flex-wrap: wrap;
+  max-width: 100%;
   justify-content: center;
+  pointer-events: auto;
+  touch-action: pan-y;
 }
 [data-stepper-dots] [data-stepper-dot] {
-  width: 44px;
+  width: clamp(30px, 10cqi, 44px);
+  min-width: 24px;
   padding: 0;
   border-color: transparent;
   background: transparent;
@@ -303,35 +390,107 @@
 .structure-scheme {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  justify-content: center;
   width: 100%;
-  max-height: 100%;
-  overflow: auto;
-  padding: 0.25rem;
-  color: var(--accent);
-  font: 600 1rem/1 var(--mono);
+  padding: 0.75rem var(--inset);
+  gap: clamp(4px, 1cqi, 12px);
+  color: var(--fg);
+}
+.scheme-side {
+  display: contents;
 }
 .structure-scheme figure {
-  flex: 1 0 72px;
+  flex: 1 1 0;
   min-width: 0;
   margin: 0;
   text-align: center;
 }
-.structure-scheme figcaption {
-  color: var(--fg);
-  font: 500 clamp(0.69rem, 2.7cqi, 0.85rem)/1.5 var(--sans);
-}
-.structure-scheme svg {
+.species-model {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: clamp(85px, 28cqi, 160px);
+  height: clamp(150px, 33cqi, 335px);
+  isolation: isolate;
+  overflow: hidden;
 }
-@container (max-width: 420px) {
-  .structure-scheme [data-atom] text {
-    font-size: 21px;
+.species-model > svg,
+.species-model > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+.species-model > canvas[role='img'] {
+  cursor: grab;
+}
+.structure-scheme figcaption {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-height: 3.2rem;
+  padding: 0;
+  color: var(--muted);
+  font: 500 0.82rem/1.3 var(--sans);
+}
+.structure-scheme strong {
+  color: var(--fg);
+  font: 600 clamp(0.98rem, 2.7cqi, 1.3rem)/1.3 var(--mono);
+}
+.scheme-sign {
+  font: 500 clamp(1.25rem, 4cqi, 2rem)/1 var(--sans);
+  color: var(--muted);
+  margin-bottom: 3.2rem;
+}
+.scheme-arrow {
+  color: var(--accent);
+}
+@container viewer (max-width: 560px) {
+  .structure-scheme {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
   }
-  .structure-scheme [data-atom] circle {
-    stroke-width: 2;
+  .scheme-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
   }
+  .scheme-side figure {
+    max-width: 75%;
+  }
+  .scheme-arrow {
+    transform: rotate(90deg);
+    margin: 0;
+    font-size: 1.55rem;
+  }
+  .species-model {
+    height: clamp(122px, 39cqi, 205px);
+  }
+  .scheme-side figure:only-child .species-model {
+    height: clamp(145px, 48cqi, 220px);
+  }
+  .structure-scheme figcaption {
+    min-height: 2.5rem;
+    font-size: 0.75rem;
+  }
+  .scheme-side .scheme-sign {
+    margin-bottom: 2.5rem;
+  }
+}
+.structure-sheet:fullscreen .structure-window {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.structure-sheet:fullscreen .reaction-field {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 @container (max-width: 550px) {
   .structure-work,

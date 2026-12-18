@@ -24,8 +24,7 @@ export async function verifyElementViews(page, base, elements, models, records) 
   async function expectElement(element, view, form = 'standard') {
     const model = form === 'standard' ? models[element.symbol].form : null
     const molecule = model?.molecule && records.find((r) => r.formula === model.molecule)
-    const particles =
-      molecule?.atoms.length ?? model?.sites?.length ?? (model?.monatomic ? 1 : element.number + 1)
+    const particles = molecule?.atoms.length ?? model?.sites?.length ?? 1
     await panel.waitFor()
     assert.equal(await page.locator('[data-form]').inputValue(), form, element.name)
     assert.equal(
@@ -46,27 +45,25 @@ export async function verifyElementViews(page, base, elements, models, records) 
         assert.equal(await stage.locator('[data-atom]').count(), crystals[element.symbol])
       }
       if (atomColors[element.symbol]) {
-        assert.equal(await svg.locator('radialGradient, linearGradient').count(), 0)
+        const gradient = svg.locator('radialGradient')
+        assert.equal(await gradient.count(), 1)
+        assert.equal(
+          await gradient.locator('stop').nth(2).getAttribute('stop-color'),
+          atomColors[element.symbol],
+        )
+        const id = await gradient.getAttribute('id')
         const fills = await svg
           .locator('[data-atom] circle')
-          .evaluateAll((atoms) => atoms.map((atom) => atom.getAttribute('fill')))
-        assert.deepEqual(fills, Array(particles).fill(atomColors[element.symbol]), element.name)
+          .evaluateAll((atoms) => atoms.map((a) => a.getAttribute('fill')))
+        assert.deepEqual(fills, Array(particles).fill('url(#' + id + ')'))
       }
     }
     assert.equal(
       await svg.locator('[data-atom] circle:not([fill="transparent"])').count(),
       particles,
     )
-    assert.ok(
-      await svg.evaluate((svg) => {
-        const { width, height } = svg.viewBox.baseVal
-        return [...svg.querySelectorAll(':scope > circle[fill="none"]')].every((ring) => {
-          const { x, y, width: w, height: h } = ring.getBBox()
-          return x >= 0 && y >= 0 && x + w <= width && y + h <= height
-        })
-      }),
-      'Cropped shell for ' + element.symbol,
-    )
+    assert.equal(await svg.locator(':scope > circle').count(), 0)
+    if (model?.sites) assert.ok(await svg.locator('[data-link]').count(), element.name)
   }
 
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -74,7 +71,7 @@ export async function verifyElementViews(page, base, elements, models, records) 
   const tile = (symbol) => page.locator('.tile[data-sym="' + symbol + '"]')
   const crystals = { Fe: 9, Cu: 14, Si: 18 }
   const atomColors = {
-    Fe: '#c18361',
+    Fe: '#91aabc',
     Si: '#90bdb9',
     Na: '#c39ade',
     O: '#c5373e',
@@ -100,8 +97,8 @@ export async function verifyElementViews(page, base, elements, models, records) 
     await panel.locator('[data-form]').selectOption('atom')
     await expectElement(element, '3d', 'atom')
     if (element.symbol === 'Fe') {
-      await panel.locator('[data-pick]').selectOption('1')
-      assert.match(await panel.locator('[data-facts]').innerText(), /Electron · shell 1/)
+      await panel.locator('[data-pick]').selectOption('0')
+      assert.match(await panel.locator('[data-facts]').innerText(), /Iron/)
     }
     await dimension.selectOption('2d')
     await expectElement(element, '2d', 'atom')
@@ -122,19 +119,7 @@ export async function verifyElementViews(page, base, elements, models, records) 
   await page.goto(base + 'library/#og')
   await panel.waitFor()
   await expectElement(og, '2d')
-  assert.ok(
-    await stage.evaluate((host) => {
-      const dots = [...host.querySelectorAll('[data-atom] circle')].map((c) => ({
-        x: c.cx.baseVal.value,
-        y: c.cy.baseVal.value,
-        r: c.r.baseVal.value,
-      }))
-      return dots.every((a, i) =>
-        dots.slice(i + 1).every((b) => Math.hypot(b.x - a.x, b.y - a.y) >= a.r + b.r),
-      )
-    }),
-    'Oganesson electrons overlap in the phone drawer',
-  )
+  assert.equal(await stage.locator('[data-atom]').count(), 1)
   await page.reload()
   await panel.waitFor()
   assert.match(await panel.locator('[data-source-note]').innerText(), /Showing the neutral atom/)
@@ -142,6 +127,7 @@ export async function verifyElementViews(page, base, elements, models, records) 
   await expectElement(og, '3d')
   assert.ok(await drawer.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
   await page.keyboard.press('Escape')
+  await page.locator('#list').click()
   await page.getByRole('button', { name: og.name, exact: true }).click()
   await expectElement(og, '3d')
   await panel.locator('[data-form]').selectOption('atom')

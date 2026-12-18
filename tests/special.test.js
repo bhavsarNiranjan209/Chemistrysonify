@@ -36,7 +36,11 @@ test('Every special entry has a deterministic score and a resolved structure', (
     } else if (view.records) {
       assert.equal(view.records[0].name, item.name)
       assert.ok(view.records[0].bonds.length)
-    } else assert.ok(atomic(view.formula).shellRadii.length)
+    } else
+      assert.deepEqual(
+        atomic(view.formula).atoms.map((a) => a.el),
+        [view.formula],
+      )
   })
 })
 test('Sucrose hydrolysis keeps its two isomeric products distinct', () => {

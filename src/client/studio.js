@@ -105,14 +105,7 @@ const refPanel = (await import('./structure-panel.ts')).mountStructurePanel(
   grid,
   preview.select,
 )
-let modelStyle = ['spacefill', 'sticks'].includes(params.get('style'))
-  ? params.get('style')
-  : 'ballstick'
 let presetName = ''
-refHost.addEventListener('structurestyle', (event) => {
-  modelStyle = event.detail
-  syncLocation()
-})
 grid.addEventListener('change', (event) => {
   if (event.target.matches('[data-form], [data-choice]')) syncLocation()
 })
@@ -128,7 +121,6 @@ function updateView() {
   const raw = q.value.trim().toLowerCase()
   refPanel.update({
     view: viewValue(),
-    style: modelStyle,
     formula: normalizedFormula,
     rawFormula: q.value,
     choices: mode.value === 'trend' ? Object.keys(counts) : picks,
@@ -138,8 +130,7 @@ function updateView() {
       presetName ||
       (Object.hasOwn(compounds, raw) ? raw : ''),
     preferAtom:
-      mode.value === 'shells' ||
-      (scientist?.item.playable.mode === 'element' && /\batom\b/i.test(scientist.item.title)),
+      scientist?.item.playable.mode === 'element' && /\batom\b/i.test(scientist.item.title),
     error: structureError,
   })
 }
@@ -161,7 +152,6 @@ function query() {
   }
   if (viewValue() === '3d' && !lawMode()) {
     out.set('view', '3d')
-    out.set('style', modelStyle)
   }
   const form = refPanel?.elementForm()
   if (form) out.set('form', form)

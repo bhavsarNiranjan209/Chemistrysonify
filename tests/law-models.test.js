@@ -27,7 +27,7 @@ test('sourced water geometry and single neutral atoms support both viewer render
   assert.match(water.source, /reference/)
   for (const e of elements) {
     const view = atomic(e.symbol)
-    assert.equal(view.atoms.length, 1 + e.number)
+    assert.deepEqual(view.atoms.map((atom) => atom.el), [e.symbol])
   }
   assert.ok(candidates('NaCl')[0].source.startsWith('https://'))
 })

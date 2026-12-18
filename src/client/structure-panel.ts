@@ -1,5 +1,8 @@
 import { cinemaControls } from './cinema-controls'
 import { reactionStepper } from './reaction-stepper'
+import { reactionScheme } from './reaction-scheme'
+import { reactionLayout } from '../viz/reaction-layout'
+import type { Presentation } from '../viz/cinema'
 import {
   candidates,
   atomic,
@@ -14,7 +17,6 @@ import {
   atomFacts,
   atomLabel,
   reactionParts,
-  reactionGeometry,
   type Reaction,
   type Appearance,
   type Structure,
@@ -22,6 +24,7 @@ import {
 import { elementFill } from '../viz/palette'
 import { recovery } from '../ui/recovery'
 import { structureSVG } from '../viz/structure-svg'
+import { repeatedCell } from '../viz/structure-annotations'
 import type { referenceScene } from '../viz/reference-scene'
 type Scene = NonNullable<ReturnType<typeof referenceScene>>
 
@@ -35,7 +38,6 @@ type Inputs = {
   reaction?: Reaction | null
   view?: string
   error?: string
-  style?: string
   preferAtom?: boolean
 }
 type Toggle = 'lone' | 'angle' | 'polar' | 'length' | 'rotate' | 'vibrate' | 'labels'
@@ -56,7 +58,7 @@ function message(s: string) {
 
 function geometryCaption(model?: Structure) {
   if (!model) return ''
-  if (model.shellRadii) return 'Bohr model · neutral atom'
+  if (model.atoms.length === 1 && elementInfo.has(model.id)) return 'Neutral atom'
   if (model.edges?.length) return 'Unit cell'
   if (model.source.includes('idealised geometry')) return 'Idealised geometry'
   if (model.source.startsWith('https://pubchem.ncbi.nlm.nih.gov/compound/'))
@@ -110,9 +112,9 @@ export function mountStructurePanel(
   previewAtom?: (atom: Atom, phase?: number) => HTMLElement,
 ) {
   const el = <T extends HTMLElement>(name: string) => scope.querySelector<T>('[data-' + name + ']')!
-  const stage = el('stage'),
+  const windowEl = el('stage'),
+    stage = el('render'),
     dimension = panel.querySelector<HTMLSelectElement>('[data-dimension]'),
-    appearance = el<OptionsHost>('appearance'),
     choice = el<HTMLSelectElement>('choice'),
     form = el<HTMLSelectElement>('form'),
     pick = el<OptionsHost>('pick')
@@ -130,32 +132,101 @@ export function mountStructurePanel(
     scene: Scene | undefined,
     revision = 0,
     fallbackNote = '',
-    svgStyle = 'atoms',
-    glStyle = 'ballstick',
     parts: ReturnType<typeof reactionParts> | undefined,
     stepIndex = 0,
+    separate = false,
     overview = false,
-    reaction: ReturnType<typeof reactionGeometry>,
+    settled = false,
+    automatic = false,
+    transition = 0,
+    frame = 0,
+    comparison: ReturnType<typeof reactionScheme>,
+    reaction: ReturnType<typeof reactionLayout>,
     pulseTimer = 0,
     pickedKey = ''
   const media = matchMedia('(prefers-reduced-motion: reduce)')
   const morph = el('play-reaction')
+  const togetherButton = el('together')
+  const separateButton = el('separate')
+  const nav = el('species-nav')
+  const status = el('transition-status')
   const activePart = () => {
-    if (!parts || overview) return
+    if (!parts || overview || !separate) return
     const [reactants, products] = parts
     return reactants[stepIndex] ?? products[stepIndex - reactants.length]
   }
-  const syncStepper = reactionStepper(el('reaction-stepper'), stage, (index) => {
+  const syncStepper = reactionStepper(nav, windowEl, (index) => {
     stepIndex = index
-    select()
+    if (reaction && parts && index === parts.flat().length - 1 && !media.matches)
+      playTransition(true)
+    else select()
   })
   let diagrams: ReturnType<typeof structureSVG>[] = []
-  const cinema = panel.querySelector('[data-cinema]')
-    ? cinemaControls(panel, (state) => {
-        if (scene) scene.present(state)
-        else for (const svg of diagrams) svg.present(state)
-      })
-    : undefined
+  function present(state: Presentation) {
+    const view =
+      overview && !settled && reaction
+        ? { ...state, transition, mapping: reaction.map, spread: 0 }
+        : state
+    if (comparison) comparison.present(view)
+    else if (scene) scene.present(view)
+    else for (const svg of diagrams) svg.present(view)
+  }
+  const cinema = panel.querySelector('[data-cinema]') ? cinemaControls(panel, present) : undefined
+  function stopTransition() {
+    cancelAnimationFrame(frame)
+    frame = 0
+    overview = settled = automatic = false
+    transition = 0
+    status.textContent = ''
+    delete windowEl.dataset.transition
+  }
+  function setMode(alone: boolean) {
+    stopTransition()
+    separate = alone
+    select()
+  }
+  togetherButton.onclick = () => setMode(false)
+  separateButton.onclick = () => setMode(true)
+  function playTransition(auto: boolean) {
+    if (!reaction) return
+    stopTransition()
+    automatic = auto
+    overview = true
+    settled = media.matches
+    windowEl.dataset.transition = settled ? 'products' : 'moving'
+    status.textContent = settled ? 'Products' : 'Illustrative atom rearrangement'
+    if (nav.contains(document.activeElement)) windowEl.focus({ preventScroll: true })
+    select()
+  }
+  function showFrame() {
+    const draw = () => present(cinema?.state ?? { spread: 0, sites: Infinity, camera: false })
+    draw()
+    if (!overview || settled || frame) return
+    const start = performance.now()
+    function advance(now: number) {
+      if (!overview || !reaction || panel.hidden) return
+      transition = media.matches ? 1 : Math.min(1, (now - start) / 2050)
+      draw()
+      if (transition < 1) frame = requestAnimationFrame(advance)
+      else {
+        frame = 0
+        settled = true
+        status.textContent = 'Products'
+        windowEl.dataset.transition = 'products'
+        select()
+        if (automatic) {
+          // Hold the complete product side, then return to the named species.
+          const end = now + 680
+          const finish = (time: number) => {
+            if (time < end) frame = requestAnimationFrame(finish)
+            else setMode(true)
+          }
+          frame = requestAnimationFrame(finish)
+        }
+      }
+    }
+    frame = requestAnimationFrame(advance)
+  }
   function showFacts(model: Structure, i: number, phase?: number) {
     const facts = el('facts')
     const [name, site, ...fields] = atomFacts(model, i).split(' · ')
@@ -177,21 +248,16 @@ export function mountStructurePanel(
     }
   }
   function chosen(i: number) {
+    if (overview && !settled) return
     opts.selected = i
     if (pick instanceof HTMLSelectElement) pick.value = String(i)
     else
       for (const radio of pick.querySelectorAll('input')) radio.checked = radio.value === String(i)
-    if (current && i >= 0)
-      showFacts(
-        current,
-        i,
-        overview && reaction
-          ? Number(i >= reaction.map.length)
-          : parts
-            ? Number(stepIndex >= parts[0].length)
-            : undefined,
-      )
-    else el('facts').replaceChildren()
+    if (current && i >= 0) {
+      const owner = overview && reaction ? reaction.owners[i + reaction.map.length] : undefined
+      if (owner) showFacts(owner.model, owner.index, owner.side)
+      else showFacts(current, i, parts ? Number(stepIndex >= parts[0].length) : undefined)
+    } else el('facts').replaceChildren()
     scene?.select(i)
     for (const g of stage.querySelectorAll<SVGElement>('[data-atom]')) {
       const selected = Number(g.dataset.atom) === i
@@ -199,6 +265,9 @@ export function mountStructurePanel(
     }
   }
   function abandon() {
+    stopTransition()
+    comparison?.dispose()
+    comparison = undefined
     cinema?.cancel()
     diagrams = []
     revision++
@@ -211,8 +280,8 @@ export function mountStructurePanel(
     const focused = (document.activeElement as SVGElement | null)?.dataset?.atom
     const svg = structureSVG(
       current,
-      { ...opts, style: svgStyle },
-      chosen,
+      opts,
+      overview && !settled ? undefined : chosen,
       stage.clientWidth,
       stage.clientHeight,
       orbit,
@@ -220,73 +289,35 @@ export function mountStructurePanel(
     )
     diagrams = [svg]
     stage.replaceChildren(svg)
-    if (cinema) svg.present(cinema.state)
+    showFrame()
     if (focused !== undefined)
       stage
         .querySelector<SVGElement>('[data-atom="' + focused + '"]')
         ?.focus({ preventScroll: true })
   }
-  function scheme(r: Reaction) {
-    const strip = document.createElement('div')
-    strip.className = 'structure-scheme'
-    reactionParts(r).forEach((side, j) => {
-      if (j) strip.append(r.equation.includes('⇌') ? ' ⇌ ' : ' → ')
-      side.forEach((p, i) => {
-        if (i) strip.append(' + ')
-        const fig = document.createElement('figure'),
-          caption = document.createElement('figcaption')
-        caption.textContent =
-          (p.count > 1 ? p.count + ' × ' : '') +
-          displayFormula(p.formula) +
-          (p.record ? ' · ' + p.record.name + (p.example ? ' (example isomer)' : '') : '')
-        if (p.record)
-          fig.append(
-            structureSVG(
-              p.record,
-              { ...opts, style: svgStyle, labels: true },
-              (id) => {
-                showFacts(p.record!, id, j)
-              },
-              200,
-              160,
-            ),
-          )
-        else fig.append(message('Structure unavailable'))
-        fig.append(caption)
-        strip.append(fig)
-      })
-    })
-    stage.replaceChildren(strip)
-    diagrams = Array.from(strip.querySelectorAll('svg')) as ReturnType<typeof structureSVG>[]
-  }
   async function render() {
     const token = ++revision,
       three = inputs.view === '3d' && !fallbackNote
-    const schemeView = Boolean(inputs.reaction && !three && !inputs.error)
+    const schemeView = Boolean(parts && !overview && !separate)
+    comparison?.dispose()
+    comparison = undefined
     const part = activePart()
     diagrams = []
-    cinema?.configure(current, three, schemeView, overview ? reaction?.map : undefined)
-    const styles = three
-      ? [
-          ['ballstick', 'Ball and stick'],
-          ['spacefill', 'Space-filling'],
-          ['sticks', 'Sticks'],
-        ]
-      : [
-          ['atoms', 'Atoms'],
-          ['lewis', 'Lewis'],
-          ['skeletal', 'Bond lines'],
-        ]
-    const available = current?.shellRadii ? [styles[0]] : styles
-    opts.style = available.length === 1 ? available[0][0] : three ? glStyle : svgStyle
-    setChoices(appearance, available, opts.style, 'studio-style', available.length === 1)
+    cinema?.configure(current, three, schemeView)
     el('view-badge').textContent = three ? '3D model' : '2D structure'
-    stage.classList.toggle('is-reaction', schemeView || overview)
-    stage.classList.toggle(
-      'is-short',
-      Boolean(current && !current.shellRadii && current.atoms.length <= 3),
-    )
-    stage.setAttribute(
+    stage.classList.toggle('is-reaction', schemeView)
+    windowEl.dataset.layout = parts
+      ? overview
+        ? 'animation'
+        : separate
+          ? 'separate'
+          : 'together'
+      : 'single'
+    el('reaction-tools').hidden = !parts
+    togetherButton.setAttribute('aria-pressed', String(!separate))
+    separateButton.setAttribute('aria-pressed', String(separate))
+    stage.classList.toggle('is-short', Boolean(current && current.atoms.length <= 3))
+    windowEl.setAttribute(
       'aria-label',
       part
         ? (current?.name ?? part.formula) + ', species ' + (stepIndex + 1)
@@ -308,7 +339,12 @@ export function mountStructurePanel(
         (current?.name ?? part.formula) + (part.example ? ' (example isomer)' : '')
       el('view-hint').textContent =
         'Swipe or use ← → to change species.' +
-        (current ? ' Drag or use Shift + arrows to rotate. Select an atom to inspect it.' : '')
+        (current && three ? ' Drag or use Shift + arrows to rotate.' : '') +
+        (current
+          ? previewAtom
+            ? ' Select an atom for its facts and score note.'
+            : ' Select an atom to inspect it.'
+          : '')
     } else {
       const formula = document.createElement('b')
       formula.textContent = displayFormula(inputs.reaction?.equation ?? current?.formula ?? species)
@@ -317,16 +353,38 @@ export function mountStructurePanel(
         formula,
       )
     }
+    if (current?.edges?.length) {
+      el('view-hint').append(
+        current.bonds.some((b) => b.kind === 'lattice')
+          ? ' The frame marks the unit cell. Sticks show near-neighbour distances within it. Bond orders are unknown.'
+          : ' The frame marks the repeating unit cell.',
+      )
+    }
+    if (current && current.atoms.length > 15) {
+      el('view-hint').append(' Crowded labels appear on selection.')
+    }
+    if (schemeView && three) el('view-hint').append(' Drag a molecule to rotate it.')
+    if (parts && !reaction)
+      el('view-hint').append(' No complete atom mapping is available for this equation.')
+    if (overview)
+      el('view-hint').textContent = settled
+        ? 'Product molecules at the balanced endpoint. Select an atom to inspect it.'
+        : 'Illustrative atom paths between balanced endpoints.'
     if (!cinema && three && current && opts.vibrate)
       el('view-hint').append(' Vibration pulses the entire model. It is an illustrative effect.')
-    el('form-caption').textContent =
-      !part && inputs.reaction && !inputs.error
-        ? three
-          ? 'Illustrative rearrangement'
-          : 'Reaction scheme'
+    el('form-caption').textContent = overview
+      ? settled
+        ? 'Products'
+        : 'Illustrative rearrangement'
+      : schemeView
+        ? 'Reaction scheme'
         : geometryCaption(current)
     for (const b of el('toggles').querySelectorAll<HTMLButtonElement>('button')) {
       const k = b.dataset.toggle as Toggle
+      if (k === 'length')
+        b.textContent = current?.bonds.some((b) => b.kind === 'lattice')
+          ? 'Site distance'
+          : toggleNames.length
       b.hidden = !three && (k === 'rotate' || k === 'vibrate')
       b.disabled =
         (k === 'angle' && !current?.angle && !schemeView) ||
@@ -336,16 +394,19 @@ export function mountStructurePanel(
           !current?.atoms.some((a) => a.partial !== null) &&
           !schemeView) ||
         (k === 'lone' && !current?.atoms.some((a) => a.pairs) && !schemeView) ||
-        ((k === 'rotate' || k === 'vibrate') && media.matches)
+        ((k === 'rotate' || k === 'vibrate') && media.matches) ||
+        (overview && k === 'rotate')
       b.setAttribute('aria-pressed', String(opts[k]))
     }
-    morph.hidden = !scene || !reaction
+    morph.hidden = !reaction
     morph.textContent = overview
-      ? 'Back to species'
-      : cinema
-        ? 'Reactants → products'
-        : 'Play atom rearrangement'
-    el('pick-wrap').hidden = !current
+      ? separate
+        ? 'Back to species'
+        : 'Back to equation'
+      : media.matches
+        ? 'Show products'
+        : 'Reactants → products'
+    el('pick-wrap').hidden = !current || (overview && !settled)
     const link = el<HTMLAnchorElement>('reference-link')
     link.hidden = !current?.source.startsWith('https://')
     if (!link.hidden) link.href = current!.source
@@ -421,12 +482,14 @@ export function mountStructurePanel(
         const atoms = current.atoms.map((a, i) => [String(i), atomLabel(a, i)])
         if (pick instanceof HTMLSelectElement) atoms.unshift(['-1', 'Select an atom'])
         setChoices(pick, atoms, String(opts.selected), 'studio-atom')
-        const species = new Set(current.atoms.filter((a) => !a.shell).map((a) => a.el))
+        const species = new Set(current.atoms.map((a) => a.el))
+        const sites = repeatedCell(current) ? current.atoms.length : 0
         el('legend').replaceChildren(
           ...Array.from(species, (symbol) => {
             const entry = document.createElement('span')
             entry.style.setProperty('--element-color', elementFill(symbol))
-            entry.textContent = elementInfo.get(symbol)?.name ?? symbol
+            const name = elementInfo.get(symbol)?.name ?? symbol
+            entry.textContent = sites ? symbol + ' · ' + name + ' · ' + sites + ' sites' : name
             return entry
           }),
         )
@@ -439,8 +502,25 @@ export function mountStructurePanel(
       scene?.dispose()
       scene = undefined
     }
+    const webglFallback = () => {
+      fallbackNote = 'WebGL is unavailable. Showing the 2D structure.'
+      select()
+    }
     if (inputs.reaction && schemeView) {
-      scheme(inputs.reaction)
+      const equation = inputs.reaction
+      try {
+        const factory = three ? (await import('../viz/reference-scene')).referenceScene : undefined
+        if (token !== revision || panel.hidden) return
+        comparison = reactionScheme(stage, equation, opts, showFacts, factory, webglFallback)
+        if (!comparison && three) {
+          webglFallback()
+          return
+        }
+        if (cinema) comparison?.present(cinema.state)
+      } catch (error) {
+        if (!three) throw error
+        if (token === revision && !panel.hidden) webglFallback()
+      }
       return
     }
     if (!current) {
@@ -450,7 +530,7 @@ export function mountStructurePanel(
             (!el('choice-wrap').hidden && !choice.value
               ? 'Choose an isomer to view its structure.'
               : part
-                ? 'No verified 3D structure is available for this species.'
+                ? 'No verified structure is available for this species.'
                 : 'No verified structure is available for this selection.'),
         ),
       )
@@ -461,10 +541,6 @@ export function mountStructurePanel(
       return
     }
     if (!scene) {
-      const webglFallback = () => {
-        fallbackNote = 'WebGL is unavailable. Showing the 2D structure.'
-        select()
-      }
       try {
         const { referenceScene } = await import('../viz/reference-scene')
         if (token !== revision || panel.hidden) return
@@ -481,9 +557,8 @@ export function mountStructurePanel(
         return
       }
     }
-    scene.model(current, opts)
-    if (reaction) morph.hidden = false
-    if (cinema) scene.present(cinema.state)
+    scene.model(current, overview ? { ...opts, rotate: false } : opts)
+    showFrame()
     if (orbit) scene.orient(...orbit)
   }
   function select() {
@@ -510,20 +585,17 @@ export function mountStructurePanel(
       : multiple && !group
         ? records.find((r) => r.id === choice.value)
         : records[0]
-    if (fallbackNote) {
-      parts = undefined
-      overview = false
-      reaction = undefined
-    }
-    syncStepper(overview ? undefined : parts, stepIndex)
-    if (inputs.reaction) current = overview ? reaction?.s : activePart()?.record
+    syncStepper(separate && !overview ? parts : undefined, stepIndex)
+    if (inputs.reaction)
+      current = overview ? (settled ? reaction?.products : reaction?.s) : activePart()?.record
     if (inputs.error) current = undefined
-    const next = parts ? stepIndex + ':' + current?.id : (current?.id ?? '')
+    const next = parts
+      ? inputs.reaction?.equation + ':' + stepIndex + ':' + current?.id
+      : (current?.id ?? '')
     if (next !== key) {
       opts.selected = -1
       pickedKey = ''
       el('facts').textContent = ''
-      svgStyle = 'atoms'
       key = next
     }
     void render()
@@ -541,18 +613,14 @@ export function mountStructurePanel(
     }
     const old = inputs
     if (old.view !== next.view) fallbackNote = ''
-    if (
-      old.reaction?.equation !== next.reaction?.equation ||
-      old.view !== next.view ||
-      panel.hidden ||
-      next.error
-    ) {
+    if (old.reaction?.equation !== next.reaction?.equation || panel.hidden || next.error) {
       stepIndex = 0
-      overview = false
-    }
-    const equation = next.view === '3d' && !fallbackNote && !next.error ? next.reaction : null
+      separate = false
+      stopTransition()
+    } else if (old.view !== next.view) stopTransition()
+    const equation = !next.error ? next.reaction : null
     parts = equation ? reactionParts(equation) : undefined
-    reaction = equation ? reactionGeometry(equation) : undefined
+    reaction = equation ? reactionLayout(equation) : undefined
     inputs = next
     panel.hidden = false
     const selectionChanged =
@@ -567,12 +635,8 @@ export function mountStructurePanel(
       initialForm = null
     }
     if (selectionChanged) choice.replaceChildren()
-    if (next.style && next.style !== old.style) glStyle = next.style
     species = next.formula ?? next.choices?.[0] ?? ''
     select()
-  }
-  if (cinema) {
-    panel.querySelector('[data-cinema] [role="group"]')!.append(morph)
   }
   if (dimension) dimension.onchange = () => update(inputs)
   for (const [k, name] of Object.entries(toggleNames)) {
@@ -588,33 +652,35 @@ export function mountStructurePanel(
     }
     el('toggles').append(b)
   }
-  appearance.onchange = (event) => {
-    const style = (event.target as HTMLSelectElement | HTMLInputElement).value
-    if (inputs.view === '3d' && !fallbackNote) {
-      glStyle = style
-      panel.dispatchEvent(new CustomEvent('structurestyle', { detail: glStyle }))
-    } else svgStyle = style
-    void render()
-  }
   pick.onchange = (event) =>
     chosen(Number((event.target as HTMLInputElement | HTMLSelectElement).value))
   choice.onchange = select
   form.onchange = select
   el('reset-view').onclick = () => {
+    if (overview) {
+      setMode(separate)
+      return
+    }
     cinema?.reset()
+    if (comparison) {
+      comparison.reset()
+      el('facts').replaceChildren()
+      void render()
+      return
+    }
     chosen(-1)
     orbit = undefined
     scene?.reset()
     if (!scene) void render()
   }
-  morph.onclick = () => {
-    if (!scene || !reaction) return
-    overview = !overview
-    select()
-    if (overview) scene.rearrange(reaction.map)
-  }
+  morph.onclick = () => (overview ? setMode(separate) : playTransition(false))
+  let priorWidth = 0
   const resize = new ResizeObserver(() => {
-    if ((inputs.view === '2d' || fallbackNote) && !inputs.reaction) drawSVG()
+    if (inputs.view !== '2d' && !fallbackNote) return
+    if (parts && !separate && !overview) {
+      if (priorWidth !== stage.clientWidth && !panel.hidden) void render()
+    } else drawSVG()
+    priorWidth = stage.clientWidth
   })
   resize.observe(stage)
   const onMotion = () => {
@@ -660,7 +726,9 @@ export function mountStructurePanel(
         (part ? ' · ' + part.count + ' × ' + displayFormula(part.formula) : '')
       const image = scene
         ? scene.snapshot()
-        : await (await import('../viz/structure-snapshot')).captureStructureSVG(stage)
+        : await (
+            await import('../viz/structure-snapshot')
+          ).captureStructureSVG(stage, comparison?.snapshot)
       return image ? { image, label } : undefined
     },
     symbol: (s: string) => current?.atoms.findIndex((a) => a.el === s) ?? -1,

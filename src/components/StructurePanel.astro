@@ -92,46 +92,45 @@ const Wrapper = disclosure ? 'details' : 'div'
           )}
         </figcaption>
         <div
-          class="structure-viewport"
+          class="structure-window"
           data-stage
           id={stageId}
           tabindex="0"
           role="group"
           aria-label="Explore structure"
-        ></div>
-        <div data-reaction-stepper role="group" aria-label="Reaction species" hidden>
-          <button type="button" data-stepper-prev aria-label="Previous species">
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path d="m12 4-6 6 6 6" />
-            </svg>
-          </button>
-          <div class="species-step" role="status" aria-atomic="true">
-            <span>
-              Step <span data-step-num></span> of <span data-step-count></span> ·{' '}
-              <span data-step-side></span>
-            </span>
-            <strong>
-              <span data-species-coefficient></span> × <span data-species-formula></span>
-            </strong>
+        >
+          <div data-reaction-tools hidden>
+            <div role="group" aria-label="Reaction layout" class="reaction-layout">
+              <button type="button" data-together aria-pressed="true">
+                Together
+              </button>
+              <button type="button" data-separate aria-pressed="false">
+                Separate
+              </button>
+            </div>
+            <button type="button" data-play-reaction hidden>
+              Reactants → products
+            </button>
           </div>
-          <button type="button" data-stepper-next aria-label="Next species">
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path d="m8 4 6 6-6 6" />
-            </svg>
-          </button>
-          <div data-stepper-dots></div>
+          <div class="reaction-field">
+            <div class="structure-viewport" data-render></div>
+            <div data-species-nav role="group" aria-label="Reaction species" hidden>
+              <button type="button" data-stepper-prev aria-label="Previous species">
+                ‹
+              </button>
+              <div class="species-label" role="status" aria-atomic="true">
+                <span data-step-side></span>
+                <strong>
+                  <span data-species-coefficient></span> × <span data-species-formula></span>
+                </strong>
+              </div>
+              <button type="button" data-stepper-next aria-label="Next species">
+                ›
+              </button>
+              <div data-stepper-dots></div>
+            </div>
+          </div>
+          <span class="sr-only" data-transition-status role="status"></span>
         </div>
         <div class="structure-key flex flex-wrap items-center justify-between gap-2">
           <span data-form-caption></span>

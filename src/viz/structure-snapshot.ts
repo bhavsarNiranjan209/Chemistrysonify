@@ -21,7 +21,10 @@ async function svgImage(svg: SVGSVGElement) {
   }
 }
 
-export async function captureStructureSVG(stage: HTMLElement) {
+export async function captureStructureSVG(
+  stage: HTMLElement,
+  capture?: (figure: Element) => HTMLCanvasElement | undefined,
+) {
   const scheme = stage.querySelector('.structure-scheme')
   if (!scheme) {
     const svg = stage.querySelector('svg')
@@ -32,9 +35,9 @@ export async function captureStructureSVG(stage: HTMLElement) {
     Array.from(scheme.querySelectorAll('figure'), async (figure) => {
       const svg = figure.querySelector('svg')
       return {
-        image: svg ? await svgImage(svg) : undefined,
-        caption: figure.querySelector('figcaption')!.textContent,
-        separator: figure.previousSibling?.textContent?.trim(),
+        image: svg ? await svgImage(svg) : capture?.(figure),
+        caption: figure.querySelector('strong')!.textContent,
+        separator: (figure as HTMLElement).dataset.separator?.trim(),
       }
     }),
   )
@@ -50,14 +53,23 @@ export async function captureStructureSVG(stage: HTMLElement) {
   parts.forEach(({ image, caption, separator }, i) => {
     const left = i * (cell + gap)
     if (separator) ctx.fillText(separator, left - gap / 2, 80)
-    if (image) ctx.drawImage(image, left + (cell - image.width) / 2, 0)
-    else
+    if (image) {
+      const scale = Math.min(cell / image.width, 160 / image.height)
+      ctx.drawImage(
+        image,
+        left + (cell - image.width * scale) / 2,
+        (160 - image.height * scale) / 2,
+        image.width * scale,
+        image.height * scale,
+      )
+    } else {
       ctx.fillText(
         document.localize?.('Structure unavailable') ?? 'Structure unavailable',
         left + cell / 2,
         80,
         cell,
       )
+    }
     ctx.fillText(caption, left + cell / 2, 176, cell)
   })
   return output

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { makeScore } from '../src/audio/score.ts'
+import { balanceReaction } from '../src/chem/reaction-balancer.ts'
+import compounds from '../src/data/compounds.json' with { type: 'json' }
 import elements from '../src/data/elements.json' with { type: 'json' }
 import {
   atomic,
@@ -29,7 +31,7 @@ export async function verifyScientistViews(page, base, people, playables) {
       await section.locator('summary').click()
       const inline = section.locator('[data-reference-viewer]')
       await inline.waitFor()
-      assert.ok(await inline.locator('[data-appearance]').isVisible())
+      assert.equal(await inline.locator('[data-appearance]').count(), 0)
       let hasModel = false
       for (const view of ['2d', '3d']) {
         await inline.locator('[data-dimension]').selectOption(view)
@@ -105,9 +107,8 @@ export async function verifyScientistViews(page, base, people, playables) {
       } else if (playable.mode === 'chord') {
         record = candidates(playable.formula, item.title)[0]
       }
-      const canvas = stage.locator('canvas[role="img"]')
-      await canvas.waitFor()
       if (record) {
+        await stage.locator('canvas[role="img"]').waitFor()
         const name = record.name + ' · ' + displayFormula(record.formula)
         assert.equal(
           await panel.locator('[data-name]').innerText(),
@@ -117,6 +118,14 @@ export async function verifyScientistViews(page, base, people, playables) {
         assert.equal(await page.locator('[data-pick] input').count(), record.atoms.length)
       } else {
         assert.equal(playable.mode, 'reaction', item.title)
+        const { species } = balanceReaction(playable.formula, elements, compounds)
+        const figures = stage.locator('.structure-scheme figure')
+        await panel.locator('[data-together][aria-pressed="true"]').waitFor()
+        await figures.first().waitFor()
+        assert.equal(await figures.count(), species.flat().length, playable.formula)
+        for (const figure of await figures.all()) {
+          await figure.locator('canvas[role="img"]').waitFor()
+        }
         assert.ok(await page.locator('[data-play-reaction]').isVisible())
       }
       await page.locator('#visualizer input[value="2d"]').check()

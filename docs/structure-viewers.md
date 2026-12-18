@@ -15,7 +15,7 @@ The scope lock governs conflicts. Keep page controls, parser, audio, theme and s
 
 ## Using the viewers
 
-The Create visualizer uses the same atom and bond indices for its SVG and WebGL views. The atom inspector and display toggles carry across dimensions. An ambiguous formula opens an isomer selector. Element tiles, reference pages and scientist items open the cataloged standard-state form. Select **Neutral atom · electron shells** to inspect the nucleus and individual shells. Shell playback and scientist items explicitly about an atom open that view first. Baskets and trends use the structure selector in both dimensions. Shared Studio URLs restore the selected form, element or isomer.
+The Create visualizer uses the same atom and bond indices for its SVG and WebGL views. The atom inspector and display toggles carry across dimensions. An ambiguous formula opens an isomer selector. Element tiles, reference pages and scientist items open the cataloged standard-state form. Select **Single neutral atom** for one labelled sphere. Items explicitly about an atom open that form. Baskets and trends use the structure selector in both dimensions. Shared Studio URLs restore the selected form, element or isomer.
 
 The Home exhibit and featured cards use the shared renderer. Cards start with static snapshots and one card at a time can be rotated. The Library drawer opens the structure directly. On element reference pages, expanding the structure disclosure loads the viewer. Element chips in Scientists link to the corresponding Library drawer. Reviewed profile items offer Play and View in 3D. The standalone model page can also project its conformer with the rotation and elevation sliders when WebGL is unavailable. PNG exports include the selected structure or reaction alongside the spectrum and piano roll. Add `?viz=legacy` to a viewer page to use the previous rendering, or `&viz=legacy` if the URL already has parameters.
 
@@ -25,9 +25,9 @@ The Home exhibit and featured cards use the shared renderer. Cards start with st
 
 Both views cover 118 element atoms, 91 catalog molecule or ion formulas, 92 named structure records, and 19 catalog reactions. The collection supplies standard forms for 96 elements. Mercury is liquid at standard conditions. Astatine, francium, and elements 100 through 118 have no verified bulk form in this collection. Their element pages explain the fallback and display the atom. The 20 read-only scientist entries that refer to a substance retain their recorded review decisions. See [the per-item coverage report](./structure-coverage.md).
 
-The generator uses source conformers where available and computed geometries for selected named compounds. Shared atom indices preserve explicit hydrogens, charges, and bond orders between the two layouts. A salt can use a crystal, a sourced neighbour contact, or separately labelled constituent ions. Unknown properties display `Not available`. Reaction atom paths illustrate balanced endpoints. Electron-shell positions and display radii in the atom view are schematic.
+The generator uses source conformers where available and computed geometries for selected named compounds. Shared atom indices preserve explicit hydrogens, charges, and bond orders between the two layouts. A salt can use a crystal, a sourced neighbour contact, or separately labelled constituent ions. Unknown properties display `Not available`. Reaction atom paths illustrate balanced endpoints. Display radii are illustrative.
 
-The shared renderer uses the Library's element families for atom colours, with fixed tints for common neighbours. Bond halves inherit their endpoint colours. The closed-cell drawing repeats measured boundary sites on the opposite faces, edges and corners. These periodic images describe one repeating crystal. Shell diagrams report the shell and electron counts for the selected neutral atom.
+Both views use shaded spheres and grey sticks. A faint frame marks the unit cell. When no bonds are recorded, the sticks show short site distances calculated from the cell coordinates. See DATA_SOURCES.md for the display tolerance.
 
 ## Rebuild and verify
 
