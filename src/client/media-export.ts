@@ -2,6 +2,7 @@ import { makeScore } from '../audio/score'
 import { parseFormula } from '../chem/formula-parser'
 import { balanceReaction } from '../chem/reaction-balancer'
 import { download } from '../core/dom.js'
+import { exportError, exportTemplates, exportText, exportUnit } from '../i18n/exports'
 import elements from '../data/elements.json'
 import { exportSize } from '../viz/export-timing'
 import { framePainter, type ExportInput, type Soundtrack } from '../viz/export-frame'
@@ -20,7 +21,9 @@ function soundtrack(input: ExportInput): Soundtrack {
 }
 
 const sizeText = (bytes: number) =>
-  bytes < 1e6 ? Math.ceil(bytes / 1000) + ' KB' : (bytes / 1e6).toFixed(1) + ' MB'
+  bytes < 1e6
+    ? exportUnit(Math.ceil(bytes / 1000), 'kilobyte', 0)
+    : exportUnit(bytes / 1e6, 'megabyte', 1)
 
 function png(canvas: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) =>
@@ -60,6 +63,18 @@ export function openExport(input: ExportInput) {
   let url = ''
   let file: File | undefined
   let painter: Awaited<ReturnType<typeof framePainter>> | undefined
+  function showDetails(extension: string, ...values: string[]) {
+    // Isolate width × height so it stays in that order in RTL dialogs.
+    const dimensions = document.createElement('bdi')
+    dimensions.dir = 'ltr'
+    dimensions.textContent = canvas.width + ' × ' + canvas.height
+    detail.replaceChildren(dimensions)
+    for (const value of [extension.toUpperCase(), ...values]) {
+      const field = document.createElement('bdi')
+      field.textContent = value
+      detail.append(' · ', field)
+    }
+  }
   function reset() {
     job.abort()
     painter?.dispose()
@@ -81,21 +96,15 @@ export function openExport(input: ExportInput) {
       canvas.hidden = true
       preview.hidden = false
     }
-    detail.textContent =
-      canvas.width +
-      ' × ' +
-      canvas.height +
-      ' · ' +
-      extension.toUpperCase() +
-      ' · ' +
-      sizeText(file.size)
-    save.textContent = 'Save ' + extension.toUpperCase()
+    showDetails(extension, sizeText(file.size))
+    save.textContent =
+      extension === 'png' ? 'Save PNG' : extension === 'mp4' ? 'Save MP4' : 'Save WebM'
     save.disabled = false
     save.onclick = async () => {
       if (!file) return
       try {
         if (mobile && navigator.share && navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title })
+          await navigator.share({ files: [file], title: exportText(title) })
           status.textContent = 'Shared.'
         } else {
           download(file, file.name)
@@ -111,12 +120,14 @@ export function openExport(input: ExportInput) {
       }
     }
     direct.onclick = () => {
-      if (file) download(file, file.name)
+      if (file) {
+        download(file, file.name)
+        status.textContent = 'Download started.'
+      }
     }
   }
   function failed(error: unknown) {
-    status.textContent =
-      error instanceof Error ? error.message : 'Export failed. Try another setting.'
+    status.textContent = exportError(error)
     save.textContent = 'Retry'
     save.onclick = configure
     save.disabled = false
@@ -164,16 +175,11 @@ export function openExport(input: ExportInput) {
       const encoder = await (await import('./encode-video')).videoEncoder(canvas, bitrate)
       signal.throwIfAborted()
       const estimated = (duration * (bitrate + 128000)) / 8
-      detail.textContent =
-        width +
-        ' × ' +
-        height +
-        ' · ' +
-        encoder.extension.toUpperCase() +
-        ' · ' +
-        duration.toFixed(1) +
-        ' s · Estimated ' +
-        sizeText(estimated)
+      showDetails(
+        encoder.extension,
+        exportUnit(duration, 'second', 1),
+        exportText(exportTemplates.estimate, { size: sizeText(estimated) }),
+      )
       status.textContent = track.volume ? '' : 'Studio volume is muted. This video will be silent.'
       save.disabled = false
       save.onclick = async () => {
@@ -210,7 +216,12 @@ export function openExport(input: ExportInput) {
   layout.disabled = !input.layout
   vibration.checked = !matchMedia('(prefers-reduced-motion: reduce)').matches
   format.options[1].disabled = !!input.readOnly || input.soundtrack?.score.length === 0
-  canvas.setAttribute('aria-label', (input.three ? '3D' : '2D') + ' preview of ' + title)
+  canvas.setAttribute(
+    'aria-label',
+    exportText(input.three ? exportTemplates.preview3D : exportTemplates.preview2D, {
+      title: exportText(title),
+    }),
+  )
   dialog.onclose = () => {
     reset()
     dialog.remove()

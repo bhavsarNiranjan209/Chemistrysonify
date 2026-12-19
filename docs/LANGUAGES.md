@@ -14,9 +14,15 @@ The catalogues use English message text as keys. Dynamic text uses the same frag
 
 Run `npm run build` before `npm run languages:check`. The check reads all rendered HTML files including policy pages and templates, text alternatives and form hints. It also reads client string literals, the shared English messages, law labels, model data, element names, example score reasons and a list of dynamic messages. It checks missing or malformed entries, numeric placeholder counts, stale keys and selected controls. It writes `.qa/languages/inventory.json` and `.qa/languages/coverage.json`. Group counts overlap.
 
-The inventory covers 230 HTML pages and 2,233 distinct keys. It includes 173 Privacy, 129 Terms, 124 Contact, 724 client, 195 viewer and 17 reaction keys. Each of the 18 non-English files must contain every inventoried key. The audit rejects English copies of the new loader, library and viewer messages. It reports exact matches separately for shared terms and names. English uses the source plus UK overrides.
+The inventory covers 230 HTML pages and 2,275 distinct keys. Each of the 18 non-English files must contain every inventoried key. The audit checks numeric and named placeholders and rejects English copies of selected export, loader, library and viewer messages. It reports exact matches separately for shared terms and names. English uses the source plus UK overrides.
 
 Run `npm test` for the dictionary and notation checks. Run `npm run test:languages` to check all 20 choices in Chrome. It tests both pickers, the selected pill, lazy requests, persistence, Arabic layouts, policy pages, library search and result counts, the scientist dialog, accessible model labels, Studio playback and switching back to English. The browser report and screenshots go to `.qa/languages/`.
+
+## Export verification
+
+Run `npm run test:exports` after building. Chrome opens the export dialog in all 20 languages and compares its controls, options and accessible names with the shipped catalogues. The tests check the generated PNG and video dimensions, changing frames, watermark contrast, decoded audio and synchronization. They also exercise score downloads, retry, muted video and simulated mobile sharing.
+
+The results in `.qa/export-watermark/` include `languages.json`, dialog screenshots, downloaded files and decoded video frames. For generated descriptions, keep `{title}`, `{size}` and `{name}` intact when changing word order. The canvas renderer translates captions before drawing. Chemical notation, file extensions and the ChemistrySonify watermark stay unchanged.
 
 ## Review status
 

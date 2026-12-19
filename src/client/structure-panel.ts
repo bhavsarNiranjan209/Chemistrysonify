@@ -182,8 +182,8 @@ export function mountStructurePanel(
         angle: parts ? undefined : (scene?.angle() ?? orbit),
         labels: opts.labels || !!cinema,
       })
-    } catch (e) {
-      error.textContent = e instanceof Error ? e.message : 'Export could not open.'
+    } catch {
+      error.textContent = 'Export could not open.'
     }
   }
   exportButton.onclick = exportMedia

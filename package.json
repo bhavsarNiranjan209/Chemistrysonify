@@ -20,6 +20,7 @@
     "test:routes": "node tests/static-pages.mjs",
     "languages:check": "node scripts/language-coverage.mjs",
     "test:languages": "node tests/languages-browser.mjs",
+    "test:exports": "node --test tests/media-export-browser.mjs",
     "verify": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run test:browser && npm run test:audio && npm run test:routes",
     "build:scientists": "node scripts/build-scientists.mjs",
     "predev": "npm run build:scientists",

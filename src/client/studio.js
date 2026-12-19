@@ -6,6 +6,7 @@ import { mountMobileTransport } from './mobile-transport.ts'
 import { readContext, showContext } from './scientist-context.ts'
 import { mountLawControls } from './law-controls.ts'
 import { English } from '../i18n/en.js'
+import { exportError, exportTemplates, exportText } from '../i18n/exports.ts'
 import { $, node, button, download } from '../core/dom.js'
 import { catalog } from '../core/catalog.js'
 import { settings, shareUrl, restoreControl } from '../core/studio-state.js'
@@ -517,7 +518,12 @@ $('#exports').onclick = async (e) => {
       await navigator.share({
         title: 'ChemistrySonify',
         ...(scientist
-          ? { text: scientist.person.name + '’s ' + scientist.item.title + ', turned into music.' }
+          ? {
+              text: exportText(exportTemplates.share, {
+                title: exportText(scientist.item.title),
+                name: scientist.person.name,
+              }),
+            }
           : {}),
         url: shareUrl(query()),
       })
@@ -547,7 +553,11 @@ $('#exports').onclick = async (e) => {
     feedback.textContent = English.messages.downloaded
   } catch (error) {
     feedback.textContent =
-      error.name === 'AbortError' ? English.messages.shareCancelled : error.message
+      error?.name === 'AbortError'
+        ? English.messages.shareCancelled
+        : id === 'share'
+          ? 'Sharing failed. Copy the link instead.'
+          : exportError(error)
   } finally {
     if (['wav', 'midi', 'png'].includes(id)) b.disabled = !score.length
   }

@@ -31,7 +31,12 @@ export async function verifyMobileTransport(browser, base) {
         }
         const scroll = Element.prototype.scrollIntoView
         Element.prototype.scrollIntoView = function (options) {
-          if (this.id === 'studio-visuals') window.playEvents.push(['scroll', options.behavior])
+          if (this.id === 'studio-visuals') {
+            window.playEvents.push(['scroll', options.behavior])
+            document.body.addEventListener('scrollend', () => (window.revealComplete = true), {
+              once: true,
+            })
+          }
           return scroll.call(this, options)
         }
       }, theme)
@@ -53,6 +58,8 @@ export async function verifyMobileTransport(browser, base) {
         assert.equal(await countScroll(), 0)
         await mainPlay.tap()
         await dock.waitFor()
+        // The stage can be visible a few pixels before the initial reveal finishes.
+        if (motion === 'no-preference') await page.waitForFunction(() => window.revealComplete)
         await page.waitForFunction(
           () =>
             document.querySelector('[data-stage]').getBoundingClientRect().bottom <=

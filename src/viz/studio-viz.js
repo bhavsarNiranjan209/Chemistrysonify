@@ -1,6 +1,7 @@
 const translated = (text) => document.localize?.(text) ?? text
 import { readPalette } from './palette.ts'
 import { watermark } from './watermark.ts'
+import { exportUnit } from '../i18n/exports.ts'
 
 const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 const noteName = (midi) => names[midi % 12] + (Math.floor(midi / 12) - 1)
@@ -399,25 +400,30 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       ctx.fillStyle = colors.text
       ctx.font = '600 34px system-ui, sans-serif'
-      ctx.fillText('Score', padding, 52)
+      const rtl = document.documentElement.dir === 'rtl'
+      const start = rtl ? width - padding : padding
+      ctx.direction = rtl ? 'rtl' : 'ltr'
+      ctx.textAlign = 'start'
+      ctx.fillText(translated('Score'), start, 52)
       ctx.fillStyle = colors.muted
       ctx.font = '22px ui-monospace, Consolas, monospace'
       ctx.fillText(
         translated(options.caption || formula || description || 'Element score'),
-        padding,
+        start,
         91,
         content,
       )
       ctx.font = '19px system-ui, sans-serif'
       ctx.fillText(
-        `${translated(options.interpretation ?? 'Artistic mapping')} · ${translated('Number of notes')} ${events.length} · ${span.toFixed(2)} s`,
-        padding,
+        `${translated(options.interpretation ?? 'Artistic mapping')} · ${translated('Number of notes')} ${events.length} · ${exportUnit(span, 'second', 2)}`,
+        start,
         122,
+        content,
       )
       let y = 163
       pictures.forEach(({ image, label }, index) => {
         ctx.fillStyle = colors.text
-        ctx.fillText(translated(label), padding, y, content)
+        ctx.fillText(translated(label), start, y, content)
         y += 13
         const factor = Math.min(content / image.width, heights[index] / image.height)
         const w = image.width * factor,

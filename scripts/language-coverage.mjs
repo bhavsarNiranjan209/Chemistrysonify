@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { parse } from 'parse5'
 import { attributes, fragments, ignored, keyOf, technical } from '../src/i18n/messages.js'
 import { English } from '../src/i18n/en.js'
+import { exportErrors, exportFailed, exportTemplates } from '../src/i18n/exports.ts'
 import scientists from '../src/data/scientists.json' with { type: 'json' }
 import elements from '../src/data/elements.json' with { type: 'json' }
 import ts from 'typescript'
@@ -46,6 +47,75 @@ pages.forEach((file) =>
 Object.values(English)
   .flatMap((section) => Object.values(section))
   .forEach((s) => add(s, 'client'))
+const exportMessages = [
+  ...Object.values(exportTemplates),
+  ...exportErrors,
+  exportFailed,
+  'Export & share',
+  'Save the audio, notes or image, or share your settings.',
+  'Download WAV',
+  'Download MIDI',
+  'Copy link',
+  'Copy this link:',
+  'Share',
+  'Close export',
+  'Format',
+  'Image · PNG 2×',
+  'Video + audio',
+  'Orientation',
+  'Portrait',
+  'Landscape',
+  'Square',
+  'Quality',
+  '8 Mbps',
+  '14 Mbps',
+  'Reaction',
+  'Together',
+  'Separate',
+  'Vibration',
+  'Cancel',
+  'Download',
+  'Retry',
+  'Score',
+  'Element score',
+  'Number of notes',
+  'Frequency spectrum',
+  'Piano roll',
+  'Artistic mapping',
+  'Physics-based',
+  'octave-transposed optical frequencies',
+  'Structure unavailable',
+  'Shared.',
+  'Export could not open.',
+  'Link copied.',
+  'Link shared.',
+  'Sharing cancelled.',
+  'Preparing download…',
+  'Download ready.',
+  'Export structure',
+  'Export image or video',
+  'Export image',
+  'Export settings',
+  'Image or video',
+  'Score PNG',
+  'Create video',
+  'Save PNG',
+  'Save MP4',
+  'Save WebM',
+  'Video preview',
+  'Video export',
+  'Preparing preview…',
+  'Rendering audio and video…',
+  'Video ready. Preview with sound or save the file.',
+  'Studio volume is muted. This video will be silent.',
+  'Sharing failed. Copy the link instead.',
+  'Sharing failed. Download the file instead.',
+  'Download started.',
+]
+// The templates and errors include strings that start with numbers or have
+// placeholders. All remaining export keys must be present in the UI inventory.
+for (const source of [...Object.values(exportTemplates), ...exportErrors, exportFailed])
+  add(source, 'export')
 // Client-only data and templated messages that never occur in the initial HTML.
 for (const file of [
   'viewer-structures',
@@ -393,6 +463,11 @@ files('src', /^(client|ui|core|viz|audio|chem)[\\/].*\.[jt]s$/).forEach((f) => {
 mkdirSync('.qa/languages', { recursive: true })
 if (pages.length === 0) throw new Error('Build the site before checking language coverage')
 const keys = Array.from(groups.keys()).sort()
+for (const key of exportMessages) {
+  const sections = groups.get(key)
+  if (!sections) throw Error('Unused export message: ' + key)
+  sections.add('export')
+}
 const index = Object.fromEntries(keys.map((k) => [k, [...groups.get(k)]]))
 writeFileSync('.qa/languages/inventory.json', JSON.stringify(index, null, 2))
 console.log({
@@ -407,6 +482,7 @@ const report = { pages: pages.length, messages: keys.length, sections: {}, local
 for (const set of groups.values())
   for (const section of set) report.sections[section] = (report.sections[section] ?? 0) + 1
 const failures = []
+const placeholders = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join(' ')
 for (const code of Object.keys(languages)) {
   // US English is the source. Only regional spelling overrides need a UK download.
   const source = code === 'en-US'
@@ -419,14 +495,15 @@ for (const code of Object.keys(languages)) {
       failures.push([code, 'missing or malformed', key])
     else if (value.split('#').length !== key.split('#').length)
       failures.push([code, 'count placeholders', key])
+    else if (placeholders(value) !== placeholders(key))
+      failures.push([code, 'named placeholders', key])
     else if (value === key) shared++
   }
   for (const k of Object.keys(data)) if (!groups.has(k)) failures.push([code, 'unused', k])
   if (!source && shared === keys.length) failures.push([code, 'no translations'])
   if (!regional && !source)
     for (const k of [
-      'Together',
-      'Separate',
+      ...exportMessages,
       'Element form',
       'Standard-state form',
       'Single neutral atom',

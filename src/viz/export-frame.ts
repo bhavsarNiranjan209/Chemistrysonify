@@ -14,6 +14,7 @@ import { readPalette } from './palette'
 import { structureSVG } from './structure-svg'
 import { svgImage } from './structure-snapshot'
 import { watermark } from './watermark'
+import { exportText } from '../i18n/exports'
 
 export interface Soundtrack {
   score: Note[]
@@ -94,7 +95,7 @@ export async function framePainter(
   const equation = displayFormula(reaction?.equation ?? model!.formula)
   const name =
     input.title || model?.name || parts?.map((p) => p.record!.name).join(' · ') || 'Reaction'
-  const caption = [name, input.scientist].filter(Boolean).join(' · ')
+  const caption = [exportText(name), input.scientist].filter(Boolean).join(' · ')
   return {
     dispose: () => scene?.dispose(),
     async draw(time = 0, audio?: AudioBuffer, track?: Soundtrack, vibrate = false) {
@@ -152,7 +153,7 @@ export async function framePainter(
       } else if (model) await paint(model, state, width / 2, height * 0.512)
       else throw Error('No verified structure available.')
       const description = [label, video ? 'Artistic mapping' : ''].filter(Boolean).join(' · ')
-      if (description) text(description, 0.878, 0.024, '--muted')
+      if (description) text(exportText(description), 0.878, 0.024, '--muted')
       watermark(ctx)
     },
   }

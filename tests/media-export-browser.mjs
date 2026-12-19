@@ -5,6 +5,7 @@ import { resolve, join, sep } from 'node:path'
 import { chromium } from 'playwright-core'
 import { Input, BufferSource, ALL_FORMATS } from 'mediabunny'
 import { readRules, headersAt } from './host-headers.mjs'
+import { languages } from '../src/i18n/locales.js'
 
 const root = resolve(process.env.QA_DIST || 'dist')
 const rules = readRules(await readFile(join(root, '_headers'), 'utf8'))
@@ -13,7 +14,11 @@ await mkdir(dir, { recursive: true })
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
 after(() => browser.close())
 
-async function open(t, path, { light = false, webm = false, mobile = false } = {}) {
+async function open(
+  t,
+  path,
+  { light = false, webm = false, mobile = false, locale = 'en-US' } = {},
+) {
   const page = await browser.newPage({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 960 },
     isMobile: mobile,
@@ -40,7 +45,8 @@ async function open(t, path, { light = false, webm = false, mobile = false } = {
     await route.fulfill({ path: file, headers: headersAt(url.pathname, rules) })
   })
   await page.addInitScript(
-    ({ light, webm }) => {
+    ({ light, webm, locale }) => {
+      localStorage.setItem('cs-language', locale)
       localStorage.setItem('cs-theme', light ? 'light' : 'dark')
       if (webm && window.VideoEncoder) {
         const support = VideoEncoder.isConfigSupported.bind(VideoEncoder)
@@ -50,18 +56,35 @@ async function open(t, path, { light = false, webm = false, mobile = false } = {
             : support(config)
       }
     },
-    { light, webm },
+    { light, webm, locale },
   )
   await page.goto('http://localhost/' + path)
+  if (locale !== 'en-US')
+    await page.waitForSelector('#languages [value="' + locale + '"][aria-pressed=true]', {
+      state: 'attached',
+    })
   return page
 }
 
+async function translator(code) {
+  const messages =
+    code === 'en-US'
+      ? {}
+      : JSON.parse(await readFile(join(root, 'locales', code + '.json'), 'utf8'))
+  return (key) => {
+    if (code === 'en-US' || code === 'en-GB') return messages[key] ?? key
+    assert.ok(messages[key]?.trim(), code + ' missing ' + key)
+    return messages[key]
+  }
+}
+
 async function proof(page, name, orientation, width, height, separate = false) {
+  const translate = await translator(await page.getAttribute('html', 'lang'))
   const box = page.locator('.media-dialog[open]')
   const save = box.locator('[data-save]')
   async function ready() {
     await box.locator('[data-save]:enabled').waitFor({ timeout: 120000 })
-    assert.notEqual(await save.textContent(), 'Retry', await box.innerText())
+    assert.notEqual(await save.textContent(), translate('Retry'), await box.innerText())
   }
   async function file() {
     const event = page.waitForEvent('download')
@@ -75,6 +98,7 @@ async function proof(page, name, orientation, width, height, separate = false) {
     return bytes
   }
   await ready()
+  assert.equal(await save.textContent(), translate('Save PNG'))
   if (orientation !== 'landscape') await box.locator('[data-orientation]').selectOption(orientation)
   await ready()
   const png = await file()
@@ -86,10 +110,20 @@ async function proof(page, name, orientation, width, height, separate = false) {
   if (separate) await box.locator('[data-layout]').selectOption('separate')
   if (Math.min(width, height) === 1080) await box.locator('[data-quality]').selectOption('1080')
   await ready()
-  assert.match(await box.locator('[data-detail]').innerText(), /Estimated/)
+  const detail = await box.locator('[data-detail]').innerText()
+  assert.ok(detail.includes(translate('Estimated {size}').replace('{size}', '').trim()), detail)
+  assert.equal(await save.textContent(), translate('Create video'))
   await box.screenshot({ path: join(dir, name + '-modal.png') })
   await save.click()
   await ready()
+  assert.equal(
+    await save.textContent(),
+    translate(detail.includes('WEBM') ? 'Save WebM' : 'Save MP4'),
+  )
+  assert.equal(
+    await box.locator('[role=status]').textContent(),
+    translate('Video ready. Preview with sound or save the file.'),
+  )
   const bytes = await file()
   const media = new Input({ formats: ALL_FORMATS, source: new BufferSource(bytes) })
   const video = await media.getPrimaryVideoTrack(),
@@ -160,14 +194,162 @@ async function proof(page, name, orientation, width, height, separate = false) {
   assert.ok(peak > 0.001)
 }
 
+test('Export controls and generated 2D previews in all languages', async (t) => {
+  const page = await open(t, 'create/?q=H2O&duration=2&view=2d')
+  await page.locator('[data-stage] svg').first().waitFor()
+  const evidence = []
+  const dialog = page.locator('.media-dialog[open]')
+  for (const code of Object.keys(languages)) {
+    const tr = await translator(code)
+    if (code !== 'en-US') {
+      await page.locator('header [data-language]').click()
+      await page.locator('#languages [value="' + code + '"]').click()
+      await page.locator('#languages').waitFor({ state: 'hidden' })
+    }
+    assert.equal(await page.getAttribute('html', 'lang'), code)
+    const actions = await page.locator('#exports button').allTextContents()
+    assert.deepEqual(
+      actions.map((s) => s.trim()),
+      ['Download WAV', 'Download MIDI', 'Score PNG', 'Image or video', 'Copy link', 'Share'].map(
+        tr,
+      ),
+      code,
+    )
+    await page.locator('#media-export').click()
+    await dialog.locator('[data-save]:enabled').waitFor()
+    const observed = await dialog.evaluate((box) => ({
+      heading: box.querySelector('h2').textContent.trim(),
+      names: [...box.querySelectorAll('[data-dismiss],.media-preview canvas,video,progress')].map(
+        (el) => el.getAttribute('aria-label'),
+      ),
+      fields: [...box.querySelectorAll('legend,label')].map((el) =>
+        [...el.childNodes]
+          .filter((n) => n.nodeType === Node.TEXT_NODE)
+          .map((n) => n.textContent)
+          .join('')
+          .trim(),
+      ),
+      options: [...box.querySelectorAll('select option')].map((el) => el.textContent.trim()),
+      buttons: [...box.querySelectorAll('footer button')].map((el) => el.textContent.trim()),
+      overflow: box.scrollWidth - box.clientWidth,
+    }))
+    assert.equal(observed.heading, tr('Export structure'), code)
+    assert.deepEqual(
+      observed.names,
+      [
+        tr('Close export'),
+        tr('2D preview of {title}').replace('{title}', tr('Water')),
+        tr('Video preview'),
+        tr('Video export'),
+      ],
+      code,
+    )
+    assert.deepEqual(
+      observed.fields,
+      ['Export settings', 'Format', 'Orientation', 'Quality', 'Reaction', 'Vibration'].map(tr),
+      code,
+    )
+    assert.deepEqual(
+      observed.options,
+      [
+        tr('Image · PNG 2×'),
+        tr('Video + audio'),
+        tr('Landscape'),
+        tr('Portrait'),
+        tr('Square'),
+        '720p · ' + tr('8 Mbps'),
+        '1080p · ' + tr('14 Mbps'),
+        tr('Together'),
+        tr('Separate'),
+      ],
+      code,
+    )
+    assert.deepEqual(observed.buttons, ['Cancel', 'Download', 'Save PNG'].map(tr), code)
+    assert.ok(observed.overflow <= 1, code)
+    const size = dialog.locator('[data-detail] bdi').first()
+    assert.equal(await size.textContent(), '2560 × 1440')
+    assert.equal(await size.evaluate((el) => getComputedStyle(el).direction), 'ltr')
+    evidence.push({ code, ...observed })
+    if (code === 'ar' || code === 'de')
+      await dialog.screenshot({ path: join(dir, code + '-preview.png') })
+    await dialog.locator('[data-dismiss]').click()
+    await dialog.waitFor({ state: 'detached' })
+  }
+  assert.equal(evidence.length, 20)
+  await writeFile(join(dir, 'languages.json'), JSON.stringify(evidence, null, 2))
+})
+
 test('Studio · Fritz Haber · Together · 3D', async (t) => {
-  const page = await open(t, 'create/?sci=fritz-haber&item=haber-process&duration=2&view=3d')
+  const page = await open(t, 'create/?sci=fritz-haber&item=haber-process&duration=2&view=3d', {
+    locale: 'es',
+  })
   await page.locator('[data-stage] canvas[role=img]').first().waitFor()
   await page.locator('#media-export').click()
   await proof(page, 'haber', 'landscape', 1280, 720)
 })
+test('Studio · localized score, audio downloads, preview retry and mute warning', async (t) => {
+  const page = await open(t, 'create/?q=H2O&duration=2&view=2d', { locale: 'es' })
+  const tr = await translator('es')
+  await page.locator('[data-stage] svg').first().waitFor()
+  await page.evaluate(() => {
+    window.captions = []
+    const draw = CanvasRenderingContext2D.prototype.fillText
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+      if (this.canvas.width === 2200) window.captions.push(text)
+      draw.call(this, text, ...args)
+    }
+  })
+  for (const [button, extension] of [
+    ['wav', 'wav'],
+    ['midi', 'mid'],
+    ['png', 'png'],
+  ]) {
+    const event = page.waitForEvent('download')
+    await page.locator('#' + button).click()
+    const result = await event
+    assert.ok(result.suggestedFilename().endsWith('.' + extension))
+    await result.saveAs(join(dir, 'es-score.' + extension))
+    assert.equal(await page.textContent('#export-status'), tr('Download ready.'))
+  }
+  const captions = await page.evaluate(() => window.captions)
+  for (const key of [
+    'Score',
+    'Number of notes',
+    'Artistic mapping',
+    'Frequency spectrum',
+    'Piano roll',
+  ]) {
+    assert.ok(
+      captions.some((text) => text.includes(tr(key))),
+      key,
+    )
+  }
+  await page.locator('#volume').evaluate((input) => {
+    input.value = '0'
+    input.dispatchEvent(new Event('input'))
+    const encode = HTMLCanvasElement.prototype.toBlob
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+      if (!this.closest('.media-dialog')) return encode.call(this, callback, ...args)
+      HTMLCanvasElement.prototype.toBlob = encode
+      callback(null)
+    }
+  })
+  await page.locator('#media-export').click()
+  const box = page.locator('.media-dialog')
+  const status = box.locator('[role=status]')
+  const save = box.locator('[data-save]:enabled')
+  await save.waitFor()
+  assert.equal(await status.textContent(), tr('Could not encode the PNG.'))
+  assert.equal(await save.textContent(), tr('Retry'))
+  await save.click()
+  await save.waitFor()
+  assert.equal(await save.textContent(), tr('Save PNG'))
+  await box.locator('[data-format]').selectOption('video')
+  await save.waitFor()
+  assert.equal(await status.textContent(), tr('Studio volume is muted. This video will be silent.'))
+})
 test('Special · D-Glucose · 2D · WebM fallback', async (t) => {
-  const page = await open(t, 'library/', { light: true, webm: true })
+  const page = await open(t, 'library/', { light: true, webm: true, locale: 'ja' })
   await page.locator('main[aria-busy=false]').waitFor()
   await page.locator('#search').fill('D-Glucose')
   await page.locator('.special-card:visible [data-action="2d"]').first().click()
@@ -180,7 +362,7 @@ test('Special · D-Glucose · 2D · WebM fallback', async (t) => {
   assert.match(await page.locator('.media-dialog [data-detail]').innerText(), /WEBM/)
 })
 test('Elements · Zr · 3D', async (t) => {
-  const page = await open(t, 'elements/zr/')
+  const page = await open(t, 'elements/zr/', { locale: 'ar' })
   await page.locator('[data-element-structure] summary').click()
   await page.locator('[data-stage] svg').waitFor()
   await page.locator('[data-dimension]').selectOption('3d')
@@ -196,7 +378,8 @@ test('Scientists · Haber · Separate · 2D', async (t) => {
   await proof(page, 'haber-separate', 'landscape', 1280, 720, true)
 })
 test('Library · mobile file share and cancel', async (t) => {
-  const page = await open(t, 'library/#zr', { mobile: true })
+  const page = await open(t, 'library/#zr', { mobile: true, locale: 'ar' })
+  const tr = await translator('ar')
   await page.evaluate(() => {
     navigator.canShare = ({ files }) => files[0] instanceof File
     navigator.share = async ({ files }) => {
@@ -208,7 +391,25 @@ test('Library · mobile file share and cancel', async (t) => {
   const box = page.locator('.media-dialog')
   await box.locator('[data-save]:enabled').click()
   assert.equal(await page.evaluate(() => window.shared), 'image/png')
+  const status = box.locator('[role=status]')
+  assert.equal(await status.textContent(), tr('Shared.'))
+  for (const [name, message] of [
+    ['AbortError', 'Sharing cancelled.'],
+    ['NotAllowedError', 'Sharing failed. Download the file instead.'],
+  ]) {
+    await page.evaluate((name) => {
+      navigator.share = async () => {
+        throw new DOMException('Native share failed', name)
+      }
+    }, name)
+    await box.locator('[data-save]').click()
+    assert.equal(await status.textContent(), tr(message))
+  }
   await box.screenshot({ path: join(dir, 'mobile.png') })
+  const download = page.waitForEvent('download')
+  await box.locator('[data-download]').click()
+  assert.equal(await (await download).failure(), null)
+  assert.equal(await status.textContent(), tr('Download started.'))
   await box.locator('[data-format]').selectOption('video')
   await box.locator('[data-save]:enabled').click()
   await box.locator('[data-cancel]').click()
