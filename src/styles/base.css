@@ -696,8 +696,7 @@ nav a {
 .stack > .btn {
   align-self: flex-start;
 }
-.panel h2,
-.pipeline h3 {
+.panel h2 {
   font-size: 1.5rem;
 }
 .filters {
@@ -936,26 +935,6 @@ dd {
   background: var(--soft);
   border-radius: 3px;
 }
-.pipeline {
-  display: grid;
-  gap: 22px;
-  padding-left: 35px;
-  list-style-type: decimal-leading-zero;
-}
-.pipeline li {
-  padding: 8px 12px;
-  border-left: 3px solid var(--border);
-}
-.pipeline li.in-view {
-  border-color: var(--faint);
-}
-.pipeline li::marker {
-  color: var(--fg);
-  font: 500 0.95rem var(--mono);
-}
-.pipeline h3 {
-  font-size: 1.3rem;
-}
 .reading {
   max-width: 78ch;
   margin: 38px 0;
@@ -970,17 +949,6 @@ dd {
 .reading p + p,
 .reading li + li {
   margin-top: 10px;
-}
-.trace-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px;
-  border-bottom: 1px solid var(--line);
-}
-.trace-row.active {
-  background: var(--soft);
 }
 #pick-grid {
   overflow: auto;

@@ -71,6 +71,7 @@ const Wrapper = disclosure ? 'details' : 'div'
         <figcaption class="flex flex-wrap items-center justify-between gap-2">
           <strong data-name></strong>
           <span data-view-badge></span>
+          <slot name="view" />
           {studio && (
             <button
               data-expand
@@ -135,6 +136,7 @@ const Wrapper = disclosure ? 'details' : 'div'
         <div class="structure-key flex flex-wrap items-center justify-between gap-2">
           <span data-form-caption></span>
           <span data-legend></span>
+          <slot name="tools" />
           <button type="button" data-media-export hidden aria-haspopup="dialog">
             Export image or video
           </button>

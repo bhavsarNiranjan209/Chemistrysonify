@@ -374,14 +374,15 @@ export function mountStructurePanel(
     if (part) {
       el('name').textContent =
         (current?.name ?? part.formula) + (part.example ? ' (example isomer)' : '')
-      el('view-hint').textContent =
-        'Swipe or use ← → to change species.' +
-        (current && three ? ' Drag or use Shift + arrows to rotate.' : '') +
-        (current
-          ? previewAtom
+      const hint = el('view-hint')
+      hint.replaceChildren('Swipe or use ← → to change species.')
+      if (current && three) hint.append(' Drag or use Shift + arrows to rotate.')
+      if (current)
+        hint.append(
+          previewAtom
             ? ' Select an atom for its facts and score note.'
-            : ' Select an atom to inspect it.'
-          : '')
+            : ' Select an atom to inspect it.',
+        )
     } else {
       const formula = document.createElement('b')
       formula.textContent = displayFormula(inputs.reaction?.equation ?? current?.formula ?? species)
@@ -759,6 +760,7 @@ export function mountStructurePanel(
       )
         return choice.value
     },
+    selectedModel: () => (panel.hidden || parts ? undefined : current),
     async snapshot() {
       if (panel.hidden) return
       const part = activePart()

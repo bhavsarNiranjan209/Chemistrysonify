@@ -1,75 +1,272 @@
 ---
 import StructurePanel from '../../components/StructurePanel.astro'
 import Page from '../../layouts/Page.astro'
-import { routes } from '../../core/navigation'
+import { icon, routes } from '../../core/navigation'
+import { href } from '../../lib/paths'
+import { haber } from '../../chem/lesson'
+import '../../styles/how.css'
+
 const page = routes.find((r) => r.id === 'how')!
+const examples = [
+  ['H2O', 'H₂O'],
+  ['O2', 'O₂'],
+  [haber, 'Haber process'],
+]
+const instruments = [
+  ['bell', 'Bell'],
+  ['piano', 'Piano-style'],
+  ['pluck', 'Pluck'],
+  ['pad', 'Pad'],
+  ['sine', 'Sine'],
+]
 ---
 
 <Page {...page}>
-  <main data-page="how" id="main" class="wrap">
-    <div class="page-head">
-      <div class="kicker">Inside the instrument</div>
-      <h1>How it works</h1>
-      <p>Follow the journey from a written formula to a note you can hear.</p>
-    </div>
-    <section class="split">
-      <div class="panel stack">
-        <h2>Trace a formula</h2>
-        <label>
-          Formula
-          <input id="ex-formula" value="H2O" maxlength="256" />
-        </label>
-        <p class="small">Select a note to hear it and highlight the element that produced it.</p>
-        <StructurePanel showDimension />
-        <div id="trace" class="stack"></div>
-        <p role="status" id="ex-status"></p>
+  <main data-page="how" id="main" class="wrap lesson">
+    <div class="lesson-pair lesson-hero">
+      <div class="lesson-intro">
+        <div class="kicker">
+          <Fragment set:html={icon('wave')} /> How it works
+        </div>
+        <h1>Turn chemistry into sound.</h1>
+        <p>Start with water. Change the formula and listen for the difference.</p>
+        <form id="demo" class="grid gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2>
+              <span class="lesson-number">01</span>
+              <label for="ex-formula">Type a formula</label>
+            </h2>
+            <span class="mapping-label">Artistic mapping</span>
+          </div>
+          <div class="lesson-input">
+            <input
+              id="ex-formula"
+              value="H2O"
+              maxlength="256"
+              autocapitalize="off"
+              autocomplete="off"
+              spellcheck="false"
+              dir="ltr"
+              aria-describedby="formula-error"
+            />
+            <button class="primary" type="submit" data-play disabled>
+              <Fragment set:html={icon('play')} />
+              <span>Play</span>
+            </button>
+          </div>
+          <div
+            id="examples"
+            class="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Example formulas"
+          >
+            {examples.map(([formula, title]) => (
+              <button
+                type="button"
+                data-example={formula}
+                aria-pressed={formula === 'H2O' ? 'true' : 'false'}
+              >
+                {title}
+              </button>
+            ))}
+          </div>
+          <div id="formula-error" role="alert"></div>
+          <div id="demo-status" role="status"></div>
+        </form>
       </div>
-      <ol class="pipeline">
-        <li>
-          <h3>Parse</h3>
-          <p>Read the formula and count each element.</p>
-        </li>
-        <li>
-          <h3>Look up</h3>
-          <p>Retrieve atomic number, group, period and available property values.</p>
-        </li>
-        <li>
-          <h3>Normalize</h3>
-          <p>Place measured properties on a bounded numerical scale.</p>
-        </li>
-        <li>
-          <h3>Map</h3>
-          <p>Choose a note in the selected musical scale.</p>
-        </li>
-        <li>
-          <h3>Play</h3>
-          <p>Schedule a synthesized voice in the Web Audio API.</p>
-        </li>
-      </ol>
+      <div class="lesson-model">
+        <StructurePanel>
+          <fieldset slot="view" id="visualizer" class="switch">
+            <legend class="sr">View</legend>
+            <label>
+              <input type="radio" name="view" value="2d" />
+              <span>2D</span>
+            </label>
+            <label>
+              <input type="radio" name="view" value="3d" checked />
+              <span>3D</span>
+            </label>
+          </fieldset>
+          <button slot="tools" id="model-tools" type="button" aria-expanded="false">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.6"
+            >
+              <path d="M2 7h5m5 0h10M2 17h11m5 0h4" />
+              <circle cx="9.5" cy="7" r="2.5" />
+              <circle cx="15.5" cy="17" r="2.5" />
+            </svg>
+            Model controls
+          </button>
+        </StructurePanel>
+        <p class="watermark-note">Images and videos include a ChemistrySonify watermark.</p>
+      </div>
+    </div>
+    <section class="lesson-pair lesson-section analysis" aria-labelledby="parse-heading">
+      <div>
+        <h2 id="parse-heading">
+          <span class="lesson-number">02</span>Atoms and bonds
+        </h2>
+        <p>The formula gives the atom counts. Bonds come from the selected structure.</p>
+        <dl id="breakdown" class="flex flex-wrap" aria-live="polite" aria-atomic="true"></dl>
+      </div>
+      <div>
+        <p class="note-hint">
+          Select a note to hear it and highlight the element that produced it.
+        </p>
+        <div id="trace"></div>
+        <div role="status" id="ex-status"></div>
+      </div>
     </section>
-    <section class="reading">
-      <h2>What you’re hearing</h2>
-      <h3>Brightness and electronegativity</h3>
-      <p>
-        Electronegativity describes an atom’s attraction for bonding electrons. We use that value to
-        set a low-pass filter. Opening the filter lets more high harmonics through, giving the note
-        a brighter timbre.
-      </p>
-      <h3>From light to sound</h3>
-      <p>
-        An optical spectral line has a measured frequency. Repeated division by two can transpose it
-        into hearing range while preserving frequency ratios. A measured spectral-line mode is a
-        future project. The studio’s live spectrum shows frequencies in the synthesized audio.
-      </p>
-      <h3>What this is and isn’t</h3>
-      <p>
-        The data describe elements. The pitches, scales and instruments are design choices that make
-        patterns audible. A molecule does not emit the musical chord you hear here.
-      </p>
+
+    <div class="lesson-pair lesson-section sound-section">
+      <section aria-labelledby="mapping-heading">
+        <h2 id="mapping-heading">
+          <span class="lesson-number">03</span>Shape the sound
+        </h2>
+        <p>Period and group guide the pitch. Electronegativity shapes the tone.</p>
+        <div id="sound-settings" class="grid gap-3">
+          <fieldset class="switch">
+            <legend>Pitch range</legend>
+            {['Low', 'Full', 'High'].map((range) => (
+              <label>
+                <input
+                  type="radio"
+                  name="range"
+                  value={range.toLowerCase()}
+                  checked={range === 'Full'}
+                />
+                <span>{range}</span>
+              </label>
+            ))}
+          </fieldset>
+          <fieldset id="rhythm" class="switch">
+            <legend>Rhythm</legend>
+            <label>
+              <input type="radio" name="mode" value="chord" checked />
+              <span>Chord</span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="walk" />
+              <span>Walk</span>
+            </label>
+          </fieldset>
+          <label class="timbre">
+            Timbre
+            <select id="instrument">
+              {instruments.map(([value, label]) => (
+                <option value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Speed{' '}
+            <output for="speed" dir="ltr">
+              1×
+            </output>
+            <input type="range" id="speed" min="0.5" max="2" step="0.25" value="1" />
+          </label>
+          <label>
+            Volume{' '}
+            <output for="volume" dir="ltr">
+              60%
+            </output>
+            <input type="range" id="volume" min="0" max="100" value="60" />
+          </label>
+        </div>
+      </section>
+      <section aria-labelledby="listen-heading">
+        <h2 id="listen-heading">
+          <span class="lesson-number">04</span>Hear the result
+        </h2>
+        <p id="mode-help">Hear all the elements together, one note per element.</p>
+        <figure class="lesson-roll">
+          <figcaption class="flex flex-wrap items-center justify-between gap-2">
+            <bdi id="score-name" dir="ltr"></bdi>
+            <span class="mapping-label">Artistic mapping</span>
+          </figcaption>
+          <div id="score-map" dir="ltr"></div>
+          <div class="score-time flex justify-between" dir="ltr">
+            <span>0</span>
+            <span id="end-time"></span>
+          </div>
+        </figure>
+        <div class="listen-actions flex flex-wrap items-center gap-3">
+          <button type="button" class="primary" data-play disabled>
+            <Fragment set:html={icon('play')} />
+            <span>Play</span>
+          </button>
+          <a id="studio-link" class="btn" href={href('create/')}>
+            Open in Studio <Fragment set:html={icon('external')} />
+          </a>
+        </div>
+        <div id="score-status" role="status"></div>
+      </section>
+    </div>
+    <section class="lesson-section lesson-notes" aria-labelledby="interpretation">
+      <h2 id="interpretation">What you’re hearing</h2>
+      <div class="lesson-pair">
+        <div>
+          <h3>Artistic</h3>
+          <p>
+            The data describe elements. The pitches, scales and instruments are design choices that
+            make patterns audible. A molecule does not emit the musical chord you hear here.
+          </p>
+          <details>
+            <summary>Brightness and electronegativity</summary>
+            <p>
+              Electronegativity describes an atom’s attraction for bonding electrons. We use that
+              value to set a low-pass filter. Opening the filter lets more high harmonics through,
+              giving the note a brighter timbre.
+            </p>
+          </details>
+        </div>
+        <div>
+          <h3>Physics-based</h3>
+          <p>
+            Studio lowers calculated light frequencies by whole octaves, preserving their ratios.
+          </p>
+          <a class="lesson-link" href={href('create/?mode=spectrum&law=balmer')}>
+            Hydrogen Balmer series <Fragment set:html={icon('external')} />
+          </a>
+        </div>
+      </div>
+      <div class="lesson-end flex flex-wrap items-center justify-between gap-3">
+        <p>
+          <strong>Educational use only</strong> · Not for laboratory safety decisions.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a class="btn" href={href('library/')}>
+            Library <Fragment set:html={icon('external')} />
+          </a>
+          <a class="btn" href={href('scientists/')}>
+            Scientists <Fragment set:html={icon('external')} />
+          </a>
+        </div>
+      </div>
     </section>
+    <template id="note-template">
+      <button type="button" class="note-row">
+        <bdi class="symbol" dir="ltr" translate="no"></bdi>
+        <span class="note-info">
+          <span class="note-name"></span>
+          <small class="note-data"></small>
+        </span>
+        <span class="frequency" dir="ltr" translate="no">
+          <strong></strong>
+          <small></small>
+        </span>
+        <span class="hear-note">
+          <Fragment set:html={icon('play')} />
+        </span>
+      </button>
+    </template>
   </main>
 </Page>
 <script>
   import { loadPage } from '../../core/load-page'
-  void loadPage(() => import('../../client/how.js'))
+  void loadPage(() => import('../../client/how'))
 </script>

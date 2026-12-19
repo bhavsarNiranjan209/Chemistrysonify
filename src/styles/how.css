@@ -1,0 +1,649 @@
+/* The model, trace and controls share the same two reading columns. */
+.lesson {
+  --gap: clamp(36px, 6vw, 96px);
+  overflow-wrap: anywhere;
+}
+.lesson-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: var(--gap);
+}
+.lesson-hero {
+  padding-block: clamp(42px, 5vw, 84px);
+  align-items: center;
+}
+.lesson-intro .kicker {
+  color: var(--fg);
+  gap: 0.75rem;
+}
+.lesson-intro .kicker svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.lesson h1 {
+  font: 680 clamp(3rem, 5.25vw, 4.95rem)/1 var(--heading);
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+  margin-block: 1.15rem;
+}
+.lesson-intro > p {
+  font-size: clamp(1rem, 1.28vw, 1.18rem);
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+.lesson #demo {
+  margin-top: clamp(1.65rem, 2.9vw, 3rem);
+}
+.lesson h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: clamp(1.6rem, 2.4vw, 2.12rem);
+}
+.lesson-number {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  font: 600 0.84rem var(--mono);
+  letter-spacing: 0;
+  border: 1px solid var(--button-edge);
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  color: var(--fg);
+}
+#demo h2 {
+  gap: 0.6rem;
+}
+#demo h2 label {
+  font: 600 1.06rem var(--sans);
+  color: var(--fg);
+  letter-spacing: -0.025em;
+}
+#demo .lesson-number {
+  width: 1.65rem;
+  height: 1.65rem;
+  font-size: 0.75rem;
+}
+.mapping-label {
+  color: var(--muted);
+  font: 500 0.73rem/1.35 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.lesson-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+}
+.lesson #ex-formula {
+  margin: 0;
+  border-color: var(--button-edge);
+  background: var(--stage);
+  padding-inline: 1.1rem;
+  min-height: 3.65rem;
+  font: 600 1.42rem var(--mono);
+  letter-spacing: 0.015em;
+}
+.lesson [data-play] {
+  min-width: 8rem;
+  font-size: 1rem;
+}
+.lesson [data-play] svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.lesson [data-stop] svg {
+  display: none;
+}
+.lesson [data-stop]::before {
+  content: '';
+  width: 0.73rem;
+  height: 0.73rem;
+  margin-inline: 0.3rem;
+  background: currentColor;
+}
+#examples button {
+  padding: 0.45rem 1rem;
+  min-height: 2.5rem;
+  font: 600 0.91rem var(--mono);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--muted);
+  border-color: var(--border);
+}
+#examples button:last-child {
+  font: 560 0.87rem var(--sans);
+}
+#examples button:is(:hover, [aria-pressed='true']) {
+  border-color: var(--fg);
+  color: var(--fg);
+  background: var(--soft);
+}
+.lesson :is([role='status'], [role='alert']):empty {
+  display: none;
+}
+.lesson :is(#demo-status, #ex-status, #score-status) {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+#demo-status:not(:has(*)) {
+  line-height: 1.35;
+}
+
+/* Keep the inspection tools available without filling the opening view. */
+.lesson-model {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.lesson-model .structure-panel {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.lesson-model .structure-work {
+  gap: 0;
+}
+.lesson-model .structure-sheet {
+  border: 0;
+  background: transparent;
+}
+.lesson-model .structure-sheet > figcaption {
+  padding: 0.85rem var(--inset) 0.45rem;
+}
+.lesson-model [data-name] {
+  font-size: 1rem;
+  color: var(--fg);
+  letter-spacing: -0.025em;
+}
+.lesson-model [data-name] b {
+  font-size: 1.27rem;
+}
+.lesson-model :is([data-view-badge], [data-form-caption], [data-legend]) {
+  display: none;
+}
+.lesson-model .structure-window {
+  background: var(--stage)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='0.85' fill='%238b9198' fill-opacity='0.26'/%3E%3C/svg%3E")
+    center;
+  margin: 0.25rem 0 0;
+  border-block: 1px solid var(--line);
+}
+.lesson-model [data-render]:not(.is-reaction) {
+  height: clamp(235px, 23vw, 338px);
+  margin: 0;
+}
+#main .lesson-model .structure-key {
+  display: flex;
+  padding: 0.65rem var(--inset);
+}
+.lesson-model .watermark-note {
+  margin: 0 1rem 0.8rem;
+  font-size: 0.78rem;
+}
+.lesson-model:has([data-media-export][hidden]) .watermark-note {
+  display: none;
+}
+.lesson-model .structure-key [data-media-export] {
+  margin: 0;
+  margin-inline-start: auto;
+}
+.lesson-model .structure-key button {
+  font-size: 0.83rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+}
+.lesson-model [data-media-export]::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='black' stroke-width='1.7' fill='none'%3E%3Cpath d='M10 1v11m-5-5 5 5 5-5M2 13v5h16v-5'/%3E%3C/svg%3E")
+    center/contain;
+}
+.lesson-model #model-tools:not([aria-expanded='true']) {
+  padding-inline: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.lesson-model #model-tools:hover {
+  color: var(--fg);
+}
+.lesson-model [data-facts]:not(:empty),
+.lesson-model [data-stats] {
+  margin: 0.75rem 1rem;
+}
+.lesson-model [data-facts] {
+  grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+}
+.lesson-model .structure-controls {
+  margin-inline: 1rem;
+}
+.lesson-model .structure-controls label:not([hidden]):first-child,
+.lesson-model [data-form-wrap],
+.lesson-model [data-reference-link],
+.lesson-model [data-source-note]:last-child {
+  margin-bottom: 0.8rem;
+}
+.lesson-model
+  .structure-panel:not([data-expanded])
+  :is(
+    [data-toggles],
+    [data-pick-wrap],
+    [data-stats],
+    [data-reset-view],
+    [data-reference-link],
+    [data-source-note]:not(:has([role='status']))
+  ) {
+  display: none;
+}
+.lesson-model .structure-panel:not([data-expanded]) [data-view-hint] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+  border: 0;
+}
+.lesson-model .structure-panel[data-phase='0'] .scheme-side:first-child strong,
+.lesson-model .structure-panel[data-phase='1'] .scheme-side:last-child strong {
+  background: var(--fg);
+  color: var(--bg);
+  padding-inline: 0.3em;
+}
+.lesson .switch {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  min-width: 0;
+  border: 0;
+}
+.lesson .switch label {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+.lesson .switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.lesson .switch span {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--button-edge);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.2;
+  padding: 0.45rem;
+}
+.lesson .switch label:first-of-type span {
+  border-start-start-radius: 3px;
+  border-end-start-radius: 3px;
+}
+.lesson .switch label:last-child span {
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+}
+.lesson .switch label + label span {
+  border-inline-start: 0;
+}
+.lesson .switch input:checked + span {
+  color: var(--on);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.lesson .switch input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  z-index: 1;
+}
+.lesson #visualizer span {
+  font: 600 0.9rem var(--mono);
+  min-width: 3.25rem;
+}
+
+/* Atom counts and independently playable notes */
+.lesson-section {
+  border-block-start: 1px solid var(--line);
+  padding-block: clamp(34px, 3.8vw, 60px);
+}
+.lesson h2 + p {
+  margin-top: 0.9rem;
+  max-width: 49ch;
+  text-wrap: pretty;
+}
+.lesson .analysis {
+  align-items: start;
+}
+#breakdown {
+  margin: 1.6rem 0 0;
+  gap: 1rem 2.6rem;
+}
+#breakdown div {
+  min-width: 0;
+}
+#breakdown dt {
+  color: var(--muted);
+  font-size: 0.825rem;
+}
+#breakdown dd {
+  font: 600 1.12rem/1.55 var(--mono);
+  margin-top: 0.28rem;
+}
+.lesson .note-hint {
+  font-size: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+#trace h3 {
+  margin-block: 1rem 0.4rem;
+}
+#trace .note-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  width: 100%;
+  padding: 1rem 0.2rem;
+  gap: clamp(0.6rem, 1.3vw, 1.2rem);
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  text-align: start;
+}
+#trace .symbol {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 3px;
+  font: 600 1.45rem var(--mono);
+  background: var(--atom-fill);
+  color: var(--atom-ink);
+  border: 1px solid var(--button-edge);
+}
+#trace .note-info,
+#trace .frequency {
+  display: grid;
+  gap: 0.12rem;
+  font-weight: 600;
+  font-size: 1rem;
+}
+#trace .frequency {
+  text-align: end;
+  font: 500 1rem var(--mono);
+}
+#trace small {
+  font: 450 0.8rem/1.45 var(--sans);
+  color: var(--muted);
+}
+#trace .frequency small {
+  font-family: var(--mono);
+}
+#trace .hear-note {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--button-edge);
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+}
+#trace .note-row:is(:hover, [data-playing]) .hear-note {
+  background: var(--fg);
+  color: var(--bg);
+}
+#trace [data-playing] .hear-note svg {
+  display: none;
+}
+#trace [data-playing] .hear-note::before {
+  content: '♪';
+  font-size: 1.25rem;
+}
+#ex-status:not(:empty),
+#score-status:not(:empty) {
+  margin-top: 0.8rem;
+}
+
+/* The horizontal axis spans the score duration. */
+#sound-settings {
+  margin-top: 1.65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.25rem;
+}
+#sound-settings .switch:first-child {
+  grid-column: 1/-1;
+}
+#sound-settings:has(#rhythm[hidden]) .timbre {
+  grid-column: 1/-1;
+}
+#sound-settings legend {
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 4px;
+}
+#sound-settings output {
+  float: inline-end;
+  color: var(--fg);
+  font-family: var(--mono);
+}
+#sound-settings input[type='range'] {
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+}
+.lesson-roll {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  margin-block: 1.65rem 1rem;
+  padding: 1rem 1.25rem;
+}
+#score-name {
+  font: 600 1.15rem var(--mono);
+}
+#score-map {
+  display: grid;
+  gap: 0.45rem;
+  min-height: 5.8rem;
+  align-content: center;
+  position: relative;
+  margin: 1.1rem 0 0.5rem 3rem;
+}
+#score-map > div {
+  position: relative;
+  height: 2rem;
+  background: var(--border);
+}
+#score-map bdi {
+  position: absolute;
+  inset: 0 auto 0 -3rem;
+  font: 600 0.93rem/2rem var(--mono);
+}
+#score-map span {
+  position: absolute;
+  inset-block: 0;
+  font: 600 0.9rem/2rem var(--mono);
+  text-align: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--button-edge);
+  border-radius: 2px;
+}
+#score-map i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  border-right: 3px solid var(--fg);
+}
+.score-time {
+  color: var(--muted);
+  font: 400 0.78rem var(--mono);
+  margin-left: 3rem;
+}
+.lesson .listen-actions > * {
+  min-height: 3.1rem;
+}
+.lesson-notes {
+  padding-bottom: 0;
+}
+.lesson-notes .lesson-pair {
+  margin-block: 2rem;
+}
+.lesson-notes h3 {
+  margin-bottom: 0.65rem;
+}
+.lesson-link,
+.lesson-notes summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+  margin-top: 0.65rem;
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.lesson-notes summary::before {
+  content: '+';
+  font: 500 1.3rem var(--mono);
+}
+.lesson-notes details[open] summary::before {
+  content: '−';
+}
+.lesson-notes summary::-webkit-details-marker {
+  display: none;
+}
+.lesson-link:hover,
+.lesson-notes summary:hover {
+  color: var(--muted);
+}
+.lesson-end {
+  border-top: 1px solid var(--line);
+  padding-top: 1.75rem;
+}
+.lesson-end p {
+  font-size: 0.89rem;
+}
+.lesson-end strong {
+  color: var(--fg);
+}
+html[dir='rtl'] .lesson h1 {
+  letter-spacing: normal;
+  line-height: 1.25;
+}
+@media (max-width: 900px) {
+  .lesson-pair {
+    gap: 2rem;
+  }
+  .lesson h1 {
+    font-size: clamp(2.5rem, 5.3vw, 3rem);
+  }
+  #sound-settings {
+    column-gap: 0.8rem;
+  }
+}
+@media (max-width: 760px) {
+  .lesson-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+  .lesson-hero {
+    padding-block: 1.65rem;
+  }
+  .lesson h1 {
+    font-size: clamp(2.6rem, 10.6vw, 4rem);
+    margin-block: 0.75rem;
+  }
+  .lesson h2 {
+    font-size: 1.55rem;
+  }
+  .lesson-intro .kicker {
+    font-size: 0.75rem;
+  }
+  #demo .mapping-label {
+    font-size: 0.65rem;
+  }
+  .lesson #demo {
+    margin-top: 1.4rem;
+  }
+  .lesson #ex-formula {
+    min-height: 3.2rem;
+  }
+  .lesson [data-play] {
+    min-width: 6rem;
+  }
+  .lesson #examples button {
+    padding-inline: 0.9rem;
+  }
+  .lesson-model [data-render]:not(.is-reaction) {
+    height: clamp(184px, 53vw, 270px);
+  }
+  .lesson-model .structure-sheet > figcaption {
+    padding: 0.5rem 0.75rem 0.25rem;
+  }
+  #main .lesson-model .structure-key {
+    padding: 0.45rem 0.75rem;
+    gap: 0.25rem;
+  }
+  .lesson-model .structure-key button {
+    font-size: 0.78rem;
+    padding: 0.45rem;
+  }
+  .lesson .analysis {
+    gap: 1.3rem;
+  }
+  #trace .symbol {
+    width: 2.55rem;
+    height: 2.55rem;
+    font-size: 1.25rem;
+  }
+  #trace .hear-note {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  #trace .note-info {
+    font-size: 0.92rem;
+  }
+  #trace small {
+    font-size: 0.74rem;
+  }
+  #sound-settings .switch span {
+    padding-inline: 0.2rem;
+  }
+  .lesson .sound-section {
+    gap: 2rem;
+  }
+  .lesson-notes .lesson-pair {
+    margin-block: 1.4rem;
+  }
+}
+@media (max-width: 370px) {
+  .lesson .structure-key button {
+    flex: 1;
+  }
+  #sound-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lesson .listen-actions > * {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-intro {
+    animation: appear 0.5s ease-out;
+  }
+}
