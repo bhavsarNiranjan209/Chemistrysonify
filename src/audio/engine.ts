@@ -147,15 +147,19 @@ export function setVolume(volume: number) {
     liveBus.input.gain.setTargetAtTime(preferredVolume, context.currentTime, 0.008)
 }
 
-export async function exportWav(score: Note[], options: PlaybackOptions = {}) {
+export async function renderScore(score: Note[], options: PlaybackOptions = {}, rate = 44100) {
   if (!score.length) throw new Error('Choose a playable score before exporting audio.')
   const Offline = globalThis.OfflineAudioContext ?? browser.webkitOfflineAudioContext
   if (!Offline) throw new Error('Offline audio export is unavailable in this browser.')
-  const rate = 44100
   const offline = new Offline(1, Math.ceil((durationOf(score) + 0.035) * rate), rate)
   const mix = bus(offline, options.volume ?? preferredVolume, false)
   schedule(offline, mix.input, score, options.instrument, 0)
-  const rendered = await offline.startRendering()
+  return offline.startRendering()
+}
+
+export async function exportWav(score: Note[], options: PlaybackOptions = {}) {
+  const rendered = await renderScore(score, options)
+  const rate = rendered.sampleRate
   const samples = rendered.getChannelData(0)
   const data = new ArrayBuffer(44 + samples.length * 2)
   const view = new DataView(data)

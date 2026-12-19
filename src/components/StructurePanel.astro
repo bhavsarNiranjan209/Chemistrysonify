@@ -135,6 +135,10 @@ const Wrapper = disclosure ? 'details' : 'div'
         <div class="structure-key flex flex-wrap items-center justify-between gap-2">
           <span data-form-caption></span>
           <span data-legend></span>
+          <button type="button" data-media-export hidden aria-haspopup="dialog">
+            Export image or video
+          </button>
+          <span role="status" data-media-error></span>
         </div>
         {studio && (
           <div data-cinema hidden>

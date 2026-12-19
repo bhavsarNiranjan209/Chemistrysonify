@@ -9,6 +9,7 @@ import { routes, icon } from '../core/navigation'
 import SiteFooter from '../components/SiteFooter.astro'
 import PageMotion from '../components/PageMotion.astro'
 import ElementLoader from '../components/ElementLoader.astro'
+import MediaExport from '../components/MediaExport.astro'
 import ChemistryBackground from '../components/ChemistryBackground.astro'
 import motion from '../client/chemistry-background.ts?worker&url'
 import archivo from '../assets/fonts/archivo.woff2?url'
@@ -138,6 +139,9 @@ const structured = JSON.stringify({
       hero={path === '' || path === '/'}
     />
     <slot />
+    {(!path || /^(create|library|scientists|elements|3d|how-it-works)\//.test(path)) && (
+      <MediaExport />
+    )}
     {['', 'privacy/', 'terms/', 'contact/'].includes(path) && <PageMotion />}
     <SiteFooter />
   </body>

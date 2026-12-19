@@ -253,6 +253,13 @@
 .structure-key {
   padding: 0.5rem var(--inset) 0.875rem;
 }
+.structure-key [data-media-error]:empty {
+  display: none;
+}
+.structure-key [data-media-export] {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
 .structure-sheet [data-form-caption]:not(:empty),
 #studio-visuals .structure-sheet [data-form-caption]:not(:empty) {
   border: 1px solid var(--border);

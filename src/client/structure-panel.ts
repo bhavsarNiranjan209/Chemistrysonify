@@ -26,9 +26,15 @@ import { recovery } from '../ui/recovery'
 import { structureSVG } from '../viz/structure-svg'
 import { repeatedCell } from '../viz/structure-annotations'
 import type { referenceScene } from '../viz/reference-scene'
+import type { Soundtrack } from '../viz/export-frame'
 type Scene = NonNullable<ReturnType<typeof referenceScene>>
 
 type Inputs = {
+  title?: string
+  scientist?: string
+  readOnly?: boolean
+  beforeExport?: () => void
+  soundtrack?: () => Soundtrack
   rawFormula?: string
   formula?: string
   identity?: string
@@ -151,6 +157,37 @@ export function mountStructurePanel(
   const separateButton = el('separate')
   const nav = el('species-nav')
   const status = el('transition-status')
+  const exportButton = el<HTMLButtonElement>('media-export')
+  const studioExport = previewAtom
+    ? document.querySelector<HTMLButtonElement>('#media-export')
+    : null
+  async function exportMedia() {
+    const error = el('media-error')
+    error.textContent = ''
+    try {
+      const { openExport } = await import('./media-export')
+      if (panel.hidden || exportButton.hidden) return
+      inputs.beforeExport?.()
+      openExport({
+        model: parts ? undefined : current,
+        reaction: inputs.reaction ?? undefined,
+        layout: reaction,
+        separate,
+        stepIndex,
+        title: inputs.title,
+        scientist: inputs.scientist,
+        readOnly: inputs.readOnly,
+        element: !el('form-wrap').hidden ? choice.value || species : undefined,
+        soundtrack: inputs.soundtrack?.(),
+        three: inputs.view === '3d' && !fallbackNote,
+        angle: parts ? undefined : (scene?.angle() ?? orbit),
+        labels: opts.labels || !!cinema,
+      })
+    } catch (e) {
+      error.textContent = e instanceof Error ? e.message : 'Export could not open.'
+    }
+  }
+  exportButton.onclick = exportMedia
   const activePart = () => {
     if (!parts || overview || !separate) return
     const [reactants, products] = parts
@@ -590,6 +627,9 @@ export function mountStructurePanel(
     if (inputs.reaction)
       current = overview ? (settled ? reaction?.products : reaction?.s) : activePart()?.record
     if (inputs.error) current = undefined
+    exportButton.hidden = parts ? parts.flat().some((p) => !p.record) : !current
+    exportButton.textContent = inputs.readOnly ? 'Export image' : 'Export image or video'
+    if (studioExport) studioExport.hidden = exportButton.hidden
     const next = parts
       ? inputs.reaction?.equation + ':' + stepIndex + ':' + current?.id
       : (current?.id ?? '')
@@ -703,6 +743,7 @@ export function mountStructurePanel(
   }
   const api = {
     update,
+    exportMedia,
     pulse,
     audio: cinema?.audio,
     orient(yaw: number, pitch: number) {
@@ -734,6 +775,7 @@ export function mountStructurePanel(
     },
     symbol: (s: string) => current?.atoms.findIndex((a) => a.el === s) ?? -1,
     hide() {
+      if (studioExport) studioExport.hidden = true
       panel.hidden = true
       fallbackNote = ''
       abandon()

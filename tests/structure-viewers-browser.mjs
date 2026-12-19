@@ -173,7 +173,7 @@ try {
     const draw = CanvasRenderingContext2D.prototype.drawImage
     CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
       draw.call(this, image, ...args)
-      if (this.canvas.width === 1100 && window.exportLayers)
+      if (this.canvas.width === 2200 && window.exportLayers)
         window.exportLayers.push({ id: image.id, width: image.width, height: image.height })
     }
   })

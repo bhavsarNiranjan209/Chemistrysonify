@@ -71,10 +71,21 @@ function bindDisclosure(details: HTMLDetailsElement) {
     return { error: 'Structure not available. ' + (data.unavailable ?? '') }
   }
   const input = resolve()
+  const item = details.closest<HTMLElement>('[data-status]')
+  const scientist = details
+    .closest('[data-scientist-profile]')
+    ?.querySelector('.profile-name')
+    ?.textContent?.trim()
   return () => {
     const status = details.querySelector<HTMLElement>('[data-load-error]')
     if (status) status.textContent = ''
-    if (details.open) panel.update(input)
+    if (details.open)
+      panel.update({
+        ...input,
+        scientist,
+        title: item?.querySelector('.work-name')?.textContent?.trim(),
+        readOnly: !!item && item.dataset.status !== 'ready',
+      })
     else panel.hide()
   }
 }

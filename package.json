@@ -45,6 +45,7 @@
     "typescript-eslint": "8.73.0"
   },
   "dependencies": {
+    "mediabunny": "1.66.8",
     "three": "0.187.0"
   }
 }

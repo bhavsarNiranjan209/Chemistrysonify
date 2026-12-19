@@ -120,6 +120,13 @@ function updateView() {
   }
   const raw = q.value.trim().toLowerCase()
   refPanel.update({
+    title: scientist?.item.title,
+    beforeExport: stop,
+    scientist: scientist?.person.name,
+    soundtrack: () => {
+      const { instrument, volume } = formatOptions()
+      return { score, instrument, volume }
+    },
     view: viewValue(),
     formula: normalizedFormula,
     rawFormula: q.value,
@@ -492,6 +499,10 @@ $('#exports').onclick = async (e) => {
   const id = b.id
   feedback.textContent = ''
   try {
+    if (id === 'media-export') {
+      await refPanel.exportMedia()
+      return
+    }
     if (id === 'copy') {
       const url = shareUrl(query())
       try {

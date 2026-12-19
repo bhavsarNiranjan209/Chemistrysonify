@@ -1,4 +1,5 @@
 import { readPalette } from './palette.ts'
+import { watermark } from './watermark.ts'
 
 const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 const noteName = (midi) => names[midi % 12] + (Math.floor(midi / 12) - 1)
@@ -144,7 +145,10 @@ function drawSpectrum(panel, buffer, colors, particles, playing, externalCaption
     for (const p of particles) {
       // Particle position determined by frequency and amplitude (deterministic mapping)
       const freqBin = Math.floor((p.hz / 22050) * count) // Map Hz to bin
-      const freqIndex = Math.min(segments - 1, Math.max(0, Math.floor((freqBin / count) * segments)))
+      const freqIndex = Math.min(
+        segments - 1,
+        Math.max(0, Math.floor((freqBin / count) * segments)),
+      )
       const x = freqIndex * pitch + pitch / 2
 
       // Y position based on amplitude (higher amplitude = higher position, visual "vibration")
@@ -363,14 +367,16 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
       const heights = pictures.map(({ image }) =>
         Math.max(80, Math.min(560, Math.round((content * image.height) / image.width))),
       )
-      canvas.width = width
-      canvas.height = 164 + heights.reduce((sum, h) => sum + h + 48, 0)
+      const height = 226 + heights.reduce((sum, h) => sum + h + 48, 0)
+      canvas.width = width * 2
+      canvas.height = height * 2
       const ctx = canvas.getContext('2d')
+      ctx.scale(2, 2)
       ctx.fillStyle = colors.bg
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       ctx.fillStyle = colors.text
       ctx.font = '600 34px system-ui, sans-serif'
-      ctx.fillText('ChemistrySonify', padding, 52)
+      ctx.fillText('Score', padding, 52)
       ctx.fillStyle = colors.muted
       ctx.font = '22px ui-monospace, Consolas, monospace'
       ctx.fillText(
@@ -396,6 +402,8 @@ export function mountStudioVisuals({ spectrum, roll }, counts, score, options = 
         ctx.drawImage(image, padding + (content - w) / 2, y + (heights[index] - h) / 2, w, h)
         y += heights[index] + 35
       })
+      ctx.resetTransform()
+      watermark(ctx)
       return new Promise((resolve, reject) =>
         canvas.toBlob(
           (blob) => (blob ? resolve(blob) : reject(new Error('Could not encode the snapshot.'))),

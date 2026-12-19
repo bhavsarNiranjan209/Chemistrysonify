@@ -348,7 +348,14 @@ async function showStructure(el) {
     const { mountStructurePanel } = await import('./structure-panel.ts')
     if (!drawer.open || detail !== el) return
     viewer ??= mountStructurePanel(structure)
-    viewer.update({ formula: el.symbol })
+    viewer.update({
+      formula: el.symbol,
+      soundtrack: () => ({
+        score: makeScore({ [el.symbol]: 1 }, { mode: 'element', duration: 1 }, elements),
+        instrument: 'bell',
+        volume: 0.55,
+      }),
+    })
     structure.dataset.element = el.symbol
     syncModelLink()
   } catch {

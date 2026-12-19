@@ -24,7 +24,13 @@ import {
   type Material,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { atomLabel, type Appearance, type Structure, type Point } from './reference-structures'
+import {
+  atomLabel,
+  type Appearance,
+  type Structure,
+  type Point,
+  type Pair,
+} from './reference-structures'
 import { bondVisibility, reactionTween, siteMotion, type Presentation } from './cinema'
 import {
   repeatedCell,
@@ -97,13 +103,14 @@ export function referenceScene(
   pick: (i: number) => void,
   fallback: () => void,
   exhibit = false,
+  output?: { width: number; height: number; angle?: Pair },
 ) {
   const canvas = document.createElement('canvas')
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true })
   if (!gl) return
   const renderer = new WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
   renderer.setClearColor(readPalette(host)('--bg'), 0)
-  renderer.setPixelRatio(Math.min(Math.max(1.5, devicePixelRatio), 2))
+  renderer.setPixelRatio(output ? 2 : Math.min(Math.max(1.5, devicePixelRatio), 2))
   const scene = new Scene(),
     camera = new PerspectiveCamera(34, 1, 0.01, 1500),
     controls = new OrbitControls(camera, canvas)
@@ -207,7 +214,7 @@ export function referenceScene(
     scene.add(group)
   }
   function invalidate() {
-    if (!disposed && !lost && visible && active && !document.hidden && !frame)
+    if (!output && !disposed && !lost && visible && active && !document.hidden && !frame)
       frame = requestAnimationFrame(draw)
   }
   function fit(reset = true) {
@@ -225,7 +232,7 @@ export function referenceScene(
     if (reset || !direction.length()) {
       hover = -1
       if (record) {
-        const [yaw, pitch] = preferredAngle(record, true)!
+        const [yaw, pitch] = output?.angle ?? preferredAngle(record, true)!
         direction.set(
           Math.sin(yaw) * Math.cos(pitch),
           Math.sin(pitch),
@@ -358,8 +365,8 @@ export function referenceScene(
     }
   }
   function resize() {
-    width = Math.max(1, host.clientWidth)
-    height = Math.max(1, host.clientHeight)
+    width = output?.width ?? Math.max(1, host.clientWidth)
+    height = output?.height ?? Math.max(1, host.clientHeight)
     renderer.setSize(width, height, false)
     const ratio = renderer.getPixelRatio()
     overlay.width = Math.round(width * ratio)
@@ -368,7 +375,7 @@ export function referenceScene(
     fit(false)
   }
   const resizer = new ResizeObserver(resize)
-  resizer.observe(host)
+  if (!output) resizer.observe(host)
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     if (visible) invalidate()
@@ -377,7 +384,7 @@ export function referenceScene(
       frame = 0
     }
   })
-  observer.observe(host)
+  if (!output) observer.observe(host)
   function path(points: Vector3[], token: string, dashed = false) {
     const length = points[0].distanceTo(points.at(-1)!)
     const material = dashed
@@ -555,8 +562,8 @@ export function referenceScene(
     controls.enableDamping = !motion.matches
     controls.autoRotate = options.rotate && !motion.matches
     changes = controls.update(dt)
-    const ease = motion.matches ? 1 : Math.min(1, (now - started) / 230)
-    const sound = motion.matches ? undefined : presentation.sound
+    const ease = output || motion.matches ? 1 : Math.min(1, (now - started) / 230)
+    const sound = !output && motion.matches ? undefined : presentation.sound
     const mapping =
       presentation.transition !== undefined || sound?.progress !== undefined
         ? presentation.mapping
@@ -902,6 +909,14 @@ export function referenceScene(
   resize()
   return {
     model,
+    angle: (): Pair => [controls.getAzimuthalAngle(), Math.PI / 2 - controls.getPolarAngle()],
+    paint(ctx: CanvasRenderingContext2D, state: Presentation, x: number, y: number) {
+      if (lost || gl.isContextLost()) throw Error('3D rendering stopped. Try the 2D view.')
+      presentation = state
+      draw(performance.now(), true)
+      ctx.drawImage(canvas, x, y)
+      ctx.drawImage(overlay, x, y)
+    },
     present(state: Presentation) {
       presentation = state
       invalidate()

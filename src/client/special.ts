@@ -94,15 +94,20 @@ export function setupSpecial() {
     dialog.showModal()
     dialog.scrollTop = 0
     try {
-      const [{ mountStructurePanel }, { specialInputs }] = await Promise.all([
+      const [{ mountStructurePanel }, { specialInputs }, { specialScore }] = await Promise.all([
         import('./structure-panel'),
         import('../viz/special-structures'),
+        import('../chem/special'),
       ])
       if (!dialog.open || dialog.querySelector('h2')!.textContent !== item.name) return
       viewer ??= mountStructurePanel(panel)
       panel.querySelector<HTMLSelectElement>('[data-dimension]')!.value = dimension
       context.textContent = item.caption
-      viewer.update(specialInputs(item))
+      viewer.update({
+        ...specialInputs(item),
+        title: item.name,
+        soundtrack: () => ({ score: specialScore(item), instrument: 'bell', volume: 0.55 }),
+      })
     } catch {
       context.textContent = 'Model unavailable. Close and reopen to try again.'
     }

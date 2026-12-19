@@ -1,12 +1,12 @@
 import { readPalette } from './palette'
 
-async function svgImage(svg: SVGSVGElement) {
+export async function svgImage(svg: SVGSVGElement, host = svg.parentElement!, scale = 1) {
   const copy = svg.cloneNode(true) as SVGSVGElement
   const { width, height } = svg.viewBox.baseVal
-  copy.setAttribute('width', String(width))
-  copy.setAttribute('height', String(height))
-  copy.setAttribute('font-family', getComputedStyle(svg).fontFamily)
-  const color = readPalette(svg.parentElement!)
+  copy.setAttribute('width', String(width * scale))
+  copy.setAttribute('height', String(height * scale))
+  copy.setAttribute('font-family', getComputedStyle(host).fontFamily)
+  const color = readPalette(host)
   const xml = new XMLSerializer()
     .serializeToString(copy)
     .replace(/var\((--[\w-]+)\)/g, (_, token: string) => color(token))

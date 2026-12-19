@@ -314,7 +314,10 @@ const page = routes.find((r) => r.id === 'create')!
       <div class="actions" id="exports">
         <button id="wav">Download WAV</button>
         <button id="midi">Download MIDI</button>
-        <button id="png">Save PNG</button>
+        <button id="png">Score PNG</button>
+        <button id="media-export" hidden aria-haspopup="dialog">
+          Image or video
+        </button>
         <button id="copy">Copy link</button>
         <button id="share">Share</button>
       </div>
