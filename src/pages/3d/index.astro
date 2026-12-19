@@ -37,7 +37,9 @@ const examples = presets.filter((p) => '../../assets/reference-' + p.formula + '
           Molecule
           <select id="model-formula">
             {examples.map((p) => (
-              <option value={p.formula}>{p.name}</option>
+              <option value={p.formula} data-name={p.name}>
+                {p.name}
+              </option>
             ))}
           </select>
         </label>

@@ -232,7 +232,7 @@ try {
     /el=Fe/,
   )
   await page.keyboard.press('Escape')
-  await page.locator('dialog').waitFor({ state: 'hidden' })
+  await page.locator('#drawer').waitFor({ state: 'hidden' })
   await page.locator('#search').fill('')
   await page.locator('#period').selectOption('3')
   assert.equal(await page.locator('.tile').count(), 8)

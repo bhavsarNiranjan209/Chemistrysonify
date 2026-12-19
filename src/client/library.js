@@ -66,6 +66,7 @@ function render() {
     (e) =>
       (!q ||
         e.name.toLowerCase().includes(q) ||
+        document.localize?.(e.name).toLowerCase().includes(q) ||
         e.symbol.toLowerCase() === q ||
         String(e.number) === q) &&
       filters.every((k) => !$('#' + k).value || String(e[k]) === $('#' + k).value) &&
@@ -226,6 +227,7 @@ function render() {
   if (categories) syncLegend()
   first = false
 }
+document.addEventListener('localechange', render)
 async function hear(el, live = $('#library-message')) {
   try {
     const engine = await import('../audio/engine.ts')

@@ -12,7 +12,7 @@ function orient() {
   viewer.orient((Number(rotation.value) * Math.PI) / 180, (Number(elevation.value) * Math.PI) / 180)
 }
 function select() {
-  const name = formula.selectedOptions[0].textContent!
+  const name = formula.selectedOptions[0].dataset.name!
   viewer.update({ formula: formula.value, identity: name })
   document.querySelector('#model-label')!.textContent = name + ' · ' + formula.value
   document.querySelector<HTMLAnchorElement>('#model-studio')!.href = href(

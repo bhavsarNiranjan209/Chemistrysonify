@@ -62,7 +62,14 @@ export async function captureStructureSVG(
         image.width * scale,
         image.height * scale,
       )
-    } else ctx.fillText('Structure unavailable', left + cell / 2, 80)
+    } else {
+      ctx.fillText(
+        document.localize?.('Structure unavailable') ?? 'Structure unavailable',
+        left + cell / 2,
+        80,
+        cell,
+      )
+    }
     ctx.fillText(caption, left + cell / 2, 176, cell)
   })
   return output

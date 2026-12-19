@@ -1,0 +1,249 @@
+#languages {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--button-edge);
+  border-radius: 3px;
+}
+#languages::backdrop {
+  background: var(--scrim);
+}
+html:lang(en) .translation-note {
+  display: none;
+}
+.translation-note {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-start: 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+#languages form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+#languages h2 {
+  margin-top: 0.35rem;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+}
+#languages .icon-btn {
+  flex: none;
+}
+.language-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.language-options button {
+  border-radius: 99px;
+  padding: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.language-options button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on);
+  border-color: var(--accent);
+}
+.language-options [aria-pressed='true']::before {
+  content: '✓';
+}
+.language-options button {
+  min-height: 44px;
+}
+html[dir='rtl']
+  :is(
+    [data-species-formula],
+    [data-name] b,
+    .formula,
+    .work-formula,
+    #law-equation,
+    #ex-formula,
+    .grid-row,
+    .element-symbol,
+    .email-planned,
+    .hero-model,
+    .structure-scheme,
+    .chemistry-background
+  ) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir='rtl'] :is(th, td, .reading li, .tile-preview) {
+  text-align: start;
+}
+html[dir='rtl'] .reading :is(ol, ul) {
+  padding-inline: 1.5rem 0;
+}
+html[dir='rtl'] :is(.reading, .lead, nav, .language-options) {
+  line-height: 1.7;
+}
+html[dir='rtl'] .reading code {
+  display: inline-block;
+  max-width: 100%;
+}
+html[dir='rtl'] :is(.technical, .kicker) {
+  text-transform: none;
+}
+html:not(:lang(en)) :is(.element-name, .reading a, .navtools) {
+  overflow-wrap: anywhere;
+}
+#languages [role='alert']:not(:empty) {
+  margin-top: 1rem;
+}
+.navtools {
+  margin-inline: auto 0;
+  gap: 0.5rem;
+}
+.bar {
+  gap: clamp(8px, 3vw, 36px);
+}
+.bar nav {
+  gap: clamp(12px, 2vw, 28px);
+}
+@media (max-width: 1330px) {
+  .navtools .sibling {
+    display: none;
+  }
+}
+html:not(:lang(en)) .bar nav a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+html:not(:lang(en)) .navtools .sibling {
+  display: none;
+}
+html:not(:lang(en)) .bar nav {
+  gap: 1rem;
+}
+html:not(:lang(en)) :is(h1, h2, h3, p, button, .btn, .hear, label, dt, dd) {
+  overflow-wrap: anywhere;
+}
+html:not(:lang(en)) .hear {
+  white-space: normal;
+}
+html:not(:lang(en)) .hero h1 {
+  font-size: clamp(2.3rem, 4.6vw, 4.5rem);
+}
+@media (max-width: 980px) {
+  html:not(:lang(en)) .bar nav {
+    gap: 0;
+  }
+  html:not(:lang(en)) .hero h1 {
+    font-size: clamp(2.3rem, 8.6vw, 4rem);
+  }
+  .bar {
+    gap: 6px;
+  }
+}
+@media (max-width: 590px) {
+  .language-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .language-options button {
+    font-size: 0.83rem;
+  }
+  .navtools {
+    gap: 4px;
+  }
+  .bar .brand {
+    font-size: clamp(0.92rem, 4.5vw, 1.18rem);
+  }
+  .bar .logo {
+    height: 30px;
+    width: 30px;
+  }
+}
+@media (max-width: 355px) {
+  .bar .logo {
+    display: none;
+  }
+}
+html[dir='rtl'] :is(h1, h2, h3, h4, .kicker, .technical, .btn, button, nav a) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+html[dir='rtl']
+  :is(
+    .kicker,
+    .technical,
+    .geometry-badge,
+    .view-badge,
+    .model-note,
+    #status,
+    .step,
+    .exhibit-top,
+    .legend,
+    [data-form-caption]
+  ) {
+  font-family: system-ui, sans-serif;
+  letter-spacing: normal;
+}
+html[dir='rtl'] .exhibit figcaption strong {
+  margin-inline: 0 0.5rem;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir='rtl'] .exhibit .lamp,
+html[dir='rtl'] .exhibit .legend svg {
+  margin-inline: 0 0.35rem;
+}
+html[dir='rtl'] :is(#presets button, .note, .work-formula, .structure-scheme figcaption) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir='rtl'] .hero h1 {
+  letter-spacing: normal;
+  line-height: 1.3;
+}
+html[dir='rtl'] .brand {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir='rtl']
+  :is(
+    code,
+    pre,
+    .special-formula,
+    .formula-tag,
+    .species-step strong,
+    #home-formula,
+    #q,
+    .mini-table,
+    .periodic-table,
+    [role='grid'],
+    .structure-scheme,
+    canvas,
+    input[type='range']
+  ) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir='rtl'] [data-stepper-prev] svg,
+html[dir='rtl'] [data-stepper-next] svg {
+  transform: scaleX(-1);
+}
+html[dir='rtl'] .section-head > a span[aria-hidden] {
+  transform: scaleX(-1);
+}
+html[dir='rtl'] .special-search svg {
+  left: auto;
+  right: 16px;
+}
+html[dir='rtl'] .special-search #search {
+  padding-inline: 48px 12px;
+}
+html[dir='rtl'] .reading {
+  text-align: start;
+}

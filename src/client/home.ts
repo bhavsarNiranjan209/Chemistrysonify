@@ -149,7 +149,7 @@ const player = document.querySelector<HTMLFormElement>('#formula-player')!
 const input = player.querySelector('input')!
 const label = player.querySelector('button span')!
 const status = player.querySelector<HTMLElement>('[role=status]')!
-const hint = status.textContent
+const hint = 'Artistic sonification · 3-second preview'
 let preview: AbortController | undefined
 
 function resetPlayer() {

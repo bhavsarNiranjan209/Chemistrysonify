@@ -30,7 +30,7 @@ export function showContext(context: NonNullable<Awaited<ReturnType<typeof readC
   const { person, item } = context
   host.hidden = false
   host.querySelector('h2')!.textContent = person.name + ' · ' + displayYears(person.years)
-  host.querySelector('p')!.textContent = person.fieldsRaw
+  host.querySelector('p')!.replaceChildren(...person.fieldsRaw.split(/( \/ )/))
   host.querySelector('strong')!.textContent =
     typeIcons[item.type] + ' ' + item.type + ' ' + item.typeLabel + ' · ' + item.title
   const nav = host.querySelector('nav')!
