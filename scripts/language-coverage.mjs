@@ -71,8 +71,9 @@ for (const e of elements) {
 }
 for (const person of scientists)
   for (const field of person.fieldsRaw.split(' / ')) add(field, 'scientists')
-// Forward-compatible messages for the reaction layout on main. Keep these
-// until those controls are also present in the build being audited.
+add('8 of ' + elements.length + ' elements', 'library')
+add('Water ball-and-stick model', 'viewer')
+// Include messages that only appear after switching the reaction layout.
 const reaction = [
   'Together',
   'Separate',
@@ -160,9 +161,6 @@ const interactive = [
   'This language is unavailable offline.',
   'Switch to English',
   'Formula player',
-  'ballstick model',
-  'spacefill model',
-  'sticks model',
   'species',
   'Supplied viewer reference',
   'On',
@@ -429,13 +427,24 @@ for (const code of Object.keys(languages)) {
     for (const k of [
       'Together',
       'Separate',
+      'Element form',
+      'Standard-state form',
+      'Single neutral atom',
+      'Highlight a category to explore the table',
+      '# of # elements',
+      'Loading ChemistrySonify',
+      'No verified structure',
+      'Site distance',
+      'The frame marks the unit cell. Sticks show near-neighbour distances within it. Bond orders are unknown.',
+      'ball-and-stick model',
       'Play',
       'Choose a language',
       'Privacy Policy',
       'Terms of Service',
       'Turn chemistry into sound.',
     ])
-      if (data[k] === k) failures.push([code, 'untranslated', k])
+      if (typeof data[k] === 'string' && data[k].trim().toLowerCase() === k.toLowerCase())
+        failures.push([code, 'untranslated', k])
   report.locales[code] = { keys: keys.length, bundled: Object.keys(data).length, identical: shared }
 }
 report.failures = failures

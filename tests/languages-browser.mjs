@@ -44,6 +44,15 @@ const base = 'http://127.0.0.1:' + server.address().port + prefix
 
 import { languages } from '../src/i18n/locales.js'
 const evidence = resolve('.qa/languages')
+const mergedMessages = [
+  'Element form',
+  'Single neutral atom',
+  'Highlight a category to explore the table',
+  'Loading ChemistrySonify',
+  'No verified structure',
+  'Site distance',
+  'The frame marks the unit cell. Sticks show near-neighbour distances within it. Bond orders are unknown.',
+]
 await mkdir(evidence, { recursive: true })
 const errors = [],
   requests = [],
@@ -106,10 +115,17 @@ try {
       code === 'en-US'
         ? {}
         : JSON.parse(await readFile(resolve(root, 'locales', code + '.json'), 'utf8'))
-    assert.equal(
-      (await page.textContent('h1')).trim(),
-      messages['Turn chemistry into sound.'] ?? 'Turn chemistry into sound.',
+    const english = code === 'en-US' || code === 'en-GB'
+    const title = 'Turn chemistry into sound.'
+    assert.equal((await page.textContent('h1')).trim(), english ? title : messages[title])
+    const rendered = await page.evaluate(
+      (keys) => keys.map((key) => document.localize(key)),
+      mergedMessages,
     )
+    for (const [i, key] of mergedMessages.entries()) {
+      if (!english) assert.notEqual(rendered[i], key, code + ' used English for ' + key)
+      assert.equal(rendered[i], english ? key : messages[key], code + ' ' + key)
+    }
     assert.equal(await page.textContent('[data-locale-name]'), languages[code])
     assert.equal(await page.inputValue('#home-formula'), 'H2O')
     assert.equal(await page.evaluate(() => localStorage.getItem('cs-language')), code)
@@ -172,8 +188,13 @@ try {
       await page.keyboard.press('Escape')
     }
     if (path === 'library/') {
+      await page.waitForSelector('#catalog .tile')
+      assert.equal(await page.getAttribute('#periodic', 'aria-pressed'), 'true')
+      assert.match(await page.textContent('#colour-key'), /[\u0600-\u06FF]/)
+      await page.click('#list')
       await page.waitForSelector('#catalog .list-element')
       await page.fill('#search', 'أكسجين')
+      assert.match(await page.textContent('#result'), /^1 [\u0600-\u06FF ]+118 [\u0600-\u06FF]+$/)
       await page.locator('#catalog .list-element').first().click()
       assert.match(await page.textContent('#drawer-title'), /أكسجين/)
       await page.click('#drawer .pick')
@@ -183,6 +204,15 @@ try {
     }
   }
   await page.waitForSelector('#play:enabled')
+  await page.fill('#q', 'Fe')
+  await page.locator('#visualizer input[value="3d"]').check()
+  const model = page.locator('[data-stage] canvas[role=img]')
+  await model.waitFor()
+  assert.match(await model.getAttribute('aria-label'), /^[\u0600-\u06FF ]+$/)
+  assert.match(await page.textContent('[data-form-wrap]'), /^\s*[\u0600-\u06FF]/)
+  assert.match(await page.textContent('[data-form] option[value=atom]'), /[\u0600-\u06FF]/)
+  assert.match(await page.textContent('[data-toggle=length]'), /[\u0600-\u06FF]/)
+  assert.ok((await page.textContent('[data-view-hint]')).includes('رتب الروابط غير معروفة.'))
   await page.fill('#q', 'H2 + O2 -> H2O')
   await page.selectOption('#mode', 'reaction')
   await page.waitForFunction(() => document.querySelector('#input-tip').textContent.includes('H2'))
@@ -210,7 +240,7 @@ try {
     [],
   )
   console.log(
-    'PASS: all 20 choices, lazy requests, saved locale, RTL, policy pages, live controls, audio and fallback to English.',
+    'PASS: all 20 choices, lazy requests, saved locale, RTL, policy pages, library counts, model labels, live controls, audio and explicit switch to English.',
   )
 } finally {
   await writeFile(

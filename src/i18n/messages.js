@@ -85,8 +85,7 @@ export function fragments(text) {
   if (/^Use H₂O$/.test(s)) return s.split(/(^Use )/)
   if (/^\d+ [A-Z][a-z]? [A-Z]/.test(s)) return s.split(/^(\d+ [A-Z][a-z]? )([A-Za-z]+ )/)
   if (/^Step \d+, \d+ × /.test(s)) return s.split(/( \d+, \d+ × )/)
-  if (/^.+ (?:ballstick|spacefill|sticks) model$/.test(s))
-    return s.split(/( (?:ballstick|spacefill|sticks) model$)/)
+  if (s.endsWith(' ball-and-stick model')) return s.split(/( ball-and-stick model$)/)
   if (/^Piano roll for \d+ notes over [0-9.]+ seconds\.$/.test(s))
     return s.split(/( \d+ | [0-9.]+ )/)
   if (/^Playing .+\. Showing the /.test(s)) return s.split(/(^Playing |\. |Showing )/)
@@ -94,7 +93,6 @@ export function fragments(text) {
     return s
       .split(/(^.+ Hz\. )/)
       .flatMap((part) => (part.startsWith('period ') ? fragments(part) : part))
-  if (/^\d+ of \d+ elements$/.test(s)) return s.split(/^(\d+ )/)
   if (/^Remove .+ from basket$/.test(s)) return s.split(/(^Remove | from basket$)/)
   if (/^.+ \(\d{4}–\d{0,4}\)$/.test(s)) return s.split(/( \(\d{4}–\d{0,4}\))$/)
   if (s.includes(' — [NEEDS DATA')) return s.split(/( — \[|NEEDS DATA)/)

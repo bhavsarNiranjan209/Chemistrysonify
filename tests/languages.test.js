@@ -47,6 +47,7 @@ test('dynamic messages retain chemical notation and counts when split', () => {
     'Remove He from basket',
     '8 O Oxygen Nonmetal',
     '8 of 118 elements',
+    'Water ball-and-stick model',
     'Carbon dioxide, species 2',
     'Swipe or use ← → to change species. Drag or use Shift + arrows to rotate. Select an atom to inspect it.',
     ...makeScore(Object.fromEntries(elements.map((e) => [e.symbol, 2])), {}, elements).map(
@@ -63,6 +64,7 @@ test('dynamic messages retain chemical notation and counts when split', () => {
     }
   }
   assert.equal(keyOf('12 of 100 scientists'), '# of # scientists')
+  assert.equal(keyOf('8 of 118 elements'), '# of # elements')
   for (const sample of [
     'Co',
     'CO',

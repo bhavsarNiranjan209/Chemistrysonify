@@ -1,6 +1,6 @@
-# Language checkpoint
+# Language coverage
 
-The languages worktree starts at `32cee9b`. The dictionaries also contain the Together and Separate labels and related reaction messages from `5899fa8`. The controls themselves belong to the newer viewer.
+The catalogues cover the periodic table, the loading screen and the ball-and-stick viewer, including the Together and Separate reaction layouts.
 
 ## How switching works
 
@@ -14,9 +14,9 @@ The catalogues use English message text as keys. Dynamic text uses the same frag
 
 Run `npm run build` before `npm run languages:check`. The check reads all rendered HTML files including policy pages and templates, text alternatives and form hints. It also reads client string literals, the shared English messages, law labels, model data, element names, example score reasons and a list of dynamic messages. It checks missing or malformed entries, numeric placeholder counts, stale keys and selected controls. It writes `.qa/languages/inventory.json` and `.qa/languages/coverage.json`. Group counts overlap.
 
-The checkpoint inventory covers 230 HTML pages and 2,240 distinct keys. It includes 173 Privacy, 129 Terms, 124 Contact, 718 client, 194 viewer and 17 forward-compatible reaction keys. Each of the 18 non-English files contains every inventoried key. English uses the source plus UK overrides. The report counts exact matches with source text separately.
+The inventory covers 230 HTML pages and 2,233 distinct keys. It includes 173 Privacy, 129 Terms, 124 Contact, 724 client, 195 viewer and 17 reaction keys. Each of the 18 non-English files must contain every inventoried key. The audit rejects English copies of the new loader, library and viewer messages. It reports exact matches separately for shared terms and names. English uses the source plus UK overrides.
 
-Run `npm test` for the dictionary and notation checks. Run `npm run test:languages` for a Chrome exercise of the two pickers, the selected pill, all locales, lazy requests, persistence, Arabic layouts, policy pages, search, the scientist dialog, Studio playback, English restoration and screenshots. The browser report and screenshots go to `.qa/languages/`.
+Run `npm test` for the dictionary and notation checks. Run `npm run test:languages` to check all 20 choices in Chrome. It tests both pickers, the selected pill, lazy requests, persistence, Arabic layouts, policy pages, library search and result counts, the scientist dialog, accessible model labels, Studio playback and switching back to English. The browser report and screenshots go to `.qa/languages/`.
 
 ## Review status
 
