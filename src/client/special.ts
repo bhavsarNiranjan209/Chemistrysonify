@@ -22,6 +22,14 @@ export function setupSpecial() {
   const previous = get<HTMLButtonElement>('[data-prev]')
   const next = get<HTMLButtonElement>('[data-next]')
   const message = get('#special-message')
+  const curcumin = get('[data-curcumin]')
+  const slot = get('[data-curcumin-slot]')
+  const banner = get('.special-hero')
+  void import('./curcumin')
+    .then((module) => module.exhibit(curcumin))
+    .catch(() => {
+      curcumin.textContent = 'Not available'
+    })
   const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-category-id]')]
   const cards = [...track.querySelectorAll<HTMLElement>('.special-card')].map((card) => {
     const group = collections[Number(card.dataset.group)]
@@ -147,6 +155,8 @@ export function setupSpecial() {
           )
       if (!card.hidden) count++
     })
+    const destination = slot.hidden ? banner : slot
+    if (curcumin.parentElement !== destination) destination.append(curcumin)
     get('#special-heading').textContent = featured
       ? 'Featured'
       : (selected?.name ?? 'Special Chemistry') + ' · ' + count
@@ -183,8 +193,6 @@ export function setupSpecial() {
       render()
     }
   }
-  get('[data-curcumin]').onclick = () =>
-    void inspect(cards.find((c) => c.item.cids[0] === 969516)!.item, '3d')
   cards.forEach(({ item, card }) => {
     card.onclick = (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>('[data-action]')

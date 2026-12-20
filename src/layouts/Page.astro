@@ -102,7 +102,7 @@ const structured = JSON.stringify({
     </script>
   </head>
   <body data-motion={reading ? motion : undefined} data-languages={languageScript}>
-    {['', 'create/', 'library/', 'how-it-works/', '3d/'].includes(path) && <ElementLoader />}
+    <ElementLoader />
     <a class="skip" href="#main">
       Skip to content
     </a>
@@ -114,10 +114,11 @@ const structured = JSON.stringify({
         </a>
         <nav id="nav" aria-label="Main">
           {routes
-            .filter((r) => r.id !== 'missing')
+            .filter((r) => !['missing', 'privacy', 'terms', 'contact'].includes(r.id))
             .map((r) => (
               <a
                 href={href(r.path)}
+                class:list={[{ 'create-tab': r.id === 'create' }]}
                 aria-current={r.path === path ? 'page' : section === r.id ? 'location' : undefined}
               >
                 {r.label}

@@ -1,0 +1,50 @@
+<div class="orbital-tools grid gap-2" data-orbital-tools hidden>
+  <div class="orbital-info flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <span class="sr">Electron configuration</span>
+      <bdi data-config dir="ltr" translate="no"></bdi>
+      <small data-qualification></small>
+    </div>
+    <a data-orbit-source rel="noopener noreferrer" target="_blank">
+      Structure source
+    </a>
+  </div>
+  <div
+    class="orbital-shells flex flex-wrap gap-1"
+    data-shells
+    role="group"
+    aria-label="Electrons per shell"
+    dir="ltr"
+  ></div>
+  <div class="orbit-row flex flex-wrap items-center gap-2">
+    <label>
+      <span class="sr">Subshell</span>
+      <select data-sub dir="ltr" translate="no"></select>
+    </label>
+    <button type="button" data-shape aria-pressed="false">
+      Orbital shape
+    </button>
+    <button type="button" data-orbit-pause>
+      Pause
+    </button>
+    <label>
+      <span class="sr">Speed</span>
+      <select data-orbit-speed dir="ltr" translate="no">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>
+          1×
+        </option>
+        <option value="2">2×</option>
+      </select>
+    </label>
+    <button type="button" data-orbit-reset aria-label="Reset view" title="Reset view">
+      ↺
+    </button>
+  </div>
+  <output data-orbit-facts aria-live="polite"></output>
+  <p>
+    <span>Artistic mapping</span> ·{' '}
+    <span>Paths and sizes are illustrative. Shapes show angular patterns.</span>
+  </p>
+</div>

@@ -22,6 +22,7 @@
     "test:languages": "node tests/languages-browser.mjs",
     "test:exports": "node --test tests/media-export-browser.mjs",
     "test:how": "node --test tests/how-browser.mjs",
+    "test:orbital": "node --test tests/orbital-browser.mjs",
     "verify": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run test:browser && npm run test:audio && npm run test:routes",
     "build:scientists": "node scripts/build-scientists.mjs",
     "predev": "npm run build:scientists",

@@ -33,6 +33,100 @@ const page = routes.find((r) => r.id === 'create')!
           </h2>
           <button id="add">Add elements</button>
         </div>
+        <div id="studio-actions" class="flex flex-wrap gap-1">
+          <button
+            type="button"
+            id="undo"
+            title="Undo"
+            aria-label="Undo"
+            aria-keyshortcuts="Control+z"
+            disabled
+          >
+            ↶
+          </button>
+          <button
+            type="button"
+            id="redo"
+            title="Redo"
+            aria-label="Redo"
+            aria-keyshortcuts="Control+Shift+z Control+y"
+            disabled
+          >
+            ↷
+          </button>
+          <button
+            type="button"
+            id="previous-step"
+            title="Previous item"
+            aria-label="Previous item"
+            aria-keyshortcuts="ArrowLeft"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            id="next-step"
+            title="Next item"
+            aria-label="Next item"
+            aria-keyshortcuts="ArrowRight"
+          >
+            ›
+          </button>
+          <button type="button" id="mute" aria-keyshortcuts="m" aria-pressed="false">
+            Mute
+          </button>
+          <button
+            type="button"
+            id="shortcut-help"
+            title="Keyboard shortcuts"
+            aria-label="Keyboard shortcuts"
+            aria-haspopup="dialog"
+          >
+            ?
+          </button>
+        </div>
+        <dialog id="shortcuts" aria-labelledby="shortcut-title">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="shortcut-title">Keyboard shortcuts</h2>
+            <button class="close" type="button" aria-label="Close">
+              ×
+            </button>
+          </div>
+          <dl>
+            <dt>
+              <span>Play</span> / <span>Pause</span>
+            </dt>
+            <dd>
+              <kbd>Space</kbd>
+            </dd>
+            <dt>Undo</dt>
+            <dd>
+              <kbd>Ctrl + Z</kbd>
+            </dd>
+            <dt>Redo</dt>
+            <dd>
+              <kbd>Ctrl + Shift + Z</kbd> / <kbd>Ctrl + Y</kbd>
+            </dd>
+            <dt>
+              <span>Previous item</span> / <span>Next item</span>
+            </dt>
+            <dd>
+              <kbd>←</kbd> <kbd>→</kbd>
+            </dd>
+            <dt>Mute</dt>
+            <dd>
+              <kbd>M</kbd>
+            </dd>
+            <dt>Fullscreen</dt>
+            <dd>
+              <kbd>F</kbd>
+            </dd>
+            <dt>Keyboard shortcuts</dt>
+            <dd>
+              <kbd>?</kbd>
+            </dd>
+          </dl>
+        </dialog>
         <label for="q">Type or paste a formula, name or reaction</label>
         <input
           id="q"
@@ -484,6 +578,37 @@ const page = routes.find((r) => r.id === 'create')!
   }
   #paste-note {
     color: var(--accent);
+  }
+  #studio-actions button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem 0.6rem;
+    font-size: 1.25rem;
+  }
+  #studio-actions #mute {
+    font-size: 0.84rem;
+    margin-inline-start: auto;
+  }
+  #shortcuts {
+    width: min(94vw, 32rem);
+    padding: 1.5rem;
+  }
+  #shortcuts h2 {
+    font-size: 1.45rem;
+    padding-inline-end: 2.5rem;
+  }
+  #shortcuts dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    margin-block: 1rem 0;
+  }
+  #shortcuts dd {
+    text-align: end;
+    direction: ltr;
+  }
+  #shortcuts kbd {
+    font: 550 0.85rem var(--mono);
+    color: var(--fg);
   }
   #studio-input #presets button {
     padding: 0.4rem 0.58rem;

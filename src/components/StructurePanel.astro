@@ -1,6 +1,8 @@
 ﻿---
 import '../styles/structure-viewer.css'
 import StructureControls from './StructureControls.astro'
+import OrbitalTools from './OrbitalTools.astro'
+import '../styles/orbitals.css'
 import disclosureModule from '../client/element-structure.ts?worker&url'
 interface Props {
   element?: string
@@ -92,6 +94,14 @@ const Wrapper = disclosure ? 'details' : 'div'
             </button>
           )}
         </figcaption>
+        <div data-representation hidden role="group" aria-label="Element form">
+          <button type="button" data-ball-stick aria-pressed="true">
+            Ball and stick
+          </button>
+          <button type="button" data-orbital aria-pressed="false">
+            Orbital view
+          </button>
+        </div>
         <div
           class="structure-window"
           data-stage
@@ -133,6 +143,7 @@ const Wrapper = disclosure ? 'details' : 'div'
           </div>
           <span class="sr-only" data-transition-status role="status"></span>
         </div>
+        <OrbitalTools />
         <div class="structure-key flex flex-wrap items-center justify-between gap-2">
           <span data-form-caption></span>
           <span data-legend></span>

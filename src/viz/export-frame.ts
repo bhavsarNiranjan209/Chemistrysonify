@@ -14,6 +14,8 @@ import { readPalette } from './palette'
 import { structureSVG } from './structure-svg'
 import { svgImage } from './structure-snapshot'
 import { watermark } from './watermark'
+import { drawOrbitals, type OrbitalFrame } from './orbital-scene'
+import { notation } from '../chem/orbitals'
 import { exportText } from '../i18n/exports'
 
 export interface Soundtrack {
@@ -22,6 +24,7 @@ export interface Soundtrack {
   instrument: string
 }
 export interface ExportInput {
+  orbital?: OrbitalFrame
   model?: Structure
   reaction?: Reaction
   layout?: ReturnType<typeof reactionLayout>
@@ -56,7 +59,8 @@ export async function framePainter(
   const w = 2 * Math.floor((width * (pair && !stacked ? 0.42 : 0.9)) / 2)
   const h = 2 * Math.floor((height * (stacked ? 0.29 : 0.66)) / 2)
   const options = { ...defaults, lone: false, angle: false, labels: input.labels }
-  const factory = input.three ? (await import('./reference-scene')).referenceScene : undefined
+  const factory =
+    input.three && !input.orbital ? (await import('./reference-scene')).referenceScene : undefined
   signal.throwIfAborted()
   const scene = factory?.(
     host,
@@ -110,7 +114,26 @@ export async function framePainter(
       const onset = track?.score.find((n) => n.phase === 1)?.start ?? end / 2
       let label = model?.edges?.length ? 'Unit cell' : ''
       if (model && input.title && input.title !== model.name) label = model.name
-      if (sides && parts && separate) {
+      if (input.orbital) {
+        const view = input.orbital
+        ctx.save()
+        ctx.translate(0, height * 0.18)
+        ctx.beginPath()
+        ctx.rect(0, 0, width, height * 0.66)
+        ctx.clip()
+        drawOrbitals(
+          ctx,
+          { ...view, time: view.time + time * view.speed },
+          width,
+          height * 0.66,
+          document.documentElement.dataset.theme === 'light',
+          state.sound?.peak,
+        )
+        ctx.restore()
+        label = ['Orbital view', notation(view.selected), view.data.qualification]
+          .filter(Boolean)
+          .join(' · ')
+      } else if (sides && parts && separate) {
         const index = video
           ? speciesIndex(time, onset, end, sides[0].length, sides[1].length)
           : input.stepIndex

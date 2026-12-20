@@ -1,11 +1,10 @@
 ---
 import elements from '../data/elements.json'
-import controller from '../client/element-loader.ts?worker&url'
 
 const symbols = elements.toSorted((a, b) => a.number - b.number).map((element) => element.symbol)
 ---
 
-<div id="element-loader" hidden data-symbols={symbols.join(' ')}>
+<div id="element-loader">
   <div class="sequence grid justify-items-center text-center">
     <svg class="loader-atom" viewBox="0 0 80 80" aria-hidden="true">
       {[0, 60, 120].map((angle) => (
@@ -14,13 +13,24 @@ const symbols = elements.toSorted((a, b) => a.number - b.number).map((element) =
       <circle cx="40" cy="40" r="4.5" fill="var(--accent)" />
       {[1.5, 1.9, 2.3].map((duration, index) => (
         <g transform={`rotate(${index * 60} 40 40)`}>
-          <circle r="2.4" fill="currentColor" data-period={duration} />
+          <circle r="2.4" fill="currentColor">
+            <animateMotion
+              dur={duration + 's'}
+              repeatCount="indefinite"
+              path="M6 40a34 12 0 1 0 68 0a34 12 0 1 0 -68 0"
+            />
+          </circle>
         </g>
       ))}
     </svg>
-    <div class="readout flex justify-center gap-2 font-mono" aria-hidden="true">
-      <b>{symbols[0]}</b>
-      <span>1</span>
+    <div class="readout font-mono" aria-hidden="true" translate="no" dir="ltr">
+      <div class="ticker">
+        {symbols.map((symbol, index) => (
+          <div>
+            <b>{symbol}</b> {index + 1}
+          </div>
+        ))}
+      </div>
     </div>
     <p>Turn chemistry into sound</p>
     <span class="sr" role="status" aria-live="polite">
@@ -28,20 +38,41 @@ const symbols = elements.toSorted((a, b) => a.number - b.number).map((element) =
     </span>
   </div>
 </div>
-<!-- Run independently of the page modules whose readiness we observe. -->
-<script is:inline type="module" async src={controller}></script>
 
 <style>
-  #element-loader:not([hidden]) {
-    position: fixed;
-    inset: 0;
-    z-index: 101;
-    pointer-events: none;
-    user-select: none;
-    display: grid;
-    place-items: center;
-    background: var(--bg);
-    color: var(--fg);
+  #element-loader {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #element-loader {
+      animation: finish 160ms ease-out 940ms forwards;
+      position: fixed;
+      inset: 0;
+      z-index: 101;
+      pointer-events: none;
+      user-select: none;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    .ticker {
+      animation: advance 865ms steps(117, end) forwards;
+    }
+  }
+  @keyframes advance {
+    to {
+      transform: translateY(-117lh);
+    }
+  }
+  @keyframes finish {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  :global(body:has(:focus, :active, dialog[open])) #element-loader {
+    visibility: hidden;
   }
   .sequence {
     gap: 10px;
@@ -62,21 +93,15 @@ const symbols = elements.toSorted((a, b) => a.number - b.number).map((element) =
     min-width: 7rem;
     color: var(--muted);
     font-size: 0.8125rem;
-    line-height: 1.4;
+    line-height: 1.5rem;
+    height: 1lh;
+    overflow: hidden;
   }
   b {
     color: var(--fg);
     font-weight: 600;
   }
-  .readout span:empty {
-    display: none;
-  }
   p {
     font: 500 0.8125rem/1.4 var(--sans);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #element-loader:not([hidden]) {
-      display: none;
-    }
   }
 </style>
