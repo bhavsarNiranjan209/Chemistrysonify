@@ -1,4 +1,5 @@
 ---
+import SpinButton from '../components/SpinButton.astro'
 import FeaturedScientists from '../components/FeaturedScientists.astro'
 import Page from '../layouts/Page.astro'
 import SpecialMolecule from '../components/SpecialMolecule.astro'
@@ -85,7 +86,10 @@ const page = routes.find((r) => r.id === 'home')!
           <span>
             <i class="lamp"></i>Water model
           </span>
-          <span class="technical">3D EXAMPLE</span>
+          <div class="flex items-center gap-2">
+            <span class="technical">3D EXAMPLE</span>
+            <SpinButton />
+          </div>
         </div>
         <div
           class="hero-model"

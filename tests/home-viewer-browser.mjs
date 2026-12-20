@@ -156,7 +156,7 @@ export async function verifyHomeModel(page, context, base, theme) {
     await phone.emulateMedia({ reducedMotion: 'no-preference' })
     await swipe(60, 0)
     const released = await counter()
-    // Idle rotation stops on touch. Subsequent draws measure the drag's damping.
+    // Releasing a touch resumes automatic rotation.
     await phone.waitForFunction((old) => window.heroFrames > old + 6, released)
     await phone.emulateMedia({ reducedMotion: 'reduce' })
     await stable()
@@ -180,7 +180,7 @@ export async function verifyHomeModel(page, context, base, theme) {
       'render should return to the reset view',
     )
     await phone.emulateMedia({ reducedMotion: 'no-preference' })
-    await stable()
+    await phone.waitForFunction((old) => window.heroFrames > old + 6, await counter())
     const beforeSwipe = await phone.evaluate(() => scrollY)
     await swipe(0, -90)
     await phone.waitForFunction((y) => scrollY > y + 20, beforeSwipe)

@@ -15,7 +15,7 @@
       }
     })
     for (const section of document.querySelectorAll(
-      '.featured, .explore, .contents, .reading > h2, .reading > h2 + p, .email-card, .active-email',
+      '.featured, .explore, .policy-section, .questions',
     )) {
       if (section.getBoundingClientRect().top >= innerHeight) reveal.observe(section)
     }
@@ -35,10 +35,10 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    :is(.molecule-card, .explore a, .contents a, .email-card, .active-email) {
+    :is(.molecule-card, .explore a, .mail-card) {
       transition: transform 150ms ease-out;
     }
-    :is(.molecule-card, .explore a, .contents a, .email-card, .active-email):hover {
+    :is(.molecule-card, .explore a, .mail-card):hover {
       transform: translateY(-2px);
     }
   }

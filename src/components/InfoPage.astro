@@ -1,0 +1,113 @@
+---
+import Page from '../layouts/Page.astro'
+import { routes } from '../core/navigation'
+import { homePoster } from '../viz/home-poster'
+import conformers from '../data/conformers.json'
+import { candidates } from '../viz/reference-structures'
+import InfoIcon from './InfoIcon.astro'
+import SpinButton from './SpinButton.astro'
+import '../styles/information.css'
+interface Props {
+  kind: 'contact' | 'privacy' | 'terms'
+}
+const { kind } = Astro.props
+const page = routes.find((r) => r.id === kind)!
+const isContact = kind === 'contact'
+const water = candidates('H2O', 'Water')[0]
+const source = Object.values(conformers).find((record) => record.name === water.name)!
+const intro = {
+  contact: 'Questions, feedback or a problem with a formula? Choose the right email below.',
+  privacy: 'What stays on your device, what you share and how to clear it.',
+  terms: 'The rules for learning, creating and sharing with ChemistrySonify.',
+}
+---
+
+<Page {...page}>
+  <main class="wrap information" id="main" data-page={kind}>
+    <div class="info-hero">
+      <div class="info-title">
+        <div class="info-kicker">
+          <InfoIcon name={isContact ? 'mail' : kind === 'privacy' ? 'shield' : 'page'} />
+          {isContact ? page.label : 'Legal'}
+        </div>
+        <h1>{isContact ? 'Get in touch' : kind === 'terms' ? page.title : page.label}</h1>
+        <p>{intro[kind]}</p>
+        <div class="info-meta">
+          {isContact ? (
+            <>
+              <InfoIcon name="time" />
+              <span>We aim to reply within 2–3 business days.</span>
+            </>
+          ) : (
+            <>
+              <InfoIcon name="calendar" />
+              <span>Last updated</span>{' '}
+              <time translate="no" datetime="2026-12-20">
+                December 20, 2026
+              </time>
+            </>
+          )}
+        </div>
+      </div>
+      <figure class="water-study">
+        <svg
+          class="orbits"
+          viewBox="0 0 500 300"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+        >
+          <circle cx="250" cy="149" r="129" stroke-dasharray="1 6" stroke-width="2" />
+          <circle cx="250" cy="149" r="110" stroke-dasharray="154 20 40 132" />
+          <ellipse cx="250" cy="149" rx="220" ry="75" transform="rotate(-17 250 149)" />
+          <ellipse
+            cx="250"
+            cy="149"
+            rx="205"
+            ry="88"
+            transform="rotate(22 250 149)"
+            stroke-dasharray="3 6"
+          />
+          <path d="M36 91h14m-7-7v14 M397 230h14m-7-7v14 M61 242h10m-5-5v10 M442 136h10m-5-5v10" />
+          <circle cx="126" cy="185" r="4" fill="var(--atom-h)" stroke="none" />
+          <circle cx="378" cy="133" r="5" fill="var(--atom-o)" stroke="none" />
+        </svg>
+        <div class="hero-model" id="hero-model" data-formula="H2O" data-name="Water">
+          <img
+            src={homePoster(water, true)}
+            fetchpriority="high"
+            width="460"
+            height="260"
+            alt={'Water molecular model. ' + water.shape}
+          />
+          <span role="status" class="model-note"></span>
+        </div>
+        <figcaption>
+          <a
+            href={'https://pubchem.ncbi.nlm.nih.gov/compound/' + source.cid}
+            aria-label="Water model"
+          >
+            <bdi translate="no">H₂O</bdi>
+            <InfoIcon name="arrow" />
+          </a>
+          <SpinButton />
+        </figcaption>
+      </figure>
+    </div>
+    <slot />
+  </main>
+</Page>
+<script>
+  import { mountWater } from '../client/water'
+  mountWater(document.querySelector<HTMLElement>('#hero-model')!)
+  const time = document.querySelector<HTMLTimeElement>('.info-meta time')
+  function localDate() {
+    if (time)
+      time.textContent = new Intl.DateTimeFormat(document.documentElement.lang, {
+        dateStyle: 'long',
+        timeZone: 'UTC',
+      }).format(new Date(time.dateTime))
+  }
+  localDate()
+  document.addEventListener('localechange', localDate)
+</script>

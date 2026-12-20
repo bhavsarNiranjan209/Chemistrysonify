@@ -1,0 +1,516 @@
+.bar[data-information] .navtools {
+  margin-inline: auto 0;
+}
+.information {
+  --edge: color-mix(in srgb, var(--fg) 16%, var(--bg));
+  --paper: color-mix(in srgb, var(--surface) 72%, var(--bg));
+  --tone: var(--atom-o);
+  max-width: 1160px;
+  padding-bottom: clamp(3rem, 7vw, 7rem);
+  overflow-wrap: anywhere;
+}
+.information[data-page='privacy'] {
+  --tone: var(--atom-h);
+}
+.information[data-page='terms'] {
+  --tone: var(--atom-n);
+}
+.information svg {
+  flex: none;
+}
+.info-hero {
+  display: grid;
+  grid-template-columns: 1.16fr 1fr;
+  align-items: center;
+  gap: 3%;
+  padding-block: clamp(1.8rem, 4vw, 3.8rem);
+  min-height: 360px;
+}
+.info-kicker,
+.info-meta,
+.water-study figcaption,
+.water-study a,
+.mail-heading,
+.policy-section a,
+.policy-section h2,
+.questions summary,
+.safety-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.info-kicker {
+  font: 550 0.79rem/1.4 var(--mono);
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+.info-kicker:after {
+  content: '';
+  width: 3rem;
+  height: 1px;
+  background: var(--edge);
+}
+.info-kicker svg {
+  color: color-mix(in srgb, var(--tone) 66%, var(--fg));
+}
+.info-title h1 {
+  font-size: clamp(3.4rem, 6.2vw, 5.6rem);
+  letter-spacing: -0.065em;
+  line-height: 1.06;
+  margin: 0.95rem 0 1.2rem;
+  text-wrap: balance;
+}
+.info-title > p {
+  font-size: clamp(1.08rem, 1.5vw, 1.3rem);
+  max-width: 43ch;
+  color: var(--muted);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.info-meta {
+  margin-block-start: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.info-meta > svg {
+  width: 17px;
+  color: var(--muted);
+}
+.info-meta span {
+  max-width: calc(100% - 30px);
+}
+.info-meta time {
+  color: var(--muted);
+}
+.water-study {
+  isolation: isolate;
+  position: relative;
+  direction: ltr;
+  display: grid;
+  place-items: center;
+}
+.water-study .orbits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--fg) 23%, transparent);
+  pointer-events: none;
+}
+.water-study .hero-model {
+  height: clamp(215px, 20vw, 285px);
+  width: 94%;
+  margin: auto;
+}
+.water-study .model-note {
+  inset: auto 10% -8px;
+  min-height: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.water-study figcaption {
+  position: absolute;
+  bottom: -0.75rem;
+  inset-inline: 0;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.water-study figcaption > * {
+  pointer-events: auto;
+}
+.water-study a {
+  text-decoration: none;
+  font: 500 1rem var(--mono);
+  color: var(--ink);
+  min-height: 44px;
+  gap: 4px;
+}
+.water-study a:hover {
+  text-decoration: underline;
+}
+.water-study a svg,
+.policy-section a svg {
+  width: 16px;
+}
+.mail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.05rem;
+}
+.mail-card,
+.policy-section {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: clamp(1.3rem, 2.2vw, 2.1rem);
+}
+.mail-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--fg);
+  isolation: isolate;
+  overflow: hidden;
+}
+.mail-card:nth-child(2) {
+  --tone: var(--atom-n);
+}
+.mail-card:nth-child(3) {
+  --tone: var(--atom-h);
+}
+.mail-card:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  height: 115px;
+  width: 64%;
+  z-index: -1;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--tone) 48%, var(--bg)) 1px,
+    transparent 1.2px
+  );
+  background-size: 11px 11px;
+  mask-image: linear-gradient(220deg, black, transparent 66%);
+}
+.mail-card:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--tone) 62%, var(--ink));
+}
+.mail-heading {
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 1.4rem;
+}
+.mail-heading > svg {
+  width: 19px;
+  color: var(--muted);
+}
+.info-icon {
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--tone) 32%, var(--edge));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 9%, var(--bg));
+  color: color-mix(in srgb, var(--tone) 72%, var(--fg));
+  width: 48px;
+  height: 48px;
+}
+.mail-card h2,
+.policy-section h2 {
+  font-size: clamp(1.32rem, 1.8vw, 1.6rem);
+  letter-spacing: -0.036em;
+}
+.mail-card p,
+.answers p,
+.policy-section p,
+.safety-panel p {
+  color: var(--muted);
+  line-height: 1.68;
+}
+.mail-card p {
+  margin: 0.7rem 0 1.3rem;
+  flex: 1;
+  font-size: 0.96rem;
+}
+.mail-card bdi {
+  width: 100%;
+  padding-block-start: 1.15rem;
+  border-top: 1px solid var(--edge);
+  font-size: clamp(0.79rem, 1.06vw, 0.985rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.mail-card:hover bdi {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.questions,
+.policy-grid {
+  display: grid;
+  gap: clamp(2rem, 6vw, 5.6rem);
+  align-items: start;
+  border-block-start: 1px solid var(--edge);
+  padding-top: clamp(2rem, 3.4vw, 3.2rem);
+}
+.questions {
+  margin-top: clamp(2.5rem, 5vw, 4.7rem);
+  grid-template-columns: 0.78fr 1.45fr;
+}
+.questions h2 {
+  font-size: clamp(1.9rem, 2.8vw, 2.65rem);
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.safety-panel {
+  margin-top: 1.5rem;
+  align-items: flex-start;
+  max-width: 44ch;
+  font-size: 0.91rem;
+}
+.safety-panel svg {
+  color: color-mix(in srgb, var(--tone) 62%, var(--fg));
+}
+.questions details {
+  border-bottom: 1px solid var(--edge);
+}
+.questions summary {
+  justify-content: space-between;
+  padding: 1.28rem 0;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 600;
+  list-style: none;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+.questions details:first-child summary {
+  padding-top: 0.4rem;
+}
+.questions details[open] svg {
+  transform: rotate(45deg);
+}
+.answers p {
+  max-width: 60ch;
+  margin-bottom: 1.4rem;
+}
+.policy-grid {
+  grid-template-columns: minmax(15rem, 0.76fr) minmax(0, 2.25fr);
+}
+.policy-index {
+  display: block;
+  position: sticky;
+  top: 6.5rem;
+  max-height: calc(100dvh - 8rem);
+  overflow: auto;
+}
+.policy-index h2 {
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  margin-block: 0.35rem 1.2rem;
+}
+.policy-index ol {
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+.policy-index a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.82rem;
+  white-space: normal;
+  min-height: 44px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.93rem;
+  line-height: 1.4;
+  border-inline-start: 2px solid var(--edge);
+}
+.policy-index a:is(:hover, [aria-current]) {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: color-mix(in srgb, var(--tone) 75%, var(--fg));
+}
+.policy-index a:focus-visible {
+  outline-offset: -3px;
+}
+.policy-index span,
+.policy-section h2 span {
+  flex: none;
+  white-space: nowrap;
+  font: 500 0.78rem var(--mono);
+  color: var(--muted);
+}
+.policy-body {
+  display: grid;
+  gap: 1.12rem;
+}
+.policy-section {
+  padding: clamp(1.45rem, 3vw, 2.5rem);
+  scroll-margin-top: 1rem;
+}
+.policy-section:target {
+  border-color: color-mix(in srgb, var(--tone) 48%, var(--edge));
+}
+.policy-section h2 {
+  gap: 1rem;
+}
+.policy-section h2 span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tone) 32%, var(--edge));
+  color: color-mix(in srgb, var(--tone) 55%, var(--fg));
+}
+.policy-section p {
+  max-width: 68ch;
+  margin-top: 0.95rem;
+  color: color-mix(in srgb, var(--fg) 70%, var(--muted));
+  font-size: 1.045rem;
+  line-height: 1.75;
+}
+.policy-section a {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 0.85rem;
+  color: var(--fg);
+  text-underline-offset: 4px;
+  font-weight: 550;
+}
+.policy-section .attribution {
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.storage-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1.2rem;
+  direction: ltr;
+}
+.storage-keys code {
+  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  padding: 0.2rem 0.48rem;
+  font: 0.8rem var(--mono);
+}
+:lang(ar) :is(.info-kicker, .info-title h1, .questions h2, .policy-section h2, .mail-card h2) {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+@media (max-width: 920px) {
+  .mail-grid {
+    grid-template-columns: 1fr;
+  }
+  .mail-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.35rem 1rem;
+  }
+  .mail-heading {
+    grid-row: 1/4;
+    align-self: start;
+    margin: 0;
+  }
+  .mail-heading > svg {
+    position: absolute;
+    inset-inline-end: 1rem;
+    top: 1.2rem;
+  }
+  .mail-card h2 {
+    padding-inline-end: 1.4rem;
+  }
+  .mail-card p {
+    margin: 0;
+  }
+  .mail-card bdi {
+    grid-column: 2;
+    padding: 0;
+    border: 0;
+    font-size: 0.91rem;
+  }
+  .policy-grid {
+    grid-template-columns: 14rem 1fr;
+    gap: 1.35rem;
+  }
+}
+@media (max-width: 720px) {
+  .information {
+    max-width: 38rem;
+  }
+  .info-hero,
+  .policy-grid,
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+  .info-hero {
+    padding-block: 2.25rem;
+    gap: 0.7rem;
+  }
+  .info-title h1 {
+    font-size: clamp(2.75rem, 11.4vw, 4rem);
+    margin: 0.72rem 0 0.85rem;
+  }
+  .info-meta {
+    margin-top: 1rem;
+  }
+  .water-study .hero-model {
+    height: 185px;
+  }
+  .policy-index {
+    position: static;
+    max-height: none;
+  }
+  .policy-index ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  .policy-index a {
+    padding: 0.5rem;
+    gap: 0.36rem;
+    font-size: 0.84rem;
+  }
+  .mail-card {
+    padding: 1.15rem;
+    gap: 0.46rem 0.75rem;
+  }
+  .mail-card p {
+    font-size: 0.92rem;
+  }
+  .info-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+  }
+  .mail-card bdi {
+    font-size: 0.84rem;
+  }
+  .questions {
+    margin-top: 2rem;
+  }
+  .safety-panel {
+    margin-top: 0.85rem;
+  }
+  .policy-section {
+    padding: 1.2rem;
+  }
+  .policy-section p {
+    font-size: 1rem;
+  }
+  .policy-section h2 {
+    gap: 0.65rem;
+  }
+  .policy-section a {
+    font-size: 0.89rem;
+  }
+}
+@media (max-width: 370px) {
+  .mail-card bdi {
+    grid-column: 1/-1;
+  }
+  .mail-heading {
+    grid-row: 1/3;
+  }
+  .policy-index ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .questions summary svg {
+    transition: transform 180ms ease;
+  }
+}

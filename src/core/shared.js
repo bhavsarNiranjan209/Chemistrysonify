@@ -24,9 +24,9 @@ function toggle(open) {
   menu.ariaLabel = open ? 'Close navigation' : 'Open navigation'
   nav.classList.toggle('open', open)
 }
-menu.onclick = () => toggle(menu.ariaExpanded !== 'true')
+menu?.addEventListener('click', () => toggle(menu.ariaExpanded !== 'true'))
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && nav.classList.contains('open')) {
+  if (e.key === 'Escape' && nav?.classList.contains('open')) {
     toggle(false)
     menu.focus()
   }

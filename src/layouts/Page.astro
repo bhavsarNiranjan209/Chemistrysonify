@@ -24,6 +24,7 @@ interface Props {
   section?: string
 }
 const { title, description, path, section } = Astro.props
+const information = ['contact/', 'privacy/', 'terms/'].includes(path)
 const reading = /^(scientists|elements)\//.test(path) || path === 'about/' || path === '404.html'
 const fullTitle = title + ' · ChemistrySonify'
 const url = new URL(href(path), siteConfig.siteUrl).href
@@ -107,30 +108,36 @@ const structured = JSON.stringify({
       Skip to content
     </a>
     <header>
-      <div class="wrap bar">
+      <div class="wrap bar" data-information={information || undefined}>
         <a class="brand" href={href()}>
           <span class="logo" set:html={icon('atom')} />
           Chemistry<span class="brand-accent">Sonify</span>
         </a>
-        <nav id="nav" aria-label="Main">
-          {routes
-            .filter((r) => r.id !== 'missing')
-            .map((r) => (
-              <a
-                href={href(r.path)}
-                aria-current={r.path === path ? 'page' : section === r.id ? 'location' : undefined}
-              >
-                {r.label}
-              </a>
-            ))}
-          <a class="sibling menu-sibling" href={siteConfig.mathSonifyUrl}>
-            Also try MathSonify <Fragment set:html={icon('external')} />
-          </a>
-        </nav>
+        {!information && (
+          <nav id="nav" aria-label="Main">
+            {routes
+              .filter((r) => !['missing', 'contact', 'privacy', 'terms'].includes(r.id))
+              .map((r) => (
+                <a
+                  href={href(r.path)}
+                  aria-current={
+                    r.path === path ? 'page' : section === r.id ? 'location' : undefined
+                  }
+                >
+                  {r.label}
+                </a>
+              ))}
+            <a class="sibling menu-sibling" href={siteConfig.mathSonifyUrl}>
+              Also try MathSonify <Fragment set:html={icon('external')} />
+            </a>
+          </nav>
+        )}
         <div class="navtools">
-          <a class="sibling" href={siteConfig.mathSonifyUrl}>
-            Also try MathSonify <Fragment set:html={icon('external')} />
-          </a>
+          {!information && (
+            <a class="sibling" href={siteConfig.mathSonifyUrl}>
+              Also try MathSonify <Fragment set:html={icon('external')} />
+            </a>
+          )}
           <button
             data-language
             class="icon-btn"
@@ -139,14 +146,16 @@ const structured = JSON.stringify({
             set:html={icon('globe')}
           />
           <button id="theme" class="icon-btn" aria-label="Switch theme" set:html={icon('sun')} />
-          <button
-            id="menu"
-            class="icon-btn"
-            aria-expanded="false"
-            aria-controls="nav"
-            aria-label="Open navigation"
-            set:html={icon('menu')}
-          />
+          {!information && (
+            <button
+              id="menu"
+              class="icon-btn"
+              aria-expanded="false"
+              aria-controls="nav"
+              aria-label="Open navigation"
+              set:html={icon('menu')}
+            />
+          )}
         </div>
       </div>
     </header>
@@ -156,7 +165,7 @@ const structured = JSON.stringify({
       rows={path === 'scientists/' ? 81 : path === 'elements/' ? 36 : 18}
       hero={path === '' || path === '/'}
     />
-    {['privacy/', 'terms/', 'contact/'].includes(path) && (
+    {information && (
       <aside class="wrap translation-note">
         <span>This is a machine translation.</span>
         <button data-english lang="en" translate="no">
@@ -168,7 +177,7 @@ const structured = JSON.stringify({
     {(!path || /^(create|library|scientists|elements|3d|how-it-works)\//.test(path)) && (
       <MediaExport />
     )}
-    {['', 'privacy/', 'terms/', 'contact/'].includes(path) && <PageMotion />}
+    {(!path || information) && <PageMotion />}
     <SiteFooter />
     <LanguageSettings />
   </body>

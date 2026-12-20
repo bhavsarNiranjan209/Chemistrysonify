@@ -116,7 +116,7 @@ export function referenceScene(
     controls = new OrbitControls(camera, canvas)
   controls.enableDamping = true
   controls.minTargetRadius = 0
-  controls.autoRotateSpeed = exhibit ? 0.24 : 0.8
+  controls.autoRotateSpeed = exhibit ? 1.8 : 0.8
   if (exhibit) {
     controls.enablePan = false
     controls.enableZoom = false
@@ -559,7 +559,7 @@ export function referenceScene(
     if ((!capture && (!visible || !active || document.hidden)) || !balls || !record || lost) return
     const dt = Math.min(0.05, (now - previous) / 1000)
     previous = now
-    controls.enableDamping = !motion.matches
+    controls.enableDamping = !motion.matches && !exhibit
     controls.autoRotate = options.rotate && !motion.matches
     changes = controls.update(dt)
     const ease = output || motion.matches ? 1 : Math.min(1, (now - started) / 230)

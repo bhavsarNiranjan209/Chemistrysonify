@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict'
+import { mkdir, readFile } from 'node:fs/promises'
+import { resolve, sep } from 'node:path'
+import { chromium } from 'playwright-core'
+import { readRules, headersAt } from './host-headers.mjs'
+
+const root = resolve('dist')
+const output = resolve('.qa/legal')
+await mkdir(output, { recursive: true })
+const rules = readRules(await readFile(resolve(root, '_headers'), 'utf8'))
+const pages = ['contact', 'privacy', 'terms']
+const errors = []
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
+
+async function checkMotion(page, host) {
+  const frames = () => page.evaluate(() => window.heroFrames)
+  const moving = async () => page.waitForFunction((n) => window.heroFrames > n + 10, await frames())
+  async function still(reason) {
+    await page.waitForTimeout(300)
+    const first = await frames()
+    await page.waitForTimeout(320)
+    assert.equal(await frames(), first, reason)
+  }
+  await still('hover')
+  const { x, y, width, height } = await host.boundingBox()
+  const start = await frames()
+  await page.mouse.down()
+  await page.mouse.move(x + width / 2 + 48, y + height / 2, { steps: 6 })
+  await page.waitForFunction((n) => window.heroFrames > n, start)
+  await still('holding after a drag')
+  await page.mouse.up()
+  await still('hover after release')
+  await page.mouse.move(2, 2)
+  await moving()
+  const button = page.locator('[data-spin]')
+  await button.click()
+  await still('manual pause')
+  await button.click()
+  await moving()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await still('reduced motion')
+  assert.ok(await button.isHidden())
+  console.log('Water passed hover, drag, release, resume, manual pause and reduced motion.')
+}
+
+try {
+  for (const width of [1440, 390]) {
+    for (const theme of ['dark', 'light']) {
+      const context = await browser.newContext({
+        viewport: { width, height: width === 390 ? 844 : 950 },
+        colorScheme: theme,
+        isMobile: width === 390,
+        hasTouch: width === 390,
+      })
+      await context.route('http://localhost/**', async (route) => {
+        const { pathname } = new URL(route.request().url())
+        const file = resolve(root, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''))
+        assert.ok(file.startsWith(root + sep))
+        await route.fulfill({ path: file, headers: headersAt(pathname, rules) })
+      })
+      await context.addInitScript((theme) => {
+        localStorage.setItem('cs-theme', theme)
+        window.heroFrames = 0
+        const draw = WebGL2RenderingContext.prototype.drawElementsInstanced
+        WebGL2RenderingContext.prototype.drawElementsInstanced = function (...args) {
+          window.heroFrames++
+          return draw.apply(this, args)
+        }
+      }, theme)
+      for (const slug of pages) {
+        const page = await context.newPage()
+        const name = [slug, theme, width].join('-')
+        page.on('pageerror', (error) => errors.push([name, error.message]))
+        page.on('console', (message) => {
+          if (message.type() === 'error') errors.push([name, message.text()])
+        })
+        try {
+          await page.goto('http://localhost/' + slug + '/')
+          await page.evaluate(() => document.fonts.ready)
+          assert.equal(await page.getAttribute('html', 'data-theme'), theme)
+          assert.equal(await page.locator('header nav, header #menu, main form').count(), 0)
+          for (const target of pages)
+            assert.equal(await page.locator('footer a[href="/' + target + '/"]').count(), 1)
+          const host = page.locator('#hero-model[data-live]')
+          await host.waitFor()
+          await page.waitForFunction(() => window.heroFrames > 10)
+          await host.hover()
+          await page.waitForTimeout(240)
+          await page.screenshot({
+            path: resolve(output, name + '.png'),
+            fullPage: true,
+            animations: 'disabled',
+          })
+          assert.ok(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          )
+          if (slug === 'contact') {
+            const links = await page
+              .locator('main a[href^="mailto:"]')
+              .evaluateAll((list) => list.map((a) => a.href))
+            assert.equal(new Set(links).size, 3)
+            assert.equal(await page.locator('details').count(), 3)
+            if (width === 1440 && theme === 'dark') await checkMotion(page, host)
+            const second = page.locator('details').nth(1)
+            await second.locator('summary').press('Enter')
+            assert.ok(await second.locator('p').isVisible())
+          } else {
+            assert.equal(await page.locator('time[datetime]').count(), 1)
+            const links = page.locator('.policy-index a')
+            assert.equal(await links.count(), 7)
+            assert.ok(
+              await links.evaluateAll((list) =>
+                list.every((a) => document.querySelector(a.hash)?.matches('.policy-section')),
+              ),
+            )
+            await links.nth(2).click()
+            assert.equal(new URL(page.url()).hash, await links.nth(2).getAttribute('href'))
+          }
+          console.log('PASS', name)
+        } catch (error) {
+          errors.push([name, error.message])
+        } finally {
+          await page.close()
+        }
+      }
+      await context.close()
+    }
+  }
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+}

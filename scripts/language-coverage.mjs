@@ -268,7 +268,6 @@ const interactive = [
   'Balanced equation:',
   'Suggested balance:',
   '. Playback uses these coefficients.',
-  'PLANNED (not yet active)',
   'No results found',
   'Previous item',
   'No matches',
