@@ -15,30 +15,25 @@
 .special-hero h1 {
   letter-spacing: -0.055em;
 }
-.special-art {
+.special-hero .special-art {
   position: relative;
-  width: min(36%, 450px);
+  width: min(42%, 520px);
+  height: clamp(190px, 19vw, 264px);
   background: transparent;
   border: 0;
   padding: 0;
 }
-.special-art span {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  bottom: 0;
-  right: 0;
-  font: 500 0.76rem var(--mono);
-  color: var(--muted);
+#special .special-card[data-curcumin-slot] {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  justify-content: center;
 }
-.special-art:hover span {
-  color: var(--ink);
-}
-.special-molecule {
-  width: 100%;
-  height: auto;
-  max-height: 180px;
+#special .special-art {
+  margin: 0;
+  min-width: 0;
+  outline-offset: 3px;
 }
 .special-tools {
   display: flex;
@@ -273,8 +268,8 @@
   .special-hero.page-head {
     margin: 32px 0 22px;
   }
-  .special-art {
-    width: 31%;
+  .special-hero .special-art {
+    width: 38%;
   }
   .special-tools {
     flex-wrap: wrap;
@@ -306,8 +301,13 @@
   .special-hero p {
     font-size: 0.95rem;
   }
-  .special-art {
-    display: none;
+  .special-hero.page-head {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .special-hero .special-art {
+    width: 100%;
+    height: clamp(142px, 45vw, 218px);
   }
   .special-chips {
     margin: 2px -7px 10px;

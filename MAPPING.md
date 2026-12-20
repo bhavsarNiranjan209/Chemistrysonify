@@ -20,6 +20,10 @@ ChemistrySonify uses reported chemical properties to compose a score. Element an
 | Trend    | **Artistic.** In increasing atomic number, play the selected period or group using available values of electronegativity, radius or first ionization energy. Scale the subset minimum and maximum linearly to the first and last eligible pitch. Equal values use the middle eligible pitch. Skip unknown values.                                                                                       |
 | Reaction | **Artistic.** Split the duration between reactants and products. Open two scale degrees above the mapped pitches and resolve to the element pitches. Each side weights elements by the square root of its aggregate atom counts, including equation coefficients.                                                                                                                                       |
 
+## Orbital inspection
+
+**Artistic mapping.** Activating a shell, subshell or electron previews its existing Shells voice for 0.55 seconds on a separate audio bus. The pitch uses the default pentatonic range and the selected shell index. The population controls the voice weight. The viewer and Studio Shells mode include the qualified heavy-element records described in DATA_SOURCES.md. A single element without a supplied soundtrack exports the shell chord. Studio exports its current score. Playback drives an illustrative pulse from the audio analyser and exported frames sample the offline mix.
+
 ## Special Chemistry previews
 
 **Artistic.** Library cards play one three-second preview with the Bell instrument and the default C pentatonic palette. A neutral element uses Element mode, a compound uses Chord mode and an equation uses Reaction mode. The selected CID determines the structure. Only composition enters the score, so two isomers can sound alike. A monomer or enzyme substrate represents its own composition. The sound is a musical interpretation.

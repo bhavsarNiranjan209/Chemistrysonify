@@ -1,4 +1,6 @@
 import { atomPreview } from './atom-preview.ts'
+import { studioActions } from './studio-actions.ts'
+import { orbitalData } from '../chem/orbitals.ts'
 import { studioInput } from '../ui/studio-input.ts'
 import { formulaProblem, soundProblem } from '../ui/recovery.ts'
 import { elementFill, symbolInk } from '../viz/palette.ts'
@@ -107,6 +109,8 @@ const refPanel = (await import('./structure-panel.ts')).mountStructurePanel(
   preview.select,
 )
 let presetName = ''
+let edits
+refHost.addEventListener('modelchange', syncLocation)
 grid.addEventListener('change', (event) => {
   if (event.target.matches('[data-form], [data-choice]')) syncLocation()
 })
@@ -162,6 +166,7 @@ function query() {
     out.set('view', '3d')
   }
   const form = refPanel?.elementForm()
+  if (refPanel?.isOrbital()) out.set('model', 'orbital')
   if (form) out.set('form', form)
   const choice = refPanel?.selectedChoice()
   if (choice) out.set('structure', choice)
@@ -174,6 +179,7 @@ function query() {
 }
 function syncLocation() {
   history.replaceState(null, '', location.pathname + '?' + query())
+  edits?.record()
 }
 function transportTitle() {
   if (lawMode()) return lawControls.title()
@@ -302,17 +308,19 @@ function refresh(write = true) {
     if (mode.value === 'reaction' && !reaction) throw Error(English.messages.enterReaction)
     if (!lawMode() && mode.value !== 'trend') {
       validStructureInput = true
-      score = makeScore(counts, opt, elements, reaction)
+      const catalogue =
+        opt.mode === 'shells'
+          ? elements.map((el) => (el.shells ? el : orbitalData(el.symbol).element))
+          : elements
+      score = makeScore(counts, opt, catalogue, reaction)
     }
     if (!score.length)
       throw Error(
         opt.mode === 'shells' ? English.messages.missingShells : English.messages.missingTrend,
       )
     if (opt.mode === 'shells') {
-      const absent = Object.keys(counts).filter((s) => !bySymbol.get(s)?.shells)
-      if (absent.length)
-        $('#input-tip').textContent =
-          'Shell data not available for ' + absent.join(', ') + '. These elements are skipped.'
+      for (const symbol of Object.keys(counts).filter((s) => !bySymbol.get(s)?.shells))
+        $('#input-tip').append(' ', symbol, ' · ', orbitalData(symbol).qualification)
     }
   } catch (e) {
     error = e.message
@@ -432,6 +440,7 @@ for (const key of [...settings, 'trend', 'property']) {
     key === 'volume'
       ? () => {
           engine.setVolume(Number(c.value) / 100)
+          refPanel.setVolume(Number(c.value) / 100)
           preview.setVolume(Number(c.value) / 100)
           $('#volume-value').textContent = c.value + '%'
           syncLocation()
@@ -563,6 +572,54 @@ $('#exports').onclick = async (e) => {
   }
 }
 refresh(false)
+edits = studioActions({
+  snapshot: () => ({
+    scientist,
+    contextError,
+    presetName,
+    picks: picks?.slice() ?? null,
+    controls: refPanel.snapshotControls(),
+  }),
+  restore(saved) {
+    scientist = saved.scientist
+    contextError = saved.contextError
+    presetName = saved.presetName
+    picks = saved.picks?.slice() ?? null
+    if (scientist) showContext(scientist)
+    else $('#scientist-context').hidden = true
+    preview.stop()
+    engine.setVolume(formatOptions().volume)
+    refresh(false)
+    refPanel.restoreControls(saved.controls)
+    syncLocation()
+  },
+  transport: () => (state === 'playing' ? $('#pause').click() : start()),
+  step(direction) {
+    if (!lawMode() && refPanel.step(direction)) return
+    if (lawMode()) {
+      const laws = [...$('#law').options].filter((o) => !o.hidden)
+      const at = laws.indexOf($('#law').selectedOptions[0])
+      $('#law').value = laws[(at + direction + laws.length) % laws.length].value
+      $('#law').dispatchEvent(new Event('input', { bubbles: true }))
+      return
+    }
+    const all = [...document.querySelectorAll('#presets [data-formula]')]
+    const at = all.findIndex((b) => b.dataset.formula === q.value)
+    all[
+      at < 0 ? (direction > 0 ? 0 : all.length - 1) : (at + direction + all.length) % all.length
+    ].click()
+  },
+  fullscreen() {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    else if (!lawMode() && !refHost.querySelector('[data-expand]').hidden)
+      refHost.querySelector('[data-expand]').click()
+    else if (document.fullscreenEnabled)
+      void $('#law-controls')
+        .requestFullscreen()
+        .catch(() => {})
+    else $('#status').textContent = 'Fullscreen is unavailable in this browser.'
+  },
+})
 
 if (scientist) {
   try {

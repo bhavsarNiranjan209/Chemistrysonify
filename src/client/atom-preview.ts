@@ -46,7 +46,7 @@ export function atomPreview(settings: () => { score: Note[]; instrument: string;
     }
   }
 
-  function select(atom: Atom, phase?: number) {
+  function select(atom: Pick<Atom, 'el'>, phase?: number) {
     stop()
     const { score, instrument, volume } = settings()
     // Match the selected side of a reaction when scored.

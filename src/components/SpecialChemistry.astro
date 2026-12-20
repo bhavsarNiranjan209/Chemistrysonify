@@ -4,7 +4,6 @@ import { icon } from '../core/navigation'
 import { validateSpecial } from '../lib/special-catalog'
 import { displayFormula } from '../viz/reference-structures'
 import StructurePanel from './StructurePanel.astro'
-import SpecialMolecule from './SpecialMolecule.astro'
 import '../styles/special.css'
 
 validateSpecial()
@@ -37,12 +36,13 @@ const chips = [
       <h1 id="special-title">Special Chemistry</h1>
       <p>Hear a formula, explore a reaction or turn a molecule in 3D.</p>
     </div>
-    <button type="button" class="special-art" data-curcumin aria-label="View curcumin in 3D">
-      <SpecialMolecule />
-      <span>
-        Curcumin <Fragment set:html={icon('external')} />
-      </span>
-    </button>
+    <div
+      class="special-art structure-viewport"
+      data-curcumin
+      tabindex="0"
+      role="group"
+      aria-label="View curcumin in 3D"
+    ></div>
   </div>
   <div class="special-tools">
     <label class="special-search">
@@ -96,51 +96,61 @@ const chips = [
     </div>
   </div>
   <div id="special-cards" class="is-featured" aria-labelledby="special-heading" role="region">
-    {cards.map(({ item, category, index }) => (
-      <article class="special-card" data-group={category} data-index={index} hidden={index !== 0}>
-        <div class="special-meta flex items-center justify-between gap-2">
-          <span class="special-badge">
-            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M8 0 10 6 16 8 10 10 8 16 6 10 0 8 6 6Z" />
-            </svg>
-            Special
-          </span>
-          <span>{chips[category]}</span>
-        </div>
-        <h3>{item.name}</h3>
-        <div class="special-formula">
-          {displayFormula(item.formula).replace(
-            /([A-Za-z₀-₉])([+-])(?= |$)/g,
-            (_, a, s) => a + (s === '+' ? '⁺' : '⁻'),
-          )}
-        </div>
-        <p>{item.caption}</p>
-        <div class="special-actions flex items-center gap-2">
-          <button
-            data-action="play"
-            class="primary"
-            aria-label={'Play ' + item.name}
-            aria-describedby="special-mapping"
-          >
-            <span>Play</span>
-          </button>
-          <button data-action="2d" aria-label={'View ' + item.name + ' in 2D'}>
-            2D
-          </button>
-          <button data-action="3d" aria-label={'View ' + item.name + ' in 3D'}>
-            3D
-          </button>
-          <a
-            href={item.source}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={'Source for ' + item.name}
-            aria-label={'Source for ' + item.name + ' (new tab)'}
-            set:html={icon('external')}
-          />
-        </div>
-      </article>
-    ))}
+    {cards.map(({ item, category, index }) =>
+      item.cids[0] === 969516 && item.name === 'Curcumin' ? (
+        <div
+          data-curcumin-slot
+          class="special-card"
+          data-group={category}
+          data-index={index}
+          hidden
+        ></div>
+      ) : (
+        <article class="special-card" data-group={category} data-index={index} hidden={index !== 0}>
+          <div class="special-meta flex items-center justify-between gap-2">
+            <span class="special-badge">
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 0 10 6 16 8 10 10 8 16 6 10 0 8 6 6Z" />
+              </svg>
+              Special
+            </span>
+            <span>{chips[category]}</span>
+          </div>
+          <h3>{item.name}</h3>
+          <div class="special-formula">
+            {displayFormula(item.formula).replace(
+              /([A-Za-z₀-₉])([+-])(?= |$)/g,
+              (_, a, s) => a + (s === '+' ? '⁺' : '⁻'),
+            )}
+          </div>
+          <p>{item.caption}</p>
+          <div class="special-actions flex items-center gap-2">
+            <button
+              data-action="play"
+              class="primary"
+              aria-label={'Play ' + item.name}
+              aria-describedby="special-mapping"
+            >
+              <span>Play</span>
+            </button>
+            <button data-action="2d" aria-label={'View ' + item.name + ' in 2D'}>
+              2D
+            </button>
+            <button data-action="3d" aria-label={'View ' + item.name + ' in 3D'}>
+              3D
+            </button>
+            <a
+              href={item.source}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={'Source for ' + item.name}
+              aria-label={'Source for ' + item.name + ' (new tab)'}
+              set:html={icon('external')}
+            />
+          </div>
+        </article>
+      ),
+    )}
   </div>
   <p id="special-empty" hidden>
     Try a different name or formula, or clear the filters.

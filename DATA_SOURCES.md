@@ -35,6 +35,14 @@ Each object represents a neutral element. Unknown or insufficiently qualified fi
 
 These values support classroom comparisons. The source pages provide measurement conditions and uncertainty for quantitative work.
 
+## Neutral atom orbital viewer
+
+The viewer expands the first 102 compressed catalog configurations, then reads the qualified records in `scripts/viewer-sources/orbitals.json`. The original element catalog retains its missing values. [NIST's lawrencium ground state](https://physics.nist.gov/cgi-bin/Elements/elInfo.pl?context=frames&element=103) supplies the 7p¹ assignment for Lr. Rf through Hs use the recorded reference configurations. Mt is calculated and Ds through Og are predictions. The viewer preserves those distinctions.
+
+On 2026-12-19 the neutral rows of the [NIST ASD ground shells table](https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=H-Og&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&shells_out=on&level_out=on&ie_out=on) covered H through Hs. For Mt through Og the independent check used the [PubChem periodic table ElectronConfiguration field](https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON). The test fixture expands each source core, fills implicit occupancies of one and sorts terms by principal and angular momentum quantum numbers. The test compares every term, shell total and neutral electron count. These are isolated atom reference data without a sample temperature.
+
+The shape panel uses representative [real spherical harmonics](https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Mathematical_Functions/M4%3A_Spherical_Harmonics) for s, pₓ, dₓᵧ and fₓᵧ𝓏. The surface radius represents scaled angular amplitude and the two colours distinguish signs. Radial nodes, physical radii, individual trajectories and isotope composition are outside this model.
+
 ## Compound aliases
 
 `src/data/compounds.json` maps lowercase names to conventional formulas. The checked PubChem CIDs are water 962, carbon dioxide 280, methane 297, ammonia 222, sodium chloride 5234, D-glucose 5793, caffeine 2519, acetic acid 176, ethanol 702 and sucrose 5988. Conventional spellings such as NH3, NaCl and CH3COOH preserve atom counts from the source’s molecular formulas. “Table salt” resolves to sodium chloride.

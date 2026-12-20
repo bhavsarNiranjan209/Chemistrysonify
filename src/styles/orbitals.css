@@ -1,0 +1,115 @@
+[data-representation] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.75rem var(--inset) 0;
+}
+.structure-sheet [data-representation] button,
+#studio-options .structure-controls [data-representation] button,
+.orbit-row :is(button, select),
+#studio-options .orbital-tools :is(button, select) {
+  font: 560 0.84rem/1.25 var(--sans);
+  padding: 0.55rem 0.78rem;
+  margin: 0;
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+}
+[data-orbitals]
+  :is(
+    [data-legend],
+    [data-form-caption],
+    [data-stats],
+    [data-view-hint],
+    [data-cinema],
+    .studio-caption,
+    #model-tools
+  ),
+.structure-controls:has([data-orbitals]) :is([data-toggles], #toggle-heading, .structure-inspect),
+[data-orbitals]
+  .structure-controls
+  :is(
+    [data-toggles],
+    [data-pick-wrap],
+    [data-reset-view],
+    [data-source-note],
+    [data-reference-link]
+  ) {
+  display: none !important;
+}
+.structure-panel[data-orbitals] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.structure-panel[data-orbitals] .structure-window {
+  margin-block-start: 0.6rem;
+}
+.structure-panel[data-orbitals] .structure-sheet:not(:fullscreen) [data-render],
+#studio-visuals
+  .structure-panel[data-orbitals]
+  .structure-sheet:not(:fullscreen)
+  [data-render]:not(.is-reaction) {
+  height: clamp(240px, min(88cqi, 51svh), 530px);
+  background: var(--stage);
+  border-block: 1px solid var(--border);
+}
+[data-orbitals] .structure-key {
+  padding-block: 0 0.65rem;
+}
+.orbital-tools {
+  padding: 0.65rem var(--inset) 1rem;
+  font: 500 0.9rem/1.5 var(--sans);
+}
+.orbital-info bdi,
+[data-orbit-facts] {
+  font: 550 0.89rem/1.45 var(--mono);
+}
+[data-qualification]:not(:empty) {
+  display: block;
+  color: var(--muted);
+}
+.orbital-info a,
+.orbital-tools p {
+  font-size: 0.79rem;
+}
+.orbital-shells button,
+#studio-options .structure-controls .orbital-shells button {
+  padding: 0.45rem;
+  min-height: 44px;
+  font: 550 0.74rem var(--mono);
+  border-block-start: 3px solid var(--ring);
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.orbital-shells button:before {
+  content: '';
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 50%;
+  background: var(--ring);
+  flex: none;
+}
+[data-orbit-facts] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  justify-content: space-between;
+}
+.orbit-row label {
+  min-width: 0;
+}
+.orbit-row button[data-shape] {
+  flex: 1;
+}
+@container (max-width:430px) {
+  .orbital-shells button:before {
+    display: none;
+  }
+  .orbit-row {
+    gap: 0.35rem;
+  }
+  .orbit-row :is(button, select),
+  #studio-options .orbital-tools .orbit-row :is(button, select) {
+    font-size: 0.8rem;
+    padding-inline: 0.42rem;
+  }
+}
