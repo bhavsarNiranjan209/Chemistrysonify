@@ -106,7 +106,11 @@ async function proof(page, name, orientation, width, height, separate = false) {
     [png.readUInt32BE(16), png.readUInt32BE(20)],
     [width, height].map((n) => (n * 1440) / Math.min(width, height)),
   )
-  await box.locator('[data-format]').selectOption('video')
+  await box.locator('[data-dismiss]').click()
+  await page.locator('[data-export=video]:visible').click()
+  await box.locator('[data-orientation]').selectOption(orientation)
+  if (name === 'haber') await box.locator('[data-revolve]').check()
+  if (name === 'glucose') await box.locator('[data-format]').selectOption('webm')
   if (separate) await box.locator('[data-layout]').selectOption('separate')
   if (Math.min(width, height) === 1080) await box.locator('[data-quality]').selectOption('1080')
   await ready()
@@ -210,12 +214,10 @@ test('Export controls and generated 2D previews in all languages', async (t) => 
     const actions = await page.locator('#exports button').allTextContents()
     assert.deepEqual(
       actions.map((s) => s.trim()),
-      ['Download WAV', 'Download MIDI', 'Score PNG', 'Image or video', 'Copy link', 'Share'].map(
-        tr,
-      ),
+      ['Image', 'Video', 'Sound', 'Share'].map(tr),
       code,
     )
-    await page.locator('#media-export').click()
+    await page.locator('[data-export=image]').click()
     await dialog.locator('[data-save]:enabled').waitFor()
     const observed = await dialog.evaluate((box) => ({
       heading: box.querySelector('h2').textContent.trim(),
@@ -233,7 +235,7 @@ test('Export controls and generated 2D previews in all languages', async (t) => 
       buttons: [...box.querySelectorAll('footer button')].map((el) => el.textContent.trim()),
       overflow: box.scrollWidth - box.clientWidth,
     }))
-    assert.equal(observed.heading, tr('Export structure'), code)
+    assert.equal(observed.heading, tr('Image'), code)
     assert.deepEqual(
       observed.names,
       [
@@ -246,14 +248,27 @@ test('Export controls and generated 2D previews in all languages', async (t) => 
     )
     assert.deepEqual(
       observed.fields,
-      ['Export settings', 'Format', 'Orientation', 'Quality', 'Reaction', 'Vibration'].map(tr),
+      [
+        'Export settings',
+        'Format',
+        'Image size',
+        'Orientation',
+        'Quality',
+        'Reaction',
+        'Vibration',
+        'Auto-rotate',
+      ].map(tr),
       code,
     )
     assert.deepEqual(
       observed.options,
       [
-        tr('Image · PNG 2×'),
-        tr('Video + audio'),
+        'MP4',
+        'WebM',
+        '720p',
+        '1080p',
+        '1440p',
+        '2160p',
         tr('Landscape'),
         tr('Portrait'),
         tr('Square'),
@@ -274,6 +289,16 @@ test('Export controls and generated 2D previews in all languages', async (t) => 
       await dialog.screenshot({ path: join(dir, code + '-preview.png') })
     await dialog.locator('[data-dismiss]').click()
     await dialog.waitFor({ state: 'detached' })
+    await page.click('#exports [data-export=sound]')
+    assert.deepEqual(
+      await dialog.locator('.sound-options span').allTextContents(),
+      ['The sound you hear during playback.', 'Music notes to edit in a music app.'].map(tr),
+    )
+    await dialog.locator('[data-dismiss]').click()
+    await page.click('#exports [data-export=video]')
+    assert.equal((await dialog.locator('h2').innerText()).trim(), tr('Video'))
+    assert.ok(await dialog.locator('[data-revolve]').isVisible())
+    await dialog.locator('[data-dismiss]').click()
   }
   assert.equal(evidence.length, 20)
   await writeFile(join(dir, 'languages.json'), JSON.stringify(evidence, null, 2))
@@ -284,46 +309,31 @@ test('Studio · Fritz Haber · Together · 3D', async (t) => {
     locale: 'es',
   })
   await page.locator('[data-stage] canvas[role=img]').first().waitFor()
-  await page.locator('#media-export').click()
+  await page.locator('[data-export=image]').click()
   await proof(page, 'haber', 'landscape', 1280, 720)
 })
 test('Studio · localized score, audio downloads, preview retry and mute warning', async (t) => {
   const page = await open(t, 'create/?q=H2O&duration=2&view=2d', { locale: 'es' })
   const tr = await translator('es')
   await page.locator('[data-stage] svg').first().waitFor()
-  await page.evaluate(() => {
-    window.captions = []
-    const draw = CanvasRenderingContext2D.prototype.fillText
-    CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
-      if (this.canvas.width === 2200) window.captions.push(text)
-      draw.call(this, text, ...args)
-    }
-  })
+  await page.click('#exports [data-export=sound]')
   for (const [button, extension] of [
     ['wav', 'wav'],
     ['midi', 'mid'],
-    ['png', 'png'],
   ]) {
     const event = page.waitForEvent('download')
-    await page.locator('#' + button).click()
+    await page.click('.media-dialog [data-' + button + ']')
     const result = await event
     assert.ok(result.suggestedFilename().endsWith('.' + extension))
-    await result.saveAs(join(dir, 'es-score.' + extension))
-    assert.equal(await page.textContent('#export-status'), tr('Download ready.'))
+    const path = join(dir, 'es-score.' + extension)
+    await result.saveAs(path)
+    const bytes = await readFile(path)
+    assert.equal(bytes.toString('ascii', 0, 4), button === 'wav' ? 'RIFF' : 'MThd')
+    assert.ok(button === 'wav' ? bytes.subarray(44).some((v) => v > 4) : bytes.includes(0x90))
+    console.log('es-score', extension, bytes.length, 'bytes')
+    assert.equal(await page.textContent('.media-dialog [role=status]'), tr('Download started.'))
   }
-  const captions = await page.evaluate(() => window.captions)
-  for (const key of [
-    'Score',
-    'Number of notes',
-    'Artistic mapping',
-    'Frequency spectrum',
-    'Piano roll',
-  ]) {
-    assert.ok(
-      captions.some((text) => text.includes(tr(key))),
-      key,
-    )
-  }
+  await page.click('.media-dialog [data-dismiss]')
   await page.locator('#volume').evaluate((input) => {
     input.value = '0'
     input.dispatchEvent(new Event('input'))
@@ -334,7 +344,7 @@ test('Studio · localized score, audio downloads, preview retry and mute warning
       callback(null)
     }
   })
-  await page.locator('#media-export').click()
+  await page.locator('[data-export=image]').click()
   const box = page.locator('.media-dialog')
   const status = box.locator('[role=status]')
   const save = box.locator('[data-save]:enabled')
@@ -344,7 +354,8 @@ test('Studio · localized score, audio downloads, preview retry and mute warning
   await save.click()
   await save.waitFor()
   assert.equal(await save.textContent(), tr('Save PNG'))
-  await box.locator('[data-format]').selectOption('video')
+  await box.locator('[data-dismiss]').click()
+  await page.locator('[data-export=video]:visible').click()
   await save.waitFor()
   assert.equal(await status.textContent(), tr('Studio volume is muted. This video will be silent.'))
 })
@@ -353,7 +364,7 @@ test('Special · D-Glucose · 2D · WebM fallback', async (t) => {
   await page.locator('main[aria-busy=false]').waitFor()
   await page.locator('#search').fill('D-Glucose')
   await page.locator('.special-card:visible [data-action="2d"]').first().click()
-  await page.locator('#special-model [data-media-export]').click()
+  await page.locator('#special-model [data-export=image]').click()
   await proof(page, 'glucose', 'portrait', 1080, 1920)
   assert.equal(
     await page.locator('.media-dialog video').evaluate((v) => v.currentSrc.startsWith('blob:')),
@@ -367,14 +378,14 @@ test('Elements · Zr · 3D', async (t) => {
   await page.locator('[data-orbitals] canvas').waitFor()
   await page.locator('[data-dimension]').selectOption('3d')
   await page.locator('[data-stage] canvas[role=img]').waitFor()
-  await page.locator('[data-media-export]').click()
+  await page.locator('[data-export=image]').click()
   await proof(page, 'zr', 'square', 720, 720)
 })
 test('Scientists · Haber · Separate · 2D', async (t) => {
   const page = await open(t, 'scientists/fritz-haber/', { light: true })
   const item = page.locator('#item-fritz-haber-haber-process')
   await item.locator('summary').click()
-  await item.locator('[data-media-export]').click()
+  await item.locator('[data-export=image]').click()
   await proof(page, 'haber-separate', 'landscape', 1280, 720, true)
 })
 test('Library · mobile file share and cancel', async (t) => {
@@ -386,7 +397,7 @@ test('Library · mobile file share and cancel', async (t) => {
       window.shared = files[0].type
     }
   })
-  const trigger = page.locator('#drawer [data-media-export]')
+  const trigger = page.locator('#drawer [data-export=image]')
   await trigger.click()
   const box = page.locator('.media-dialog')
   await box.locator('[data-save]:enabled').click()
@@ -410,9 +421,13 @@ test('Library · mobile file share and cancel', async (t) => {
   await box.locator('[data-download]').click()
   assert.equal(await (await download).failure(), null)
   assert.equal(await status.textContent(), tr('Download started.'))
-  await box.locator('[data-format]').selectOption('video')
+  await box.locator('[data-dismiss]').click()
+  await page.locator('[data-export=video]:visible').click()
   await box.locator('[data-save]:enabled').click()
   await box.locator('[data-cancel]').click()
   await box.waitFor({ state: 'detached' })
-  assert.equal(await trigger.evaluate((b) => document.activeElement === b), true)
+  assert.equal(
+    await page.locator('#drawer [data-export=video]').evaluate((b) => document.activeElement === b),
+    true,
+  )
 })

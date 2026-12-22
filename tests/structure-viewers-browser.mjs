@@ -156,7 +156,7 @@ try {
     const draw = CanvasRenderingContext2D.prototype.drawImage
     CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
       draw.call(this, image, ...args)
-      if (this.canvas.width === 2200 && window.exportLayers)
+      if (this.canvas.width === 2560 && window.exportLayers)
         window.exportLayers.push({ id: image.id, width: image.width, height: image.height })
     }
   })
@@ -172,13 +172,12 @@ try {
         window.exportLayers = []
       })
       const download = page.waitForEvent('download')
-      await page.locator('#png').click()
+      await page.click('#exports [data-export=image]')
+      await page.click('.media-dialog [data-save]:enabled')
       assert.equal(await (await download).failure(), null)
       const layers = await page.evaluate(() => window.exportLayers)
-      assert.deepEqual(
-        layers.map((l) => l.id),
-        ['', 'spectrum', 'roll'],
-      )
+      await page.click('.media-dialog [data-dismiss]')
+      assert.ok(layers.length && layers.every((l) => !['spectrum', 'roll'].includes(l.id)))
       assert.ok(
         layers[0].width > 150 && layers[0].height > 100,
         'Reference structure missing from PNG',

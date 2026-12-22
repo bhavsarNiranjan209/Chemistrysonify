@@ -1,4 +1,5 @@
 ﻿---
+import ExportActions from './ExportActions.astro'
 import '../styles/structure-viewer.css'
 import StructureControls from './StructureControls.astro'
 import OrbitalTools from './OrbitalTools.astro'
@@ -136,10 +137,7 @@ const Wrapper = disclosure ? 'details' : 'div'
           <span data-form-caption></span>
           <span data-legend></span>
           <slot name="tools" />
-          <button type="button" data-media-export hidden aria-haspopup="dialog">
-            Export image or video
-          </button>
-          <span role="status" data-media-error></span>
+          {!studio && <ExportActions />}
         </div>
         {studio && (
           <div data-cinema hidden>

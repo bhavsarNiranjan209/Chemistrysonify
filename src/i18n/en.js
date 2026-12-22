@@ -26,7 +26,6 @@ export const English = {
     shareSuccess: 'Link shared.',
     shareCancelled: 'Sharing cancelled.',
     preparing: 'Preparing download…',
-    downloaded: 'Download ready.',
   },
   chemistry: {
     invalidCount: 'Use whole atom counts between 1 and 1,000,000.',

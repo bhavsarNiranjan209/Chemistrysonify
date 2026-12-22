@@ -1,10 +1,11 @@
 ---
+import ExportActions from '../../components/ExportActions.astro'
 import Page from '../../layouts/Page.astro'
 import { routes } from '../../core/navigation'
 import StructurePanel from '../../components/StructurePanel.astro'
 import StructureControls from '../../components/StructureControls.astro'
 import presets from '../../data/studio-presets.json'
-import { laws, constantsSource } from '../../chem/law-models'
+import { laws, constantsSource, modelMode } from '../../chem/law-models'
 const page = routes.find((r) => r.id === 'create')!
 ---
 
@@ -194,9 +195,11 @@ const page = routes.find((r) => r.id === 'create')!
         <label>
           Model{' '}
           <select id="law">
-            {Object.entries(laws).map(([id, def]) => (
-              <option value={id}>{def.title}</option>
-            ))}
+            {Object.entries(laws)
+              .filter(([key]) => modelMode(key as keyof typeof laws) === 'curve')
+              .map(([id, def]) => (
+                <option value={id}>{def.title}</option>
+              ))}
           </select>
         </label>
         <label id="model-temperature-label">
@@ -228,7 +231,6 @@ const page = routes.find((r) => r.id === 'create')!
           aria-labelledby="law-axis"
         >
           <polyline fill="none" stroke="currentColor" stroke-width="2" />
-          <g id="law-levels"></g>
         </svg>
         <p id="law-axis"></p>
       </div>
@@ -251,8 +253,6 @@ const page = routes.find((r) => r.id === 'create')!
               <option value="trend">Trend</option>
               <option value="reaction">Reaction</option>
               <option value="curve">Data curve</option>
-              <option value="spectrum">Spectrum</option>
-              <option value="energy-diagram">Energy diagram</option>
             </select>
           </label>
           <label>
@@ -362,33 +362,10 @@ const page = routes.find((r) => r.id === 'create')!
               <input type="checkbox" id="loop" />
               Loop
             </label>
-            <label class="check">
-              <input type="checkbox" id="particles" checked aria-describedby="particles-help" />
-              Particles
-            </label>
           </div>
-          <p class="small" id="particles-help">
-            Dots follow the audio peaks when motion is enabled.
-          </p>
         </details>
       </section>
-      <section id="studio-plots" class="studio-block" aria-labelledby="spectrum-title roll-title">
-        <figure>
-          <div class="studio-heading">
-            <h3 id="spectrum-title">Live spectrum</h3>
-            <span id="spectrum-status" data-status="idle">
-              idle
-            </span>
-          </div>
-          <canvas
-            id="spectrum"
-            aria-label="Frequency spectrum from playback"
-            aria-describedby="spectrum-caption"
-          ></canvas>
-          <figcaption id="spectrum-caption">
-            Bar height shows audio amplitude. Optional dots follow the notes.
-          </figcaption>
-        </figure>
+      <section id="studio-plots" class="studio-block" aria-labelledby="roll-title">
         <div>
           <div class="studio-heading">
             <h3 id="roll-title">Piano roll</h3>
@@ -403,19 +380,8 @@ const page = routes.find((r) => r.id === 'create')!
         <h2 class="step">
           <span>04</span> Export &amp; share
         </h2>
-        <p class="small">Save the audio, notes or image, or share your settings.</p>
       </div>
-      <div class="actions" id="exports">
-        <button id="wav">Download WAV</button>
-        <button id="midi">Download MIDI</button>
-        <button id="png">Score PNG</button>
-        <button id="media-export" hidden aria-haspopup="dialog">
-          Image or video
-        </button>
-        <button id="copy">Copy link</button>
-        <button id="share">Share</button>
-      </div>
-      <p id="export-status" role="status"></p>
+      <ExportActions studio />
     </section>
     <p class="sr" id="play-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
     <div id="mobile-transport" role="group" aria-label="Playback controls" hidden>
@@ -757,26 +723,6 @@ const page = routes.find((r) => r.id === 'create')!
   #studio-plots #roll {
     padding: 6px;
   }
-  #studio-plots #spectrum {
-    height: 72px;
-  }
-  #studio-plots #spectrum-status {
-    font: 600 0.7rem/1.5 var(--mono);
-    color: var(--muted);
-    padding: 2px 8px;
-    border: 1px solid var(--border);
-    border-radius: 3px;
-  }
-  #studio-plots #spectrum-status[data-status='live'] {
-    color: var(--accent);
-    border-color: currentColor;
-    background: var(--stage);
-  }
-  #spectrum-caption {
-    margin-top: 0.5rem;
-    color: var(--muted);
-    font: 400 0.875rem/1.45 var(--sans);
-  }
   .studio-export {
     margin-top: clamp(16px, 2vw, 24px);
   }
@@ -889,14 +835,6 @@ const page = routes.find((r) => r.id === 'create')!
     }
     #studio-sound #status {
       order: 2;
-    }
-    .studio-export #exports {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .studio-export #share {
-      grid-column: 1/-1;
     }
   }
 

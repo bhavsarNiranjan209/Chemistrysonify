@@ -13,7 +13,7 @@ export default defineConfig(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.{js,mjs}', 'tests/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}'],
+    files: ['*.{js,mjs}', 'tests/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}', 'netlify/**/*.{js,mjs}'],
     languageOptions: { globals: globals.node },
   },
   {

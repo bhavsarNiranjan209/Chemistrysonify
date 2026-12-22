@@ -1,7 +1,28 @@
+<template id="sound-template">
+  <dialog class="media-dialog" aria-labelledby="sound-title">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="sound-title">Sound</h2>
+      <button type="button" class="close" aria-label="Close export" data-dismiss>
+        ×
+      </button>
+    </div>
+    <div class="sound-options grid gap-3">
+      <button type="button" data-wav>
+        <strong>Download WAV</strong>
+        <span>The sound you hear during playback.</span>
+      </button>
+      <button type="button" data-midi>
+        <strong>Download MIDI</strong>
+        <span>Music notes to edit in a music app.</span>
+      </button>
+    </div>
+    <p role="status"></p>
+  </dialog>
+</template>
 <template id="media-template">
   <dialog aria-labelledby="export-title" class="media-dialog">
     <div class="flex items-center justify-between gap-2">
-      <h2 id="export-title">Export structure</h2>
+      <h2 id="export-title">Image</h2>
       <button type="button" class="close" aria-label="Close export" data-dismiss>
         ×
       </button>
@@ -13,11 +34,22 @@
     <div class="structure-viewport" data-paint hidden></div>
     <fieldset class="grid grid-cols-2 gap-3">
       <legend class="sr-only">Export settings</legend>
-      <label>
+      <label hidden>
         Format
-        <select data-format>
-          <option value="png">Image · PNG 2×</option>
-          <option value="video">Video + audio</option>
+        <select data-format translate="no">
+          <option value="mp4">MP4</option>
+          <option value="webm">WebM</option>
+        </select>
+      </label>
+      <label>
+        Image size
+        <select data-size translate="no">
+          <option value="720">720p</option>
+          <option value="1080">1080p</option>
+          <option value="1440" selected>
+            1440p
+          </option>
+          <option value="2160">2160p</option>
         </select>
       </label>
       <label>
@@ -45,6 +77,9 @@
       <label class="check" hidden>
         <input type="checkbox" data-vibration /> Vibration
       </label>
+      <label class="check" hidden>
+        <input type="checkbox" data-revolve /> Auto-rotate
+      </label>
     </fieldset>
     <p class="small" data-detail></p>
     <progress max="1" value="0" aria-label="Video export" hidden></progress>
@@ -63,6 +98,25 @@
   </dialog>
 </template>
 <style>
+  .sound-options {
+    margin-top: 1rem;
+  }
+  .sound-options button {
+    display: grid;
+    gap: 0.4rem;
+    text-align: start;
+    justify-content: start;
+    white-space: normal;
+    padding: 1rem;
+  }
+  .sound-options span {
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+  .media-dialog select {
+    width: 100%;
+    min-width: 0;
+  }
   .media-dialog {
     width: min(95vw, 36rem);
     max-height: 95dvh;

@@ -62,7 +62,7 @@ export function mountMobileTransport(updateControls: () => void) {
     onPlay(title: string, molecular: boolean) {
       if (!narrow.matches) return
       const targets = Array.from(
-        document.querySelectorAll<HTMLElement>('#studio-visuals [data-stage], #spectrum'),
+        document.querySelectorAll<HTMLElement>('#studio-visuals [data-stage], #roll'),
       )
       const scroll = shouldRevealVisuals(
         true,
@@ -74,11 +74,7 @@ export function mountMobileTransport(updateControls: () => void) {
           ? visuals
           : document.querySelector<HTMLElement>('#studio-plots')!
         ).scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' })
-      message.textContent =
-        'Playing ' +
-        title +
-        '. Showing ' +
-        (molecular ? 'the molecule and spectrum.' : 'the spectrum.')
+      message.textContent = 'Playing ' + title + '.'
     },
   }
 }
