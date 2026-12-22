@@ -7,7 +7,8 @@ export default defineConfig({
   site: siteConfig.siteUrl,
   base: process.env.BASE_PATH || '/',
   output: 'static',
-  trailingSlash: 'always',
+  // Let unmatched paths reach 404.astro even without a trailing slash.
+  trailingSlash: 'ignore',
   devToolbar: { enabled: false },
   build: { format: 'directory', inlineStylesheets: 'never' },
   vite: {

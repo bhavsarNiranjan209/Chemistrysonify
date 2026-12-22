@@ -24,6 +24,7 @@ interface Props {
   section?: string
 }
 const { title, description, path, section } = Astro.props
+const support = path === 'support/'
 const information = ['contact/', 'privacy/', 'terms/', 'support/'].includes(path)
 const reading = /^(scientists|elements)\//.test(path) || path === 'about/' || path === '404.html'
 const fullTitle = title + ' · ChemistrySonify'
@@ -103,7 +104,7 @@ const structured = JSON.stringify({
     </script>
   </head>
   <body data-motion={reading ? motion : undefined} data-languages={languageScript}>
-    <ElementLoader />
+    {!support && <ElementLoader />}
     <a class="skip" href="#main">
       Skip to content
     </a>
@@ -160,12 +161,14 @@ const structured = JSON.stringify({
         </div>
       </div>
     </header>
-    {!reading && <script is:inline type="module" src={motion}></script>}
-    <ChemistryBackground
-      reading={reading}
-      rows={path === 'scientists/' ? 81 : path === 'elements/' ? 36 : 18}
-      hero={path === '' || path === '/'}
-    />
+    {!reading && !support && <script is:inline type="module" src={motion}></script>}
+    {!support && (
+      <ChemistryBackground
+        reading={reading}
+        rows={path === 'scientists/' ? 81 : path === 'elements/' ? 36 : 18}
+        hero={path === '' || path === '/'}
+      />
+    )}
     {information && (
       <aside class="wrap translation-note">
         <span>This is a machine translation.</span>
@@ -178,7 +181,7 @@ const structured = JSON.stringify({
     {(!path || /^(create|library|scientists|elements|3d|how-it-works)\//.test(path)) && (
       <MediaExport />
     )}
-    {(!path || information) && <PageMotion />}
+    {(!path || (information && !support)) && <PageMotion />}
     <SiteFooter />
     <LanguageSettings />
   </body>

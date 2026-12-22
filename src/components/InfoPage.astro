@@ -8,7 +8,7 @@ import InfoIcon from './InfoIcon.astro'
 import SpinButton from './SpinButton.astro'
 import '../styles/information.css'
 interface Props {
-  kind: 'contact' | 'privacy' | 'terms' | 'support'
+  kind: 'contact' | 'privacy' | 'terms'
 }
 const { kind } = Astro.props
 const page = routes.find((r) => r.id === kind)!
@@ -16,8 +16,6 @@ const isContact = kind === 'contact'
 const water = candidates('H2O', 'Water')[0]
 const source = Object.values(conformers).find((record) => record.name === water.name)!
 const intro = {
-  support:
-    'Help keep the instrument free for everyone who wants to explore chemistry through sound.',
   contact: 'Questions, feedback or a problem with a formula? Choose the right email below.',
   privacy: 'What stays on your device, what you share and how to clear it.',
   terms: 'The rules for learning, creating and sharing with ChemistrySonify.',
@@ -29,31 +27,13 @@ const intro = {
     <div class="info-hero">
       <div class="info-title">
         <div class="info-kicker">
-          <InfoIcon
-            name={
-              kind === 'support'
-                ? 'chat'
-                : isContact
-                  ? 'mail'
-                  : kind === 'privacy'
-                    ? 'shield'
-                    : 'page'
-            }
-          />
-          {isContact || kind === 'support' ? page.label : 'Legal'}
+          <InfoIcon name={isContact ? 'mail' : kind === 'privacy' ? 'shield' : 'page'} />
+          {isContact ? page.label : 'Legal'}
         </div>
-        <h1>
-          {isContact
-            ? 'Get in touch'
-            : kind === 'terms' || kind === 'support'
-              ? page.title
-              : page.label}
-        </h1>
+        <h1>{isContact ? 'Get in touch' : kind === 'terms' ? page.title : page.label}</h1>
         <p>{intro[kind]}</p>
         <div class="info-meta">
-          {kind === 'support' ? (
-            <span>One-time contribution</span>
-          ) : isContact ? (
+          {isContact ? (
             <>
               <InfoIcon name="time" />
               <span>We aim to reply within 2–3 business days.</span>

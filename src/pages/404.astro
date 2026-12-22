@@ -13,9 +13,17 @@ const page = routes.find((r) => r.id === 'missing')!
       <div class="kicker">404 · Page not found</div>
       <h1>That page drifted away.</h1>
       <p>The address may be mistyped, or the page may have moved.</p>
-      <a class="btn primary" href={href('')}>
-        Back to Home
-      </a>
+      <div class="recovery-links flex flex-wrap gap-3">
+        <a class="btn primary" href={href('')}>
+          Back to Home
+        </a>
+        <a class="btn" href={href('create/')}>
+          Create
+        </a>
+        <a class="btn" href={href('library/')}>
+          Library
+        </a>
+      </div>
     </div>
     <figure aria-hidden="true">
       <svg viewBox="0 0 450 234" fill="none">
@@ -43,10 +51,15 @@ const page = routes.find((r) => r.id === 'missing')!
 <style>
   .missing {
     display: grid;
-    grid-template-columns: 1fr 1.04fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    overflow-wrap: anywhere;
     gap: clamp(28px, 6vw, 88px);
     align-items: center;
     padding-block: clamp(48px, 9vw, 130px);
+  }
+  .recovery-links a {
+    max-width: 100%;
+    text-align: center;
   }
   h1 {
     font-size: clamp(2.8rem, 5.9vw, 5.6rem);

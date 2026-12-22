@@ -1,5 +1,6 @@
 ---
-import InfoPage from '../../components/InfoPage.astro'
+import Page from '../../layouts/Page.astro'
+import { routes } from '../../core/navigation'
 import InfoIcon from '../../components/InfoIcon.astro'
 import { inboxes } from '../../data/policies'
 import { support } from '../../data/support'
@@ -12,111 +13,236 @@ const enabled = {
   razorpay: import.meta.env.RAZORPAY_CHECKOUT_READY === 'true',
   paypal: import.meta.env.PAYPAL_CHECKOUT_READY === 'true',
 }
+const page = routes.find((r) => r.id === 'support')!
+const purposes = [
+  'Hosting and browser testing',
+  'Data and model reviews',
+  'Translations and accessibility testing',
+]
+const icons = [
+  'M4 17h4l3-10 5 18 4-14 3 6h5 M3 5v22 M29 5v22',
+  'M11 3h10 M13 3v9L4 25q-1 4 3 4h18q4 0 3-4l-9-13V3 M9 18h14 M13 23h.1 M18 25h.1 M16 9h.1',
+  'M2 6q7-3 14 2 7-5 14-2v20q-7-3-14 2-7-5-14-2Z M16 8v20 M6 11l6 1 M6 16l6 1 M20 12l6-1 M20 17l6-1',
+]
 ---
 
-<InfoPage kind="support">
-  <article>
-    <div class="contribution">
-      <div>
-        <h2>One-time contribution</h2>
-        <p>Choose a region to preview your total. No payment will be taken.</p>
-        <p>Donations are non-refundable and are not tax-deductible.</p>
-      </div>
-      <div class="picker grid gap-4">
-        <fieldset>
-          <legend>Payment provider</legend>
-          <div class="options">
-            {Object.entries(providers).map(([key, provider]) => (
-              <label>
-                <input type="radio" name="provider" value={key} checked={key === 'razorpay'} />
-                <span>{provider.region}</span>
-                <bdi translate="no">{provider.name}</bdi>
-              </label>
-            ))}
+<Page {...page}>
+  <main id="main" class="wrap support" data-page="support">
+    <article>
+      <div class="opening">
+        <div class="pitch">
+          <div class="eyebrow flex items-center gap-3 font-mono">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 21 3.6 12.6A5.8 5.8 0 0 1 12 4.5a5.8 5.8 0 0 1 8.4 8.1Z" />
+              <path d="M3 11h5l2-3 3 7 2-4h6" />
+            </svg>
+            Voluntary support
           </div>
-        </fieldset>
-        {Object.entries(providers).map(([key, provider]) => (
-          <fieldset
-            data-provider={key}
-            data-checkout={
-              enabled[key as keyof typeof enabled] ? href('api/support/' + key) : undefined
-            }
-            hidden={key !== 'razorpay'}
-            disabled={key !== 'razorpay'}
-          >
-            <legend>
-              Amount <bdi translate="no">{provider.currency}</bdi>
-            </legend>
-            <div class="options">
-              {provider.amounts.map((amount, i) => (
+          <h1>{page.title}</h1>
+          <p>
+            Help keep the instrument free for everyone who wants to explore chemistry through sound.
+          </p>
+          <svg class="signal" viewBox="0 0 580 188" fill="none" aria-hidden="true">
+            <defs>
+              <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="0.85" fill="currentColor" />
+              </pattern>
+            </defs>
+            <path fill="url(#dots)" opacity=".25" d="M0 0H580V188H0Z" />
+            <g stroke="currentColor">
+              <path opacity=".35" stroke-dasharray="2 4" d="M0 94h580M146 8v172M434 8v172" />
+              {Array.from({ length: 25 }, (_, i) => {
+                const t = i / 24
+                return (
+                  <path
+                    stroke-opacity={0.29 + 0.52 * t}
+                    stroke-width=".95"
+                    d={`M0 94 C75 94 72 ${46 + 79 * t} 140 ${72 + 36 * t} S228 ${224 - 235 * t} 290 94 S361 ${2 + 197 * t} 440 ${70 + 56 * t} S524 94 580 94`}
+                  />
+                )
+              })}
+              <path
+                d="M0 94C83 94 87 60 146 60S238 174 290 94S380 32 434 94S518 94 580 94"
+                stroke-width="1.8"
+              />
+              {[
+                [146, 60],
+                [290, 94],
+                [434, 94],
+              ].map(([cx, cy]) => (
+                <g>
+                  <circle cx={cx} cy={cy} r="8" fill="var(--bg)" />
+                  <circle cx={cx} cy={cy} r="3" fill="currentColor" />
+                </g>
+              ))}
+            </g>
+          </svg>
+        </div>
+        <section class="picker grid" aria-labelledby="contribution-title">
+          <div>
+            <h2 id="contribution-title">One-time contribution</h2>
+            <p>Choose a region to preview your total. No payment will be taken.</p>
+          </div>
+          <fieldset>
+            <legend>Payment provider</legend>
+            <div class="regions grid grid-cols-2 gap-2">
+              {Object.entries(providers).map(([key, provider]) => (
                 <label>
-                  <input type="radio" name={key} value={amount} checked={i === 0} />
-                  {amount}
+                  <input type="radio" name="provider" value={key} checked={key === 'razorpay'} />
+                  <span>{provider.region}</span>
+                  <bdi translate="no">{provider.name}</bdi>
                 </label>
               ))}
-              <label>
-                <input type="radio" name={key} value="custom" />
-                Custom
-              </label>
             </div>
-            <label class="custom" hidden>
-              Custom amount <bdi translate="no">{provider.currency}</bdi>
-              <input type="text" maxlength="12" inputmode="decimal" autocomplete="off" disabled />
-            </label>
           </fieldset>
-        ))}
-        <p class="invalid" role="alert" hidden>
-          Enter a positive amount with up to two decimal places.
-        </p>
-        <div class="total">
-          <span>One-time total</span>
-          <output dir="ltr" translate="no">
-            INR 100.00
-          </output>
-        </div>
-        <button type="button" data-preview disabled>
-          Checkout coming soon
-        </button>
-        <button type="button" data-checkout-button hidden disabled>
-          Continue to checkout
-        </button>
-      </div>
-    </div>
-    <div class="policy-body">
-      {support.slice(0, 4).map(({ id, title, text }) => (
-        <section class="policy-section" id={id}>
-          <h2>{title}</h2>
-          {text.map((p) => (
-            <p>{p}</p>
+          {Object.entries(providers).map(([key, provider]) => (
+            <fieldset
+              data-provider={key}
+              data-checkout={
+                enabled[key as keyof typeof enabled] ? href('api/support/' + key) : undefined
+              }
+              hidden={key !== 'razorpay'}
+              disabled={key !== 'razorpay'}
+            >
+              <legend>
+                Amount <bdi translate="no">{provider.currency}</bdi>
+              </legend>
+              <div class="amounts grid gap-2">
+                {provider.amounts.map((amount, i) => (
+                  <label>
+                    <input type="radio" name={key} value={amount} checked={i === 0} />
+                    <bdi dir="ltr" translate="no">
+                      {provider.currency === 'INR' ? '₹' : '$'}
+                      {amount}
+                    </bdi>
+                  </label>
+                ))}
+                <label>
+                  <input type="radio" name={key} value="custom" />
+                  Custom
+                </label>
+              </div>
+              <label class="custom" hidden>
+                Custom amount <bdi translate="no">{provider.currency}</bdi>
+                <input
+                  type="text"
+                  maxlength="12"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  aria-describedby="amount-error"
+                  disabled
+                />
+              </label>
+            </fieldset>
           ))}
+          <p id="amount-error" class="invalid" role="alert" hidden>
+            Enter a positive amount with up to two decimal places.
+          </p>
+          <div class="total flex flex-wrap items-center justify-between gap-2">
+            <span>One-time total</span>
+            <output dir="ltr" translate="no">
+              INR 100.00
+            </output>
+          </div>
+          <button
+            class="btn flex items-center justify-center gap-2"
+            type="button"
+            data-preview
+            disabled
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <rect x="4" y="10" width="16" height="12" rx="3" />
+              <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3" />
+            </svg>
+            Checkout coming soon
+          </button>
+          <button class="btn primary" type="button" data-checkout-button hidden disabled>
+            Continue to checkout
+          </button>
+          <p class="terms flex items-center gap-2">
+            <InfoIcon name="shield" />
+            Donations are non-refundable and are not tax-deductible.
+          </p>
         </section>
-      ))}
-    </div>
-    <div class="questions">
-      <div>
-        <h2>Frequently asked questions</h2>
-        <a class="support-email" href={'mailto:' + inboxes.support}>
-          <bdi dir="ltr" translate="no">
-            {inboxes.support}
-          </bdi>
-        </a>
       </div>
-      <div class="answers">
-        {support.slice(4).map(({ id, title, text }) => (
-          <details id={id}>
-            <summary>
-              {title}
-              <InfoIcon name="plus" />
-            </summary>
-            {text.map((p) => (
-              <p>{p}</p>
-            ))}
-          </details>
-        ))}
-      </div>
-    </div>
-  </article>
-</InfoPage>
+      <section class="impact">
+        <h2>Where your support goes</h2>
+        <div class="priorities grid md:grid-cols-3 gap-4">
+          {support.slice(1, 4).map(({ id, title, text }, i) => (
+            <details id={id}>
+              <summary>
+                <span class="symbols flex items-center justify-between">
+                  <svg
+                    width="32"
+                    height="32"
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.65"
+                    aria-hidden="true"
+                  >
+                    <path d={icons[i]} />
+                  </svg>
+                  <InfoIcon name="plus" />
+                </span>
+                <strong>{title}</strong>
+                <span class="purpose">{purposes[i]}</span>
+              </summary>
+              {text.map((p) => (
+                <p>{p}</p>
+              ))}
+            </details>
+          ))}
+        </div>
+      </section>
+      <section class="faq">
+        <div>
+          <h2>Frequently asked questions</h2>
+          <a
+            class="support-email inline-flex items-center gap-2"
+            href={'mailto:' + inboxes.support}
+          >
+            <InfoIcon name="mail" />
+            <bdi dir="ltr" translate="no">
+              {inboxes.support}
+            </bdi>
+          </a>
+        </div>
+        <div class="answers">
+          {[support[0], ...support.slice(4)].map(({ id, title, text }) => (
+            <details id={id}>
+              <summary class="flex items-center justify-between gap-4">
+                {title}
+                <InfoIcon name="plus" />
+              </summary>
+              {text.map((p) => (
+                <p>{p}</p>
+              ))}
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+  </main>
+</Page>
 <script>
   import { contribution, type Provider } from '../../lib/contributions'
   const picker = document.querySelector<HTMLElement>('.picker')!
@@ -176,105 +302,455 @@ const enabled = {
   document.addEventListener('localechange', () => preview())
 </script>
 <style>
-  .contribution {
+  .support {
+    --rule: var(--border);
+    --edge: var(--button-edge);
+    max-width: 1190px;
+    overflow-wrap: anywhere;
+  }
+  :global(html[data-theme='light']) .support {
+    --rule: color-mix(in srgb, var(--border) 18%, var(--bg));
+  }
+  :global(body:has(.support) .bar[data-information]) {
+    max-width: 1190px;
+  }
+  :global(body:has(.support) .navtools) {
+    margin-inline: auto 0;
+  }
+  .opening {
     display: grid;
-    grid-template-columns: 1fr 1.35fr;
-    gap: 2rem;
-    padding-block: 2.25rem;
-    border-top: 1px solid var(--edge);
-  }
-  .contribution p {
-    color: var(--muted);
-    margin-top: 1rem;
-    max-width: 44ch;
-    line-height: 1.65;
-  }
-  .picker {
-    min-width: 0;
-    padding: clamp(1rem, 3vw, 2rem);
-    border: 1px solid var(--edge);
-    border-radius: 18px;
-    background: var(--paper);
-  }
-  fieldset {
-    margin: 0;
-    padding: 0;
-    border: none;
-    min-width: 0;
-  }
-  legend {
-    margin-bottom: 0.65rem;
-    font-weight: 600;
-  }
-  .options {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  .options label {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
     align-items: center;
-    flex: 1 1 auto;
-    cursor: pointer;
+    padding-block: clamp(3rem, 5.7vw, 5.5rem);
   }
-  .options label,
-  .custom input {
-    padding: 0.65rem;
-    min-height: 44px;
-    border: 1px solid var(--muted);
-    border-radius: 4px;
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    font-size: 0.8rem;
+    color: var(--muted);
   }
-  .options label:has(:checked) {
-    border-color: var(--ink);
-    background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  .eyebrow svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--fg);
   }
-  input {
-    accent-color: var(--ink);
-    width: auto;
-    margin: 0;
+  .pitch {
+    container-type: inline-size;
   }
-  .custom:not([hidden]),
-  .custom input {
+  h1 {
+    font-size: min(13.55cqi, 5rem);
+    letter-spacing: -0.066em;
+    line-height: 1.025;
+    margin: 1.5rem 0;
+    text-wrap: balance;
+  }
+  .pitch p {
+    font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+    line-height: 1.55;
+    max-width: 38ch;
+    text-wrap: pretty;
+  }
+  .signal {
     display: block;
     width: 100%;
+    height: auto;
+    margin-top: clamp(1.5rem, 3vw, 3rem);
+    color: var(--accent);
+  }
+  .picker {
+    background: var(--surface);
+    padding: clamp(1.5rem, 2.6vw, 2.5rem);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    gap: 1.35rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .picker h2 {
+    font-size: clamp(1.5rem, 2.15vw, 1.9rem);
+    letter-spacing: -0.036em;
+  }
+  .picker p {
+    font-size: 0.94rem;
+    line-height: 1.5;
     margin-top: 0.65rem;
   }
+  fieldset {
+    min-width: 0;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  legend {
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0;
+    margin-bottom: 0.6rem;
+  }
+  legend bdi {
+    font: 500 0.8rem var(--mono);
+    color: var(--muted);
+    margin-inline-start: 0.3rem;
+  }
+  .picker label {
+    cursor: pointer;
+    color: var(--fg);
+    font: 550 0.95rem/1.35 var(--sans);
+  }
+  .regions label,
+  .amounts label {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 48px;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .regions label {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.18rem 0.5rem;
+    padding: 0.85rem 1rem;
+  }
+  .regions bdi {
+    font-size: 0.8rem;
+    font-weight: 450;
+    color: var(--muted);
+    grid-column: 1;
+  }
+  .regions label::after {
+    content: '';
+    grid-row: 1/3;
+    grid-column: 2;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--faint);
+    border-radius: 50%;
+  }
+  .regions label:has(:checked) {
+    border-color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--fg);
+  }
+  .regions label:has(:checked)::after {
+    border: 4px solid var(--fg);
+  }
+  .picker input[type='radio'] {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    height: 100%;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .picker label:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  :global(html:not(:lang(en))) .amounts label:last-child {
+    grid-column: 1/-1;
+  }
+  :global(html:not(:lang(en))) .picker .amounts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .amounts {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(20%, auto);
+  }
+  .amounts label {
+    place-items: center;
+    padding: 0.5rem 0.15rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .amounts label:has(:checked) {
+    background: var(--accent);
+    color: var(--on);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .custom:not([hidden]) {
+    display: block;
+    margin-top: 1rem;
+  }
+  .custom input {
+    margin-top: 0.5rem;
+    border: 1px solid var(--edge);
+    background: var(--bg);
+    font-size: 1rem;
+  }
+  .picker p.invalid {
+    border-inline-start: 2px solid var(--fg);
+    padding-inline-start: 0.75rem;
+    margin: 0;
+    color: var(--fg);
+  }
   .total {
-    border-top: 1px solid var(--edge);
+    border-top: 1px solid var(--rule);
     padding-top: 1rem;
-    display: flex;
-    justify-content: space-between;
-    gap: 0.65rem;
-    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.95rem;
   }
   output {
-    font: 600 1.1rem var(--mono);
-    color: var(--ink);
+    font: 600 1.55rem var(--heading);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.035em;
+    color: var(--fg);
   }
-  button:disabled {
+  .picker button {
     width: 100%;
-    min-height: 48px;
+    min-height: 52px;
+    border-radius: 8px;
+  }
+  .picker button[data-preview]:disabled {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on);
+    opacity: 0.77;
+  }
+  .picker p.terms {
+    justify-content: center;
+    font-size: 0.8rem;
+    margin-top: -0.45rem;
+  }
+  .terms :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .impact,
+  .faq {
+    border-top: 1px solid var(--rule);
+    padding-block: clamp(2.2rem, 4.4vw, 4rem);
+  }
+  .priorities {
+    margin-top: 1.75rem;
+    align-items: start;
+  }
+  .priorities details {
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    color: var(--fg);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .priorities summary {
+    padding: clamp(1.1rem, 1.8vw, 1.6rem);
+  }
+  .symbols {
+    margin-bottom: 1.4rem;
+  }
+  .symbols svg:first-child {
+    width: 2rem;
+    height: 2rem;
+  }
+  .symbols :global(svg:last-child),
+  .answers summary :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
     color: var(--muted);
-    background: var(--bg);
-    border: 1px solid var(--edge);
-    opacity: 1;
-    cursor: not-allowed;
+  }
+  .priorities strong {
+    display: block;
+    letter-spacing: -0.028em;
+    font: 630 clamp(1.1rem, 1.45vw, 1.28rem)/1.26 var(--heading);
+  }
+  .purpose {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+  }
+  .priorities p {
+    margin-inline: clamp(1.1rem, 1.8vw, 1.6rem);
+  }
+  details[open] > summary :global(svg:last-child) {
+    transform: rotate(45deg);
+  }
+  details p {
+    font-size: 1rem;
+    line-height: 1.72;
+    margin-bottom: 1.1rem;
+    max-width: 67ch;
+  }
+  details p:last-child {
+    margin-bottom: 1.65rem;
+  }
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.65fr);
+    gap: 5vw;
+  }
+  .faq h2 {
+    max-width: 17ch;
+    text-wrap: balance;
   }
   .support-email {
-    display: inline-block;
-    margin-top: 1rem;
-    color: var(--ink);
+    margin-top: 1.25rem;
+    font-size: 0.93rem;
+    min-height: 44px;
+    max-width: 100%;
   }
-  .policy-body {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .support-email:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
-  @media (max-width: 800px) {
-    .contribution,
-    .policy-body {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
+  .answers details {
+    border-bottom: 1px solid var(--rule);
+  }
+  .answers summary {
+    padding-block: 1.35rem;
+    line-height: 1.45;
+    font-weight: 580;
+    font-size: 1.075rem;
+    letter-spacing: -0.015em;
+  }
+  .answers details:first-child summary {
+    padding-top: 0.4rem;
+  }
+  @media (hover: hover) {
+    .amounts label:hover,
+    .regions label:hover,
+    .priorities details:hover {
+      border-color: var(--fg);
     }
+    .answers summary:hover {
+      color: var(--muted);
+    }
+  }
+  @media (max-width: 1040px) {
+    .opening {
+      gap: 2rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    }
+    .amounts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .amounts label:last-child {
+      grid-column: 1/-1;
+    }
+    .regions label {
+      padding: 0.7rem;
+    }
+  }
+  @media (max-width: 850px) {
+    .opening {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 2.25rem;
+      gap: 1.5rem;
+    }
+    .pitch {
+      position: relative;
+    }
+    h1 {
+      font-size: min(12.75cqi, 3.75rem);
+      margin: 1rem 0;
+    }
+    .signal {
+      margin: 1.2rem auto 0;
+      max-width: 420px;
+    }
+    .faq {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .faq h2 {
+      max-width: none;
+    }
+    .support-email {
+      margin-top: 0.4rem;
+    }
+    .support {
+      max-width: 620px;
+    }
+    .priorities {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+    .symbols {
+      margin-bottom: 0.8rem;
+    }
+  }
+  @media (min-width: 560px) and (max-width: 850px) {
+    .amounts {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(20%, auto);
+    }
+    .amounts label:last-child {
+      grid-column: auto;
+    }
+    .signal {
+      display: none;
+    }
+  }
+  @media (max-width: 559px) {
+    .eyebrow {
+      font-size: 0.72rem;
+    }
+    .signal {
+      height: 74px;
+      margin-top: 1rem;
+    }
+    .picker {
+      padding: 1.15rem;
+      gap: 1rem;
+      border-radius: 14px;
+    }
+    .regions label {
+      font-size: 0.86rem;
+      padding: 0.65rem;
+      column-gap: 0.3rem;
+    }
+    .regions label::after {
+      width: 12px;
+      height: 12px;
+    }
+    .amounts label {
+      font-size: 0.875rem;
+    }
+    .picker button,
+    .amounts label {
+      min-height: 44px;
+    }
+    .picker p {
+      font-size: 0.88rem;
+    }
+    .picker p.terms {
+      margin-top: 0;
+    }
+    .answers summary {
+      font-size: 1rem;
+    }
+    .terms {
+      align-items: flex-start;
+    }
+    output {
+      font-size: 1.28rem;
+    }
+  }
+  @media (max-width: 380px) {
+    .regions label {
+      grid-template-columns: 1fr;
+    }
+    .regions label::after {
+      display: none;
+    }
+    .regions label:has(:checked) {
+      background: var(--accent);
+      color: var(--on);
+    }
+    .regions label:has(:checked) bdi {
+      color: inherit;
+    }
+    .amounts label {
+      font-size: 0.8rem;
+    }
+  }
+  :global(html[dir='rtl']) .support :is(h1, h2, summary, strong, .eyebrow) {
+    letter-spacing: normal;
+    line-height: 1.35;
   }
 </style>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { readdir, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { extname, join, relative, resolve, sep } from 'node:path'
+import { preview } from 'astro'
 import { chromium } from 'playwright-core'
 import { siteConfig } from '../site.config.js'
 
@@ -107,6 +108,32 @@ assert.deepEqual(
     .map((p) => new URL(basePath + p, production).href)
     .sort(),
 )
+// Exercise Astro itself. The static test server below always serves our custom fallback.
+const app = await preview({
+  server: { host: '127.0.0.1', port: 0 },
+  outDir: dist,
+  logLevel: 'error',
+})
+try {
+  const expected = await readFile(join(dist, '404.html'), 'utf8')
+  for (const path of [
+    '404',
+    '404/',
+    'unknown-page',
+    'unknown-page/',
+    'elements/no-such-element/',
+    'missing.html',
+  ]) {
+    const response = await fetch('http://127.0.0.1:' + app.port + basePath + path, {
+      headers: { Accept: 'text/html' },
+    })
+    if (!path.startsWith('404')) assert.equal(response.status, 404, path)
+    assert.ok((await response.text()) === expected, 'Expected custom 404 for ' + path)
+  }
+} finally {
+  await app.stop()
+}
+
 const server = staticServer(readRules(await readFile(join(dist, '_headers'), 'utf8')))
 await new Promise((done) => server.listen(0, '127.0.0.1', done))
 const origin = 'http://127.0.0.1:' + server.address().port

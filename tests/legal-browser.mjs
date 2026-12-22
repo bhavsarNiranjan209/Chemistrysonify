@@ -97,10 +97,27 @@ try {
           for (const target of pages)
             assert.equal(await page.locator('footer a[href="/' + target + '/"]').count(), 1)
           const host = page.locator('#hero-model[data-live]')
-          await host.waitFor()
-          await page.waitForFunction(() => window.heroFrames > 10)
-          await host.hover()
-          await page.waitForTimeout(240)
+          if (slug === 'support') {
+            assert.equal(
+              await page
+                .locator('canvas,video,#hero-model,.chemistry-background,#element-loader')
+                .count(),
+              0,
+            )
+            assert.deepEqual(
+              await page
+                .locator('a[href^="mailto:"]')
+                .evaluateAll((links) => links.map((a) => a.href)),
+              ['mailto:support@chemistrysonify.com'],
+            )
+            assert.equal(await page.locator('.priorities details').count(), 3)
+            assert.equal(await page.locator('.answers details').count(), 9)
+          } else {
+            await host.waitFor()
+            await page.waitForFunction(() => window.heroFrames > 10)
+            await host.hover()
+            await page.waitForTimeout(240)
+          }
           await page.screenshot({
             path: resolve(output, name + '.png'),
             fullPage: true,
