@@ -78,14 +78,13 @@ for (const mobile of [false, true])
     const suffix = (mobile ? 'mobile' : 'desktop') + '-' + theme
     test('shell populations and 2D/3D views · ' + suffix, async (t) => {
       const page = await open(t, 'create/?q=H', { mobile, theme })
-      await page.waitForSelector('main[aria-busy=false] [data-orbital]')
-      assert.equal(await page.getAttribute('[data-ball-stick]', 'aria-pressed'), 'true')
-      await page.click('[data-orbital]')
+      await page.waitForSelector('main[aria-busy=false] [data-orbital-tools]')
+      assert.equal(await page.locator('[data-ball-stick],[data-orbital],[data-form]').count(), 0)
       const sheet = page.locator('.structure-sheet')
       const canvas = sheet.locator('[data-render] canvas')
       for (const dimension of ['2d', '3d']) {
         await page.check('#visualizer input[value="' + dimension + '"]')
-        for (const symbol of ['H', 'C', 'O', 'Fe', 'Au', 'U', 'Og']) {
+        for (const symbol of ['H', 'He', 'C', 'O', 'Fe', 'Au', 'U', 'Og']) {
           await page.fill('#q', symbol)
           await canvas.scrollIntoViewIfNeeded()
           await settle(page)
@@ -119,7 +118,9 @@ for (const mobile of [false, true])
       assert.equal(await page.isDisabled('[data-orbit-pause]'), true)
       await page.fill('#q', 'H2O')
       await page.waitForSelector('[data-stage] canvas[role=img]')
-      assert.ok(await page.isHidden('[data-orbital]'))
+      assert.ok(await page.isHidden('[data-orbital-tools]'))
+      await page.waitForSelector('canvas[aria-label="Water ball-and-stick model"]')
+      await shot(sheet, 'H2O-3d-' + suffix)
     })
 
     test('navigation, footer, Curcumin and highlights · ' + suffix, async (t) => {
@@ -130,11 +131,13 @@ for (const mobile of [false, true])
       assert.equal(await page.locator('[data-curcumin] button').count(), 0)
       assert.equal(
         await page
-          .locator('#nav a[href*="privacy"], #nav a[href*="terms"], #nav a[href*="contact"]')
+          .locator(
+            '#nav a[href*="privacy"], #nav a[href*="terms"], #nav a[href*="contact"], #nav a[href*="support"]',
+          )
           .count(),
         0,
       )
-      for (const path of ['privacy', 'terms', 'contact'])
+      for (const path of ['privacy', 'terms', 'contact', 'support'])
         assert.equal(await page.locator('footer a[href$="' + path + '/"]').count(), 1)
       await shot(page, 'curcumin-' + suffix)
       if (mobile) await page.click('#menu')
@@ -194,19 +197,19 @@ test('Library drawer, element disclosure and scientist item', async (t) => {
       await page.goto(base + path)
       await host.locator('summary').click()
     }
-    await host.locator('[data-orbital]').click()
+    await host.locator('[data-orbital-tools]').waitFor()
     await host.locator('[data-dimension]').selectOption('3d')
     await host.locator('[data-render] canvas').scrollIntoViewIfNeeded()
     await settle(page)
     await shot(host.locator('.structure-sheet'), 'context-' + label)
-    await host.locator('[data-ball-stick]').click()
+    assert.equal(await host.locator('[data-ball-stick],[data-orbital]').count(), 0)
     await host.locator('[data-stage] canvas[role=img]').first().waitFor()
   }
 })
 
 test('pointer inspection, sound, rotation, pause and video export', async (t) => {
   const page = await open(t, 'create/?q=O&duration=2&view=3d', { motion: true })
-  await page.click('[data-orbital]')
+  await page.waitForSelector('[data-orbital-tools]')
   const canvas = page.locator('[data-render] canvas')
   await page.selectOption('[data-orbit-speed]', '2')
   await page.click('[data-orbit-pause]')
@@ -288,11 +291,11 @@ test('Studio history, shortcut keys, focus exclusions and live transport', async
   assert.equal(await page.inputValue('#instrument'), old)
   await page.click('#redo')
   assert.equal(await page.inputValue('#instrument'), 'pad')
-  await page.click('[data-orbital]')
+  await page.fill('#q', 'H2O')
   await key('Control+z')
-  assert.equal(await page.getAttribute('[data-ball-stick]', 'aria-pressed'), 'true')
-  await key('Control+y')
   assert.ok(await page.isVisible('[data-orbital-tools]'))
+  await key('Control+y')
+  assert.ok(await page.isHidden('[data-orbital-tools]'))
   await page.fill('#q', 'N2 + 3H2 ⇌ 2NH3')
   await page.click('[data-separate]')
   const first = await page.textContent('[data-species-formula]')
@@ -420,7 +423,6 @@ test('orbital terms, scientific qualifiers and keyboard help across all locales'
     await page.waitForSelector('#languages', { state: 'hidden' })
     assert.equal(await page.getAttribute('html', 'lang'), code)
     for (const [selector, text] of [
-      ['[data-orbital]', 'Orbital view'],
       ['[data-qualification]', 'Predicted configuration'],
       ['[data-shape]', 'Orbital shape'],
       ['#shortcut-title', 'Keyboard shortcuts'],
@@ -431,6 +433,10 @@ test('orbital terms, scientific qualifiers and keyboard help across all locales'
         m[text] ?? text,
         code + ' ' + selector,
       )
+    assert.equal(
+      await page.getAttribute('[data-render] canvas', 'aria-label'),
+      m['Orbital view'] ?? 'Orbital view',
+    )
     assert.equal(await page.getAttribute('#undo', 'aria-label'), m.Undo ?? 'Undo')
     assert.equal(await page.getAttribute('#redo', 'aria-label'), m.Redo ?? 'Redo')
     await fit(page)

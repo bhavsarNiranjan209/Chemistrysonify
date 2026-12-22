@@ -10,13 +10,6 @@ const Group = segmented ? 'div' : Fragment
   <label data-choice-wrap hidden>
     Structure <select data-choice></select>
   </label>
-  <label data-form-wrap hidden>
-    Element form{' '}
-    <select data-form>
-      <option value="standard">Standard-state form</option>
-      <option value="atom">Single neutral atom</option>
-    </select>
-  </label>
   <Group class="structure-modes">
     <slot name="dimension" />
   </Group>

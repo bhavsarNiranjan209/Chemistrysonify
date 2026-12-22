@@ -364,7 +364,7 @@ test('Special · D-Glucose · 2D · WebM fallback', async (t) => {
 test('Elements · Zr · 3D', async (t) => {
   const page = await open(t, 'elements/zr/', { locale: 'ar' })
   await page.locator('[data-element-structure] summary').click()
-  await page.locator('[data-stage] svg').waitFor()
+  await page.locator('[data-orbitals] canvas').waitFor()
   await page.locator('[data-dimension]').selectOption('3d')
   await page.locator('[data-stage] canvas[role=img]').waitFor()
   await page.locator('[data-media-export]').click()

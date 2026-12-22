@@ -1,32 +1,35 @@
 ---
 import InfoPage from '../../components/InfoPage.astro'
 import InfoIcon from '../../components/InfoIcon.astro'
-import { inbox } from '../../data/policies'
+import { contact } from '../../data/contact'
+import { inboxes } from '../../data/policies'
 const topics = [
-  ['chat', 'General inquiries', 'Share an idea or ask about using ChemistrySonify in class.'],
-  ['support', 'Technical support', 'Tell us your browser, what you tried and what went wrong.'],
-  ['shield', 'Privacy requests', 'Ask about your data or request deletion of an email.'],
+  [
+    'chat',
+    inboxes.hello,
+    'General inquiries',
+    'Share an idea or ask about using ChemistrySonify in class.',
+  ],
+  [
+    'support',
+    inboxes.support,
+    'Technical support',
+    'Tell us your browser, what you tried and what went wrong.',
+  ],
+  [
+    'shield',
+    inboxes.privacy,
+    'Privacy requests',
+    'Ask about your data or request deletion of an email.',
+  ],
+  ['page', inboxes.legal, 'Legal notices', 'Ask about permissions, licences or attribution.'],
 ] as const
-const questions = [
-  [
-    'How do I report a data error?',
-    'Send the formula, the value you expected and a link to your source.',
-  ],
-  [
-    'Where are my exports?',
-    'Your browser creates audio, images and videos locally. Check your downloads or the app you shared with.',
-  ],
-  [
-    'Who can use ChemistrySonify?',
-    'ChemistrySonify is for ages 14 and up. No account is required.',
-  ],
-]
 ---
 
 <InfoPage kind="contact">
   <article>
     <div class="mail-grid">
-      {topics.map(([icon, title, body]) => (
+      {topics.map(([icon, inbox, title, body]) => (
         <a class="mail-card" href={'mailto:' + inbox + '?subject=' + encodeURIComponent(title)}>
           <span class="mail-heading">
             <span class="info-icon">
@@ -54,13 +57,15 @@ const questions = [
         </aside>
       </div>
       <div class="answers">
-        {questions.map(([title, body], index) => (
-          <details open={index === 0}>
+        {contact.map(({ id, title, text }, index) => (
+          <details id={id} open={index === 0}>
             <summary>
               {title}
               <InfoIcon name="plus" />
             </summary>
-            <p>{body}</p>
+            {text.map((p) => (
+              <p>{p}</p>
+            ))}
           </details>
         ))}
       </div>

@@ -11,7 +11,6 @@ interface Selection {
   choices?: string[]
   equation?: string
   unavailable?: string
-  preferAtom?: boolean
 }
 function bindDisclosure(details: HTMLDetailsElement) {
   const data: Selection = JSON.parse(details.dataset.input!)

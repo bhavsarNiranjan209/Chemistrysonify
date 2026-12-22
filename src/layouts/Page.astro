@@ -24,7 +24,7 @@ interface Props {
   section?: string
 }
 const { title, description, path, section } = Astro.props
-const information = ['contact/', 'privacy/', 'terms/'].includes(path)
+const information = ['contact/', 'privacy/', 'terms/', 'support/'].includes(path)
 const reading = /^(scientists|elements)\//.test(path) || path === 'about/' || path === '404.html'
 const fullTitle = title + ' · ChemistrySonify'
 const url = new URL(href(path), siteConfig.siteUrl).href
@@ -116,7 +116,7 @@ const structured = JSON.stringify({
         {!information && (
           <nav id="nav" aria-label="Main">
             {routes
-              .filter((r) => !['missing', 'contact', 'privacy', 'terms'].includes(r.id))
+              .filter((r) => !['missing', 'contact', 'privacy', 'terms', 'support'].includes(r.id))
               .map((r) => (
                 <a
                   href={href(r.path)}

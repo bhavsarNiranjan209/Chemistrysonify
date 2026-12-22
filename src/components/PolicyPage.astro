@@ -2,12 +2,13 @@
 import InfoPage from './InfoPage.astro'
 import InfoIcon from './InfoIcon.astro'
 import { href } from '../lib/paths'
-import { policies, inbox } from '../data/policies'
+import { policies, inboxes } from '../data/policies'
 interface Props {
   kind: keyof typeof policies
 }
 const { kind } = Astro.props
 const sections = policies[kind]
+const inbox = kind === 'terms' ? inboxes.legal : inboxes.privacy
 const number = (index: number) => String(index + 1).padStart(2, '0')
 ---
 

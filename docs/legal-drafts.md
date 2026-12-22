@@ -44,6 +44,7 @@ We collect **only** what you explicitly save using the site. All data stays in y
 ### 4. Element and scientist data
 
 The element symbols, atomic numbers, and scientist biographies come from public sources:
+
 - **PubChem** (NIH): element identities, configurations, physical properties, periodic families, discovery dates, compound formulas
 - **IUPAC CIAAW** (Commission on Isotopic Abundances and Atomic Weights): 2024 abridged standard atomic weights
 - **Periodica.Data** (Bluegrams): periodic-table positions and discovery credits — BSD 3-Clause license (`public/credits/periodica-license.txt`)
@@ -56,6 +57,7 @@ We credit these sources in `DATA_SOURCES.md` and the site footer. They may have 
 ### 5. Audio and image exports
 
 When you export WAV, MIDI, or PNG files:
+
 - The file is generated entirely in your browser (client-side Web Audio API / Canvas).
 - Nothing is uploaded to a server.
 - The file contains only the musical notes or visual representation derived from the chemical data.
@@ -77,20 +79,18 @@ We do not knowingly collect information from children under 14.
 ### 8. Your rights
 
 Since we collect no personal data on our servers:
+
 - There is no data to access, correct, or delete from us.
 - To clear local data: clear your browser's localStorage for this domain (keys: `cs-theme`, `cs-favourites`, `cs-basket`).
 
 ### 9. Contact
 
 **OWNER DECISION APPLIED — PLANNED EMAILS (domain not purchased, routing not verified):**
+
 - `hello@` — general inquiries
 - `support@` — technical support
 - `privacy@` — privacy questions
 - `legal@` — legal matters
-
-**Interim contact (active):** `chemistrysonify@gmail.com`
-
-Email: **[chemistrysonify@gmail.com](mailto:chemistrysonify@gmail.com)** — *interim; planned domain emails marked PLANNED above*
 
 ---
 
@@ -120,6 +120,7 @@ This site is designed for **educational purposes only**:
 ### 4. Content accuracy
 
 We verify formulas against IUPAC CIAAW and PubChem, but:
+
 - We may have errors or omissions.
 - We do not guarantee accuracy for any purpose.
 - Always consult a qualified expert or official source for critical decisions.
@@ -139,6 +140,7 @@ The MathSonify sibling site at `https://mathsonify.com` is a separate project.
 
 **OWNER DECISION APPLIED (matches MathSonify approach):**
 If donations are added later:
+
 - No refunds
 - Not tax-deductible
 - No memberships, subscriptions, paid features, or ads planned
@@ -169,7 +171,6 @@ We may update these terms. Changes will be posted here with a new date.
    - Technical support (support@ — PLANNED)
    - Privacy requests (privacy@ — PLANNED)
    - Legal notices (legal@ — PLANNED)
-   - All emails marked PLANNED with interim active email chemistrysonify@gmail.com
 
 2. **Response time** - Typical response expected within a few business days
 
@@ -221,6 +222,7 @@ When you "play" a molecule or reaction:
 - Different modes map properties to music differently.
 
 We label outputs as either:
+
 - **Artistic** — creative interpretation
 - **Physics-based** — based on calculated properties (electronegativity, frequency, etc.)
 
@@ -281,6 +283,7 @@ MathSonify is a sibling site at mathsonify.com
 ## SUMMARY
 
 ### Files created:
+
 - ✅ docs/research-200-list.md
 - ✅ docs/legal-drafts.md
 - ✅ src/pages/privacy/index.astro (~2000+ words)
@@ -290,17 +293,19 @@ MathSonify is a sibling site at mathsonify.com
 - ✅ src/core/navigation.ts (legal page routes already defined)
 
 ### Research list stats:
-| Metric | Count |
-|--------|-------|
-| Scientists #1-100 | 100 (copy of existing) |
-| Scientists #101+ | 14 net-new |
-| Total entries | 114 (100 + 14) |
-| T1 Reactions | 62 (48 existing + 14 new) |
-| T7 Molecules | 249 (235 existing + 14 new) |
-| T8 Trends | 31 (17 existing + 14 new) |
-| Needing verification | 9 items |
+
+| Metric               | Count                       |
+| -------------------- | --------------------------- |
+| Scientists #1-100    | 100 (copy of existing)      |
+| Scientists #101+     | 14 net-new                  |
+| Total entries        | 114 (100 + 14)              |
+| T1 Reactions         | 62 (48 existing + 14 new)   |
+| T7 Molecules         | 249 (235 existing + 14 new) |
+| T8 Trends            | 31 (17 existing + 14 new)   |
+| Needing verification | 9 items                     |
 
 ### Sources used:
+
 - IUPAC Gold Book / CIAAW 2024 abridged weights
 - NIST Chemistry WebBook
 - PubChem Database (NIH)
@@ -313,31 +318,31 @@ MathSonify is a sibling site at mathsonify.com
 
 ### OWNER DECISIONS — APPLIED
 
-| Section | Decision Applied |
-|---------|------------------|
-| Privacy Contact Email | Interim: `chemistrysonify@gmail.com`; Planned (domain not bought): `hello@`, `support@`, `privacy@`, `legal@` |
-| Age Restriction | 14+ |
-| Terms Governing Law | None (no governing-law clause, like MathSonify) |
-| Terms Last Updated | SET AT LAUNCH (placeholder) |
-| Terms Refund Policy | If donations added: no refunds, not tax-deductible (like MathSonify) |
-| Terms Tax Handling | Not tax-deductible if donations added |
-| Cookie Consent | None currently; placeholder only if analytics/ads ever added (like MathSonify) |
+| Section             | Decision Applied                                                               |
+| ------------------- | ------------------------------------------------------------------------------ |
+| Age Restriction     | 14+                                                                            |
+| Terms Governing Law | None (no governing-law clause, like MathSonify)                                |
+| Terms Last Updated  | SET AT LAUNCH (placeholder)                                                    |
+| Terms Refund Policy | If donations added: no refunds, not tax-deductible (like MathSonify)           |
+| Terms Tax Handling  | Not tax-deductible if donations added                                          |
+| Cookie Consent      | None currently; placeholder only if analytics/ads ever added (like MathSonify) |
 
 ### Code-verified facts (with file references)
 
-| Fact | Source |
-|------|--------|
-| localStorage keys: `cs-theme`, `cs-favourites`, `cs-basket` | `src/core/dom.js:22-29`, `src/core/shared.js:15`, `src/client/library.js:212,240` |
-| sessionStorage key: `scientist-play` (cleared on use) | `src/client/studio.js:516-517`, `src/components/ScientistPlayLink.astro:54` |
-| No IndexedDB, Cache Storage, cookies, analytics | Grep search across `src/` — no matches |
-| No LICENSE file in repo root | `ls` / `Glob` — no LICENSE* files found |
-| Data credits: PubChem, IUPAC CIAAW, Periodica.Data, PubChem3D, ASE, wwPDB | `DATA_SOURCES.md:7-10, 59-63` |
-| Periodica.Data license: BSD 3-Clause | `public/credits/periodica-license.txt` |
-| ASE license: LGPL-2.1-or-later | `public/credits/ase-license.txt`, `public/credits/lgpl-2.1.txt` |
-| wwPDB: CC0 1.0 | `DATA_SOURCES.md:63` |
-| Site URL placeholder: `https://chemistrysonify.example` | `site.config.js:2` |
+| Fact                                                                      | Source                                                                            |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| localStorage keys: `cs-theme`, `cs-favourites`, `cs-basket`               | `src/core/dom.js:22-29`, `src/core/shared.js:15`, `src/client/library.js:212,240` |
+| sessionStorage key: `scientist-play` (cleared on use)                     | `src/client/studio.js:516-517`, `src/components/ScientistPlayLink.astro:54`       |
+| No IndexedDB, Cache Storage, cookies, analytics                           | Grep search across `src/` — no matches                                            |
+| No LICENSE file in repo root                                              | `ls` / `Glob` — no LICENSE* files found                                           |
+| Data credits: PubChem, IUPAC CIAAW, Periodica.Data, PubChem3D, ASE, wwPDB | `DATA_SOURCES.md:7-10, 59-63`                                                     |
+| Periodica.Data license: BSD 3-Clause                                      | `public/credits/periodica-license.txt`                                            |
+| ASE license: LGPL-2.1-or-later                                            | `public/credits/ase-license.txt`, `public/credits/lgpl-2.1.txt`                   |
+| wwPDB: CC0 1.0                                                            | `DATA_SOURCES.md:63`                                                              |
+| Site URL placeholder: `https://chemistrysonify.example`                   | `site.config.js:2`                                                                |
 
 ### Duplicates flagged against original 100 scientists:
+
 1. Berzelius — already #3 (different items)
 2. Faraday — already #12 (different items)
 3. Kolbe — same work, kept for completeness

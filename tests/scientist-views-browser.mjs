@@ -3,12 +3,7 @@ import { makeScore } from '../src/audio/score.ts'
 import { balanceReaction } from '../src/chem/reaction-balancer.ts'
 import compounds from '../src/data/compounds.json' with { type: 'json' }
 import elements from '../src/data/elements.json' with { type: 'json' }
-import {
-  atomic,
-  candidates,
-  displayFormula,
-  standardForm,
-} from '../src/viz/reference-structures.ts'
+import { atomic, candidates, displayFormula } from '../src/viz/reference-structures.ts'
 
 export async function verifyScientistViews(page, base, people, playables) {
   const byId = new Map(playables.map((p) => [p.id, p]))
@@ -37,10 +32,17 @@ export async function verifyScientistViews(page, base, people, playables) {
         await inline.locator('[data-dimension]').selectOption(view)
         const surface = inline.locator('[data-stage]')
         await surface.scrollIntoViewIfNeeded()
-        if (view === '2d') hasModel = (await surface.locator('svg').count()) > 0
+        const orbital = await inline.locator('[data-orbital-tools]').isVisible()
+        if (view === '2d') hasModel = orbital || (await surface.locator('svg').count()) > 0
         if (hasModel) {
           await surface
-            .locator(view === '2d' ? 'svg [data-atom]' : 'canvas[role=img][data-drawn-instances]')
+            .locator(
+              orbital
+                ? 'canvas[aria-label="Orbital view"]'
+                : view === '2d'
+                  ? 'svg [data-atom]'
+                  : 'canvas[role=img][data-drawn-instances]',
+            )
             .first()
             .waitFor()
         } else {
@@ -60,7 +62,9 @@ export async function verifyScientistViews(page, base, people, playables) {
         )
         if (hasModel)
           await inline
-            .locator('[data-stage] canvas[role=img][data-drawn-instances]')
+            .locator(
+              '[data-stage] canvas[role=img][data-drawn-instances], [data-stage] canvas[aria-label="Orbital view"]',
+            )
             .first()
             .waitFor()
         assert.equal(
@@ -99,11 +103,9 @@ export async function verifyScientistViews(page, base, people, playables) {
         assert.deepEqual(await page.locator('[data-choice] option').allTextContents(), symbols)
         const symbol = symbols.at(-1)
         await page.locator('[data-choice]').selectOption(symbol)
-        record = standardForm(symbol)
+        record = atomic(symbol)
       } else if (playable.mode === 'element') {
-        const atom = /\batom\b/i.test(item.title)
-        assert.equal(await page.locator('[data-form]').inputValue(), atom ? 'atom' : 'standard')
-        record = atom ? atomic(playable.formula) : standardForm(playable.formula)
+        record = atomic(playable.formula)
       } else if (playable.mode === 'chord') {
         record = candidates(playable.formula, item.title)[0]
       }
@@ -129,6 +131,12 @@ export async function verifyScientistViews(page, base, people, playables) {
         assert.ok(await page.locator('[data-play-reaction]').isVisible())
       }
       await page.locator('#visualizer input[value="2d"]').check()
+      if (['trend', 'element'].includes(playable.mode)) {
+        await stage.locator('canvas[aria-label="Orbital view"]').waitFor()
+        assert.ok(await panel.locator('[data-orbital-tools]').isVisible())
+        verified++
+        continue
+      }
       await stage.locator('svg[role="group"]').first().waitFor()
       assert.ok(await page.locator('#structure').isHidden())
       if (record)
@@ -147,7 +155,7 @@ export async function verifyScientistViews(page, base, people, playables) {
   await page.goto(base + 'scientists/')
   const chip = page.locator('.element-chips li[data-atom="O"] a').first()
   await chip.click()
-  await stage.locator('svg[aria-label="Oxygen structure"]').waitFor()
+  await stage.locator('canvas[aria-label="Orbital view"]').waitFor()
   assert.equal(new URL(page.url()).hash, '#o')
   console.log(
     shown +

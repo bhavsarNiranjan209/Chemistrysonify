@@ -11,7 +11,6 @@ interface Props {
   choices?: string[]
   equation?: string
   unavailable?: string
-  preferAtom?: boolean
   disclosure?: string
   showDimension?: boolean
   initialView?: '2d' | '3d'
@@ -25,7 +24,6 @@ const {
   choices,
   equation,
   unavailable,
-  preferAtom,
   disclosure,
   showDimension = Boolean(disclosure || element),
   initialView = '2d',
@@ -40,9 +38,7 @@ const Wrapper = disclosure ? 'details' : 'div'
   data-module={disclosure ? disclosureModule : undefined}
   data-element-structure={element && disclosure ? '' : undefined}
   data-input={
-    disclosure
-      ? JSON.stringify({ formula, identity, choices, equation, unavailable, preferAtom })
-      : undefined
+    disclosure ? JSON.stringify({ formula, identity, choices, equation, unavailable }) : undefined
   }
   hidden={Boolean(disclosure)}
 >
@@ -94,14 +90,6 @@ const Wrapper = disclosure ? 'details' : 'div'
             </button>
           )}
         </figcaption>
-        <div data-representation hidden role="group" aria-label="Element form">
-          <button type="button" data-ball-stick aria-pressed="true">
-            Ball and stick
-          </button>
-          <button type="button" data-orbital aria-pressed="false">
-            Orbital view
-          </button>
-        </div>
         <div
           class="structure-window"
           data-stage

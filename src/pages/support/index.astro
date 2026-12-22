@@ -1,0 +1,280 @@
+---
+import InfoPage from '../../components/InfoPage.astro'
+import InfoIcon from '../../components/InfoIcon.astro'
+import { inboxes } from '../../data/policies'
+import { support } from '../../data/support'
+import { providers } from '../../lib/contributions'
+import { href } from '../../lib/paths'
+
+// Only enable a provider after its server integration has been configured.
+// No provider credentials or SDKs belong in the static build.
+const enabled = {
+  razorpay: import.meta.env.RAZORPAY_CHECKOUT_READY === 'true',
+  paypal: import.meta.env.PAYPAL_CHECKOUT_READY === 'true',
+}
+---
+
+<InfoPage kind="support">
+  <article>
+    <div class="contribution">
+      <div>
+        <h2>One-time contribution</h2>
+        <p>Choose a region to preview your total. No payment will be taken.</p>
+        <p>Donations are non-refundable and are not tax-deductible.</p>
+      </div>
+      <div class="picker grid gap-4">
+        <fieldset>
+          <legend>Payment provider</legend>
+          <div class="options">
+            {Object.entries(providers).map(([key, provider]) => (
+              <label>
+                <input type="radio" name="provider" value={key} checked={key === 'razorpay'} />
+                <span>{provider.region}</span>
+                <bdi translate="no">{provider.name}</bdi>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {Object.entries(providers).map(([key, provider]) => (
+          <fieldset
+            data-provider={key}
+            data-checkout={
+              enabled[key as keyof typeof enabled] ? href('api/support/' + key) : undefined
+            }
+            hidden={key !== 'razorpay'}
+            disabled={key !== 'razorpay'}
+          >
+            <legend>
+              Amount <bdi translate="no">{provider.currency}</bdi>
+            </legend>
+            <div class="options">
+              {provider.amounts.map((amount, i) => (
+                <label>
+                  <input type="radio" name={key} value={amount} checked={i === 0} />
+                  {amount}
+                </label>
+              ))}
+              <label>
+                <input type="radio" name={key} value="custom" />
+                Custom
+              </label>
+            </div>
+            <label class="custom" hidden>
+              Custom amount <bdi translate="no">{provider.currency}</bdi>
+              <input type="text" maxlength="12" inputmode="decimal" autocomplete="off" disabled />
+            </label>
+          </fieldset>
+        ))}
+        <p class="invalid" role="alert" hidden>
+          Enter a positive amount with up to two decimal places.
+        </p>
+        <div class="total">
+          <span>One-time total</span>
+          <output dir="ltr" translate="no">
+            INR 100.00
+          </output>
+        </div>
+        <button type="button" data-preview disabled>
+          Checkout coming soon
+        </button>
+        <button type="button" data-checkout-button hidden disabled>
+          Continue to checkout
+        </button>
+      </div>
+    </div>
+    <div class="policy-body">
+      {support.slice(0, 4).map(({ id, title, text }) => (
+        <section class="policy-section" id={id}>
+          <h2>{title}</h2>
+          {text.map((p) => (
+            <p>{p}</p>
+          ))}
+        </section>
+      ))}
+    </div>
+    <div class="questions">
+      <div>
+        <h2>Frequently asked questions</h2>
+        <a class="support-email" href={'mailto:' + inboxes.support}>
+          <bdi dir="ltr" translate="no">
+            {inboxes.support}
+          </bdi>
+        </a>
+      </div>
+      <div class="answers">
+        {support.slice(4).map(({ id, title, text }) => (
+          <details id={id}>
+            <summary>
+              {title}
+              <InfoIcon name="plus" />
+            </summary>
+            {text.map((p) => (
+              <p>{p}</p>
+            ))}
+          </details>
+        ))}
+      </div>
+    </div>
+  </article>
+</InfoPage>
+<script>
+  import { contribution, type Provider } from '../../lib/contributions'
+  const picker = document.querySelector<HTMLElement>('.picker')!
+  const total = picker.querySelector('output')!
+  const checkout = picker.querySelector<HTMLButtonElement>('[data-checkout-button]')!
+  function preview(reset = false) {
+    const provider = picker.querySelector<HTMLInputElement>('input[name=provider]:checked')!
+      .value as Provider
+    for (const set of picker.querySelectorAll<HTMLFieldSetElement>('fieldset[data-provider]')) {
+      set.hidden = set.disabled = set.dataset.provider !== provider
+      if (set.disabled) continue
+      if (reset) set.querySelector<HTMLInputElement>('input')!.checked = true
+      const option = set.querySelector<HTMLInputElement>('input:checked')!.value
+      const custom = set.querySelector<HTMLElement>('.custom')!
+      const field = custom.querySelector('input')!
+      if (reset) field.value = ''
+      custom.hidden = field.disabled = option !== 'custom'
+      const order = contribution(provider, field.disabled ? option : field.value.trim())
+      const invalid = !order && !!field.value
+      field.setAttribute('aria-invalid', String(invalid))
+      picker.querySelector<HTMLElement>('.invalid')!.hidden = !invalid
+      const endpoint = set.dataset.checkout
+      picker.querySelector<HTMLElement>('[data-preview]')!.hidden = !!endpoint
+      checkout.hidden = !endpoint
+      checkout.disabled = !endpoint || !order
+      checkout.onclick =
+        endpoint && order
+          ? () => {
+              const form = document.createElement('form')
+              form.method = 'post'
+              form.action = endpoint
+              for (const [name, value] of Object.entries(order)) {
+                const field = document.createElement('input')
+                field.type = 'hidden'
+                field.name = name
+                field.value = String(value)
+                form.append(field)
+              }
+              picker.append(form)
+              form.submit()
+              form.remove()
+            }
+          : null
+      total.value = order
+        ? new Intl.NumberFormat(document.documentElement.lang, {
+            style: 'currency',
+            currency: order.currency,
+            currencyDisplay: 'code',
+          }).format(order.amountMinor / 100)
+        : '—'
+    }
+  }
+  preview()
+  picker.addEventListener('input', (e) =>
+    preview((e.target as HTMLInputElement).name === 'provider'),
+  )
+  document.addEventListener('localechange', () => preview())
+</script>
+<style>
+  .contribution {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 2rem;
+    padding-block: 2.25rem;
+    border-top: 1px solid var(--edge);
+  }
+  .contribution p {
+    color: var(--muted);
+    margin-top: 1rem;
+    max-width: 44ch;
+    line-height: 1.65;
+  }
+  .picker {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--edge);
+    border-radius: 18px;
+    background: var(--paper);
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-width: 0;
+  }
+  legend {
+    margin-bottom: 0.65rem;
+    font-weight: 600;
+  }
+  .options {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .options label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    flex: 1 1 auto;
+    cursor: pointer;
+  }
+  .options label,
+  .custom input {
+    padding: 0.65rem;
+    min-height: 44px;
+    border: 1px solid var(--muted);
+    border-radius: 4px;
+  }
+  .options label:has(:checked) {
+    border-color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  }
+  input {
+    accent-color: var(--ink);
+    width: auto;
+    margin: 0;
+  }
+  .custom:not([hidden]),
+  .custom input {
+    display: block;
+    width: 100%;
+    margin-top: 0.65rem;
+  }
+  .total {
+    border-top: 1px solid var(--edge);
+    padding-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  output {
+    font: 600 1.1rem var(--mono);
+    color: var(--ink);
+  }
+  button:disabled {
+    width: 100%;
+    min-height: 48px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+  .support-email {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--ink);
+  }
+  .policy-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 800px) {
+    .contribution,
+    .policy-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+</style>

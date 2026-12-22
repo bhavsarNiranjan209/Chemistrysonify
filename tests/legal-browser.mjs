@@ -8,7 +8,7 @@ const root = resolve('dist')
 const output = resolve('.qa/legal')
 await mkdir(output, { recursive: true })
 const rules = readRules(await readFile(resolve(root, '_headers'), 'utf8'))
-const pages = ['contact', 'privacy', 'terms']
+const pages = ['contact', 'privacy', 'terms', 'support']
 const errors = []
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
 
@@ -79,6 +79,21 @@ try {
           await page.evaluate(() => document.fonts.ready)
           assert.equal(await page.getAttribute('html', 'data-theme'), theme)
           assert.equal(await page.locator('header nav, header #menu, main form').count(), 0)
+          const words = await page.locator('main').evaluate(
+            (main) =>
+              Array.from(
+                main.querySelectorAll(
+                  'h1,h2,p,summary,legend,button,label,output,.mail-card bdi,.policy-section a,.support-email',
+                ),
+              )
+                .filter((n) => !n.closest('nav,figure,[hidden]') && !n.matches('[aria-hidden]'))
+                .map((n) => n.textContent)
+                .join(' ')
+                .match(/[\p{L}\p{N}]+(?:[’@.-][\p{L}\p{N}]+)*/gu).length,
+          )
+          console.log(slug, words, 'words')
+          if (slug === 'support') assert.ok(Math.abs(words - 2500) <= 30)
+          else assert.ok(words >= 2350 && words <= 2700)
           for (const target of pages)
             assert.equal(await page.locator('footer a[href="/' + target + '/"]').count(), 1)
           const host = page.locator('#hero-model[data-live]')
@@ -98,16 +113,39 @@ try {
             const links = await page
               .locator('main a[href^="mailto:"]')
               .evaluateAll((list) => list.map((a) => a.href))
-            assert.equal(new Set(links).size, 3)
-            assert.equal(await page.locator('details').count(), 3)
+            assert.deepEqual(
+              links.map((link) => link.split('?')[0]),
+              ['hello', 'support', 'privacy', 'legal'].map(
+                (name) => 'mailto:' + name + '@chemistrysonify.com',
+              ),
+            )
+            assert.equal(await page.locator('details').count(), 13)
             if (width === 1440 && theme === 'dark') await checkMotion(page, host)
             const second = page.locator('details').nth(1)
             await second.locator('summary').press('Enter')
-            assert.ok(await second.locator('p').isVisible())
+            assert.equal(await second.locator('p:visible').count(), 3)
+          } else if (slug === 'support') {
+            const picker = page.locator('.picker')
+            assert.ok(await picker.locator('[data-preview]').isDisabled())
+            assert.ok(await picker.locator('[data-checkout-button]').isHidden())
+            assert.match(await picker.locator('output').innerText(), /INR\s*100\.00/)
+            await picker.locator('[value=paypal]').check()
+            await picker.locator('[name=paypal][value=custom]').check()
+            const field = picker.locator('input[type=text]:visible')
+            await field.fill('-4')
+            assert.ok(await picker.locator('[role=alert]').isVisible())
+            await field.fill('18.35')
+            assert.match(await picker.locator('output').innerText(), /USD\s*18\.35/)
+            assert.ok(await picker.locator('[data-preview]').isDisabled())
+            await picker.screenshot({ path: resolve(output, name + '-preview.png') })
           } else {
             assert.equal(await page.locator('time[datetime]').count(), 1)
             const links = page.locator('.policy-index a')
-            assert.equal(await links.count(), 7)
+            assert.equal(await links.count(), slug === 'terms' ? 14 : 13)
+            const email = slug === 'terms' ? 'legal' : 'privacy'
+            assert.ok(
+              await page.locator('main a[href="mailto:' + email + '@chemistrysonify.com"]').count(),
+            )
             assert.ok(
               await links.evaluateAll((list) =>
                 list.every((a) => document.querySelector(a.hash)?.matches('.policy-section')),

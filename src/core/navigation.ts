@@ -59,8 +59,7 @@ export const routes = [
     path: 'terms/',
     label: 'Terms',
     title: 'Terms of Service',
-    description:
-      "ChemistrySonify's Terms of Service - Educational use only, no warranties, no monetization currently.",
+    description: 'The rules for learning, creating and sharing with ChemistrySonify.',
   },
   {
     id: 'contact',
@@ -68,6 +67,14 @@ export const routes = [
     label: 'Contact',
     title: 'Contact',
     description: 'Contact ChemistrySonify via email for questions or assistance.',
+  },
+  {
+    id: 'support',
+    path: 'support/',
+    label: 'Support',
+    title: 'Support ChemistrySonify',
+    description:
+      'Explore one-time support options and other ways to help keep ChemistrySonify free.',
   },
   {
     id: 'missing',

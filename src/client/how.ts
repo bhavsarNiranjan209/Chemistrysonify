@@ -158,9 +158,7 @@ function linkStudio() {
   for (const [name, value] of Object.entries(options())) params.set(name, String(value))
   params.set('volume', volume.value)
   const choice = viewer.selectedChoice()
-  const form = viewer.elementForm()
   if (choice) params.set('structure', choice)
-  if (form) params.set('form', form)
   studio.href = href('create/?' + params)
 }
 
@@ -293,7 +291,6 @@ function showModel() {
     formula,
     identity,
     reaction,
-    preferAtom: true,
     view: radio('view'),
     ...(reaction?.equation === haber ? { title: 'Haber process', scientist: 'Fritz Haber' } : {}),
     soundtrack: () => ({ score, ...options() }),
@@ -335,7 +332,7 @@ for (const b of examples)
 input.oninput = update
 get('#visualizer').onchange = showModel
 panel.addEventListener('change', (event) => {
-  if ((event.target as HTMLElement).matches('[data-form], [data-choice]')) {
+  if ((event.target as HTMLElement).matches('[data-choice]')) {
     breakdown()
     linkStudio()
   }

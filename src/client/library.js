@@ -283,7 +283,6 @@ function toggleBasket(sym) {
 function modelLink(symbol) {
   const params = { el: symbol, view: '3d' }
   if (structure.dataset.element === symbol && viewer?.isOrbital()) params.model = 'orbital'
-  if (structure.dataset.element === symbol && viewer?.elementForm() === 'atom') params.form = 'atom'
   return route('create', params)
 }
 function drawDetails() {
@@ -345,7 +344,6 @@ function syncModelLink() {
   const link = drawer.querySelector('[data-model-link]')
   if (link && detail) link.href = modelLink(detail.symbol)
 }
-structure.querySelector('[data-form]').addEventListener('change', syncModelLink)
 structure.addEventListener('modelchange', syncModelLink)
 async function showStructure(el) {
   try {

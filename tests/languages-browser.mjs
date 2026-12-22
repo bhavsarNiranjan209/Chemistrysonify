@@ -45,8 +45,8 @@ const base = 'http://127.0.0.1:' + server.address().port + prefix
 import { languages } from '../src/i18n/locales.js'
 const evidence = resolve('.qa/languages')
 const mergedMessages = [
-  'Element form',
-  'Single neutral atom',
+  'Orbital view',
+  'Electrons per shell',
   'Highlight a category to explore the table',
   'Loading ChemistrySonify',
   'No verified structure',
@@ -166,6 +166,7 @@ try {
     'privacy/',
     'terms/',
     'contact/',
+    'support/',
     'about/',
     'how-it-works/',
     '3d/',
@@ -176,7 +177,7 @@ try {
   ]) {
     await visit(path)
     await checkWidth(path)
-    if (['privacy/', 'terms/', 'contact/'].includes(path)) {
+    if (['privacy/', 'terms/', 'contact/', 'support/'].includes(path)) {
       assert.match(await page.textContent('article'), /[\u0600-\u06FF]/)
       assert.match(await page.textContent('h1'), /[\u0600-\u06FF]/)
       await shot('ar-' + path.slice(0, -1))
@@ -209,10 +210,8 @@ try {
   const model = page.locator('[data-stage] canvas[role=img]')
   await model.waitFor()
   assert.match(await model.getAttribute('aria-label'), /^[\u0600-\u06FF ]+$/)
-  assert.match(await page.textContent('[data-form-wrap]'), /^\s*[\u0600-\u06FF]/)
-  assert.match(await page.textContent('[data-form] option[value=atom]'), /[\u0600-\u06FF]/)
-  assert.match(await page.textContent('[data-toggle=length]'), /[\u0600-\u06FF]/)
-  assert.ok((await page.textContent('[data-view-hint]')).includes('رتب الروابط غير معروفة.'))
+  assert.equal(await page.locator('[data-form], [data-ball-stick]').count(), 0)
+  assert.ok(await page.locator('[data-orbital-tools]').isVisible())
   await page.fill('#q', 'H2 + O2 -> H2O')
   await page.selectOption('#mode', 'reaction')
   await page.waitForFunction(() => document.querySelector('#input-tip').textContent.includes('H2'))

@@ -1,4 +1,5 @@
 import { cinemaControls } from './cinema-controls'
+import heavyConfigurations from '../../scripts/viewer-sources/orbitals.json'
 import { orbitalView } from './orbital-view'
 import { reactionStepper } from './reaction-stepper'
 import { reactionScheme } from './reaction-scheme'
@@ -45,7 +46,6 @@ type Inputs = {
   reaction?: Reaction | null
   view?: string
   error?: string
-  preferAtom?: boolean
 }
 type Toggle = 'lone' | 'angle' | 'polar' | 'length' | 'rotate' | 'vibrate' | 'labels'
 const toggleNames: Record<Toggle, string> = {
@@ -123,27 +123,16 @@ export function mountStructurePanel(
     stage = el('render'),
     dimension = panel.querySelector<HTMLSelectElement>('[data-dimension]'),
     choice = el<HTMLSelectElement>('choice'),
-    form = el<HTMLSelectElement>('form'),
     pick = el<OptionsHost>('pick')
   for (const button of scope.querySelectorAll<HTMLButtonElement>('#presets button[data-formula]')) {
     button.textContent = displayFormula(button.dataset.formula!)
   }
   const opts: Appearance = { ...defaults }
   let orbit: Pair | undefined
-  let initialForm = params.get('form')
   let initialChoice = params.get('structure')
-  let orbital = params.get('model') === 'orbital'
+  let orbital = false
   let orbitalUI: ReturnType<typeof orbitalView> | undefined
   const changed = () => panel.dispatchEvent(new Event('modelchange', { bubbles: true }))
-  function switchModel(next: boolean) {
-    if (orbital === next) return
-    orbital = next
-    fallbackNote = ''
-    select()
-    changed()
-  }
-  el('orbital').onclick = () => switchModel(true)
-  el('ball-stick').onclick = () => switchModel(false)
   let inputs: Inputs = { view: '2d' },
     current: Structure | undefined,
     key = '',
@@ -190,7 +179,7 @@ export function mountStructurePanel(
         title: inputs.title,
         scientist: inputs.scientist,
         readOnly: inputs.readOnly,
-        element: !el('form-wrap').hidden ? choice.value || species : undefined,
+        element: orbital ? current?.formula : undefined,
         soundtrack:
           inputs.soundtrack?.() ??
           (orbital ? { score: orbitalUI!.notes(), instrument: 'bell', volume: 0.55 } : undefined),
@@ -646,21 +635,20 @@ export function mountStructurePanel(
     el('choice-wrap').hidden = !multiple
     const selectedSpecies = group ? choice.value : species
     const isElement = elementInfo.has(selectedSpecies) && !inputs.reaction && !inputs.error
-    if (!isElement) orbital = false
-    el('representation').hidden = !isElement
-    el('orbital').setAttribute('aria-pressed', String(orbital))
-    el('ball-stick').setAttribute('aria-pressed', String(!orbital))
+    orbital =
+      isElement &&
+      Boolean(
+        elementInfo.get(selectedSpecies)?.configuration ||
+        Object.hasOwn(heavyConfigurations, selectedSpecies),
+      )
     panel.toggleAttribute('data-orbitals', orbital)
-    el('form-wrap').hidden = !isElement || orbital
-    current = orbital
-      ? atomic(selectedSpecies)
-      : elementInfo.has(selectedSpecies)
-        ? form.value === 'standard'
-          ? standardForm(selectedSpecies)
-          : atomic(selectedSpecies)
-        : multiple && !group
-          ? records.find((r) => r.id === choice.value)
-          : records[0]
+    current = isElement
+      ? orbital
+        ? atomic(selectedSpecies)
+        : standardForm(selectedSpecies)
+      : multiple && !group
+        ? records.find((r) => r.id === choice.value)
+        : records[0]
     syncStepper(separate && !overview ? parts : undefined, stepIndex)
     if (inputs.reaction)
       current = overview ? (settled ? reaction?.products : reaction?.s) : activePart()?.record
@@ -704,15 +692,6 @@ export function mountStructurePanel(
     panel.hidden = false
     const selectionChanged =
       old.formula !== next.formula || JSON.stringify(old.choices) !== JSON.stringify(next.choices)
-    if (selectionChanged || old.preferAtom !== next.preferAtom) {
-      form.value =
-        initialForm === 'atom' || initialForm === 'standard'
-          ? initialForm
-          : next.preferAtom
-            ? 'atom'
-            : 'standard'
-      initialForm = null
-    }
     if (selectionChanged) choice.replaceChildren()
     species = next.formula ?? next.choices?.[0] ?? ''
     select()
@@ -735,7 +714,6 @@ export function mountStructurePanel(
   pick.onchange = (event) =>
     chosen(Number((event.target as HTMLInputElement | HTMLSelectElement).value))
   choice.onchange = select
-  form.onchange = select
   el('reset-view').onclick = () => {
     if (overview) {
       setMode(separate)
@@ -783,7 +761,6 @@ export function mountStructurePanel(
   function snapshotControls() {
     const v = orbitalUI?.frame()
     return {
-      form: form.value,
       choice: choice.value,
       separate,
       stepIndex,
@@ -797,16 +774,14 @@ export function mountStructurePanel(
     restoreControls(saved: ReturnType<typeof snapshotControls>) {
       if (panel.hidden) return
       stopTransition()
-      form.value = saved.form
       initialChoice = saved.choice
       separate = saved.separate && !!parts
       stepIndex = parts ? Math.min(saved.stepIndex, parts.flat().length - 1) : 0
       Object.assign(opts, saved.options, { selected: -1 })
       if (media.matches) opts.rotate = opts.vibrate = false
-      orbital = !!saved.orbital
       fallbackNote = ''
       select()
-      if (orbital) orbitalUI?.restore(saved.orbital, saved.speed)
+      if (orbital && saved.orbital) orbitalUI?.restore(saved.orbital, saved.speed)
     },
     step(direction: number) {
       if (parts) {
@@ -843,7 +818,6 @@ export function mountStructurePanel(
       if (scene) scene.orient(yaw, pitch)
       else drawSVG()
     },
-    elementForm: () => (panel.hidden || el('form-wrap').hidden ? null : form.value),
     selectedChoice() {
       if (panel.hidden || !choice.value || inputs.reaction) return
       if (

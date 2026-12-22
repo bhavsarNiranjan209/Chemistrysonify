@@ -56,8 +56,8 @@ try {
     chooseView = (view) => page.locator('#visualizer input[value="' + view + '"]').check()
   const data = async (file) =>
     JSON.parse(await readFile(new URL('../src/data/' + file + '.json', import.meta.url)))
-  const [records, els, playables, elementModels] = await Promise.all(
-    ['viewer-structures', 'elements', 'playables', 'viewer-elements'].map(data),
+  const [records, els, playables] = await Promise.all(
+    ['viewer-structures', 'elements', 'playables'].map(data),
   )
   const dir = resolve('.qa/structure-viewers')
   await mkdir(dir, { recursive: true })
@@ -135,30 +135,13 @@ try {
     }
     for (const e of els) {
       await q.fill(e.symbol)
-      assert.equal(await page.locator('[data-form]').inputValue(), 'standard')
-      await page.locator('[data-form]').selectOption('atom')
-      await stage
-        .locator(view === '2d' ? 'svg[role=group]' : 'canvas[role=img]')
-        .first()
-        .waitFor()
-      assert.equal(await page.locator('[data-pick] input').count(), 1)
-      await page.locator('[data-form]').selectOption('standard')
-      const form = elementModels[e.symbol].form
-      const particles = !form
-        ? 1
-        : form.molecule
-          ? records.find((r) => r.formula === form.molecule).atoms.length
-          : form.monatomic
-            ? 1
-            : form.sites.length
-      assert.equal(await page.locator('[data-pick] input').count(), particles, e.name + ' form')
-      if (!form)
-        assert.match(
-          await panel.locator('[data-source-note]').innerText(),
-          /Showing the neutral atom/,
-        )
-      if (view === '2d') assert.equal(await stage.locator('[data-atom]').count(), particles)
-      else await stage.locator('canvas[role="img"]').waitFor()
+      await stage.locator('canvas[aria-label="Orbital view"]').waitFor()
+      assert.ok(await panel.locator('[data-orbital-tools]').isVisible())
+      assert.equal(await page.locator('[data-form],[data-ball-stick],[data-orbital]').count(), 0)
+      assert.ok(
+        (await panel.locator('[data-config]').textContent()).startsWith('Z = ' + e.number + ' · '),
+        e.name,
+      )
     }
     for (const r of playables.filter((p) => p.mode === 'reaction')) {
       await q.fill(r.formula)
@@ -206,10 +189,10 @@ try {
   assert.ok((await stage.innerText()).trim())
   await page.goto(base + 'elements/fe/')
   await page.locator('[data-element-structure] summary').click()
-  await stage.locator('svg').waitFor()
+  await stage.locator('canvas[aria-label="Orbital view"]').waitFor()
   await panel.locator('[data-dimension]').selectOption('3d')
   await stage.locator('canvas').first().waitFor()
-  await verifyElementViews(page, base, els, elementModels, records)
+  await verifyElementViews(page, base, els)
   const scientistCount = await verifyScientistViews(page, base, await data('scientists'), playables)
   const fallback = await context.newPage()
   await fallback.addInitScript(() => {
@@ -223,8 +206,7 @@ try {
   assert.match(await fallback.locator('[data-source-note]').innerText(), /WebGL is unavailable/)
   await fallback.goto(base + 'library/#fe')
   await fallback.locator('[data-dimension]').selectOption('3d')
-  await fallback.locator('[data-source-note]').filter({ hasText: 'WebGL is unavailable' }).waitFor()
-  await fallback.locator('[data-stage] svg').waitFor()
+  await fallback.locator('[data-orbitals] canvas[aria-label="Orbital view"]').waitFor()
   await fallback.evaluate(() => {
     window.webglAvailable = true
   })
@@ -257,7 +239,7 @@ try {
       els.length +
       ' elements in the Library, element pages and Create, ' +
       scientistCount +
-      ' scientist items in both dimensions, standard forms, reaction playback, WebGL fallback and 40 screenshot cases.',
+      ' scientist items in both dimensions, orbital views, reaction playback, WebGL fallback and 40 screenshot cases.',
   )
 } finally {
   await browser.close()

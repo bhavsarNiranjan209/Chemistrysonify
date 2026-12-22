@@ -80,7 +80,6 @@ const playable = item.status === 'ready' && input
     formula={input?.mode !== 'reaction' ? input?.formula : undefined}
     equation={input?.mode === 'reaction' ? input.formula : (item.equation ?? undefined)}
     identity={item.type === 'T7' || item.status !== 'ready' ? item.title : undefined}
-    preferAtom={input?.mode === 'element' && /\batom\b/i.test(item.title)}
     {choices}
     unavailable={item.statusReason}
   />

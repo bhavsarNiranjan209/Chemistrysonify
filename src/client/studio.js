@@ -112,7 +112,7 @@ let presetName = ''
 let edits
 refHost.addEventListener('modelchange', syncLocation)
 grid.addEventListener('change', (event) => {
-  if (event.target.matches('[data-form], [data-choice]')) syncLocation()
+  if (event.target.matches('[data-choice]')) syncLocation()
 })
 window.ChemVisuals = { pulseAtom: (i) => refPanel.pulse(i) }
 function updateView() {
@@ -141,8 +141,6 @@ function updateView() {
       (scientist?.item.type === 'T7' ? scientist.item.title : '') ||
       presetName ||
       (Object.hasOwn(compounds, raw) ? raw : ''),
-    preferAtom:
-      scientist?.item.playable.mode === 'element' && /\batom\b/i.test(scientist.item.title),
     error: structureError,
   })
 }
@@ -165,9 +163,7 @@ function query() {
   if (viewValue() === '3d' && !lawMode()) {
     out.set('view', '3d')
   }
-  const form = refPanel?.elementForm()
   if (refPanel?.isOrbital()) out.set('model', 'orbital')
-  if (form) out.set('form', form)
   const choice = refPanel?.selectedChoice()
   if (choice) out.set('structure', choice)
   if (scientist) {

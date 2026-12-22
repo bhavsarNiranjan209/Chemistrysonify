@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { makeScore } from '../src/audio/score.ts'
-import { displayFormula } from '../src/viz/reference-structures.ts'
+import { orbitalData } from '../src/chem/orbitals.ts'
 
-export async function verifyElementViews(page, base, elements, models, records) {
+export async function verifyElementViews(page, base, elements) {
   // Observe actual WebGL draws so an empty canvas cannot pass the dimension check.
   await page.addInitScript(() => {
     const prototype = WebGL2RenderingContext.prototype
@@ -21,65 +21,33 @@ export async function verifyElementViews(page, base, elements, models, records) 
   const stage = panel.locator('[data-stage]')
   const dimension = panel.locator('[data-dimension]')
   const drawer = page.locator('#drawer')
-  async function expectElement(element, view, form = 'standard') {
-    const model = form === 'standard' ? models[element.symbol].form : null
-    const molecule = model?.molecule && records.find((r) => r.formula === model.molecule)
-    const particles = molecule?.atoms.length ?? model?.sites?.length ?? 1
+  async function expectElement(element, view) {
     await panel.waitFor()
-    assert.equal(await page.locator('[data-form]').inputValue(), form, element.name)
+    const canvas = stage.locator('canvas[aria-label="Orbital view"]')
+    await canvas.scrollIntoViewIfNeeded()
+    await canvas.waitFor()
+    if (await dimension.count()) assert.equal(await dimension.inputValue(), view)
+    else assert.ok(await page.locator('#visualizer input[value="' + view + '"]').isChecked())
     assert.equal(
       await panel.locator('[data-name]').innerText(),
-      (molecule?.name ?? element.name) +
-        ' · ' +
-        displayFormula(molecule?.formula ?? element.symbol),
+      element.name + ' · ' + element.symbol,
     )
-    if (view === '3d') {
-      await stage.scrollIntoViewIfNeeded()
-      await stage.locator('canvas[role="img"][data-drawn-instances~="' + particles + '"]').waitFor()
-      return
-    }
-    const svg = stage.locator('svg[role="group"]')
-    await svg.waitFor()
-    if (form === 'standard') {
-      if (crystals[element.symbol]) {
-        assert.equal(await stage.locator('[data-atom]').count(), crystals[element.symbol])
-      }
-      if (atomColors[element.symbol]) {
-        const gradient = svg.locator('radialGradient')
-        assert.equal(await gradient.count(), 1)
-        assert.equal(
-          await gradient.locator('stop').nth(2).getAttribute('stop-color'),
-          atomColors[element.symbol],
-        )
-        const id = await gradient.getAttribute('id')
-        const fills = await svg
-          .locator('[data-atom] circle')
-          .evaluateAll((atoms) => atoms.map((a) => a.getAttribute('fill')))
-        assert.deepEqual(fills, Array(particles).fill('url(#' + id + ')'))
-      }
-    }
-    assert.equal(
-      await svg.locator('[data-atom] circle:not([fill="transparent"])').count(),
-      particles,
+    assert.equal(await panel.locator('[data-form],[data-ball-stick],[data-orbital]').count(), 0)
+    assert.deepEqual(
+      await panel.locator('[data-shells] button').allTextContents(),
+      orbitalData(element.symbol).element.shells.map((n, i) => 'n' + (i + 1) + ' · ' + n + 'e⁻'),
     )
-    assert.equal(await svg.locator(':scope > circle').count(), 0)
-    if (model?.sites) assert.ok(await svg.locator('[data-link]').count(), element.name)
+    await page.waitForFunction(
+      (c) =>
+        c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1)
+          .data[3] > 0,
+      await canvas.elementHandle(),
+    )
   }
 
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(base + 'library/')
   const tile = (symbol) => page.locator('.tile[data-sym="' + symbol + '"]')
-  const crystals = { Fe: 9, Cu: 14, Si: 18 }
-  const atomColors = {
-    Fe: '#91aabc',
-    Si: '#90bdb9',
-    Na: '#c39ade',
-    O: '#c5373e',
-    Xe: '#b6c2e7',
-    H: '#ffffff',
-    C: '#41454b',
-    N: '#365bc0',
-  }
   for (const element of elements) {
     await tile(element.symbol).click()
     await panel.waitFor()
@@ -87,21 +55,13 @@ export async function verifyElementViews(page, base, elements, models, records) 
     await dimension.selectOption('3d')
     await expectElement(element, '3d')
     if (element.symbol === 'Fe') {
-      assert.match(await panel.locator('[data-source-note]').innerText(), /bcc unit cell/)
       const canvas = await stage.locator('canvas[role="img"]').elementHandle()
       await drawer.locator('.pick').click()
       await drawer.locator('.fav').click()
       assert.equal(await canvas.evaluate((c) => c.isConnected), true)
-      assert.equal(await panel.locator('[data-form]').inputValue(), 'standard')
-    }
-    await panel.locator('[data-form]').selectOption('atom')
-    await expectElement(element, '3d', 'atom')
-    if (element.symbol === 'Fe') {
-      await panel.locator('[data-pick]').selectOption('0')
-      assert.match(await panel.locator('[data-facts]').innerText(), /Iron/)
     }
     await dimension.selectOption('2d')
-    await expectElement(element, '2d', 'atom')
+    await expectElement(element, '2d')
     await page.keyboard.press('Escape')
     await drawer.waitFor({ state: 'hidden' })
   }
@@ -119,10 +79,10 @@ export async function verifyElementViews(page, base, elements, models, records) 
   await page.goto(base + 'library/#og')
   await panel.waitFor()
   await expectElement(og, '2d')
-  assert.equal(await stage.locator('[data-atom]').count(), 1)
+  assert.equal(await stage.locator('[data-atom]').count(), 0)
   await page.reload()
   await panel.waitFor()
-  assert.match(await panel.locator('[data-source-note]').innerText(), /Showing the neutral atom/)
+  assert.match(await panel.locator('[data-qualification]').innerText(), /Predicted/)
   await dimension.selectOption('3d')
   await expectElement(og, '3d')
   assert.ok(await drawer.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
@@ -130,18 +90,17 @@ export async function verifyElementViews(page, base, elements, models, records) 
   await page.locator('#list').click()
   await page.getByRole('button', { name: og.name, exact: true }).click()
   await expectElement(og, '3d')
-  await panel.locator('[data-form]').selectOption('atom')
   await drawer.getByRole('link', { name: 'View in 3D' }).click()
   await page.locator('main[aria-busy="false"]').waitFor()
-  await expectElement(og, '3d', 'atom')
+  await expectElement(og, '3d')
   await page.locator('#mode').selectOption('shells')
-  await expectElement(og, '3d', 'atom')
+  await expectElement(og, '3d')
   assert.equal(await page.locator('#chem-error').innerText(), '')
   assert.match(await page.locator('#input-tip').innerText(), /Og · Predicted configuration/)
   assert.equal(await page.locator('#status').textContent(), '7 notes ready.')
   assert.ok(await page.locator('#play').isEnabled())
   await page.locator('#visualizer input[value="2d"]').check()
-  await expectElement(og, '2d', 'atom')
+  await expectElement(og, '2d')
 
   await page.goto(base + 'library/')
   await page.locator('#trend-line').selectOption('all')

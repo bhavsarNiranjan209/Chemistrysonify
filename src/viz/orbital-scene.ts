@@ -122,12 +122,46 @@ export function drawOrbitals(
   function nucleus() {
     const r = coreRadius * (1 + pulse * 0.12)
     if (three) halo(0, 0, r * 1.68, '#ff7752')
-    sphere(0, 0, r, '#e96448', true)
-    ctx.fillStyle = '#fff'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.font = '600 ' + r * 0.81 + 'px Inter, sans-serif'
-    ctx.fillText(data.element.symbol, 0, r * 0.16)
+    ctx.save()
+    // Keep the bright edge outside the symbol's dark reading area.
+    const glass = ctx.createRadialGradient(-r * 0.24, -r * 0.36, 0, 0, 0, r)
+    glass.addColorStop(0, light ? '#ae4146' : '#bf4954')
+    glass.addColorStop(0.58, '#81253e')
+    glass.addColorStop(0.83, '#4c142f')
+    glass.addColorStop(0.96, '#ed6446')
+    glass.addColorStop(1, light ? '#a23537' : '#ffcb92')
+    ctx.fillStyle = glass
+    ctx.beginPath()
+    ctx.arc(0, 0, r, 0, tau)
+    ctx.fill()
+    const glint = ctx.createLinearGradient(0, -r, 0, -r * 0.48)
+    glint.addColorStop(0, '#fff7cf')
+    glint.addColorStop(1, '#ffb48300')
+    ctx.strokeStyle = glint
+    ctx.lineWidth = r * 0.085
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.arc(0, 0, r * 0.86, Math.PI * 1.1, Math.PI * 1.69)
+    ctx.stroke()
+
+    const symbol = data.element.symbol
+    ctx.direction = 'ltr'
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'alphabetic'
+    ctx.font = '700 ' + r * (symbol.length === 1 ? 1.06 : 0.87) + 'px Inter, sans-serif'
+    const m = ctx.measureText(symbol)
+    const width = m.actualBoundingBoxRight + m.actualBoundingBoxLeft
+    const fit = Math.min(1, (1.38 * r) / width)
+    ctx.scale(fit, fit)
+    ctx.fillStyle = '#fffaf1'
+    ctx.shadowColor = '#30031e'
+    ctx.shadowBlur = 2
+    ctx.fillText(
+      symbol,
+      (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2,
+      (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+    )
+    ctx.restore()
   }
   if (shape) {
     const cloud = envelope(selected.l)
