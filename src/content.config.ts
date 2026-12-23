@@ -1,3 +1,4 @@
+import { loadPosts, postSchema } from './lib/blog.ts'
 import { defineCollection } from 'astro:content'
 import { z } from 'astro/zod'
 import elementRows from './data/elements.json'
@@ -41,6 +42,7 @@ function unique(values: (string | number)[], label: string) {
     throw Error('Duplicate ' + label + ' in content catalog.')
 }
 export const collections = {
+  blog: defineCollection({ schema: postSchema, loader: async () => loadPosts() }),
   elements: defineCollection({
     schema: element,
     loader: async () => {

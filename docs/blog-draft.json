@@ -1,0 +1,19 @@
+{
+  "draft": true,
+  "publishAt": "2099-01-01T09:00:00+05:30",
+  "title": "[Write a specific title that invites a question]",
+  "hook": "[Open with a surprising sound, observation or question]",
+  "excerpt": "[Describe what readers will learn in one sentence]",
+  "category": "[Category]",
+  "tags": ["[Tag]"],
+  "cover": {
+    "file": "replace-me.webp",
+    "alt": "[Describe the cover]"
+  },
+  "sections": [
+    {
+      "heading": "[Section heading]",
+      "paragraphs": ["[Write the first paragraph here]"]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+---
+import type { Story } from '../lib/blog'
+import BlogCard from './BlogCard.astro'
+import { blogMessages as ui } from '../i18n/blog'
+interface Props {
+  posts: Story[]
+}
+const { posts } = Astro.props
+const categories = [...new Set(posts.map((p) => p.data.category))].sort()
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort()
+---
+
+<form class="story-filters" role="search" hidden>
+  <label>
+    {ui.search}
+    <input type="search" name="query" />
+  </label>
+  <label>
+    {ui.category}
+    <select name="category">
+      <option value="">{ui.categories}</option>
+      {categories.map((c) => (
+        <option value={c} translate="no">
+          {c}
+        </option>
+      ))}
+    </select>
+  </label>
+  <label>
+    {ui.tag}
+    <select name="tag">
+      <option value="">{ui.allTags}</option>
+      {tags.map((t) => (
+        <option value={t} translate="no">
+          {t}
+        </option>
+      ))}
+    </select>
+  </label>
+  <button type="reset">{ui.reset}</button>
+</form>
+<p role="status" data-no-stories hidden>
+  {ui.empty}
+</p>
+<div class="story-list">
+  {posts.map((post) => (
+    <BlogCard post={post} />
+  ))}
+</div>
+<script>
+  import { filterBlog } from '../client/blog'
+  filterBlog()
+</script>

@@ -1,0 +1,20 @@
+name: Rebuild scheduled blog
+on:
+  schedule:
+    # Tuesday and Saturday at 09:00 in India
+    - cron: '30 3 * * 2,6'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request a fresh site build when configured
+        env:
+          BLOG_BUILD_HOOK: ${{ secrets.BLOG_BUILD_HOOK }}
+        run: |
+          if [ -z "$BLOG_BUILD_HOOK" ]; then
+            echo "No blog build hook configured. Skipping rebuild."
+            exit 0
+          fi
+          curl --fail --silent --show-error --request POST --output /dev/null "$BLOG_BUILD_HOOK"

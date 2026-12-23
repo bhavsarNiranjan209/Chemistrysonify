@@ -67,6 +67,7 @@ for (const path of [
   'library/',
   'how-it-works/',
   'about/',
+  'blog/',
   'contact/',
   'privacy/',
   'terms/',

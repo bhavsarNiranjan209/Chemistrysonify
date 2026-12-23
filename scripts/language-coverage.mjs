@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parse } from 'parse5'
 import { attributes, fragments, ignored, keyOf, technical } from '../src/i18n/messages.js'
+import { blogMessages } from '../src/i18n/blog.ts'
 import { English } from '../src/i18n/en.js'
 import { exportErrors, exportFailed, exportTemplates } from '../src/i18n/exports.ts'
 import scientists from '../src/data/scientists.json' with { type: 'json' }
@@ -47,6 +48,8 @@ pages.forEach((file) =>
 Object.values(English)
   .flatMap((section) => Object.values(section))
   .forEach((s) => add(s, 'client'))
+// Include controls that only render once there are published stories.
+Object.values(blogMessages).forEach((text) => add(text, 'blog'))
 const exportMessages = [
   ...Object.values(exportTemplates),
   ...exportErrors,

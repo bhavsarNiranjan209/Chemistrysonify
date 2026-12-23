@@ -1,0 +1,39 @@
+---
+import { href } from '../lib/paths'
+import { minutes, type Story } from '../lib/blog'
+import { blogMessages as ui } from '../i18n/blog'
+interface Props {
+  post: Story
+}
+const { post } = Astro.props
+const { data, id } = post
+const link = href('blog/' + id + '/')
+---
+
+<article
+  class="story-card"
+  data-story
+  data-category={data.category}
+  data-tags={JSON.stringify(data.tags)}
+>
+  <a href={link} translate="no">
+    <img src={link + 'cover.webp'} alt={data.cover.alt} loading="lazy" width="1200" height="630" />
+    <p class="story-topic">{data.category}</p>
+    <h3>{data.title}</h3>
+    <p>{data.excerpt}</p>
+  </a>
+  <div class="story-meta">
+    <time translate="no" datetime={data.publishAt}>
+      {data.publishAt.slice(0, 10)}
+    </time>
+    <span class="sr">{ui.read}</span>
+    <span translate="no" data-reading={minutes(post)}>
+      {minutes(post)} min
+    </span>
+  </div>
+  <ul class="story-tags" translate="no">
+    {data.tags.map((tag) => (
+      <li>{tag}</li>
+    ))}
+  </ul>
+</article>

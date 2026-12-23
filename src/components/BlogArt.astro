@@ -1,0 +1,77 @@
+---
+const signal = Array.from({ length: 47 }, (_, i) => {
+  const x = 289 + 4.85 * i
+  const amplitude =
+    6 +
+    Math.sin((Math.PI * i) / 46) ** 1.5 * (28 + 18 * Math.cos(i * 0.49) + 9 * Math.sin(i * 1.27))
+  const y = 206 - Math.sin((i / 46) * Math.PI) * 15
+  return 'M' + x.toFixed(1) + ' ' + (y - amplitude / 2).toFixed(1) + 'v' + amplitude.toFixed(1)
+}).join('')
+---
+
+<svg
+  class="journal-art"
+  aria-hidden="true"
+  viewBox="0 0 580 385"
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g stroke="currentColor" opacity=".32">
+    <circle cx="288" cy="189" r="168" stroke-dasharray="1 7" stroke-width="2" />
+    <circle cx="288" cy="189" r="145" stroke-dasharray="60 15 81 86" />
+    <ellipse cx="289" cy="185" rx="268" ry="91" transform="rotate(-22 289 185)" />
+    <ellipse
+      cx="289"
+      cy="185"
+      rx="247"
+      ry="89"
+      transform="rotate(23 289 185)"
+      stroke-dasharray="4 6"
+    />
+    <path d="M58 142h12m-6-6v12M463 71h14m-7-7v14M474 266h12m-6-6v12M86 302h12m-6-6v12M313 25v20M303 35h20" />
+  </g>
+  <g stroke="var(--journal-tone)" stroke-width="2.3">
+    <path d={signal} />
+    <path d="M67 219h37l9-18 10 36 12-63 12 83 12-52 9 14h51" />
+  </g>
+  <g stroke="var(--fg)" stroke-width="2">
+    <path
+      d="M92 259q101-25 187 37 96-67 201-38l23 43q-126-14-218 49l-13 1Q186 292 69 304Z"
+      fill="var(--journal-tone)"
+    />
+    <path
+      d="M94 236q93-22 185 49 93-69 198-49l13 54q-118-10-211 53-86-61-199-51Z"
+      fill="var(--bg)"
+    />
+    <path
+      d="M108 222q90-11 171 52 67-65 175-54l28 59q-112-9-203 58-87-64-191-57Z"
+      fill="var(--surface)"
+    />
+    <path
+      d="M103 267q92-3 176 63 84-68 190-64l-47-63q-72 0-143 66-78-65-151-62Z"
+      fill="var(--bg)"
+    />
+    <path d="M279 269v69" />
+  </g>
+  <g stroke="currentColor" opacity=".52" stroke-width="1.4">
+    <path d="M146 225q63 6 113 48m-118-35q63 3 118 47m-123-34q64 2 123 47m40-26q46-43 105-51m-105 63q51-43 113-50m-113 63q54-45 120-50" />
+  </g>
+  <g stroke="currentColor" stroke-width="2.4">
+    <path d="M207 177l53-61 65 23 37-52M260 116l-26-45M325 139l20 54" />
+    <g fill="var(--bg)">
+      <circle cx="207" cy="177" r="12" />
+      <circle cx="234" cy="71" r="9" />
+      <circle cx="345" cy="193" r="11" />
+    </g>
+    <circle cx="260" cy="116" r="25" fill="var(--journal-tone)" />
+    <circle cx="325" cy="139" r="18" fill="var(--atom-h)" />
+    <circle cx="362" cy="87" r="12" fill="var(--atom-c)" />
+  </g>
+  <path d="M248 112q2-8 10-9m61 31 4-3" stroke="white" stroke-width="4" />
+  <g fill="var(--journal-tone)">
+    <circle cx="112" cy="116" r="4" />
+    <circle cx="500" cy="148" r="5" />
+    <circle cx="408" cy="39" r="3" />
+  </g>
+</svg>

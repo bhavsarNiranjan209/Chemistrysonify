@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content'
+import type { GetStaticPaths } from 'astro'
+import { author, related, minutes, type Story } from '../../../lib/blog'
+import { href } from '../../../lib/paths'
+import { blogMessages as ui } from '../../../i18n/blog'
+import Page from '../../../layouts/Page.astro'
+import BlogCard from '../../../components/BlogCard.astro'
+import StructurePanel from '../../../components/StructurePanel.astro'
+import '../../../styles/blog.css'
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('blog')
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, more: related(post, posts) },
+  }))
+}) satisfies GetStaticPaths
+
+interface Props {
+  post: Story
+  more: Story[]
+}
+const { post, more } = Astro.props
+const { data, id } = post
+const path = 'blog/' + id + '/'
+const cover = href(path + 'cover.webp')
+const article = {
+  published: data.publishAt,
+  author,
+  cover,
+  alt: data.cover.alt,
+  media: !!data.formula,
+}
+---
+
+<Page title={data.title} description={data.excerpt} path={path} section="blog" article={article}>
+  <main class="wrap journal" id="main">
+    <article class="journal-article">
+      <div class="story-tools">
+        <a class="btn" href={href('blog/')}>
+          {ui.back}
+        </a>
+        <button type="button" data-article-share hidden>
+          {ui.share}
+        </button>
+      </div>
+      <p class="share-status" data-article-status role="status"></p>
+      <p class="story-topic" translate="no">
+        {data.category}
+      </p>
+      <h1 translate="no">{data.title}</h1>
+      <div class="story-meta">
+        <bdi translate="no">{author}</bdi>
+        <time translate="no" datetime={data.publishAt}>
+          {data.publishAt.slice(0, 10)}
+        </time>
+        <span class="sr">{ui.read}</span>
+        <span translate="no" data-reading={minutes(post)}>
+          {minutes(post)} min
+        </span>
+      </div>
+      <img
+        translate="no"
+        src={cover}
+        width="1200"
+        height="630"
+        alt={data.cover.alt}
+        fetchpriority="high"
+      />
+      <p class="story-hook" translate="no">
+        {data.hook}
+      </p>
+      {data.formula && (
+        <StructurePanel formula={data.formula} identity={data.identity} disclosure={ui.view} />
+      )}
+      <div class="story-copy" translate="no">
+        {data.sections.map((section) => (
+          <section>
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+          </section>
+        ))}
+        <ul class="story-tags">
+          {data.tags.map((tag) => (
+            <li>{tag}</li>
+          ))}
+        </ul>
+      </div>
+    </article>
+    {more.length > 0 && (
+      <section class="journal-related">
+        <h2>{ui.related}</h2>
+        <div class="story-list">
+          {more.map((item) => (
+            <BlogCard post={item} />
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+</Page>
+<script>
+  import { formatDates } from '../../../client/blog'
+  import { English } from '../../../i18n/en.js'
+  formatDates()
+  const button = document.querySelector<HTMLButtonElement>('[data-article-share]')!
+  const status = document.querySelector<HTMLElement>('[data-article-status]')!
+  button.hidden = false
+  button.onclick = async () => {
+    const url = location.origin + location.pathname
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          url,
+          title: document.title,
+          text: document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content,
+        })
+        status.textContent = English.messages.shareSuccess
+        return
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') {
+          status.textContent = English.messages.shareCancelled
+          return
+        }
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      status.textContent = English.messages.copySuccess
+    } catch {
+      status.textContent = 'Copy this link: ' + url
+    }
+  }
+</script>

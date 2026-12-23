@@ -39,6 +39,13 @@ export const routes = [
       'Follow one formula from atom counts through a musical scale to a synthesized note.',
   },
   {
+    id: 'blog',
+    path: 'blog/',
+    label: 'Blog',
+    title: 'Blog',
+    description: 'Stories about chemistry, sound and how we build ChemistrySonify.',
+  },
+  {
     id: 'about',
     path: 'about/',
     label: 'About',

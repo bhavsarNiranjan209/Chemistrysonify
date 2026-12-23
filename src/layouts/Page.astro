@@ -22,17 +22,31 @@ interface Props {
   description: string
   path: string
   section?: string
+  article?: { published: string; author: string; cover: string; alt: string; media: boolean }
 }
-const { title, description, path, section } = Astro.props
+const { title, description, path, section, article } = Astro.props
+const blog = path.startsWith('blog/')
 const support = path === 'support/'
 const information = ['contact/', 'privacy/', 'terms/', 'support/'].includes(path)
 const reading = /^(scientists|elements)\//.test(path) || path === 'about/' || path === '404.html'
 const fullTitle = title + ' · ChemistrySonify'
 const url = new URL(href(path), siteConfig.siteUrl).href
-const image = new URL(href('og-image.png'), siteConfig.siteUrl).href
+const image = new URL(article?.cover ?? href('og-image.png'), siteConfig.siteUrl).href
 const structured = JSON.stringify({
   '@context': 'https://schema.org',
-  '@type': path === 'create/' ? 'WebApplication' : 'WebPage',
+  '@type': article
+    ? 'BlogPosting'
+    : blog
+      ? 'Blog'
+      : path === 'create/'
+        ? 'WebApplication'
+        : 'WebPage',
+  ...(article && {
+    headline: title,
+    image,
+    datePublished: article.published,
+    author: { '@type': 'Organization', name: article.author },
+  }),
   name: fullTitle,
   url,
   description,
@@ -56,11 +70,21 @@ const structured = JSON.stringify({
     <link rel="canonical" href={url} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {blog && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        href={href('blog/rss.xml')}
+        title="ChemistrySonify"
+        translate="no"
+      />
+    )}
     <meta property="og:url" content={url} />
     <meta property="og:image" content={image} />
-    <meta property="og:image:alt" content={fullTitle} />
-    <meta name="twitter:image:alt" content={fullTitle} />
+    <meta property="og:image:alt" content={article?.alt ?? fullTitle} />
+    <meta name="twitter:image:alt" content={article?.alt ?? fullTitle} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
@@ -106,7 +130,7 @@ const structured = JSON.stringify({
     </script>
   </head>
   <body data-motion={reading ? motion : undefined} data-languages={languageScript}>
-    {!support && <ElementLoader />}
+    {!support && !blog && <ElementLoader />}
     <a class="skip" href="#main">
       Skip to content
     </a>
@@ -163,8 +187,8 @@ const structured = JSON.stringify({
         </div>
       </div>
     </header>
-    {!reading && !support && <script is:inline type="module" src={motion}></script>}
-    {!support && (
+    {!reading && !support && !blog && <script is:inline type="module" src={motion}></script>}
+    {!support && !blog && (
       <ChemistryBackground
         reading={reading}
         rows={path === 'scientists/' ? 81 : path === 'elements/' ? 36 : 18}
@@ -180,9 +204,9 @@ const structured = JSON.stringify({
       </aside>
     )}
     <slot />
-    {(!path || /^(create|library|scientists|elements|3d|how-it-works)\//.test(path)) && (
-      <MediaExport />
-    )}
+    {(article?.media ||
+      !path ||
+      /^(create|library|scientists|elements|3d|how-it-works)\//.test(path)) && <MediaExport />}
     {(!path || (information && !support)) && <PageMotion />}
     <SiteFooter />
     <LanguageSettings />

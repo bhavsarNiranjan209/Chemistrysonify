@@ -1,0 +1,15 @@
+export const blogMessages = {
+  latest: 'Latest posts',
+  search: 'Search posts',
+  tag: 'Tag',
+  allTags: 'All tags',
+  read: 'Reading time',
+  related: 'Related posts',
+  back: 'All posts',
+  category: 'Category',
+  categories: 'All categories',
+  reset: 'Clear filters',
+  empty: 'No matches found.',
+  share: 'Share',
+  view: 'Explore structure',
+}
