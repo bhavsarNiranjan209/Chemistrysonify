@@ -16,7 +16,7 @@ const fps = 30
 const audioQuality = new Quality({ bitrate: 128_000 })
 const sampleRate = 48000
 
-export async function videoEncoder(canvas: HTMLCanvasElement, bitrate: number) {
+export async function videoEncoder(canvas: HTMLCanvasElement, bitrate: number, preferred: string) {
   const quality = new Quality({ bitrate })
   const { width, height } = canvas
   const configs = [
@@ -24,7 +24,11 @@ export async function videoEncoder(canvas: HTMLCanvasElement, bitrate: number) {
     { video: 'vp9', audio: 'opus', extension: 'webm' },
     { video: 'vp8', audio: 'opus', extension: 'webm' },
   ] as const
-  for (const config of configs) {
+  // Prefer the requested container. Show the working alternative if its codecs are unavailable.
+  const ordered = [...configs].sort(
+    (a, b) => Number(b.extension === preferred) - Number(a.extension === preferred),
+  )
+  for (const config of ordered) {
     const [picture, sound] = await Promise.all([
       canEncodeVideo(config.video, { width, height, quality, frameRate: fps }),
       canEncodeAudio(config.audio, { numberOfChannels: 1, sampleRate, quality: audioQuality }),

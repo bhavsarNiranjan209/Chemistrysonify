@@ -13,7 +13,6 @@ export const normalize = (text) => text.replace(/\s+/gu, ' ').trim()
 // Keep variable data out of message IDs and preserve it verbatim on both sides of the lookup.
 export function fragments(text) {
   const s = normalize(text)
-  if (s === 'Image · PNG 2×' || s === 'Export structure') return [s]
   if (s.startsWith('Structure not available. ')) return s.split(/(^Structure not available\. )/)
   // Split only recognised templates. Each delimiter is retained, so recombining
   // the parts never changes an equation, a measurement or a user-entered value.

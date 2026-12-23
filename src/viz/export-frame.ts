@@ -13,6 +13,7 @@ import type { reactionLayout } from './reaction-layout'
 import { readPalette } from './palette'
 import { structureSVG } from './structure-svg'
 import { svgImage } from './structure-snapshot'
+import { preferredAngle } from './geometry'
 import { watermark } from './watermark'
 import { drawOrbitals, type OrbitalFrame } from './orbital-scene'
 import { notation } from '../chem/orbitals'
@@ -73,6 +74,7 @@ export async function framePainter(
   let current: Structure | undefined
   let diagram: ReturnType<typeof structureSVG> | undefined
   const still: Presentation = { spread: 0, sites: Infinity, camera: false }
+  let turn = 0
   async function paint(record: Structure, state: Presentation, x: number, y: number) {
     if (record !== current) {
       if (scene) scene.model(record, options)
@@ -81,6 +83,11 @@ export async function framePainter(
     }
     const left = Math.round(x - w / 2),
       top = Math.round(y - h / 2)
+    if (turn) {
+      const [yaw, pitch] = angle ?? preferredAngle(record, !!scene) ?? [0, 0]
+      if (scene) scene.orient(yaw + turn, pitch)
+      else diagram = structureSVG(record, options, undefined, w / 2, h / 2, [yaw + turn, pitch])
+    }
     if (scene) scene.paint(ctx, state, left, top)
     else if (diagram) {
       diagram.present(state)
@@ -96,13 +103,19 @@ export async function framePainter(
     ctx.textBaseline = 'middle'
     ctx.fillText(value, width / 2, y * height, width * 0.91)
   }
-  const equation = displayFormula(reaction?.equation ?? model!.formula)
+  const equation = displayFormula(reaction?.equation ?? model?.formula ?? '')
   const name =
     input.title || model?.name || parts?.map((p) => p.record!.name).join(' · ') || 'Reaction'
-  const caption = [exportText(name), input.scientist].filter(Boolean).join(' · ')
+  const caption = [input.scientist, exportText(name)].filter(Boolean).join(' · ')
   return {
     dispose: () => scene?.dispose(),
-    async draw(time = 0, audio?: AudioBuffer, track?: Soundtrack, vibrate = false) {
+    async draw(
+      time = 0,
+      audio?: AudioBuffer,
+      track?: Soundtrack,
+      vibrate = false,
+      revolve = false,
+    ) {
       signal.throwIfAborted()
       ctx.fillStyle = palette('--bg')
       ctx.fillRect(0, 0, width, height)
@@ -111,6 +124,7 @@ export async function framePainter(
       const state = { ...still }
       if (vibrate && audio && track) state.sound = soundAt(track.score, audio, time)
       const end = audio?.duration ?? 1
+      turn = revolve ? (time / end) * Math.PI * 2 : 0
       const onset = track?.score.find((n) => n.phase === 1)?.start ?? end / 2
       let label = model?.edges?.length ? 'Unit cell' : ''
       if (model && input.title && input.title !== model.name) label = model.name
@@ -123,7 +137,12 @@ export async function framePainter(
         ctx.clip()
         drawOrbitals(
           ctx,
-          { ...view, time: view.time + time * view.speed },
+          {
+            ...view,
+            three: view.three || revolve,
+            yaw: view.yaw + turn - 0.14 * time * view.speed,
+            time: view.time + time * view.speed,
+          },
           width,
           height * 0.66,
           document.documentElement.dataset.theme === 'light',
@@ -174,7 +193,34 @@ export async function framePainter(
               : 'Illustrative rearrangement'
         await paint(layout.s, state, width / 2, height * 0.512)
       } else if (model) await paint(model, state, width / 2, height * 0.512)
-      else throw Error('No verified structure available.')
+      else if (input.soundtrack) {
+        // Curve scores and formulas without coordinates can still export their notes.
+        const notes = input.soundtrack.score
+        const span = Math.max(...notes.map((n) => n.start + n.duration))
+        const low = Math.min(...notes.map((n) => n.midi)) - 1
+        const high = Math.max(...notes.map((n) => n.midi)) + 1
+        for (const note of notes) {
+          ctx.fillStyle = palette(
+            video && time >= note.start && time < note.start + note.duration ? '--accent' : '--fg',
+          )
+          ctx.fillRect(
+            width * (0.08 + (0.84 * note.start) / span),
+            height * (0.8 - (0.58 * (note.midi - low)) / (high - low)),
+            Math.max(3, (width * 0.84 * note.duration) / span),
+            unit * 0.014,
+          )
+        }
+        if (video) {
+          ctx.fillStyle = palette('--accent')
+          ctx.fillRect(
+            width * (0.08 + (0.84 * time) / span),
+            height * 0.2,
+            unit * 0.004,
+            height * 0.63,
+          )
+        }
+        label = 'Piano roll'
+      } else throw Error('No verified structure available.')
       const description = [label, video ? 'Artistic mapping' : ''].filter(Boolean).join(' · ')
       if (description) text(exportText(description), 0.878, 0.024, '--muted')
       watermark(ctx)

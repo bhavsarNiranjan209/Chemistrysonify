@@ -7,7 +7,6 @@ export function mountLawControls(params: URLSearchParams, linkedModel: string | 
   const temperature = document.querySelector<HTMLInputElement>('#model-temperature')!
   const amount = document.querySelector<HTMLInputElement>('#model-amount')!
   const plot = document.querySelector<SVGPolylineElement>('#law-plot polyline')!
-  const levels = document.querySelector<SVGGElement>('#law-levels')!
   const requested = linkedModel ?? params.get('law')
   if (isLaw(requested)) select.value = requested
   restoreControl(temperature, params.get('temperature'))
@@ -38,23 +37,10 @@ export function mountLawControls(params: URLSearchParams, linkedModel: string | 
       lo = Math.min(...values),
       hi = Math.max(...values)
     const height = (value: number) => 96 - (92 * (value - lo)) / (hi - lo || 1)
-    plot.style.display = law === 'levels' ? 'none' : ''
-    levels.replaceChildren()
-    if (law === 'levels') {
-      for (const p of rows) {
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-        line.setAttribute('x1', '8')
-        line.setAttribute('x2', '292')
-        line.setAttribute('y1', String(height(p.y)))
-        line.setAttribute('y2', String(height(p.y)))
-        line.setAttribute('stroke', 'currentColor')
-        levels.append(line)
-      }
-    } else
-      plot.setAttribute(
-        'points',
-        rows.map((p, i) => 4 + (292 * i) / (rows.length - 1) + ',' + height(p.y)).join(' '),
-      )
+    plot.setAttribute(
+      'points',
+      rows.map((p, i) => 4 + (292 * i) / (rows.length - 1) + ',' + height(p.y)).join(' '),
+    )
     document.querySelector('#law-axis')!.textContent =
       def.x + ' → ' + def.y + ' · ' + lo.toPrecision(4) + ' to ' + hi.toPrecision(4)
     return lawScore(law, rows, seconds)

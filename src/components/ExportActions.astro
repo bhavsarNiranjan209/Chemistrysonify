@@ -1,0 +1,58 @@
+---
+interface Props {
+  studio?: boolean
+}
+const { studio } = Astro.props
+---
+
+<div class="export-actions" id={studio ? 'exports' : undefined} data-media-export hidden={!studio}>
+  <button type="button" data-export="image" aria-haspopup="dialog">
+    Image
+  </button>
+  <button type="button" data-export="video" aria-haspopup="dialog">
+    Video
+  </button>
+  <button type="button" data-export="sound" aria-haspopup="dialog">
+    Sound
+  </button>
+  <button type="button" data-export="share" id={studio ? 'share' : undefined}>
+    Share
+  </button>
+</div>
+<span role="status" id={studio ? 'export-status' : undefined} data-media-error></span>
+<style>
+  .export-actions:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: min(100%, 30rem);
+    container-type: inline-size;
+  }
+  .export-actions button {
+    min-height: 44px;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+    line-height: 1.25;
+    padding: 0.55rem 0.3rem;
+    justify-content: center;
+  }
+  .export-actions button:last-child {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  @container (max-width: 23rem) {
+    .export-actions button {
+      grid-column: span 2;
+    }
+  }
+  [data-media-error] {
+    overflow-wrap: anywhere;
+    flex-basis: 100%;
+    font-size: 0.9rem;
+  }
+  [data-media-error]:empty {
+    display: none;
+  }
+</style>

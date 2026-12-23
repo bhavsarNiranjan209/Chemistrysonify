@@ -6,8 +6,6 @@ const modes: Record<string, string> = {
   trend: 'Choose a property to hear how it changes across a series.',
   reaction: 'Hear the reactants first, then the products.',
   curve: 'Follow the shape of the selected model in pitch.',
-  spectrum: 'Optical frequencies are shifted down by octaves into hearing range.',
-  'energy-diagram': 'Hear how the model’s energy levels are spaced.',
 }
 
 // Translate typography only. The existing parser still validates every formula,
@@ -78,7 +76,7 @@ export function studioInput(field: HTMLInputElement, names: Record<string, strin
       String(Boolean(error) && !field.disabled && mode !== 'trend'),
     )
     help.textContent = modes[mode]
-    interpretation.textContent = mode === 'spectrum' ? 'Physics-based' : 'Artistic mapping'
+    interpretation.textContent = 'Artistic mapping'
     for (const button of presets) {
       if (!field.disabled && mode !== 'trend' && field.value === button.dataset.formula)
         button.setAttribute('aria-current', 'true')

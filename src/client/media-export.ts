@@ -34,12 +34,57 @@ function png(canvas: HTMLCanvasElement) {
   )
 }
 
-export function openExport(input: ExportInput) {
+function openSound(input: ExportInput) {
+  const track = soundtrack(input)
+  const template = document.querySelector<HTMLTemplateElement>('#sound-template')!
+  const dialog = template.content.querySelector('dialog')!.cloneNode(true) as HTMLDialogElement
+  const status = dialog.querySelector<HTMLElement>('[role=status]')!
+  const title = input.title || input.model?.name || input.reaction!.equation
+  const trackName = [input.scientist, title].filter(Boolean).join(' · ')
+  const stem = 'ChemistrySonify-' + trackName.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 64)
+  const buttons = dialog.querySelectorAll<HTMLButtonElement>('[data-wav],[data-midi]')
+  for (const button of buttons)
+    button.onclick = async () => {
+      for (const b of buttons) b.disabled = true
+      status.textContent = 'Preparing download…'
+      try {
+        const { exportWav, exportMidi } = await import('../audio/engine')
+        const wav = button.hasAttribute('data-wav')
+        const blob = wav
+          ? await exportWav(track.score, track)
+          : exportMidi(track.score, { ...track, trackName })
+        if (dialog.open) {
+          download(blob, stem + (wav ? '.wav' : '.mid'))
+          status.textContent = 'Download started.'
+        }
+      } catch (error) {
+        status.textContent = exportError(error)
+      } finally {
+        for (const b of buttons) b.disabled = false
+      }
+    }
+  dialog.querySelector<HTMLButtonElement>('[data-dismiss]')!.onclick = () => dialog.close()
+  dialog.onclose = () => dialog.remove()
+  document.body.append(dialog)
+  dialog.showModal()
+}
+
+export function openExport(input: ExportInput, kind: 'image' | 'video' | 'sound') {
+  if (input.readOnly && kind !== 'image') return
+  if (kind === 'sound') return openSound(input)
+  const video = kind === 'video'
   const template = document.querySelector<HTMLTemplateElement>('#media-template')!
   const dialog = template.content.querySelector('dialog')!.cloneNode(true) as HTMLDialogElement
   const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
     dialog.querySelector<T>(selector)!
   const format = get<HTMLSelectElement>('[data-format]')
+  get('#export-title').textContent = video ? 'Video' : 'Image'
+  const size = get<HTMLSelectElement>('[data-size]')
+  const revolve = get<HTMLInputElement>('[data-revolve]')
+  const spatial = !!(input.model || input.reaction)
+  size.parentElement!.hidden = video
+  format.parentElement!.hidden = !video
+  revolve.parentElement!.hidden = !video || !spatial
   const orientation = get<HTMLSelectElement>('[data-orientation]')
   const quality = get<HTMLSelectElement>('[data-quality]')
   const layout = get<HTMLSelectElement>('[data-layout]')
@@ -55,7 +100,11 @@ export function openExport(input: ExportInput) {
   const title = input.title || input.model?.name || input.reaction!.equation
   const stem =
     'ChemistrySonify-' +
-    title.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 64) +
+    [input.scientist, title]
+      .filter(Boolean)
+      .join('-')
+      .replace(/[^\p{L}\p{N}]+/gu, '-')
+      .slice(0, 64) +
     (input.three ? '-3D' : '-2D')
   const mobile =
     matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && innerWidth < 1024)
@@ -136,10 +185,9 @@ export function openExport(input: ExportInput) {
     reset()
     job = new AbortController()
     const { signal } = job
-    const video = format.value === 'video'
     const { width, height, bitrate } = exportSize(
       orientation.value,
-      video ? Number(quality.value) : 1440,
+      video ? Number(quality.value) : Number(size.value),
     )
     canvas.width = width
     canvas.height = height
@@ -149,7 +197,8 @@ export function openExport(input: ExportInput) {
     save.textContent = video ? 'Create video' : 'Save PNG'
     status.textContent = 'Preparing preview…'
     detail.textContent = ''
-    quality.parentElement!.hidden = vibration.parentElement!.hidden = !video
+    quality.parentElement!.hidden = !video
+    vibration.parentElement!.hidden = !video || !spatial
     const source = { ...input, separate: layout.value === 'separate' }
     try {
       await Promise.all([
@@ -172,8 +221,11 @@ export function openExport(input: ExportInput) {
       const track = soundtrack(source)
       if (!track.score.length) throw Error('No playable notes. Choose PNG or change the score.')
       const duration = Math.max(...track.score.map((n) => n.start + n.duration)) + 0.035
-      const encoder = await (await import('./encode-video')).videoEncoder(canvas, bitrate)
+      const encoder = await (
+        await import('./encode-video')
+      ).videoEncoder(canvas, bitrate, format.value)
       signal.throwIfAborted()
+      format.value = encoder.extension
       const estimated = (duration * (bitrate + 128000)) / 8
       showDetails(
         encoder.extension,
@@ -191,7 +243,7 @@ export function openExport(input: ExportInput) {
           const blob = await encoder.encode(
             track,
             signal,
-            (t, audio) => renderer.draw(t, audio, track, vibration.checked),
+            (t, audio) => renderer.draw(t, audio, track, vibration.checked, revolve.checked),
             (value) => {
               progress.value = value
             },
@@ -214,8 +266,7 @@ export function openExport(input: ExportInput) {
   layout.parentElement!.hidden = !input.reaction
   layout.value = input.separate || !input.layout ? 'separate' : 'together'
   layout.disabled = !input.layout
-  vibration.checked = !matchMedia('(prefers-reduced-motion: reduce)').matches
-  format.options[1].disabled = !!input.readOnly || input.soundtrack?.score.length === 0
+  vibration.checked = spatial && !matchMedia('(prefers-reduced-motion: reduce)').matches
   canvas.setAttribute(
     'aria-label',
     exportText(input.three ? exportTemplates.preview3D : exportTemplates.preview2D, {

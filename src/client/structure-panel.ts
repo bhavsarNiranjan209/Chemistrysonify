@@ -28,7 +28,8 @@ import { recovery } from '../ui/recovery'
 import { structureSVG } from '../viz/structure-svg'
 import { repeatedCell } from '../viz/structure-annotations'
 import type { referenceScene } from '../viz/reference-scene'
-import type { Soundtrack } from '../viz/export-frame'
+import { shareScore } from './share'
+import type { ExportInput, Soundtrack } from '../viz/export-frame'
 type Scene = NonNullable<ReturnType<typeof referenceScene>>
 
 type Inputs = {
@@ -158,40 +159,65 @@ export function mountStructurePanel(
   const separateButton = el('separate')
   const nav = el('species-nav')
   const status = el('transition-status')
-  const exportButton = el<HTMLButtonElement>('media-export')
-  const studioExport = previewAtom
-    ? document.querySelector<HTMLButtonElement>('#media-export')
-    : null
-  async function exportMedia() {
-    const error = el('media-error')
-    error.textContent = ''
-    try {
-      const { openExport } = await import('./media-export')
-      if (panel.hidden || exportButton.hidden) return
-      inputs.beforeExport?.()
-      openExport({
-        model: parts ? undefined : current,
-        orbital: orbitalUI?.frame(),
-        reaction: inputs.reaction ?? undefined,
-        layout: reaction,
-        separate,
-        stepIndex,
-        title: inputs.title,
-        scientist: inputs.scientist,
-        readOnly: inputs.readOnly,
-        element: orbital ? current?.formula : undefined,
-        soundtrack:
-          inputs.soundtrack?.() ??
-          (orbital ? { score: orbitalUI!.notes(), instrument: 'bell', volume: 0.55 } : undefined),
-        three: inputs.view === '3d' && !fallbackNote,
-        angle: parts ? undefined : (scene?.angle() ?? orbit),
-        labels: opts.labels || !!cinema,
-      })
-    } catch {
-      error.textContent = 'Export could not open.'
+  const actions = el<HTMLElement>('media-export')
+  function exportInput(): ExportInput | undefined {
+    if (panel.hidden || (parts ? parts.flat().some((p) => !p.record) : !current)) return
+    return {
+      model: parts ? undefined : current,
+      orbital: orbital ? orbitalUI?.frame() : undefined,
+      reaction: inputs.reaction ?? undefined,
+      layout: reaction,
+      separate,
+      stepIndex,
+      title: inputs.title,
+      scientist: inputs.scientist,
+      readOnly: inputs.readOnly,
+      element:
+        !parts && elementInfo.has(inputs.choices?.length ? choice.value : species)
+          ? inputs.choices?.length
+            ? choice.value
+            : species
+          : undefined,
+      soundtrack:
+        inputs.soundtrack?.() ??
+        (orbital ? { score: orbitalUI!.notes(), instrument: 'bell', volume: 0.55 } : undefined),
+      three: inputs.view === '3d' && !fallbackNote,
+      angle: parts ? undefined : (scene?.angle() ?? orbit),
+      labels: opts.labels || !!cinema,
     }
   }
-  exportButton.onclick = exportMedia
+  if (actions)
+    actions.onclick = async (event) => {
+      const action = (event.target as Element).closest('button')?.dataset.export
+      const input = exportInput()
+      if (!input || !action) return
+      const feedback = el('media-error')
+      feedback.textContent = ''
+      if (action === 'share') {
+        const formula = input.reaction?.equation ?? input.element ?? input.model!.formula
+        const query = new URLSearchParams()
+        query.set(input.element ? 'el' : 'q', formula)
+        if (input.model && !input.element) query.set('structure', input.model.id)
+        if (input.three) query.set('view', '3d')
+        if (input.orbital) query.set('model', 'orbital')
+        await shareScore(
+          query,
+          formula,
+          input.title || elementInfo.get(formula)?.name || input.model?.name,
+          feedback,
+          input.scientist,
+        )
+        return
+      }
+      if (action !== 'image' && action !== 'video' && action !== 'sound') return
+      try {
+        inputs.beforeExport?.()
+        const { openExport } = await import('./media-export')
+        if (!panel.hidden && !actions.hidden) openExport(input, action)
+      } catch {
+        feedback.textContent = 'Export could not open.'
+      }
+    }
   const activePart = () => {
     if (!parts || overview || !separate) return
     const [reactants, products] = parts
@@ -653,9 +679,13 @@ export function mountStructurePanel(
     if (inputs.reaction)
       current = overview ? (settled ? reaction?.products : reaction?.s) : activePart()?.record
     if (inputs.error) current = undefined
-    exportButton.hidden = parts ? parts.flat().some((p) => !p.record) : !current
-    exportButton.textContent = inputs.readOnly ? 'Export image' : 'Export image or video'
-    if (studioExport) studioExport.hidden = exportButton.hidden
+    if (actions) {
+      actions.hidden = parts ? parts.flat().some((p) => !p.record) : !current
+      for (const button of actions.querySelectorAll<HTMLButtonElement>(
+        '[data-export="video"],[data-export="sound"]',
+      ))
+        button.hidden = !!inputs.readOnly
+    }
     const next = parts
       ? inputs.reaction?.equation + ':' + stepIndex + ':' + current?.id
       : (current?.id ?? '')
@@ -805,7 +835,7 @@ export function mountStructurePanel(
       return false
     },
     update,
-    exportMedia,
+    exportInput,
     pulse,
     audio(...args: Parameters<NonNullable<typeof cinema>['audio']>) {
       if (orbital) orbitalUI?.audio(args[0], args[1], args[2])
@@ -850,7 +880,6 @@ export function mountStructurePanel(
     },
     symbol: (s: string) => current?.atoms.findIndex((a) => a.el === s) ?? -1,
     hide() {
-      if (studioExport) studioExport.hidden = true
       panel.hidden = true
       orbital = false
       fallbackNote = ''

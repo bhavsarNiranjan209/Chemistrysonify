@@ -108,14 +108,18 @@ try {
       .count(),
     0,
   )
-  await page.locator('#mode').selectOption('spectrum')
-  assert.ok(await page.locator('#play').isEnabled())
-  assert.equal(await page.locator('#law').inputValue(), 'balmer')
+  assert.equal(
+    await page
+      .locator(
+        '#spectrum, #particles, #law-levels, #mode [value="spectrum"], #mode [value="energy-diagram"]',
+      )
+      .count(),
+    0,
+  )
   await page.locator('#mode').selectOption('curve')
   await page.locator('#law').selectOption('dalton')
   assert.match(await page.locator('#roll').getAttribute('aria-label'), /^Piano roll for 5 notes /)
-  await page.locator('#mode').selectOption('energy-diagram')
-  assert.equal(await page.locator('#law-levels line').count(), 6)
+  assert.ok(await page.locator('#play').isEnabled())
   await page.goto(base + 'scientists/')
   await page.getByRole('searchbox').fill('Lavoisier')
   await page
@@ -152,11 +156,21 @@ try {
       return draw.call(this, text, ...args)
     }
   })
-  for (const id of ['wav', 'midi', 'png']) {
+  async function saveExport(id) {
+    await page.click(
+      id === 'png' ? '#exports [data-export="image"]' : '#exports [data-export="sound"]',
+    )
+    const dialog = page.locator('.media-dialog[open]')
     const download = page.waitForEvent('download')
-    await page.locator('#' + id).click()
-    const file = await download
-    assert.ok(file.suggestedFilename().includes('antoine-lavoisier-oxygen'))
+    await dialog.locator(id === 'png' ? '[data-save]:enabled' : '[data-' + id + ']').click()
+    const result = await download
+    await dialog.locator('[data-dismiss]').click()
+    await dialog.waitFor({ state: 'detached' })
+    return result
+  }
+  for (const id of ['wav', 'midi', 'png']) {
+    const file = await saveExport(id)
+    assert.ok(file.suggestedFilename().toLowerCase().includes('antoine-lavoisier-oxygen'))
     if (id === 'midi')
       assert.ok(
         (await readFile(await file.path())).includes(Buffer.from('Antoine Lavoisier · Oxygen')),
@@ -269,7 +283,11 @@ try {
   const roll = page.locator('#roll')
   const plot = () => roll.evaluate((canvas) => canvas.toDataURL())
   const notes = await plot()
-  await page.locator('#copy').click()
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }),
+  )
+  await page.locator('#share').click()
+  await page.getByText('Link copied.', { exact: true }).waitFor()
   const url = await page.evaluate(() => navigator.clipboard.readText())
   assert.match(url, /scale=minor/)
   assert.equal(
@@ -283,7 +301,7 @@ try {
     notes,
   )
   for (const id of ['wav', 'midi', 'png']) {
-    const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#' + id).click()])
+    const d = await saveExport(id)
     const data = await readFile(await d.path())
     if (id === 'wav') {
       assert.equal(data.toString('ascii', 0, 4), 'RIFF')

@@ -9,7 +9,6 @@ export const settings = [
   'duration',
   'speed',
   'loop',
-  'particles',
 ]
 export function shareUrl(params) {
   const url = new URL(

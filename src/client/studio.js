@@ -8,10 +8,10 @@ import { mountMobileTransport } from './mobile-transport.ts'
 import { readContext, showContext } from './scientist-context.ts'
 import { mountLawControls } from './law-controls.ts'
 import { English } from '../i18n/en.js'
-import { exportError, exportTemplates, exportText } from '../i18n/exports.ts'
-import { $, node, button, download } from '../core/dom.js'
+import { shareScore } from './share.ts'
+import { $, node, button } from '../core/dom.js'
 import { catalog } from '../core/catalog.js'
-import { settings, shareUrl, restoreControl } from '../core/studio-state.js'
+import { settings, restoreControl } from '../core/studio-state.js'
 import { parseFormula } from '../chem/formula-parser.ts'
 import { balanceReaction, hasArrow } from '../chem/reaction-balancer.ts'
 import { makeScore, noteName } from '../audio/score.ts'
@@ -37,8 +37,6 @@ const linked = scientist?.item.playable
 populateTrends($('#trend'))
 restoreControl($('#trend'), params.get('trend'))
 restoreControl($('#property'), params.get('property'))
-const motion = matchMedia('(prefers-reduced-motion:reduce)')
-$('#particles').checked = !motion.matches && (navigator.hardwareConcurrency || 4) > 2
 let picks =
   params.has('els') || params.has('el')
     ? [...new Set((params.get('els') ?? params.get('el') ?? '').split(',').filter(Boolean))]
@@ -60,7 +58,7 @@ if (linked) {
   if (linked.property) $('#property').value = linked.property
 }
 const lawControls = mountLawControls(params, linked?.curve)
-const lawMode = () => ['curve', 'spectrum', 'energy-diagram'].includes(mode.value)
+const lawMode = () => mode.value === 'curve'
 function leaveContext() {
   scientist = undefined
   contextError = ''
@@ -187,9 +185,6 @@ function transport(next) {
   preview.stop()
   if (next !== 'playing') refPanel.audio?.(0, [], null)
   state = next
-  const spectrumStatus = $('#spectrum-status')
-  spectrumStatus.dataset.status = next === 'playing' ? 'live' : 'idle'
-  spectrumStatus.textContent = spectrumStatus.dataset.status
   $('#pause').disabled = next !== 'playing'
   $('#stop').disabled = next === 'stopped'
   $('#play').textContent = next === 'paused' ? English.actions.resume : English.actions.play
@@ -209,22 +204,9 @@ function stop() {
   visual?.frame(0, null, false)
   $('#status').textContent = score.length ? English.messages.ready : ''
 }
-const hosts = { spectrum: $('#spectrum'), roll: $('#roll') }
 function mount() {
   visual?.destroy()
-  visual = mountStudioVisuals(hosts, counts, score, {
-    formula: normalizedFormula,
-    particles: $('#particles').checked,
-    caption: scientist
-      ? scientist.person.name + ' · ' + scientist.item.title
-      : lawMode()
-        ? lawControls.title()
-        : '',
-    interpretation:
-      mode.value === 'spectrum'
-        ? 'Physics-based · octave-transposed optical frequencies'
-        : 'Artistic mapping',
-  })
+  visual = mountStudioVisuals($('#roll'), score)
 }
 function showPicks() {
   const host = $('#picks')
@@ -340,7 +322,7 @@ function refresh(write = true) {
   mount()
   transport('stopped')
   $('#restart').disabled = !score.length
-  for (const id of ['wav', 'midi', 'png']) $('#' + id).disabled = !score.length
+  for (const b of document.querySelectorAll('#exports button')) b.disabled = !score.length
   $('#status').textContent = error
     ? English.messages.invalidSelection
     : score.length + ' notes ready.'
@@ -498,73 +480,33 @@ function openPicker() {
 $('#add').onclick = openPicker
 picker.querySelector('.close').onclick = () => closeDialog(picker)
 const feedback = $('#export-status')
-$('#share').hidden = !navigator.share
 $('#exports').onclick = async (e) => {
-  const b = e.target.closest('button')
-  if (!b) return
-  const id = b.id
+  const kind = e.target.closest('button')?.dataset.export
+  if (!kind) return
   feedback.textContent = ''
+  const formula = reaction?.equation || transportTitle()
+  const model = refPanel.selectedModel()
+  const name = scientist?.item.title || bySymbol.get(formula)?.name || model?.name
+  if (kind === 'share') {
+    await shareScore(query(), formula, name, feedback, scientist?.person.name)
+    return
+  }
+  const { instrument, volume } = formatOptions()
+  const input = refPanel.exportInput() ?? {
+    title: formula,
+    separate: false,
+    stepIndex: 0,
+    three: false,
+    labels: false,
+    scientist: scientist?.person.name,
+    soundtrack: { score, instrument, volume },
+  }
+  stop()
   try {
-    if (id === 'media-export') {
-      await refPanel.exportMedia()
-      return
-    }
-    if (id === 'copy') {
-      const url = shareUrl(query())
-      try {
-        await navigator.clipboard.writeText(url)
-        feedback.textContent = English.messages.copySuccess
-      } catch {
-        feedback.textContent = 'Copy this link: ' + url
-      }
-      return
-    }
-    if (id === 'share') {
-      await navigator.share({
-        title: 'ChemistrySonify',
-        ...(scientist
-          ? {
-              text: exportText(exportTemplates.share, {
-                title: exportText(scientist.item.title),
-                name: scientist.person.name,
-              }),
-            }
-          : {}),
-        url: shareUrl(query()),
-      })
-      feedback.textContent = English.messages.shareSuccess
-      return
-    }
-    b.disabled = true
-    feedback.textContent = English.messages.preparing
-    const blob =
-      id === 'wav'
-        ? await engine.exportWav(score, formatOptions())
-        : id === 'midi'
-          ? engine.exportMidi(score, {
-              ...formatOptions(),
-              trackName: scientist
-                ? scientist.person.name + ' · ' + scientist.item.title
-                : undefined,
-            })
-          : await visual.snapshot(await refPanel?.snapshot())
-    download(
-      blob,
-      'chemistrysonify' +
-        (scientist ? '-' + scientist.person.slug + '-' + scientist.item.id : '') +
-        '.' +
-        (id === 'midi' ? 'mid' : id),
-    )
-    feedback.textContent = English.messages.downloaded
-  } catch (error) {
-    feedback.textContent =
-      error?.name === 'AbortError'
-        ? English.messages.shareCancelled
-        : id === 'share'
-          ? 'Sharing failed. Copy the link instead.'
-          : exportError(error)
-  } finally {
-    if (['wav', 'midi', 'png'].includes(id)) b.disabled = !score.length
+    const { openExport } = await import('./media-export')
+    openExport(input, kind)
+  } catch {
+    feedback.textContent = 'Export could not open.'
   }
 }
 refresh(false)

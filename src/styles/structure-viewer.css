@@ -529,9 +529,7 @@
 #studio-input.studio-block {
   gap: 0.85rem;
 }
-#studio-plots #spectrum-status::before {
-  content: 'Playback audio · ';
-}
+
 /* Match the Studio section heading and secondary control scale. */
 [data-page='studio'] .studio-export {
   padding: clamp(14px, 2vw, 22px);

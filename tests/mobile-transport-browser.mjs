@@ -72,10 +72,7 @@ export async function verifyMobileTransport(browser, base) {
           ['scroll', motion === 'reduce' ? 'instant' : 'smooth'],
         ])
         assert.ok(await mainPlay.evaluate((el) => el === document.activeElement))
-        assert.equal(
-          await page.locator('#play-announcement').innerText(),
-          'Playing H2O. Showing the molecule and spectrum.',
-        )
+        assert.equal(await page.locator('#play-announcement').innerText(), 'Playing H2O.')
         assert.equal(await page.locator('#transport-formula').innerText(), 'H2O')
         assert.ok(
           await page.evaluate(
