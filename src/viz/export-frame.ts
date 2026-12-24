@@ -145,7 +145,6 @@ export async function framePainter(
           },
           width,
           height * 0.66,
-          document.documentElement.dataset.theme === 'light',
           state.sound?.peak,
         )
         ctx.restore()

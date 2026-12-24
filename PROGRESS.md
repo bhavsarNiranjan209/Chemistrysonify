@@ -14,7 +14,7 @@ The root HTML directories owned routes; src/chem, audio and viz owned framework-
 
 ## Release settings
 
-site.config.js owns siteUrl (https://chemistrysonify.example, placeholder), mathSonifyUrl (https://mathsonify.com) and feedbackUrl (empty, hidden). The production build warns while the placeholder is present. Pre-release checklist: Set the production URL and feedback destination.
+site.config.js owns siteUrl (https://chemistrysonify.example, placeholder) and feedbackUrl (empty, hidden). The production build warns while the placeholder is present. Pre-release checklist: Set the production URL and feedback destination.
 
 Step 0 — Inspected the prototype’s theme initialization, formula parser, Chord and Walk scheduling, oscillator bank, analyser and schematic. Use Vite with native ES modules because these features already use browser APIs directly. Independent HTML entries support static hosting and deep links. Preserve ChemistrySonify.html as the original reference. No animation framework is needed.
 

@@ -28,7 +28,7 @@ We collect **only** what you explicitly save using the site. All data stays in y
 
 - **Favorites**: chemical elements or scientists you mark as favourites. Stored as `cs-favourites` in localStorage. (`src/client/library.js:240`)
 - **Basket**: chemical elements you add to the export basket. Stored as `cs-basket` in localStorage. (`src/client/library.js:212`)
-- **Theme preference**: light or dark mode setting. Stored as `cs-theme` in localStorage. (`src/core/shared.js:15`, `public/theme-init.js:5`)
+- **Language preference** is stored as `cs-language` in localStorage.
 - **URL parameters**: when you share a link, the formula/scientist data is in the URL — no server logs.
 - **Session-only playback link**: when opening a scientist Play link, the target URL is briefly held in `sessionStorage` as `scientist-play` and cleared on use. (`src/client/studio.js:516-517`, `src/components/ScientistPlayLink.astro:54`)
 
@@ -71,7 +71,7 @@ We do not knowingly collect information from children under 14.
 
 ### 7. How long we keep data
 
-- localStorage data (`cs-theme`, `cs-favourites`, `cs-basket`) persists until you clear your browser data.
+- localStorage data (`cs-language`, `cs-favourites`, `cs-basket`) persists until you clear your browser data.
 - sessionStorage (`scientist-play`) is cleared on use or when the session ends.
 - No data is stored on our servers.
 - If we add a server-based feature (future), we will delete it when no longer needed.
@@ -81,7 +81,7 @@ We do not knowingly collect information from children under 14.
 Since we collect no personal data on our servers:
 
 - There is no data to access, correct, or delete from us.
-- To clear local data: clear your browser's localStorage for this domain (keys: `cs-theme`, `cs-favourites`, `cs-basket`).
+- To clear local data: clear your browser's localStorage for this domain (keys: `cs-language`, `cs-favourites`, `cs-basket`).
 
 ### 9. Contact
 
@@ -134,7 +134,6 @@ We are not liable for damages arising from your use of this site.
 
 Links and data from PubChem, IUPAC CIAAW, Periodica.Data, ASE, wwPDB, PubChem3D are provided for reference only.
 We do not endorse these sites or guarantee their accuracy.
-The MathSonify sibling site at `https://mathsonify.com` is a separate project.
 
 ### 7. Future monetization
 
@@ -264,8 +263,6 @@ ChemistrySonify is a project of:
 
 **NiJo Bros** (siblings: Niranjan Bhavsar, [other sibling name])
 
-MathSonify is a sibling site at mathsonify.com
-
 ---
 
 ## FILES CREATED
@@ -331,7 +328,7 @@ MathSonify is a sibling site at mathsonify.com
 
 | Fact                                                                      | Source                                                                            |
 | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| localStorage keys: `cs-theme`, `cs-favourites`, `cs-basket`               | `src/core/dom.js:22-29`, `src/core/shared.js:15`, `src/client/library.js:212,240` |
+| localStorage keys: `cs-language`, `cs-favourites`, `cs-basket`               | `src/core/dom.js:22-29`, `src/core/shared.js:15`, `src/client/library.js:212,240` |
 | sessionStorage key: `scientist-play` (cleared on use)                     | `src/client/studio.js:516-517`, `src/components/ScientistPlayLink.astro:54`       |
 | No IndexedDB, Cache Storage, cookies, analytics                           | Grep search across `src/` — no matches                                            |
 | No LICENSE file in repo root                                              | `ls` / `Glob` — no LICENSE* files found                                           |

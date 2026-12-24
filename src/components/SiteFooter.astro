@@ -1,7 +1,6 @@
 ---
 import { icon } from '../core/navigation'
 import { href } from '../lib/paths'
-import { siteConfig } from '../../site.config.js'
 
 const groups = [
   {
@@ -45,9 +44,6 @@ const groups = [
           Chemistry<span class="brand-accent">Sonify</span>
         </a>
         <p class="tagline">Turn chemistry into sound</p>
-        <a class="related" href={siteConfig.mathSonifyUrl}>
-          Also try MathSonify <Fragment set:html={icon('external')} />
-        </a>
       </div>
       {groups.map(({ heading, links }) => (
         <div class="links">
@@ -113,18 +109,6 @@ const groups = [
   .site-footer a:hover,
   .site-footer a:focus-visible {
     color: var(--muted);
-  }
-  .site-footer .related:hover {
-    color: var(--fg);
-  }
-  .related {
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-    color: var(--muted);
-  }
-  .related :global(svg) {
-    width: 0.94rem;
-    height: 0.94rem;
   }
   .data-credits {
     margin: 0;

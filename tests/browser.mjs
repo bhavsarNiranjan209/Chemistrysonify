@@ -69,11 +69,11 @@ try {
   await page.goto(base)
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
   assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#080a0c')
-  await page.locator('#theme').click()
-  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#ffffff')
+  assert.equal(await page.locator('#theme').count(), 0)
+  await page.evaluate(() => localStorage.setItem('cs-theme', 'light'))
   await page.reload()
-  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
-  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#ffffff')
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#080a0c')
   await page.evaluate(() => localStorage.removeItem('cs-theme'))
   const viewerRequests = []
   page.on('request', (request) => {
@@ -219,9 +219,7 @@ try {
     await verifyHomeModel(page, context, base, theme)
   }
   await mkdir('.qa', { recursive: true })
-  await page.screenshot({ path: '.qa/home-light.png', animations: 'disabled' })
   assert.equal(await page.locator('h1').count(), 1)
-  await page.locator('#theme').click()
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
   await page.screenshot({ path: '.qa/home-dark.png' })
   await page.getByRole('link', { name: 'Browse the library' }).click()

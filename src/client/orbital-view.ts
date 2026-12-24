@@ -48,7 +48,6 @@ export function orbitalView(panel: HTMLElement, track: () => Soundtrack | undefi
       instrument: current?.instrument ?? 'bell',
     }
   })
-  const light = () => document.documentElement.dataset.theme === 'light'
   function draw(now: number) {
     frame = 0
     if (!state || !visible || document.hidden) return
@@ -66,7 +65,7 @@ export function orbitalView(panel: HTMLElement, track: () => Soundtrack | undefi
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, w, h)
     const strength = active ? Math.max(peak, Math.max(0, (beat - now) / 550)) : 0
-    sites = drawOrbitals(ctx, state, w, h, light(), strength, true)
+    sites = drawOrbitals(ctx, state, w, h, strength, true)
     if (active) requestDraw()
   }
   function requestDraw() {
@@ -94,7 +93,7 @@ export function orbitalView(panel: HTMLElement, track: () => Soundtrack | undefi
     shape.setAttribute('aria-pressed', String(state.shape))
     for (const b of shells.querySelectorAll('button')) {
       b.setAttribute('aria-pressed', String(Number(b.value) === s.n))
-      b.style.setProperty('--ring', shellColor(Number(b.value), light()))
+      b.style.setProperty('--ring', shellColor(Number(b.value)))
     }
     const voice = voices.find((v) => v.shell === s.n)!
     const note = document.createElement('bdi')
@@ -139,7 +138,6 @@ export function orbitalView(panel: HTMLElement, track: () => Soundtrack | undefi
     observer.disconnect()
     resize.disconnect()
     document.removeEventListener('visibilitychange', requestDraw)
-    window.removeEventListener('themechange', describe)
     media.removeEventListener('change', syncMotion)
     host.removeEventListener('keydown', keys)
     canvas.remove()
@@ -189,7 +187,6 @@ export function orbitalView(panel: HTMLElement, track: () => Soundtrack | undefi
     observer.observe(canvas)
     resize.observe(stage)
     document.addEventListener('visibilitychange', requestDraw)
-    window.addEventListener('themechange', describe)
     media.addEventListener('change', syncMotion)
     host.addEventListener('keydown', keys)
     describe()

@@ -270,6 +270,8 @@ async function inspectRoute(context, path, theme) {
       title: document.title,
       canonical: document.querySelector('link[rel="canonical"]')?.href,
       theme: document.documentElement.dataset.theme,
+      scheme: getComputedStyle(document.documentElement).colorScheme,
+      removed: document.querySelectorAll('#theme,a[href*="mathsonify" i]').length,
       headings: [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
         .filter((el) => el.checkVisibility())
         .map((el) => ({
@@ -288,7 +290,9 @@ async function inspectRoute(context, path, theme) {
         .reduce((bytes, script) => bytes + new TextEncoder().encode(script.textContent).length, 0),
     }))
     assert.ok(state.title.trim(), 'Missing document title')
-    assert.equal(state.theme, theme, 'Persisted theme')
+    assert.equal(state.theme, 'dark', 'Dark theme overrides old saved settings')
+    assert.equal(state.scheme, 'dark')
+    assert.equal(state.removed, 0)
     assert.equal(state.canonical, new URL(basePath + path, production).href, 'Canonical URL')
     assert.equal(state.allH1, 1, 'Single h1')
     assert.equal(state.headings[0]?.level, 1, 'First visible heading must be h1')
@@ -348,8 +352,7 @@ try {
     headless: true,
   })
   for (const theme of ['light', 'dark']) {
-    // Seed the choice once and give the browser the opposite system preference.
-    // Each subsequent navigation must recover the saved value before rendering.
+    // Verify dark mode with opposing system and legacy storage preferences.
     const context = await browser.newContext({
       colorScheme: theme === 'light' ? 'dark' : 'light',
       reducedMotion: 'reduce',
@@ -406,7 +409,7 @@ try {
     throw Error(`${failures.length} failed visits. See ${join(evidence, 'report.json')}`)
   }
   console.log(
-    `PASS: ${report.visits} Chrome visits with emitted CSP, both saved themes, one h1, heading order, canonical URLs and clean console. Maximum static directory/detail JS: ${maxStaticBytes} bytes. Evidence: ${evidence}`,
+    `PASS: ${report.visits} Chrome visits with emitted CSP, dark UI with both legacy theme preferences, one h1, heading order, canonical URLs and clean console. Maximum static directory/detail JS: ${maxStaticBytes} bytes. Evidence: ${evidence}`,
   )
 } finally {
   await browser?.close()

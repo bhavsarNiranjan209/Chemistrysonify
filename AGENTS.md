@@ -31,7 +31,7 @@ Use Node 24 and npm ci. Run npm run dev, npm run build and npm run preview from 
 
 ## Release settings
 
-Edit site.config.js. siteUrl defaults to https://chemistrysonify.example (placeholder), mathSonifyUrl to https://mathsonify.com, and feedbackUrl to the empty string (link hidden).
+Edit site.config.js. siteUrl defaults to https://chemistrysonify.example (placeholder) and feedbackUrl to the empty string (link hidden).
 
 ## Scientist and viewer work
 

@@ -54,7 +54,7 @@ const structured = JSON.stringify({
 ---
 
 <!doctype html>
-<html lang="en-US">
+<html lang="en-US" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -62,8 +62,7 @@ const structured = JSON.stringify({
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="theme-color" content="#080a0c" />
-    <!-- Apply the saved theme before paint, including when storage is disabled. -->
-    <script is:inline src={href('theme-init.js')}></script>
+    <script is:inline src={href('language-init.js')}></script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="sitemap" href={href('sitemap-index.xml')} />
@@ -155,17 +154,9 @@ const structured = JSON.stringify({
                   {r.label}
                 </a>
               ))}
-            <a class="sibling menu-sibling" href={siteConfig.mathSonifyUrl}>
-              Also try MathSonify <Fragment set:html={icon('external')} />
-            </a>
           </nav>
         )}
         <div class="navtools">
-          {!information && (
-            <a class="sibling" href={siteConfig.mathSonifyUrl}>
-              Also try MathSonify <Fragment set:html={icon('external')} />
-            </a>
-          )}
           <button
             data-language
             class="icon-btn"
@@ -173,7 +164,6 @@ const structured = JSON.stringify({
             aria-label="Language settings"
             set:html={icon('globe')}
           />
-          <button id="theme" class="icon-btn" aria-label="Switch theme" set:html={icon('sun')} />
           {!information && (
             <button
               id="menu"

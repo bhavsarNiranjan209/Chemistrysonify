@@ -77,7 +77,7 @@ try {
         try {
           await page.goto('http://localhost/' + slug + '/')
           await page.evaluate(() => document.fonts.ready)
-          assert.equal(await page.getAttribute('html', 'data-theme'), theme)
+          assert.equal(await page.getAttribute('html', 'data-theme'), 'dark')
           assert.equal(await page.locator('header nav, header #menu, main form').count(), 0)
           const words = await page.locator('main').evaluate(
             (main) =>
@@ -145,15 +145,39 @@ try {
             const picker = page.locator('.picker')
             assert.ok(await picker.locator('[data-preview]').isDisabled())
             assert.ok(await picker.locator('[data-checkout-button]').isHidden())
-            assert.match(await picker.locator('output').innerText(), /INR\s*100\.00/)
-            await picker.locator('[value=paypal]').check()
-            await picker.locator('[name=paypal][value=custom]').check()
-            const field = picker.locator('input[type=text]:visible')
-            await field.fill('-4')
-            assert.ok(await picker.locator('[role=alert]').isVisible())
-            await field.fill('18.35')
-            assert.match(await picker.locator('output').innerText(), /USD\s*18\.35/)
-            assert.ok(await picker.locator('[data-preview]').isDisabled())
+            const total = picker.locator('output')
+            const button = picker.locator('[data-preview]')
+            const field = picker.locator('#custom-usd')
+            assert.equal(await field.getAttribute('inputmode'), 'decimal')
+            assert.equal(await total.innerText(), '$5.00')
+            for (const n of [10, 50, 5, 25]) {
+              const radio = picker.locator('input[value="' + n + '"]')
+              await radio.check()
+              assert.equal(await total.innerText(), '$' + n + '.00')
+              assert.ok((await button.innerText()).includes('$' + n + '.00'))
+            }
+            for (const [input, expected] of [
+              ['-4', '—'],
+              ['0', '—'],
+              ['4.567', '—'],
+              ['18.35', '$18.35'],
+              ['', '—'],
+              ['0,5', '$0.50'],
+              ['٢٥٫١', '$25.10'],
+            ]) {
+              await field.fill(input)
+              assert.ok(await picker.locator('[value=custom]').isChecked())
+              assert.equal(await total.innerText(), expected)
+              assert.equal(
+                await picker.locator('[role=alert]').isVisible(),
+                !!input && expected === '—',
+              )
+              assert.equal(
+                await button.locator('bdi').textContent(),
+                expected === '—' ? '' : expected,
+              )
+              assert.ok(await button.isDisabled())
+            }
             await picker.screenshot({ path: resolve(output, name + '-preview.png') })
           } else {
             assert.equal(await page.locator('time[datetime]').count(), 1)

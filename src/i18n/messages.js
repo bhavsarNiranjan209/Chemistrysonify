@@ -125,7 +125,7 @@ export const technical = (text) =>
   /^[0-9.]+ (?:Hz|K|pm|kJ\/mol|g\/cm³|eV)$/.test(text) ||
   /^(?:https?:\/\/|www\.|[\w.+-]+@|cs-|#[\w-]+$)/i.test(text) ||
   /^(?:\d+[spdf]\d+|\[[A-Z][a-z]?\]|\s)+$/.test(text) ||
-  /^(?:ChemistrySonify|MathSonify|Sonify|Inter|IBM Plex Mono|PubChem|IUPAC|NIST|RSC|WebGL|Web Audio API|MIDI|PNG|WAV|Hz|kHz|BPM|2D|3D|ASE|CIAAW|PubChem3D|wwPDB|HTML|JSON|CSV)$/i.test(
+  /^(?:ChemistrySonify|Sonify|Inter|IBM Plex Mono|PubChem|IUPAC|NIST|RSC|WebGL|Web Audio API|MIDI|PNG|WAV|Hz|kHz|BPM|2D|3D|ASE|CIAAW|PubChem3D|wwPDB|HTML|JSON|CSV)$/i.test(
     text,
   )
 export const counts =

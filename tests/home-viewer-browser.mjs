@@ -25,7 +25,7 @@ async function samePose(page, before, after) {
 }
 
 export async function verifyHomeModel(page, context, base, theme) {
-  assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
   assert.equal(await page.getByRole('heading', { name: 'Try a formula' }).count(), 0)
   assert.equal(await page.locator('#mini, #mini-scope').count(), 0)
   const host = page.locator('#hero-model[data-live]')

@@ -31,7 +31,7 @@ export const support = [
     title: 'Making the same lesson accessible',
     text: [
       'Listening is one way to follow a change in a score. Someone working in a quiet classroom may rely on the visible notes. Someone else may use keyboard navigation and spoken labels to find a particular element. A learner who is sensitive to movement may need the picture to stay still while they compare it with a written explanation.',
-      'Useful accessibility work includes checking where keyboard focus goes after a dialog closes, whether a control still has a clear name when the screen is narrow and whether a selected note remains distinguishable in both themes. A feature can work with a mouse and still be difficult to use with a keyboard. Testing those differences is part of maintaining the instrument.',
+      'A feature can work with a mouse and still be difficult to use with a keyboard. Testing those differences is part of maintaining the instrument.',
       'Language support brings its own questions. A translation may fit in a heading and overflow a button. A term can be familiar to a musician and confusing to a chemistry student. Reviewing these cases with people who use the language helps make the instructions more precise. Your feedback on a single confusing word can be especially useful when you explain what you expected the control to do.',
     ],
   },
@@ -40,38 +40,37 @@ export const support = [
     title: 'How should I choose an amount?',
     text: [
       'Begin by deciding whether a contribution fits your circumstances. There is no amount you need to spend to make good use of the site. The suggested amounts provide starting points for the preview. They represent the same kind of one-time support. None of them unlocks a membership, additional instruments, faster replies or special access to future work.',
-      'Choose the region that applies to you and read the currency beside the amounts. Pick one of the options to see it reflected in the total. To try a different value, choose the custom option and enter a positive amount with up to two decimal places. Check the total again after any change. A blank or invalid amount cannot be used for a contribution.',
-      'The two sets of suggestions are independent. Switching regions returns you to a suggested amount in the new currency. It does not convert your previous selection at a live exchange rate. If you change regions while comparing amounts, read the currency code again before deciding what you would be comfortable contributing.',
+      'Pick one of the options to see it reflected in the total. To try a different value, choose the custom option and enter a positive amount with up to two decimal places. Check the total again after any change. A blank or invalid amount cannot be used for a contribution.',
       'There is no need to decide now. Closing this page leaves you free to come back later and choose again. We do not save your preview as a pledge or ask for an email address to remind you about it.',
     ],
   },
   {
-    id: 'india',
-    title: 'How would a contribution from India work?',
+    id: 'data',
+    title: 'How do I report a data error?',
     text: [
-      'Choose India to preview a one-time contribution in Indian rupees. The currency code is INR. Razorpay is the planned payment provider for this option. The amount selector works locally so you can see the difference between a suggested amount and a custom one before checkout becomes available.',
-      'When a payment option becomes available, start from the support page and read the current conditions before continuing. Check the amount and the identity of the recipient shown by the payment service. If the amount differs from the one you chose, leave checkout and review the selection. Only approve a payment you recognise and intend to make.',
-      'Available payment methods will depend on the provider and the account or device you use. A provider name on this page gives no assurance that a particular bank, wallet or payment method will be available. You can decide against contributing if the options offered do not suit you.',
-      'Please do not look for an alternative payment address in a message or send funds to a personal account claiming to collect support. There is no manual transfer step while checkout is disabled. You can support the project today by sharing a lesson or reporting a problem.',
+      'Give the element name and symbol, the property label, the displayed value and its unit. Include the page where you saw it, since a table, a detail page and a diagram may round the same number differently. If the site says a value is unavailable, quote that message instead of entering zero.',
+      'For a molecule, include the displayed name as well as the formula. Different arrangements of the same atoms can share a formula. Check whether the viewer names an example or links to a source record. If you expected a different arrangement, supply its name and a reference that shows the distinction. A missing reference model can still have a playable score.',
+      'For a scientist entry, copy the name of the scientist and the specific work shown on the page. Say whether your correction concerns the date, the attribution, the equation or its musical interpretation. For a disputed attribution, a public archive entry or a citation with a page number helps us compare accounts. Please send a citation instead of a scan of an entire book.',
     ],
   },
   {
-    id: 'international',
-    title: 'How would international support work?',
+    id: 'formula',
+    title: 'How do I report a formula or balancing problem?',
     text: [
-      'Choose the international option to preview an amount in US dollars. The currency code is USD. PayPal is the planned provider for this route. The amount shown here is the amount selected in dollars. It does not estimate the cost in your home currency or account for any charges your payment service may apply.',
-      'If checkout becomes available and you use an account in another currency, check the conversion information and final total provided to you before approving a payment. An amount that looks familiar in one currency can represent a very different cost in another. You can leave the process if you are unsure of the total.',
-      'Availability can vary by country and account. Use your own accurate details with the payment service and review its conditions. If the provider cannot offer a suitable method where you live, you can continue to use the site freely. Please do not ask another person to share their login or verification code to complete a payment.',
-      'An international contribution would support the same project as a contribution from India. The choice of route affects the currency and payment service. It gives no preference to suggestions, correction requests or messages from one region over another.',
+      'Copy the smallest piece of chemical notation that reproduces the issue. Letter case can change what a formula means. For example, Co represents cobalt while CO represents carbon monoxide. Preserve capital letters, brackets, numbers and charge marks when you paste the example into your message. If you copied it from a document, tell us whether typing the same characters yourself changes the result.',
+      'For an equation, show both sides and the arrow you entered. Identify whether the issue occurs while reading the input, checking the balance or playing the result. A coefficient applies to a whole formula. A subscript changes the number of atoms inside that formula. Explain which count you expected and where the displayed count differs.',
+      'A short sequence helps more than a long account of everything you tried. For example, you might have opened the Library, selected oxygen, followed a link to Studio and pressed Play. Tell us which step first looked wrong. If the problem only happens on a second visit, include how you got back to the page. Mention whether reloading changed the result.',
     ],
   },
   {
     id: 'status',
     title: 'Why does checkout say coming soon?',
     text: [
-      'The preview is available so you can understand the proposed options before payment processing opens. Neither provider is connected to a live checkout here. Choosing a region, selecting an amount or typing a value cannot authorise a charge. The disabled button is intentional. You do not need to change browser settings or install an application to enable it.',
+      'The preview is available so you can understand the proposed options before payment processing opens. The disabled button is intentional. You do not need to change browser settings or install an application to enable it.',
       'While you explore the amounts, the page has no reason to ask for your name, bank account, card number or payment password. There is no order waiting for you when you leave. A screenshot of the total shows a selection only. It cannot serve as evidence that money was sent or received.',
       'We have no launch date to promise. Check this page for the current availability before acting on a message about payments. An invitation to send financial details by email, scan an unfamiliar code or make a test transfer is inconsistent with the preview described here. Leave that request unanswered and contact technical support if you want to report it.',
+      'When a payment option becomes available, start from the support page and read the current conditions before continuing. Check the amount and the identity of the recipient shown by the payment service. If the amount differs from the one you chose, leave checkout and review the selection. Only approve a payment you recognise and intend to make.',
+      'Please do not look for an alternative payment address in a message or send funds to a personal account claiming to collect support. There is no manual transfer step while checkout is disabled. You can support the project today by sharing a lesson or reporting a problem.',
     ],
   },
   {
@@ -99,9 +98,11 @@ export const support = [
     text: [
       'Choose one example you know well and try to explain it to someone using the site for the first time. Watch where they pause. Perhaps a control is hard to find, a unit is missing from an explanation or the connection between a note and an element is unclear. Tell us the page, the task and the words that would have helped.',
       'If you teach, share a short activity that worked in class. Include the starting formula, the mapping and one question that encouraged learners to listen closely. Describe what surprised the group without naming individual students. A useful lesson can begin with a prediction that turns out to be wrong and a second example that explains why.',
+      'Try the example on the equipment you will use before the lesson. Check that sound reaches the intended speakers and that the labels remain legible from the back of the room. Keep an exported example and a short written explanation available for learners who cannot hear the difference. For a listening exercise, change one setting at a time so everyone can follow its effect.',
       'If you make music, try opening an export in the program you normally use. Tell us which format you chose, whether the timing matched what you heard and how easy it was to continue working. For a problem, send a simple example that demonstrates it without including an unpublished composition.',
       'You can also test a lesson using only the keyboard. Start with the first control on the page and try to play a score, pause it and return to the formula field. If you get stuck, note your browser version, the last control you could reach and the key you pressed next. Tell us where you expected the focus to move and whether you could still see the outline around the selected control.',
-      'If you read more than one language, compare a short explanation in both. Send the phrase that sounds awkward and a suggestion that preserves the scientific meaning. For a visual issue, include the theme and approximate screen width. The smallest useful report can be a single sentence about a specific control.',
+      'If relevant, include your browser, operating system, assistive software and input method. For keyboard navigation, list the last control you could reach, the key you pressed and where focus landed. For a touch issue, tell us whether you were scrolling, selecting an atom or trying to rotate a model. You can describe the effect without disclosing a disability or medical history.',
+      'If you read more than one language, compare a short explanation in both. Send the phrase that sounds awkward and a suggestion that preserves the scientific meaning. The smallest useful report can be a single sentence about a specific control.',
     ],
   },
   {
@@ -110,7 +111,6 @@ export const support = [
     text: [
       'Use the support address below for questions about the amount selector, a confusing currency label or a problem on this page. Include the option you selected, what you expected to see and what appeared instead. If a button marked coming soon stays disabled, the page is working as intended. A report is useful if the displayed total fails to follow a valid selection.',
       'For a future payment problem, first check the transaction status with your provider. If a confirmation is delayed, check your account before deciding whether to try again. A closed browser window alone tells you very little about the status of a payment. Use the provider’s own records to distinguish a pending authorisation from a completed charge.',
-      'For questions about a proposed collaboration or the educational use of an example, choose General inquiries on the contact page. For questions about how correspondence is handled, use the privacy address. A question about permissions belongs with the legal contact. You can find each address through the links in the footer.',
       'You can also share the instrument directly with someone who might find it useful. Include a specific example and a sentence about what to listen for. That gives the next visitor a place to begin, whether they are preparing a lesson, exploring a sound or simply curious about an element.',
     ],
   },

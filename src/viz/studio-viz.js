@@ -105,7 +105,7 @@ export function mountStudioVisuals(roll, score) {
 
   let dimensions = []
   let lastState = [0, null, false, null]
-  let colors = readColors()
+  const colors = readColors()
   let lastPaint = -Infinity
   let disposed = false
 
@@ -125,11 +125,6 @@ export function mountStudioVisuals(roll, score) {
   const refresh = () => paint(...lastState, true)
   const observer = new ResizeObserver(resize)
   panels.forEach((canvas) => observer.observe(canvas))
-  const theme = new MutationObserver(() => {
-    colors = readColors()
-    refresh()
-  })
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   motion.addEventListener('change', refresh)
   document.addEventListener('localechange', refresh)
   resize()
@@ -138,7 +133,6 @@ export function mountStudioVisuals(roll, score) {
     destroy() {
       disposed = true
       observer.disconnect()
-      theme.disconnect()
       motion.removeEventListener('change', refresh)
       document.removeEventListener('localechange', refresh)
     },
