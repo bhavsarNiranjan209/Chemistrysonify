@@ -4,15 +4,7 @@ import { routes } from '../../core/navigation'
 import InfoIcon from '../../components/InfoIcon.astro'
 import { inboxes } from '../../data/policies'
 import { support } from '../../data/support'
-import { providers } from '../../lib/contributions'
-import { href } from '../../lib/paths'
-
-// Only enable a provider after its server integration has been configured.
-// No provider credentials or SDKs belong in the static build.
-const enabled = {
-  razorpay: import.meta.env.RAZORPAY_CHECKOUT_READY === 'true',
-  paypal: import.meta.env.PAYPAL_CHECKOUT_READY === 'true',
-}
+import { presets, contribution as formatAmount } from '../../lib/contributions'
 const page = routes.find((r) => r.id === 'support')!
 const purposes = [
   'Hosting and browser testing',
@@ -48,108 +40,129 @@ const icons = [
           </div>
           <h1>{page.title}</h1>
           <p>
-            Help keep the instrument free for everyone who wants to explore chemistry through sound.
+            Support the work behind each formula, from checking molecular structures to making the
+            periodic table audible.
           </p>
-          <svg class="signal" viewBox="0 0 580 188" fill="none" aria-hidden="true">
+          <svg class="signal" viewBox="0 0 540 212" fill="none" aria-hidden="true" direction="ltr">
             <defs>
               <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="0.85" fill="currentColor" />
+                <circle cx="2" cy="2" r=".85" fill="#394049" />
               </pattern>
+              {['#5ef4d9', '#c5b1ff'].map((color, i) => (
+                <radialGradient id={'sphere' + i} cx="31%" cy="23%" r="80%">
+                  <stop stop-color={color} />
+                  <stop offset=".63" stop-color={i ? '#9773eb' : '#21c3ac'} />
+                  <stop offset="1" stop-color={i ? '#6140a6' : '#0e776d'} />
+                </radialGradient>
+              ))}
             </defs>
-            <path fill="url(#dots)" opacity=".25" d="M0 0H580V188H0Z" />
-            <g stroke="currentColor">
-              <path opacity=".35" stroke-dasharray="2 4" d="M0 94h580M146 8v172M434 8v172" />
-              {Array.from({ length: 25 }, (_, i) => {
-                const t = i / 24
-                return (
-                  <path
-                    stroke-opacity={0.29 + 0.52 * t}
-                    stroke-width=".95"
-                    d={`M0 94 C75 94 72 ${46 + 79 * t} 140 ${72 + 36 * t} S228 ${224 - 235 * t} 290 94 S361 ${2 + 197 * t} 440 ${70 + 56 * t} S524 94 580 94`}
-                  />
-                )
-              })}
-              <path
-                d="M0 94C83 94 87 60 146 60S238 174 290 94S380 32 434 94S518 94 580 94"
-                stroke-width="1.8"
-              />
+            <path d="M0 0H540V212H0Z" fill="url(#dots)" />
+            <g stroke="#58656e">
+              <path d="M0 108h540M270 0v212" stroke-dasharray="3 6" />
+              {[-14, 14].map((a) => (
+                <ellipse
+                  cx="270"
+                  cy="108"
+                  rx="185"
+                  ry="69"
+                  transform={'rotate(' + a + ' 270 108)'}
+                />
+              ))}
+              <path d="M144 30h12m-6 -6v12M383 183h12m-6 -6v12" />
+            </g>
+            <g font-family="var(--mono)" font-weight="600" text-anchor="middle">
               {[
-                [146, 60],
-                [290, 94],
-                [434, 94],
-              ].map(([cx, cy]) => (
-                <g>
-                  <circle cx={cx} cy={cy} r="8" fill="var(--bg)" />
-                  <circle cx={cx} cy={cy} r="3" fill="currentColor" />
+                ['1', 'H', 4, '#b79cff'],
+                ['8', 'O', 474, '#46d9c2'],
+              ].map(([n, s, x, c]) => (
+                <g transform={'translate(' + x + ' 76)'} fill={String(c)}>
+                  <rect width="62" height="66" rx="6" stroke={String(c)} fill="var(--surface)" />
+                  <text x="12" y="18" font-size="14">
+                    {n}
+                  </text>
+                  <text x="31" y="49" font-size="28">
+                    {s}
+                  </text>
                 </g>
               ))}
+              <path d="M167 155 270 75 373 155" stroke="#67717f" stroke-width="15" />
+              <path d="M167 152 270 72 373 152" stroke="#cdd4dd" stroke-width="6" />
+              {[
+                [270, 75, 48],
+                [167, 155, 31],
+                [373, 155, 31],
+              ].map(([x, y, r], i) => (
+                <g transform={'translate(' + x + ' ' + y + ')'}>
+                  <circle
+                    r={r}
+                    fill={i ? 'url(#sphere1)' : 'url(#sphere0)'}
+                    stroke={i ? '#d3c6ff' : '#83f6e7'}
+                  />
+                  <path
+                    transform={'scale(' + r / 30 + ')'}
+                    d="M-20 -8q3 -9 11 -12"
+                    stroke="#fff"
+                    stroke-linecap="round"
+                    stroke-width="3"
+                    opacity=".74"
+                  />
+                </g>
+              ))}
+              <text x="270" y="186" fill="currentColor" font-size="22" letter-spacing="2">
+                H₂O
+              </text>
             </g>
+            <circle cx="116" cy="109" r="4" fill="#46d9c2" />
+            <circle cx="421" cy="117" r="4" fill="#f2b84b" />
           </svg>
         </div>
         <section class="picker grid" aria-labelledby="contribution-title">
           <div>
             <h2 id="contribution-title">One-time contribution</h2>
-            <p>Choose a region to preview your total. No payment will be taken.</p>
+            <p>Choose an amount in US dollars. No payment will be taken.</p>
           </div>
           <fieldset>
-            <legend>Payment provider</legend>
-            <div class="regions grid grid-cols-2 gap-2">
-              {Object.entries(providers).map(([key, provider]) => (
+            <legend>
+              Amount <bdi translate="no">USD</bdi>
+            </legend>
+            <div class="amounts grid gap-2">
+              {presets.map((amount, i) => (
                 <label>
-                  <input type="radio" name="provider" value={key} checked={key === 'razorpay'} />
-                  <span>{provider.region}</span>
-                  <bdi translate="no">{provider.name}</bdi>
+                  <input type="radio" name="amount" value={amount} checked={i === 0} />
+                  <bdi dir="ltr" translate="no">
+                    ${amount}
+                  </bdi>
                 </label>
               ))}
             </div>
-          </fieldset>
-          {Object.entries(providers).map(([key, provider]) => (
-            <fieldset
-              data-provider={key}
-              data-checkout={
-                enabled[key as keyof typeof enabled] ? href('api/support/' + key) : undefined
-              }
-              hidden={key !== 'razorpay'}
-              disabled={key !== 'razorpay'}
-            >
-              <legend>
-                Amount <bdi translate="no">{provider.currency}</bdi>
-              </legend>
-              <div class="amounts grid gap-2">
-                {provider.amounts.map((amount, i) => (
-                  <label>
-                    <input type="radio" name={key} value={amount} checked={i === 0} />
-                    <bdi dir="ltr" translate="no">
-                      {provider.currency === 'INR' ? '₹' : '$'}
-                      {amount}
-                    </bdi>
-                  </label>
-                ))}
-                <label>
-                  <input type="radio" name={key} value="custom" />
-                  Custom
-                </label>
-              </div>
-              <label class="custom" hidden>
-                Custom amount <bdi translate="no">{provider.currency}</bdi>
+            <div class="custom">
+              <label>
+                <input type="radio" name="amount" value="custom" />
+                Custom amount
+              </label>
+              <div class="money" dir="ltr">
+                <span aria-hidden="true" translate="no">
+                  $
+                </span>
                 <input
+                  id="custom-usd"
                   type="text"
-                  maxlength="12"
                   inputmode="decimal"
                   autocomplete="off"
+                  aria-label="Custom amount"
                   aria-describedby="amount-error"
-                  disabled
+                  placeholder="0.00"
                 />
-              </label>
-            </fieldset>
-          ))}
+              </div>
+            </div>
+          </fieldset>
           <p id="amount-error" class="invalid" role="alert" hidden>
             Enter a positive amount with up to two decimal places.
           </p>
           <div class="total flex flex-wrap items-center justify-between gap-2">
             <span>One-time total</span>
             <output dir="ltr" translate="no">
-              INR 100.00
+              {formatAmount(String(presets[0]))}
             </output>
           </div>
           <button
@@ -170,11 +183,12 @@ const icons = [
               <rect x="4" y="10" width="16" height="12" rx="3" />
               <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3" />
             </svg>
-            Checkout coming soon
+            <span>Checkout coming soon</span>{' '}
+            <bdi dir="ltr" translate="no">
+              {formatAmount(String(presets[0]))}
+            </bdi>
           </button>
-          <button class="btn primary" type="button" data-checkout-button hidden disabled>
-            Continue to checkout
-          </button>
+
           <p class="terms flex items-center gap-2">
             <InfoIcon name="shield" />
             Donations are non-refundable and are not tax-deductible.
@@ -244,73 +258,45 @@ const icons = [
   </main>
 </Page>
 <script>
-  import { contribution, type Provider } from '../../lib/contributions'
+  import { contribution } from '../../lib/contributions'
   const picker = document.querySelector<HTMLElement>('.picker')!
+  const custom = picker.querySelector<HTMLInputElement>('input[value=custom]')!
+  const field = picker.querySelector<HTMLInputElement>('#custom-usd')!
+  const error = picker.querySelector<HTMLElement>('#amount-error')!
   const total = picker.querySelector('output')!
-  const checkout = picker.querySelector<HTMLButtonElement>('[data-checkout-button]')!
-  function preview(reset = false) {
-    const provider = picker.querySelector<HTMLInputElement>('input[name=provider]:checked')!
-      .value as Provider
-    for (const set of picker.querySelectorAll<HTMLFieldSetElement>('fieldset[data-provider]')) {
-      set.hidden = set.disabled = set.dataset.provider !== provider
-      if (set.disabled) continue
-      if (reset) set.querySelector<HTMLInputElement>('input')!.checked = true
-      const option = set.querySelector<HTMLInputElement>('input:checked')!.value
-      const custom = set.querySelector<HTMLElement>('.custom')!
-      const field = custom.querySelector('input')!
-      if (reset) field.value = ''
-      custom.hidden = field.disabled = option !== 'custom'
-      const order = contribution(provider, field.disabled ? option : field.value.trim())
-      const invalid = !order && !!field.value
-      field.setAttribute('aria-invalid', String(invalid))
-      picker.querySelector<HTMLElement>('.invalid')!.hidden = !invalid
-      const endpoint = set.dataset.checkout
-      picker.querySelector<HTMLElement>('[data-preview]')!.hidden = !!endpoint
-      checkout.hidden = !endpoint
-      checkout.disabled = !endpoint || !order
-      checkout.onclick =
-        endpoint && order
-          ? () => {
-              const form = document.createElement('form')
-              form.method = 'post'
-              form.action = endpoint
-              for (const [name, value] of Object.entries(order)) {
-                const field = document.createElement('input')
-                field.type = 'hidden'
-                field.name = name
-                field.value = String(value)
-                form.append(field)
-              }
-              picker.append(form)
-              form.submit()
-              form.remove()
-            }
-          : null
-      total.value = order
-        ? new Intl.NumberFormat(document.documentElement.lang, {
-            style: 'currency',
-            currency: order.currency,
-            currencyDisplay: 'code',
-          }).format(order.amountMinor / 100)
-        : '—'
-    }
+  const buttonAmount = picker.querySelector<HTMLElement>('[data-preview] bdi')!
+  function render() {
+    const selected = picker.querySelector<HTMLInputElement>('input:checked')!
+    const amount = contribution(selected === custom ? field.value : selected.value)
+    const invalid = amount === null && field.value.trim() !== ''
+    error.hidden = !invalid
+    field.setAttribute('aria-invalid', String(invalid))
+    total.textContent = amount ?? '—'
+    buttonAmount.textContent = amount ?? ''
   }
-  preview()
-  picker.addEventListener('input', (e) =>
-    preview((e.target as HTMLInputElement).name === 'provider'),
-  )
-  document.addEventListener('localechange', () => preview())
+  function enterCustom() {
+    custom.checked = true
+    render()
+  }
+  field.addEventListener('input', enterCustom)
+  field.addEventListener('focus', enterCustom)
+  picker.addEventListener('change', (event) => {
+    if (event.target === custom) field.focus()
+    render()
+  })
+  window.addEventListener('pageshow', render)
+  render()
 </script>
 <style>
   .support {
-    --rule: var(--border);
+    --rule: #30383e;
+    --accent: #60e0c9;
+    --focus: var(--accent);
     --edge: var(--button-edge);
     max-width: 1190px;
     overflow-wrap: anywhere;
   }
-  :global(html[data-theme='light']) .support {
-    --rule: color-mix(in srgb, var(--border) 18%, var(--bg));
-  }
+
   :global(body:has(.support) .bar[data-information]) {
     max-width: 1190px;
   }
@@ -333,7 +319,7 @@ const icons = [
   .eyebrow svg {
     width: 1.5rem;
     height: 1.5rem;
-    color: var(--fg);
+    color: var(--accent);
   }
   .pitch {
     container-type: inline-size;
@@ -397,7 +383,6 @@ const icons = [
     color: var(--fg);
     font: 550 0.95rem/1.35 var(--sans);
   }
-  .regions label,
   .amounts label {
     position: relative;
     display: grid;
@@ -407,34 +392,7 @@ const icons = [
     border-radius: 8px;
     background: var(--bg);
   }
-  .regions label {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.18rem 0.5rem;
-    padding: 0.85rem 1rem;
-  }
-  .regions bdi {
-    font-size: 0.8rem;
-    font-weight: 450;
-    color: var(--muted);
-    grid-column: 1;
-  }
-  .regions label::after {
-    content: '';
-    grid-row: 1/3;
-    grid-column: 2;
-    width: 14px;
-    height: 14px;
-    border: 1px solid var(--faint);
-    border-radius: 50%;
-  }
-  .regions label:has(:checked) {
-    border-color: var(--fg);
-    box-shadow: inset 0 0 0 1px var(--fg);
-  }
-  .regions label:has(:checked)::after {
-    border: 4px solid var(--fg);
-  }
-  .picker input[type='radio'] {
+  .amounts input[type='radio'] {
     position: absolute;
     inset: 0;
     margin: 0;
@@ -447,14 +405,8 @@ const icons = [
     outline: 2px solid var(--focus);
     outline-offset: 3px;
   }
-  :global(html:not(:lang(en))) .amounts label:last-child {
-    grid-column: 1/-1;
-  }
-  :global(html:not(:lang(en))) .picker .amounts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
   .amounts {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(20%, auto);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .amounts label {
     place-items: center;
@@ -468,15 +420,54 @@ const icons = [
     border-color: var(--accent);
     font-weight: 700;
   }
-  .custom:not([hidden]) {
-    display: block;
-    margin-top: 1rem;
+
+  .custom {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
   }
-  .custom input {
-    margin-top: 0.5rem;
+  .custom label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 36px;
+  }
+  .custom input[type='radio'] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .money {
+    display: flex;
+    align-items: center;
     border: 1px solid var(--edge);
+    border-radius: 8px;
     background: var(--bg);
-    font-size: 1rem;
+    padding-inline: 0.95rem;
+    color: var(--muted);
+  }
+  .money input {
+    color: var(--fg);
+    width: 100%;
+    min-width: 0;
+    font: 500 1.1rem var(--mono);
+    background: none;
+    box-shadow: none;
+    border: 0;
+    padding: 0.65rem;
+  }
+  .money input::placeholder {
+    color: var(--faint);
+  }
+  .custom:has(:checked) .money,
+  .money:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .money:has([aria-invalid='true']) {
+    border-color: #ff988a;
+    box-shadow: none;
   }
   .picker p.invalid {
     border-inline-start: 2px solid var(--fg);
@@ -505,7 +496,13 @@ const icons = [
     background: var(--accent);
     border-color: var(--accent);
     color: var(--on);
-    opacity: 0.77;
+    opacity: 1;
+    background: #1a302f;
+    color: #9beadc;
+    border-color: #35615a;
+    flex-wrap: wrap;
+    white-space: normal;
+    cursor: not-allowed;
   }
   .picker p.terms {
     justify-content: center;
@@ -526,6 +523,7 @@ const icons = [
     align-items: start;
   }
   .priorities details {
+    background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: 12px;
   }
@@ -541,6 +539,7 @@ const icons = [
     padding: clamp(1.1rem, 1.8vw, 1.6rem);
   }
   .symbols {
+    color: var(--accent);
     margin-bottom: 1.4rem;
   }
   .symbols svg:first-child {
@@ -589,6 +588,7 @@ const icons = [
     text-wrap: balance;
   }
   .support-email {
+    color: var(--accent);
     margin-top: 1.25rem;
     font-size: 0.93rem;
     min-height: 44px;
@@ -613,7 +613,6 @@ const icons = [
   }
   @media (hover: hover) {
     .amounts label:hover,
-    .regions label:hover,
     .priorities details:hover {
       border-color: var(--fg);
     }
@@ -625,15 +624,6 @@ const icons = [
     .opening {
       gap: 2rem;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    }
-    .amounts {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .amounts label:last-child {
-      grid-column: 1/-1;
-    }
-    .regions label {
-      padding: 0.7rem;
     }
   }
   @media (max-width: 850px) {
@@ -675,38 +665,18 @@ const icons = [
       margin-bottom: 0.8rem;
     }
   }
-  @media (min-width: 560px) and (max-width: 850px) {
-    .amounts {
-      grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(20%, auto);
-    }
-    .amounts label:last-child {
-      grid-column: auto;
-    }
-    .signal {
-      display: none;
-    }
-  }
   @media (max-width: 559px) {
     .eyebrow {
       font-size: 0.72rem;
     }
     .signal {
-      height: 74px;
+      max-height: 136px;
       margin-top: 1rem;
     }
     .picker {
       padding: 1.15rem;
       gap: 1rem;
       border-radius: 14px;
-    }
-    .regions label {
-      font-size: 0.86rem;
-      padding: 0.65rem;
-      column-gap: 0.3rem;
-    }
-    .regions label::after {
-      width: 12px;
-      height: 12px;
     }
     .amounts label {
       font-size: 0.875rem;
@@ -732,19 +702,6 @@ const icons = [
     }
   }
   @media (max-width: 380px) {
-    .regions label {
-      grid-template-columns: 1fr;
-    }
-    .regions label::after {
-      display: none;
-    }
-    .regions label:has(:checked) {
-      background: var(--accent);
-      color: var(--on);
-    }
-    .regions label:has(:checked) bdi {
-      color: inherit;
-    }
     .amounts label {
       font-size: 0.8rem;
     }

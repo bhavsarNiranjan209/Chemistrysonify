@@ -68,15 +68,13 @@ async function capture(page, name) {
 }
 
 for (const size of ['desktop', 'mobile']) {
-  test(size + ' lesson, both themes and both model dimensions', async (t) => {
+  test(size + ' lesson, dark UI and both model dimensions', async (t) => {
     const page = await lesson(t, size === 'mobile')
     assert.equal(await page.textContent('h1'), 'Turn chemistry into sound.')
     await page.waitForSelector('[data-stage] canvas[role=img]')
     assert.equal(await page.getAttribute('html', 'data-theme'), 'dark')
     await capture(page, size + '-dark')
-    await page.click('#theme')
-    await page.waitForSelector('html[data-theme=light] [data-stage] canvas[role=img]')
-    await capture(page, size + '-light')
+    assert.equal(await page.locator('#theme').count(), 0)
     await page.check('input[name=view][value="2d"]')
     await page.click('[data-example="O2"]')
     await page.waitForSelector('[data-stage] svg [data-atom]')

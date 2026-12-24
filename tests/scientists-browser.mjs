@@ -99,7 +99,7 @@ export async function verifyDirectory(page, base) {
         await page.setViewportSize({ width, height: 900 })
         await page.emulateMedia({ reducedMotion: motion })
         await page.goto(path)
-        assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
+        assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
         assert.equal(await page.locator('h1').innerText(), 'Famous Scientists')
         const isPhone = width === 390
         const cards = page.locator('#scientist-list')
@@ -329,6 +329,6 @@ export async function verifyDirectory(page, base) {
   await page.setViewportSize({ width: 1440, height: 960 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   console.log(
-    'Scientists directory passed in two themes at 1440, 800 and 390 pixels, including reduced motion, filters, sorts, URL restoration, card alignment, avatar contrast, dialogs for every scientist, grid navigation and item Studio links.',
+    'Scientists directory passed with both legacy theme preferences at 1440, 800 and 390 pixels, including reduced motion, filters, sorts, URL restoration, card alignment, avatar contrast, dialogs for every scientist, grid navigation and item Studio links.',
   )
 }

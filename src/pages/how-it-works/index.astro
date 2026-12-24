@@ -29,11 +29,10 @@ const instruments = [
           <Fragment set:html={icon('wave')} /> How it works
         </div>
         <h1>Turn chemistry into sound.</h1>
-        <p>Start with water. Change the formula and listen for the difference.</p>
+        <p>Water has three atoms. Why do you hear just two notes when they play together?</p>
         <form id="demo" class="grid gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2>
-              <span class="lesson-number">01</span>
               <label for="ex-formula">Type a formula</label>
             </h2>
             <span class="mapping-label">Artistic mapping</span>
@@ -107,13 +106,22 @@ const instruments = [
     </div>
     <section class="lesson-pair lesson-section analysis" aria-labelledby="parse-heading">
       <div>
-        <h2 id="parse-heading">
-          <span class="lesson-number">02</span>Atoms and bonds
-        </h2>
+        <h2 id="parse-heading">Atoms and bonds</h2>
+        <p>
+          In H₂O, the small 2 belongs to hydrogen. It tells us there are two hydrogen atoms. Oxygen
+          has no number after it, so it counts once. That gives the instrument two kinds of atoms to
+          look up in the periodic table and three atoms to account for in time.
+        </p>
         <p>The formula gives the atom counts. Bonds come from the selected structure.</p>
         <dl id="breakdown" class="flex flex-wrap" aria-live="polite" aria-atomic="true"></dl>
       </div>
       <div>
+        <p>
+          In a chord, each element gets one voice. The two hydrogen atoms give their shared voice
+          more weight in the mix. In a sequence, the same count becomes a rhythm. Hydrogen sounds
+          twice, then oxygen once. The repeated note carries the same information as the little 2 in
+          the formula.
+        </p>
         <p class="note-hint">
           Select a note to hear it and highlight the element that produced it.
         </p>
@@ -124,9 +132,7 @@ const instruments = [
 
     <div class="lesson-pair lesson-section sound-section">
       <section aria-labelledby="mapping-heading">
-        <h2 id="mapping-heading">
-          <span class="lesson-number">03</span>Shape the sound
-        </h2>
+        <h2 id="mapping-heading">Shape the sound</h2>
         <p>Period and group guide the pitch. Electronegativity shapes the tone.</p>
         <div id="sound-settings" class="grid gap-3">
           <fieldset class="switch">
@@ -179,9 +185,7 @@ const instruments = [
         </div>
       </section>
       <section aria-labelledby="listen-heading">
-        <h2 id="listen-heading">
-          <span class="lesson-number">04</span>Hear the result
-        </h2>
+        <h2 id="listen-heading">Hear the result</h2>
         <p id="mode-help">Hear all the elements together, one note per element.</p>
         <figure class="lesson-roll">
           <figcaption class="flex flex-wrap items-center justify-between gap-2">
@@ -208,34 +212,116 @@ const instruments = [
     </div>
     <section class="lesson-section lesson-notes" aria-labelledby="interpretation">
       <h2 id="interpretation">What you’re hearing</h2>
-      <div class="lesson-pair">
-        <div>
-          <h3>Artistic</h3>
-          <p>
-            The data describe elements. The pitches, scales and instruments are design choices that
-            make patterns audible. A molecule does not emit the musical chord you hear here.
-          </p>
-          <details>
-            <summary>Brightness and electronegativity</summary>
+      <div class="listening-guide">
+        <section>
+          <h3>Chemistry sonification</h3>
+          <div>
+            <p>
+              Sonification means using sound to represent data. In chemistry, a pattern that takes a
+              moment to spot in a table can be easy to hear as a change in pitch or a repeated beat.
+            </p>
+
+            <p>
+              The data describe elements. The pitches, scales and instruments are design choices
+              that make patterns audible. A molecule does not emit the musical chord you hear here.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h3>Formulas and reference models</h3>
+          <div>
+            <p>
+              A formula tells us what a molecule contains. A structure shows how its atoms fit
+              together. In the model of water, two bonds meet at oxygen and form a bend. The angle
+              comes from the reference model. There is no angle hidden in the letters H₂O.
+            </p>
+            <p>
+              Different arrangements of the same atoms can share a formula. In this lesson they also
+              share a score because the music follows the elements and their counts. Their models
+              can still look quite different.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h3>Pitch range</h3>
+          <div>
+            <p>
+              An element’s row in the periodic table is its period. Its column is its group. The
+              instrument uses both positions to choose a pitch from a musical scale. Nearby elements
+              can land on the same note, so a pitch alone cannot identify an element.
+            </p>
+            <p>
+              Hydrogen sits at the top left. Oxygen sits one row lower and much further to the
+              right. In this mapping, both changes push the pitch up. That makes the higher voice in
+              water easy to pick out. It belongs to oxygen.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h3>Rhythm</h3>
+          <div>
+            <p>
+              O₂ makes a useful comparison. Both atoms are oxygen, so the chord has a single voice.
+              In sequence there are two evenly spaced sounds at the same pitch. Over the same span
+              of time, water fits in three sounds. That is why the pulses come closer together.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h3>Timbre</h3>
+          <div>
+            <p>
+              A bell and a piano can play exactly the same note and still sound different. The first
+              instant of a sound, the way it fades and the quieter tones above the main pitch all
+              help us recognise it. Musicians call that quality timbre.
+            </p>
             <p>
               Electronegativity describes an atom’s attraction for bonding electrons. We use that
               value to set a low-pass filter. Opening the filter lets more high harmonics through,
               giving the note a brighter timbre.
             </p>
-          </details>
-        </div>
-        <div>
-          <h3>Shape the sound</h3>
-          <a class="lesson-link" href={href('create/?q=H2O')}>
-            Water <Fragment set:html={icon('external')} />
-          </a>
-        </div>
+            <p>
+              Oxygen attracts bonding electrons more strongly than hydrogen. The instrument lets
+              more of the high tones through for oxygen. The effect is easier to hear with a rich
+              bell sound than with a pure sine wave, which has no extra tones for the filter to
+              soften.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h3>Pitch over time</h3>
+          <div>
+            <p>
+              While the score plays, the viewer shows the structure alongside the music. Each
+              coloured bar represents a sound. Its height on the chart shows pitch, its length shows
+              duration, and its left edge marks the moment it begins. The two bars for the water
+              chord start together. In the sequence, the bars take turns.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h3>Downloads and sharing</h3>
+          <div>
+            <p>
+              A shared link lets someone explore the same example. A PNG captures the structure from
+              one angle. A video keeps the motion and sound together, so a listener can see which
+              model goes with the music.
+            </p>
+            <p>
+              A WAV file contains audio you can listen to. A MIDI file describes musical events and
+              needs an instrument or player to produce sound.
+            </p>
+          </div>
+        </section>
       </div>
       <div class="lesson-end flex flex-wrap items-center justify-between gap-3">
         <p>
           <strong>Educational use only</strong> · Not for laboratory safety decisions.
         </p>
         <div class="flex flex-wrap gap-3">
+          <a class="btn" href={href('faq/')}>
+            FAQ <Fragment set:html={icon('external')} />
+          </a>
           <a class="btn" href={href('library/')}>
             Library <Fragment set:html={icon('external')} />
           </a>

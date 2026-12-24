@@ -39,11 +39,9 @@ const number = (index: number) => String(index + 1).padStart(2, '0')
           ))}
           {id === 'data-collect' && (
             <div class="storage-keys" translate="no">
-              {['cs-theme', 'cs-language', 'cs-favourites', 'cs-basket', 'scientist-play'].map(
-                (key) => (
-                  <code>{key}</code>
-                ),
-              )}
+              {['cs-language', 'cs-favourites', 'cs-basket', 'scientist-play'].map((key) => (
+                <code>{key}</code>
+              ))}
             </div>
           )}
           {link === 'credits' && (

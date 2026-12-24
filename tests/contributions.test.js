@@ -1,22 +1,37 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { contribution, providers } from '../src/lib/contributions.ts'
+import { contribution, presets } from '../src/lib/contributions.ts'
 
-test('one-time support uses provider currencies and integer minor units', () => {
-  for (const [provider, options] of Object.entries(providers)) {
-    for (const amount of options.amounts)
-      assert.equal(contribution(provider, String(amount)).amountMinor, 100 * amount)
-    for (const bad of ['', ' ', '0', '0.00', '-5', '1e3', '1.333', 'Infinity', '10000000000000000'])
-      assert.equal(contribution(provider, bad), null)
-  }
-  assert.deepEqual(contribution('razorpay', '100.09'), {
-    provider: 'razorpay',
-    currency: 'INR',
-    amountMinor: 10009,
-  })
-  assert.deepEqual(contribution('paypal', '0,1'), {
-    provider: 'paypal',
-    currency: 'USD',
-    amountMinor: 10,
-  })
+test('USD previews follow presets and decimal input', () => {
+  assert.deepEqual(
+    presets.map((n) => contribution(String(n))),
+    ['$5.00', '$10.00', '$25.00', '$50.00'],
+  )
+  for (const [raw, result] of [
+    ['18.35', '$18.35'],
+    ['0,1', '$0.10'],
+    ['.02', '$0.02'],
+    ['12.', '$12.00'],
+    ['٢٥٫٠٩', '$25.09'],
+    ['0009', '$9.00'],
+  ])
+    assert.equal(contribution(raw), result)
+})
+test('invalid amounts have no preview', () => {
+  for (const value of [
+    '',
+    ' ',
+    '.',
+    '0',
+    '-1',
+    '0.00',
+    '1.234',
+    '9,9,1',
+    '1e4',
+    'NaN',
+    '99999999999999999',
+    '$10',
+    '1 2',
+  ])
+    assert.equal(contribution(value), null)
 })

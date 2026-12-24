@@ -67,9 +67,9 @@ export const contact = [
     id: 'access',
     title: 'How can I report an accessibility barrier?',
     text: [
-      'You can report a barrier even if you have no idea what caused it. Tell us which task you were trying to complete and where you got stuck. Examples include a focus outline disappearing in light mode, a dialog that you cannot leave with the keyboard or a label that a screen reader announces twice. Use the words you heard or saw.',
+      'You can report a barrier even if you have no idea what caused it. Tell us which task you were trying to complete and where you got stuck. Use the words you heard or saw.',
       'If relevant, include your browser, operating system, assistive software and input method. For keyboard navigation, list the last control you could reach, the key you pressed and where focus landed. For a touch issue, tell us whether you were scrolling, selecting an atom or trying to rotate a model. You can describe the effect without disclosing a disability or medical history.',
-      'For motion, contrast or reading problems, include the theme, approximate zoom and whether reduced motion was enabled. A cropped picture can help with overlapping text. A written description works too. If another way of completing the task helped, explain it so we can understand what made the difference. Please mention any barrier that prevents you from using an email card itself.',
+      'A cropped picture can help with overlapping text. A written description works too. If another way of completing the task helped, explain it so we can understand what made the difference. Please mention any barrier that prevents you from using an email card itself.',
     ],
   },
   {

@@ -49,7 +49,7 @@ export async function verifyMobileTransport(browser, base) {
         const countScroll = () =>
           page.evaluate(() => window.playEvents.filter((e) => e[0] === 'scroll').length)
         await page.locator('main[aria-busy="false"]').waitFor()
-        assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
+        assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
         // Position the main buttons at the foot of the screen with the graphics below the fold.
         await page
           .locator('#transport-controls')
@@ -121,6 +121,6 @@ export async function verifyMobileTransport(browser, base) {
     }
   }
   console.log(
-    'Studio passed mobile Play, audio-gesture order, focus, dock, playback completion, visible-visualizer and desktop checks in both themes and motion settings.',
+    'Studio passed mobile Play, audio-gesture order, focus, dock, playback completion, visible-visualizer and desktop checks with both legacy theme preferences and motion settings.',
   )
 }

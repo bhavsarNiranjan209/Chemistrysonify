@@ -22,11 +22,13 @@ interface Props {
   description: string
   path: string
   section?: string
+  faq?: readonly { question: string; answer: string }[]
   article?: { published: string; author: string; cover: string; alt: string; media: boolean }
 }
-const { title, description, path, section, article } = Astro.props
+const { title, description, path, section, article, faq } = Astro.props
 const blog = path.startsWith('blog/')
 const support = path === 'support/'
+const quiet = support || blog || !!faq
 const information = ['contact/', 'privacy/', 'terms/', 'support/'].includes(path)
 const reading = /^(scientists|elements)\//.test(path) || path === 'about/' || path === '404.html'
 const fullTitle = title + ' · ChemistrySonify'
@@ -34,13 +36,23 @@ const url = new URL(href(path), siteConfig.siteUrl).href
 const image = new URL(article?.cover ?? href('og-image.png'), siteConfig.siteUrl).href
 const structured = JSON.stringify({
   '@context': 'https://schema.org',
-  '@type': article
-    ? 'BlogPosting'
-    : blog
-      ? 'Blog'
-      : path === 'create/'
-        ? 'WebApplication'
-        : 'WebPage',
+  '@type': faq
+    ? 'FAQPage'
+    : article
+      ? 'BlogPosting'
+      : blog
+        ? 'Blog'
+        : path === 'create/'
+          ? 'WebApplication'
+          : 'WebPage',
+  ...(faq && {
+    inLanguage: 'en-US',
+    mainEntity: faq.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  }),
   ...(article && {
     headline: title,
     image,
@@ -54,7 +66,7 @@ const structured = JSON.stringify({
 ---
 
 <!doctype html>
-<html lang="en-US">
+<html lang="en-US" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -62,8 +74,7 @@ const structured = JSON.stringify({
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="theme-color" content="#080a0c" />
-    <!-- Apply the saved theme before paint, including when storage is disabled. -->
-    <script is:inline src={href('theme-init.js')}></script>
+    <script is:inline src={href('language-init.js')}></script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="sitemap" href={href('sitemap-index.xml')} />
@@ -92,7 +103,12 @@ const structured = JSON.stringify({
     <link rel="icon" href={href('favicon.svg')} />
     <link rel="apple-touch-icon" href={href('icon-192.png')} />
     <link rel="manifest" href={href('manifest.webmanifest')} />
-    <script type="application/ld+json" is:inline set:html={structured}></script>
+    <script
+      type="application/ld+json"
+      id={faq ? 'faq-schema' : undefined}
+      is:inline
+      set:html={structured}
+    ></script>
     <script>
       import '../core/shared.js'
       // Studio scrolls the body on phones. Ignore scrolls inside tables and dialogs.
@@ -130,7 +146,7 @@ const structured = JSON.stringify({
     </script>
   </head>
   <body data-motion={reading ? motion : undefined} data-languages={languageScript}>
-    {!support && !blog && <ElementLoader />}
+    {!quiet && <ElementLoader />}
     <a class="skip" href="#main">
       Skip to content
     </a>
@@ -155,17 +171,9 @@ const structured = JSON.stringify({
                   {r.label}
                 </a>
               ))}
-            <a class="sibling menu-sibling" href={siteConfig.mathSonifyUrl}>
-              Also try MathSonify <Fragment set:html={icon('external')} />
-            </a>
           </nav>
         )}
         <div class="navtools">
-          {!information && (
-            <a class="sibling" href={siteConfig.mathSonifyUrl}>
-              Also try MathSonify <Fragment set:html={icon('external')} />
-            </a>
-          )}
           <button
             data-language
             class="icon-btn"
@@ -173,7 +181,6 @@ const structured = JSON.stringify({
             aria-label="Language settings"
             set:html={icon('globe')}
           />
-          <button id="theme" class="icon-btn" aria-label="Switch theme" set:html={icon('sun')} />
           {!information && (
             <button
               id="menu"
@@ -187,8 +194,8 @@ const structured = JSON.stringify({
         </div>
       </div>
     </header>
-    {!reading && !support && !blog && <script is:inline type="module" src={motion}></script>}
-    {!support && !blog && (
+    {!reading && !quiet && <script is:inline type="module" src={motion}></script>}
+    {!quiet && (
       <ChemistryBackground
         reading={reading}
         rows={path === 'scientists/' ? 81 : path === 'elements/' ? 36 : 18}

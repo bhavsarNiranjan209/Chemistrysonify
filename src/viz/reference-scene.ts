@@ -138,7 +138,7 @@ export function referenceScene(
   function updatePalette() {
     color = readPalette(host)
     for (const [paint, token] of materialColors) paint.set(color(token))
-    // Instance colours are constant between model and theme changes.
+    // Instance colours are constant between model changes.
     if (record && balls) {
       const mesh = balls
       const paint = new Color()
@@ -904,8 +904,6 @@ export function referenceScene(
   controls.addEventListener('change', invalidate)
   motion.addEventListener('change', invalidate)
   document.addEventListener('visibilitychange', hidden)
-  const theme = new MutationObserver(updatePalette)
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   resize()
   return {
     model,
@@ -960,7 +958,6 @@ export function referenceScene(
     dispose() {
       disposed = true
       cancelAnimationFrame(frame)
-      theme.disconnect()
       resizer.disconnect()
       observer.disconnect()
       controls.removeEventListener('start', override)

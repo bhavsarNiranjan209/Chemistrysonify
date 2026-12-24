@@ -143,7 +143,7 @@ try {
   await page.reload()
   await wait('ar')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.click('#theme')
+  assert.equal(await page.locator('#theme').count(), 0)
   await shot('ar-home-mobile')
   await hero.click()
   const filled = await page.locator('#languages [aria-pressed=true]').evaluate((b) => {

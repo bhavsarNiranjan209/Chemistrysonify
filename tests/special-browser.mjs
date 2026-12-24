@@ -27,13 +27,7 @@ export async function verifySpecial(browser, base) {
       path: '.qa/special-chemistry/library-dark.png',
       animations: 'disabled',
     })
-    await page.locator('#theme').click()
-    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
-    await page.screenshot({
-      path: '.qa/special-chemistry/library-light.png',
-      animations: 'disabled',
-    })
-    await page.locator('#theme').click()
+    assert.equal(await page.locator('#theme').count(), 0)
     await page.locator('[data-next]').click()
     assert.ok(await page.locator('#special-cards').evaluate((e) => e.scrollLeft > 0))
     await page.locator('[data-prev]').click()

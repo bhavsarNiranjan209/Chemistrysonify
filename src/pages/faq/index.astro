@@ -1,0 +1,376 @@
+---
+import Page from '../../layouts/Page.astro'
+import { href } from '../../lib/paths'
+import { icon } from '../../core/navigation'
+import { description, groups } from '../../data/faq'
+
+const faq = groups.flatMap(({ items }) => items)
+const examples = [
+  ['H₂O', 'q=H2O', 'Water'],
+  ['O', 'el=O', 'Oxygen'],
+  ['C', 'el=C', 'Carbon'],
+  ['Au', 'el=Au', 'Gold'],
+]
+const atoms = [
+  { x: 98, y: 181, r: 43, symbol: 'H' },
+  { x: 235, y: 75, r: 68, symbol: 'O' },
+  { x: 372, y: 181, r: 43, symbol: 'H' },
+]
+---
+
+<Page title="Frequently asked questions" path="faq/" description={description} faq={faq}>
+  <main class="wrap questions" id="main">
+    <div class="intro grid items-center">
+      <div>
+        <div class="mark flex items-center gap-3 font-mono">
+          <Fragment set:html={icon('wave')} /> Artistic mapping
+        </div>
+        <h1>Frequently asked questions</h1>
+        <p>{description}</p>
+        <div class="examples flex items-center flex-wrap gap-2">
+          <span>Play in Create</span>
+          {examples.map(([label, params, name]) => (
+            <a
+              href={href('create/?' + params)}
+              class="inline-flex items-center justify-center gap-2 font-mono"
+            >
+              <span class="sr-only">{name}</span>
+              <bdi translate="no" dir="ltr">
+                {label}
+              </bdi>
+              <Fragment set:html={icon('external')} />
+            </a>
+          ))}
+        </div>
+      </div>
+      <svg class="water" viewBox="0 0 470 250" fill="none" stroke="currentColor" aria-hidden="true">
+        <defs>
+          <pattern id="field" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="11" cy="5" r="0.9" stroke="none" fill="currentColor" />
+          </pattern>
+        </defs>
+        <path fill="url(#field)" opacity=".26" stroke="none" d="M0 0H470V250H0Z" />
+        <path
+          d="M235 0V250M0 181H470M235 75L23 239M235 75L447 239"
+          stroke-dasharray="2 5"
+          opacity=".5"
+        />
+        <path d="M98 181L235 75L372 181" stroke-width="6" />
+        <path d="M98 181L235 75L372 181" stroke-width="3" stroke="var(--bg)" />
+        <path d="M151 140Q235 229 319 140M235 178v12" stroke-width="1.25" opacity=".65" />
+        {atoms.map(({ x, y, r, symbol }) => (
+          <g transform={`translate(${x} ${y})`}>
+            <circle r={r} stroke-width="1.35" fill="var(--bg)" />
+            <g transform="rotate(-28)" stroke-width=".9">
+              {Array.from({ length: 13 }, (_, i) => {
+                const t = (i - 6) / 6.5
+                return (
+                  <ellipse
+                    cy={t * r * 0.93}
+                    rx={r * Math.sqrt(1 - t * t)}
+                    ry={r * 0.35 * Math.sqrt(1 - t * t)}
+                    opacity={0.35 + (0.54 * (1 + t)) / 2}
+                  />
+                )
+              })}
+            </g>
+            <circle r={r * 0.43} fill="var(--fg)" stroke="var(--bg)" stroke-width="3" />
+            <text
+              y=".35em"
+              font-family="var(--heading)"
+              font-weight="650"
+              font-size={r * 0.52}
+              text-anchor="middle"
+              stroke="none"
+              fill="var(--bg)"
+            >
+              {symbol}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+    {groups.map(({ heading, id, links, items }, index) => (
+      <section class="chapter grid" aria-labelledby={id}>
+        <div class="topic">
+          <span class="number font-mono" aria-hidden="true" translate="no">
+            0{index + 1}
+          </span>
+          <h2 id={id}>{heading}</h2>
+          <div class="resources flex flex-wrap gap-x-5">
+            {links.map(([label, path]) => (
+              <a href={href(path)} class="inline-flex gap-2 items-center">
+                {label}
+                <Fragment set:html={icon('external')} />
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="entries">
+          {items.map(({ question, answer }, i) => (
+            <details open={index === 0 && i === 0}>
+              <summary class="flex items-center justify-between gap-4">
+                <span>{question}</span>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M2 10H18" />
+                  <path class="vertical" d="M10 2V18" />
+                </svg>
+              </summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+  </main>
+</Page>
+<style>
+  .questions {
+    max-width: 1160px;
+    overflow-wrap: anywhere;
+    --rule: color-mix(in srgb, var(--fg) 18%, var(--bg));
+  }
+  .intro {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: 5%;
+    padding-block: clamp(3.5rem, 6.5vw, 6.5rem);
+  }
+  .mark,
+  .number {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.095em;
+    text-transform: uppercase;
+  }
+  .mark :global(svg) {
+    width: 1.45rem;
+    color: var(--fg);
+  }
+  h1 {
+    font-size: clamp(3.1rem, 5.3vw, 4.8rem);
+    line-height: 1.01;
+    letter-spacing: -0.058em;
+    margin: 1.2rem 0 1.4rem;
+    text-wrap: balance;
+  }
+  .intro p {
+    font-size: clamp(1.04rem, 1.5vw, 1.28rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .water {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .examples {
+    margin-top: 1.8rem;
+  }
+  .examples > span {
+    font-weight: 550;
+    font-size: 0.93rem;
+    margin-inline-end: 0.65rem;
+  }
+  .examples a {
+    min-height: 44px;
+    min-width: 54px;
+    border: 1px solid var(--rule);
+    padding-inline: 0.9rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background: var(--surface);
+  }
+  .examples a:first-of-type {
+    background: var(--accent);
+    color: var(--on);
+  }
+  a :global(svg) {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  .chapter {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
+    gap: 6%;
+    border-top: 1px solid var(--rule);
+    padding-block: clamp(2.25rem, 4.2vw, 4.25rem);
+  }
+  .number {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .number::before {
+    content: '';
+    width: 1.7rem;
+    height: 1px;
+    background: currentColor;
+  }
+  h2 {
+    font-size: clamp(1.65rem, 2.3vw, 2.15rem);
+    line-height: 1.13;
+    letter-spacing: -0.04em;
+    margin: 0.75rem 0 0.45rem;
+    text-wrap: balance;
+  }
+  .resources a {
+    min-height: 44px;
+    font-size: 0.91rem;
+    color: var(--muted);
+  }
+  details + details {
+    border-top: 1px solid var(--rule);
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    font: 570 clamp(1.07rem, 1.4vw, 1.245rem)/1.4 var(--sans);
+    letter-spacing: -0.022em;
+    min-height: 56px;
+    padding-block: 1.4rem;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary svg {
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+  details[open] .vertical {
+    display: none;
+  }
+  details p {
+    font-size: 1.04rem;
+    line-height: 1.72;
+    padding-bottom: 1.5rem;
+    max-width: 64ch;
+    margin-inline-end: 2.5rem;
+    margin-top: -0.55rem;
+  }
+  .entries {
+    margin-block: -1.12rem;
+  }
+  summary:focus-visible,
+  .questions a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+  @media (hover: hover) {
+    .resources a:hover,
+    summary:hover span {
+      text-decoration: underline;
+      text-underline-offset: 0.22em;
+      text-decoration-thickness: 1px;
+    }
+    .examples a:hover {
+      border-color: var(--fg);
+    }
+  }
+  @media (max-width: 850px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+      position: relative;
+    }
+    .intro > div {
+      max-width: 72%;
+    }
+    .water {
+      position: absolute;
+      inset-inline-end: 0;
+      top: 25%;
+      width: 29%;
+    }
+    .chapter {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+    .topic {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.85rem;
+    }
+    h2 {
+      margin: 0;
+    }
+    .resources {
+      margin-inline-start: auto;
+    }
+    .number::before {
+      display: none;
+    }
+    .entries {
+      margin-block: -0.85rem;
+    }
+  }
+  @media (max-width: 620px) {
+    .intro {
+      padding-block: 2.4rem 2rem;
+    }
+    .intro > div {
+      max-width: 100%;
+    }
+    .water {
+      width: clamp(76px, 24vw, 106px);
+      top: 1.55rem;
+    }
+    .mark {
+      min-height: 1.6rem;
+      max-width: calc(100% - 92px);
+      font-size: 0.72rem;
+    }
+    h1 {
+      font-size: clamp(2.27rem, 10.2vw, 3.25rem);
+      line-height: 1.07;
+      margin: 1rem 0 1.15rem;
+    }
+    .examples {
+      margin-top: 1.4rem;
+    }
+    .examples > span {
+      width: 100%;
+      margin-bottom: 0.3rem;
+    }
+    .examples a {
+      flex: 1;
+      padding-inline: 0.42rem;
+      font-size: 0.9rem;
+    }
+    .examples a:first-of-type {
+      flex: 1.4;
+    }
+    .chapter {
+      padding-block: 1.9rem;
+      gap: 0.9rem;
+    }
+    .topic {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .resources {
+      grid-column: 2;
+      margin-inline-start: 0;
+    }
+    summary {
+      padding-block: 1.15rem;
+      font-size: 1.04rem;
+    }
+    details p {
+      font-size: 0.975rem;
+      margin-inline-end: 1.4rem;
+    }
+  }
+  :global(html[dir='rtl']) :is(h1, h2, summary, .mark) {
+    letter-spacing: normal;
+    line-height: 1.35;
+  }
+</style>

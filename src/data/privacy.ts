@@ -12,9 +12,8 @@ export const privacy = [
     id: 'data-collect',
     title: 'Your device',
     text: [
-      'Your browser saves your theme, language, favourites and basket until you clear site data.',
-      'The theme setting lets the page apply your preferred appearance when it opens. The language setting tells the site which set of translations to request. The Library saves identifiers for the elements you mark or place in the basket. These choices make it possible to leave the Library and return to a selection without signing in.',
-      'The first four storage names below refer to those persistent choices. The last one is a temporary entry used when you follow a scientist’s work into Studio. It helps Studio recognise a playback request in the same tab. Studio reads and removes the entry when handling the request. A copied address opened elsewhere may therefore behave differently.',
+      'The language setting tells the site which set of translations to request. The Library saves identifiers for the elements you mark or place in the basket. These choices make it possible to leave the Library and return to a selection without signing in.',
+      'The last one is a temporary entry used when you follow a scientist’s work into Studio. It helps Studio recognise a playback request in the same tab. Studio reads and removes the entry when handling the request. A copied address opened elsewhere may therefore behave differently.',
       'These entries use browser storage associated with the site. They have no account identifier that we can use to look up your collection from another device. A different browser, a separate profile or a different site address can have its own set of choices. A browser that restricts storage may forget a preference when you move to another page or close the window.',
     ],
   },
@@ -81,7 +80,7 @@ export const privacy = [
     id: 'reset',
     title: 'Clearing a shared device',
     text: [
-      'If you only want to remove a few Library selections, use the favourite or basket controls on the relevant entries. Change the theme or language using the site controls if those are the only preferences you want to replace. These smaller changes let you keep the rest of your selections.',
+      'If you only want to remove a few Library selections, use the favourite or basket controls on the relevant entries. These smaller changes let you keep the rest of your selections.',
       'For a broader reset, save any work you need first. Open your browser’s privacy or site settings, find the current site address and choose the option to remove stored site data. The names of these controls vary. Check which site is selected before confirming, especially if the browser also offers to clear information for every website you visit.',
       'Close other tabs showing the instrument so an older page cannot save its choices again. Reopen the site and check the preferences and Library. Repeat the process in each profile you used. If a managed device limits these controls, ask the person responsible for the device to help you remove your local information.',
       'Before handing a computer to another person, also check the clipboard, downloaded files and open mail drafts. Sign out of any separate application you used to share a result. A presentation screen may still show a recently opened file or the title of a tab, even after you remove the original browser entry.',
@@ -101,8 +100,8 @@ export const privacy = [
     id: 'payments',
     title: 'Voluntary support',
     text: [
-      'The support page lets you explore one-time amounts. Checkout is disabled. Selecting a provider or typing an amount changes the preview on the page. The instrument does not send that selection to a payment provider, save it as a site preference or create a payment order. There is no need to enter a card number or bank information.',
-      'Razorpay for India and PayPal for international support are planned options. Their names identify the intended services. If payments become available, review the information shown at that time about the provider, the details required to process a transaction and any records the project will receive. A provider may have separate privacy terms and eligibility requirements.',
+      'The support page lets you explore one-time amounts. Checkout is disabled. The instrument does not send that selection to a payment provider, save it as a site preference or create a payment order. There is no need to enter a card number or bank information.',
+      'If payments become available, review the information shown at that time about the provider, the details required to process a transaction and any records the project will receive. A provider may have separate privacy terms and eligibility requirements.',
       'If you receive an unexpected payment request, avoid forwarding financial records to the project. You can describe the message and the page where you saw it without including account numbers or verification codes. For a concern about an actual transaction on an account, contact the provider through its official service.',
     ],
   },

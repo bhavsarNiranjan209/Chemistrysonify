@@ -21,9 +21,8 @@ export interface Site {
 
 const tau = Math.PI * 2
 const colors = ['#61dcff', '#ffbb6f', '#a698ff', '#64dfbd', '#ff87b0', '#91d876', '#f9df82']
-const daylight = ['#0079a7', '#bc5700', '#6849c9', '#007a66', '#ba336b', '#447b0b', '#926300']
-export function shellColor(n: number, light: boolean) {
-  return (light ? daylight : colors)[n - 1]
+export function shellColor(n: number) {
+  return colors[n - 1]
 }
 
 export function firstFrame(data: OrbitalData, three: boolean): OrbitalFrame {
@@ -76,7 +75,6 @@ export function drawOrbitals(
   state: OrbitalFrame,
   width: number,
   height: number,
-  light: boolean,
   pulse = 0,
   interactive = false,
 ) {
@@ -104,7 +102,7 @@ export function drawOrbitals(
     const gradient = ctx.createRadialGradient(x - r * 0.34, y - r * 0.42, 0, x, y, r)
     gradient.addColorStop(0, '#ffffff')
     gradient.addColorStop(core ? 0.45 : 0.5, base)
-    gradient.addColorStop(1, core ? '#571e35' : light ? '#0a3552' : base + '94')
+    gradient.addColorStop(1, core ? '#571e35' : base + '94')
     ctx.fillStyle = gradient
     ctx.beginPath()
     ctx.arc(x, y, r, 0, tau)
@@ -112,7 +110,7 @@ export function drawOrbitals(
   }
   function halo(x: number, y: number, r: number, color: string) {
     const shade = ctx.createRadialGradient(x, y, 0, x, y, r)
-    shade.addColorStop(0, color + (light ? '44' : '9b'))
+    shade.addColorStop(0, color + '9b')
     shade.addColorStop(1, color + '00')
     ctx.fillStyle = shade
     ctx.fillRect(x - r, y - r, r * 2, r * 2)
@@ -125,11 +123,11 @@ export function drawOrbitals(
     ctx.save()
     // Keep the bright edge outside the symbol's dark reading area.
     const glass = ctx.createRadialGradient(-r * 0.24, -r * 0.36, 0, 0, 0, r)
-    glass.addColorStop(0, light ? '#ae4146' : '#bf4954')
+    glass.addColorStop(0, '#bf4954')
     glass.addColorStop(0.58, '#81253e')
     glass.addColorStop(0.83, '#4c142f')
     glass.addColorStop(0.96, '#ed6446')
-    glass.addColorStop(1, light ? '#a23537' : '#ffcb92')
+    glass.addColorStop(1, '#ffcb92')
     ctx.fillStyle = glass
     ctx.beginPath()
     ctx.arc(0, 0, r, 0, tau)
@@ -173,7 +171,7 @@ export function drawOrbitals(
         const f = cloud[i + 3]
         const s = (1.05 + Math.abs(f) * 1.2 + z / 210) * (1 + pulse * 0.25)
         ctx.globalAlpha = (front ? 0.6 : 0.25) * Math.abs(f)
-        ctx.fillStyle = shellColor(f > 0 ? 1 : 2, light)
+        ctx.fillStyle = shellColor(f > 0 ? 1 : 2)
         ctx.fillRect(x, y, s, s)
       }
       ctx.globalAlpha = 1
@@ -186,7 +184,7 @@ export function drawOrbitals(
         total = shells[j]
       const sections = data.subshells.filter((s) => s.n === n)
       const focused = selected.n === n
-      const ink = shellColor(n, light)
+      const ink = shellColor(n)
       const radius =
         (190 - (shells.length - n) * Math.min(78, 151 / Math.max(1, shells.length - 1))) *
         (1 + 0.018 * pulse * Math.sin(19 * time + j))
@@ -242,7 +240,7 @@ export function drawOrbitals(
         nucleus()
         behind = false
       }
-      const ink = shellColor(sub.n, light)
+      const ink = shellColor(sub.n)
       const r = radius * (1 + z / 640) * (1 + pulse * 0.2)
       for (let k = 1; k < trail.length; k++) {
         ctx.strokeStyle = ink
@@ -266,7 +264,7 @@ export function drawOrbitals(
         ctx.beginPath()
         ctx.arc(x, y, r + 5, 0, tau)
         ctx.lineWidth = 2
-        ctx.strokeStyle = light ? '#111' : '#fff'
+        ctx.strokeStyle = '#fff'
         ctx.stroke()
       }
       hit(x, y, sub, index)

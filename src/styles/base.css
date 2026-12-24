@@ -1,4 +1,4 @@
-/* MathSonify interface. Data colours are independent of the interface. */
+/* ChemistrySonify interface. Data colours are independent of the interface. */
 :root {
   color-scheme: dark;
   --black: #000000;
@@ -61,34 +61,6 @@
   --sans: Inter, 'Segoe UI', system-ui, sans-serif;
   --heading: Archivo, var(--sans);
 }
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: var(--white);
-  --surface: #eeeeee;
-  --sunken: #ebebeb;
-  --border: var(--black);
-  --fg: var(--black);
-  --secondary: #404040;
-  --faint: #606060;
-  --accent: var(--black);
-  --accent-ink: var(--white);
-  --button-edge: #55595e;
-  --bond: #737373;
-
-  --numeric-low: #0a0a0a;
-  --numeric-high: #8a8a8a;
-  --category-0: #0f8a6d;
-  --category-1: #7c5ce0;
-  --category-2: #b85a14;
-  --category-3: #2a62d4;
-  --category-4: #c2417a;
-  --category-5: #26825a;
-  --category-6: #5f7d0c;
-  --category-7: #b8408a;
-  --category-8: #0c7f8a;
-  --category-9: #946200;
-  --category-10: #5c5c5c;
-}
 /* The SVG and WebGL renderers read these values from their host. Keep
    dipoles, pulse rings, guides and annotations in their original colours. */
 :is(.structure-viewport, #hero-model) {
@@ -100,15 +72,6 @@
   --muted: #a3a3a3;
   --ink: #fafafa;
   --border: #333333;
-}
-[data-theme='light'] :is(.structure-viewport, #hero-model) {
-  --bg: var(--white);
-  --accent: #00695e;
-  --lime: #486300;
-  --line: #8a8a8a;
-  --muted: #5c5c5c;
-  --ink: #0a0a0a;
-  --border: #e2e2e2;
 }
 * {
   box-sizing: border-box;
@@ -170,8 +133,7 @@ a {
   text-decoration: none;
 }
 :where(p, dd) a:not(.btn):hover,
-.element-library-head a:hover,
-.sibling:hover {
+.element-library-head a:hover {
   color: var(--muted);
 }
 svg {
@@ -345,9 +307,6 @@ nav a {
 :root {
   --soft-glow: 0 2px 16px color-mix(in srgb, var(--accent) 12%, transparent);
 }
-[data-theme='light'] {
-  --soft-glow: 0 3px 14px rgb(22 36 56 / 11%);
-}
 .bar nav a.create-tab,
 .bar nav a[aria-current],
 button[aria-pressed='true']:not(.tile),
@@ -372,17 +331,6 @@ button[aria-pressed='true']:not(.tile),
   margin-left: auto;
   gap: 1rem;
 }
-.sibling {
-  color: var(--fg);
-  font-size: 0.86rem;
-  font-weight: 560;
-  white-space: nowrap;
-}
-.sibling svg {
-  width: 0.9rem;
-  height: 0.9rem;
-  vertical-align: middle;
-}
 .icon-btn {
   width: 44px;
   height: 44px;
@@ -402,9 +350,6 @@ button[aria-pressed='true']:not(.tile),
   flex-wrap: wrap;
   font-size: 0.9rem;
   color: var(--muted);
-}
-.foot .sibling {
-  margin-left: auto;
 }
 .hero {
   display: grid;
@@ -1027,11 +972,6 @@ dd {
     animation-delay: var(--delay, 0ms);
   }
 }
-@media (max-width: 1230px) {
-  .navtools .sibling {
-    display: none;
-  }
-}
 @media (max-width: 1050px) {
   .molecule-cards {
     gap: 10px;
@@ -1184,9 +1124,6 @@ dd {
   .scroll td {
     padding: 7px;
   }
-  .foot .sibling {
-    margin-left: 0;
-  }
   .filters > label {
     min-width: 105px;
   }
@@ -1207,15 +1144,6 @@ dd {
 .grid-cell > .tile {
   width: 100%;
   height: 100%;
-}
-.bar nav .menu-sibling {
-  display: none;
-}
-@media (max-width: 980px) {
-  .bar nav .menu-sibling {
-    display: flex;
-    gap: 0.3em;
-  }
 }
 .lead {
   max-width: 40ch;

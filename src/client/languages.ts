@@ -84,6 +84,21 @@ const changes = new MutationObserver((records) => {
   })
 })
 
+// The FAQ is static in English. Sync its structured data only when a language is applied.
+function syncFaq(locale: Locale) {
+  const schema = document.querySelector<HTMLScriptElement>('#faq-schema')
+  if (!schema) return
+  const data = JSON.parse(schema.textContent!)
+  data.inLanguage = locale
+  data.name = document.title
+  data.description = document.querySelector<HTMLMetaElement>('meta[name=description]')!.content
+  document.querySelectorAll('main details').forEach((entry, i) => {
+    data.mainEntity[i].name = entry.querySelector('summary')!.textContent!.trim()
+    data.mainEntity[i].acceptedAnswer.text = entry.querySelector('p')!.textContent!.trim()
+  })
+  schema.textContent = JSON.stringify(data).replaceAll('<', '\\u003c')
+}
+
 async function apply(locale: Locale, save = false) {
   const token = ++version
   const alert = dialog.querySelector<HTMLElement>('[role=alert]')!
@@ -104,6 +119,7 @@ async function apply(locale: Locale, save = false) {
     root.dir = locale === 'ar' ? 'rtl' : 'ltr'
     visit(document.head)
     visit(document.body)
+    syncFaq(locale)
     options.forEach((button) =>
       button.setAttribute('aria-pressed', String(button.value === locale)),
     )
