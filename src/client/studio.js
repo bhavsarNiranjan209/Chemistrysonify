@@ -106,6 +106,14 @@ const refPanel = (await import('./structure-panel.ts')).mountStructurePanel(
   grid,
   preview.select,
 )
+const structureId = params.get('structure')
+const libraryModel =
+  !scientist && !picks && structureId?.startsWith('special-')
+    ? (await import('../viz/special-structures.ts')).sharedCompound(structureId, q.value)
+    : undefined
+let librarySelected = Boolean(libraryModel)
+const selectedCompound = () =>
+  librarySelected && normalizedFormula === libraryModel.formula ? libraryModel : undefined
 let presetName = ''
 let edits
 refHost.addEventListener('modelchange', syncLocation)
@@ -133,6 +141,7 @@ function updateView() {
     view: viewValue(),
     formula: normalizedFormula,
     rawFormula: q.value,
+    records: selectedCompound() ? [libraryModel] : undefined,
     choices: mode.value === 'trend' ? Object.keys(counts) : picks,
     reaction,
     identity:
@@ -162,7 +171,7 @@ function query() {
     out.set('view', '3d')
   }
   if (refPanel?.isOrbital()) out.set('model', 'orbital')
-  const choice = refPanel?.selectedChoice()
+  const choice = selectedCompound()?.id ?? refPanel?.selectedChoice()
   if (choice) out.set('structure', choice)
   if (scientist) {
     out.set('sci', scientist.person.slug)
@@ -386,6 +395,7 @@ async function start(restart = false, playButton) {
   }
 }
 function changeFormula(name = '') {
+  librarySelected = false
   presetName = name
   leaveContext()
   picks = null
@@ -515,6 +525,7 @@ edits = studioActions({
     scientist,
     contextError,
     presetName,
+    librarySelected,
     picks: picks?.slice() ?? null,
     controls: refPanel.snapshotControls(),
   }),
@@ -522,6 +533,7 @@ edits = studioActions({
     scientist = saved.scientist
     contextError = saved.contextError
     presetName = saved.presetName
+    librarySelected = saved.librarySelected
     picks = saved.picks?.slice() ?? null
     if (scientist) showContext(scientist)
     else $('#scientist-context').hidden = true

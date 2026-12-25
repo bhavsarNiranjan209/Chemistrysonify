@@ -1,7 +1,7 @@
 import { balanceReaction } from '../chem/reaction-balancer.ts'
 import elements from '../data/elements.json' with { type: 'json' }
 import snapshot from '../data/special-structures.json' with { type: 'json' }
-import type { SpecialItem } from '../data/special.ts'
+import { collections, type SpecialItem } from '../data/special.ts'
 import { projection, structures, type Structure, type Point } from './reference-structures.ts'
 
 const records = new Map(snapshot.map((record) => [record.cid, record]))
@@ -90,6 +90,16 @@ export function specialStructure(cid: number, formula: string, name?: string): S
       (atoms.some((a) => a.pairs) ? ' · Lone pairs from the matching reference structure' : ''),
     angle,
     dipole: null,
+  }
+}
+
+// A shared formula alone cannot distinguish isomers. Only accept an exact Library pair.
+export function sharedCompound(id: string, formula: string): Structure | undefined {
+  for (const { items } of collections) {
+    const item = items.find(
+      (i) => i.kind === 'compound' && i.formula === formula && 'special-' + i.cids[0] === id,
+    )
+    if (item) return specialStructure(item.cids[0], item.formula, item.name)
   }
 }
 

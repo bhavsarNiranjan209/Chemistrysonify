@@ -60,6 +60,27 @@ export async function verifySpecial(browser, base) {
       /compound\/2519$/,
     )
     await model.locator('.close').click()
+    await search.fill('Styrene')
+    await cards.locator('[data-action="2d"]').click()
+    await page.evaluate(() => {
+      navigator.share = async ({ url }) => {
+        window.sharedUrl = url
+      }
+    })
+    await model.locator('[data-export=share]').click()
+    const studio = await context.newPage()
+    const shared = new URL(await page.evaluate(() => window.sharedUrl))
+    await studio.goto(base + 'create/' + shared.search)
+    await studio.locator('[data-stage] svg[aria-label="Styrene structure"]').waitFor()
+    await studio.selectOption('#instrument', 'bell')
+    assert.equal(new URL(studio.url()).searchParams.get('structure'), 'special-7501')
+    await studio.fill('#q', 'H2O')
+    await studio.locator('[data-stage] svg[aria-label="Water structure"]').waitFor()
+    assert.equal(new URL(studio.url()).searchParams.has('structure'), false)
+    await studio.click('#undo')
+    await studio.locator('[data-stage] svg[aria-label="Styrene structure"]').waitFor()
+    await studio.close()
+    await model.locator('.close').click()
     await search.fill('unknown chemistry')
     assert.ok(await page.locator('#special-empty').isVisible())
     await page.locator('#special-all').click()

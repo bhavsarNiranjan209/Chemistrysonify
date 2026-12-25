@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { collections } from '../src/data/special.ts'
 import { validateSpecial } from '../src/lib/special-catalog.ts'
 import { specialScore } from '../src/chem/special.ts'
-import { specialInputs } from '../src/viz/special-structures.ts'
+import { sharedCompound, specialInputs } from '../src/viz/special-structures.ts'
 import { reactionGeometry, reactionParts, atomic } from '../src/viz/reference-structures.ts'
 
 const entries = collections.flatMap((group) => group.items)
@@ -43,6 +43,15 @@ test('Every special entry has a deterministic score and a resolved structure', (
       )
   })
 })
+test('Library links recover the named compound only for a matching ID and formula', () => {
+  for (const item of entries.filter((i) => i.kind === 'compound')) {
+    const id = 'special-' + item.cids[0]
+    assert.deepEqual(sharedCompound(id, item.formula), specialInputs(item).records[0])
+  }
+  assert.equal(sharedCompound('special-7501', 'H2O'), undefined)
+  assert.equal(sharedCompound('special-0', 'C8H8'), undefined)
+})
+
 test('Sucrose hydrolysis keeps its two isomeric products distinct', () => {
   const item = entries.find((row) => row.name === 'Sucrose hydrolysis')
   const products = reactionParts(specialInputs(item).reaction)[1]
