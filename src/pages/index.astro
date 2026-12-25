@@ -1,4 +1,5 @@
 ---
+import LanguageButton from '../components/LanguageButton.astro'
 import SpinButton from '../components/SpinButton.astro'
 import FeaturedScientists from '../components/FeaturedScientists.astro'
 import Page from '../layouts/Page.astro'
@@ -29,28 +30,7 @@ const page = routes.find((r) => r.id === 'home')!
           <span class="kicker">
             <Fragment set:html={icon('wave')} /> Formula player
           </span>
-          <button
-            data-language
-            aria-label="Language"
-            aria-describedby="current-language"
-            aria-haspopup="dialog"
-            class="language"
-          >
-            <Fragment set:html={icon('globe')} />
-            <span translate="no" id="current-language" data-locale-name>
-              English (US)
-            </span>
-            <svg
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path d="m3 6 5 5 5-5" />
-            </svg>
-          </button>
+          <LanguageButton location="hero" />
         </div>
         <h1>Turn chemistry into sound.</h1>
         <p class="lead">Enter a formula to hear its elements as a chord.</p>
@@ -287,11 +267,6 @@ const page = routes.find((r) => r.id === 'home')!
   }
   .hero .lead {
     font-size: clamp(1rem, 1.3vw, 1.2rem);
-  }
-  .language {
-    padding: 0.5rem 0.75rem;
-    gap: 0.45rem;
-    font-size: 0.85rem;
   }
   .hero-tools {
     flex-wrap: wrap;

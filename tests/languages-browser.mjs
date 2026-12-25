@@ -78,7 +78,7 @@ try {
     page.waitForSelector('#languages button[value="' + code + '"][aria-pressed=true]', {
       state: 'attached',
     })
-  const open = () => page.locator('header [data-language]').click()
+  const open = () => page.locator('header [data-language]').press('Enter')
   const choose = async (code) => {
     await page.locator('#languages button[value="' + code + '"]').click()
     await page.waitForSelector('#languages', { state: 'hidden' })
@@ -101,14 +101,33 @@ try {
   await page.goto(base)
   const hero = page.locator('.hero [data-language]')
   await hero.click()
+  assert.ok(await page.locator('#language-hint-hero').isVisible())
+  assert.ok(await page.locator('#languages').isHidden())
+  await hero.hover()
+  await page.mouse.down()
+  await page.waitForSelector('.hero [data-holding]')
+  assert.ok(await page.locator('#languages').isHidden())
   await page.waitForSelector('#languages[open]')
+  await page.mouse.up()
+  assert.deepEqual(
+    await page
+      .locator('#languages button[lang]')
+      .evaluateAll((buttons) =>
+        buttons.map((b) => [
+          b.lang,
+          b.querySelector('bdi').textContent,
+          b.querySelector('span').textContent,
+        ]),
+      ),
+    Object.entries(languages).map(([code, name]) => [code, name, code.toUpperCase()]),
+  )
   assert.equal(await page.locator('#languages button[lang]').count(), 20)
   assert.deepEqual(requests, [])
   await page.keyboard.press('Escape')
   await page.waitForSelector('#languages', { state: 'hidden' })
   assert.ok(await hero.evaluate((el) => document.activeElement === el))
   for (const code of [...Object.keys(languages).slice(1), 'en-US']) {
-    if (code === 'en-GB') await hero.click()
+    if (code === 'en-GB') await hero.press('Space')
     else await open()
     await choose(code)
     const messages =
@@ -127,6 +146,10 @@ try {
       assert.equal(rendered[i], english ? key : messages[key], code + ' ' + key)
     }
     assert.equal(await page.textContent('[data-locale-name]'), languages[code])
+    assert.deepEqual(await page.locator('[data-locale-code]').allTextContents(), [
+      code.toUpperCase(),
+      code.toUpperCase(),
+    ])
     assert.equal(await page.inputValue('#home-formula'), 'H2O')
     assert.equal(await page.evaluate(() => localStorage.getItem('cs-language')), code)
     await checkWidth(code)
@@ -138,14 +161,14 @@ try {
       .slice(1)
       .map((c) => c + '.json'),
   )
-  await hero.click()
+  await hero.press('Space')
   await choose('ar')
   await page.reload()
   await wait('ar')
   await page.setViewportSize({ width: 390, height: 844 })
   assert.equal(await page.locator('#theme').count(), 0)
   await shot('ar-home-mobile')
-  await hero.click()
+  await hero.press('Space')
   const filled = await page.locator('#languages [aria-pressed=true]').evaluate((b) => {
     const css = getComputedStyle(b)
     return (

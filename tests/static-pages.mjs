@@ -68,6 +68,7 @@ for (const path of [
   'how-it-works/',
   'about/',
   'blog/',
+  'faq/',
   'contact/',
   'privacy/',
   'terms/',
@@ -223,6 +224,7 @@ function captureName(path, theme) {
   const representative = new Map([
     ['', 'home'],
     ['about/', 'about'],
+    ['faq/', 'faq'],
     ['library/', 'library'],
     ['create/', 'studio'],
     ['how-it-works/', 'how'],
@@ -303,7 +305,20 @@ async function inspectRoute(context, path, theme) {
     assert.ok(state.overflow <= 1, 'Horizontal overflow by ' + state.overflow + 'px')
     assert.deepEqual(state.csp, [], 'Content Security Policy violations')
     assert.deepEqual(errors, [], 'Network or console errors')
-    const staticContent = /^(scientists|elements)\//.test(path)
+    if (path === 'faq/') {
+      const schema = JSON.parse(await page.locator('#faq-schema').textContent())
+      assert.equal(schema['@type'], 'FAQPage')
+      const questions = await page.locator('main details').evaluateAll((rows) =>
+        rows.map((row) => ({
+          '@type': 'Question',
+          name: row.querySelector('summary').textContent.trim(),
+          acceptedAnswer: { '@type': 'Answer', text: row.querySelector('p').textContent.trim() },
+        })),
+      )
+      assert.ok(questions.length > 0)
+      assert.deepEqual(schema.mainEntity, questions)
+    }
+    const staticContent = /^(scientists|elements|faq)\//.test(path)
     const jsBytes = (await Promise.all([...scripts].map(assetBytes))).reduce(
       (a, b) => a + b,
       state.inlineBytes,

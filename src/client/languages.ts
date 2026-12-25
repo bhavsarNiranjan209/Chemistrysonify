@@ -10,7 +10,11 @@ import {
 import { languages } from '../i18n/locales.js'
 
 const dialog = document.querySelector<HTMLDialogElement>('#languages')!
-const options = dialog.querySelectorAll<HTMLButtonElement>('[lang]')
+const options = dialog.querySelectorAll<HTMLButtonElement>('button[lang]')
+// Keep the saved choice visible in a short, scrollable picker.
+dialog.addEventListener('toggle', () => {
+  if (dialog.open) dialog.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' })
+})
 const root = document.documentElement
 type Locale = keyof typeof languages
 type Dictionary = Record<string, string>
@@ -84,6 +88,21 @@ const changes = new MutationObserver((records) => {
   })
 })
 
+// The FAQ is static in English. Sync its structured data only when a language is applied.
+function syncFaq(locale: Locale) {
+  const schema = document.querySelector<HTMLScriptElement>('#faq-schema')
+  if (!schema) return
+  const data = JSON.parse(schema.textContent!)
+  data.inLanguage = locale
+  data.name = document.title
+  data.description = document.querySelector<HTMLMetaElement>('meta[name=description]')!.content
+  document.querySelectorAll('main details').forEach((entry, i) => {
+    data.mainEntity[i].name = entry.querySelector('summary')!.textContent!.trim()
+    data.mainEntity[i].acceptedAnswer.text = entry.querySelector('p')!.textContent!.trim()
+  })
+  schema.textContent = JSON.stringify(data).replaceAll('<', '\\u003c')
+}
+
 async function apply(locale: Locale, save = false) {
   const token = ++version
   const alert = dialog.querySelector<HTMLElement>('[role=alert]')!
@@ -104,9 +123,13 @@ async function apply(locale: Locale, save = false) {
     root.dir = locale === 'ar' ? 'rtl' : 'ltr'
     visit(document.head)
     visit(document.body)
+    syncFaq(locale)
     options.forEach((button) =>
       button.setAttribute('aria-pressed', String(button.value === locale)),
     )
+    document.querySelectorAll('[data-locale-code]').forEach((code) => {
+      code.textContent = locale.toUpperCase()
+    })
     const name = document.querySelector('[data-locale-name]')
     if (name) {
       name.textContent = languages[locale]

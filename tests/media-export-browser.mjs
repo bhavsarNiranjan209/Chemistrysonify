@@ -206,7 +206,7 @@ test('Export controls and generated 2D previews in all languages', async (t) => 
   for (const code of Object.keys(languages)) {
     const tr = await translator(code)
     if (code !== 'en-US') {
-      await page.locator('header [data-language]').click()
+      await page.locator('header [data-language]').press('Enter')
       await page.locator('#languages [value="' + code + '"]').click()
       await page.locator('#languages').waitFor({ state: 'hidden' })
     }

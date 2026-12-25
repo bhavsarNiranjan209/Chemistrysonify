@@ -28,6 +28,8 @@ export function fragments(text) {
     return s.split(
       /(^Balanced equation: |^Unbalanced equation: |^Suggested balance: |\. Playback uses these coefficients\.$)/,
     )
+  // The short hold label is a single instruction, including its separator.
+  if (s === 'Hold·Language') return [s]
   if (s.includes('·'))
     return s
       .split(/(\s*·\s*)/u)
@@ -120,7 +122,7 @@ export const technical = (text) =>
   ) ||
   /^(?:[A-Z][a-z]?, ){2,}[A-Z][a-z]?$/.test(text) ||
   (/^(?:[A-Z][a-z]?|[₀-₉0-9⁰-⁹⁺⁻()[\].,;+=⇌→\s-])+$/u.test(text) &&
-    !/^(3D |NEEDS DATA|On$)/.test(text)) ||
+    !/^(3D |NEEDS DATA|FAQ$|On$)/.test(text)) ||
   /^(?:RT\/Eₐ|ATP|bcc|fcc|hcp|sc|kt|PDB \d.*|MP2\/6-31G\*\*)$/.test(text) ||
   /^[0-9.]+ (?:Hz|K|pm|kJ\/mol|g\/cm³|eV)$/.test(text) ||
   /^(?:https?:\/\/|www\.|[\w.+-]+@|cs-|#[\w-]+$)/i.test(text) ||
