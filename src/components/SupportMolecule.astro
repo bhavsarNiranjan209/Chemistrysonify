@@ -1,0 +1,275 @@
+---
+import structures from '../data/viewer-structures.json'
+import elements from '../data/elements.json'
+import { parseFormula } from '../chem/formula-parser'
+import { makeScore } from '../audio/score'
+import { displayFormula } from '../viz/reference-structures'
+import { previews, presets } from '../lib/contributions'
+
+// Fit the existing 2D drawings without changing their aspect ratios or bond orders.
+// Build the short Walk scores here so no molecular data bundle is sent to the phone.
+const models = previews.map(({ formula, min }) => {
+  const model = structures.find((entry) => entry.formula === formula)
+  if (!model) throw new Error(`Missing structure for ${formula}`)
+  const { atoms, bonds, name } = model
+  const bounds = [0, 1].map((axis) => {
+    const values = atoms.map((a) => a.xy[axis])
+    const lo = Math.min(...values),
+      hi = Math.max(...values)
+    return { mid: (lo + hi) / 2, length: hi - lo }
+  })
+  const scale = Math.min(137, 310 / bounds[0].length, 177 / bounds[1].length)
+  const points = atoms.map(({ el, xy }) => ({
+    el,
+    x: Math.round((xy[0] - bounds[0].mid) * scale),
+    y: Math.round((xy[1] - bounds[1].mid) * scale),
+    r: Math.round(Math.min(46, scale * 0.46) * (el === 'H' ? 0.63 : 1)),
+  }))
+  const edges = bonds.map(({ a, b, order }) => {
+    if (!order || !Number.isInteger(order)) throw new Error(`Missing bond order for ${formula}`)
+    const p = points[a],
+      q = points[b]
+    const dx = q.x - p.x,
+      dy = q.y - p.y
+    return {
+      x: p.x,
+      y: p.y,
+      length: Math.hypot(dx, dy),
+      angle: (Math.atan2(dy, dx) * 180) / Math.PI,
+      order,
+    }
+  })
+  const score = makeScore(
+    parseFormula(formula, elements).counts,
+    { mode: 'walk', duration: Math.max(1.5, atoms.length * 0.28) },
+    elements,
+  )
+  return {
+    formula,
+    name,
+    points,
+    edges,
+    score,
+    active: min === presets[0],
+    width: Math.min(16, scale * 0.2),
+  }
+})
+---
+
+<figure class="exhibit" aria-labelledby="molecule-label">
+  <svg class="model" viewBox="-275 -144 550 288" fill="none" aria-hidden="true" direction="ltr">
+    <defs>
+      <pattern id="points" width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle r=".9" cx="9" cy="9" fill="var(--button-edge)" opacity=".55" />
+      </pattern>
+      <linearGradient id="rod" x1="0" x2="0" y1="0" y2="1">
+        <stop stop-color="#626771" />
+        <stop offset=".3" stop-color="#f8fafc" />
+        <stop offset=".6" stop-color="#9da8b2" />
+        <stop offset="1" stop-color="#3a404b" />
+      </linearGradient>
+      {['H', 'C', 'N', 'O'].map((el) => {
+        const color = 'var(--atom-' + el.toLowerCase() + ')'
+        return (
+          <radialGradient id={'atom-' + el} cx=".33" cy=".24" r=".79">
+            <stop stop-color="white" />
+            <stop offset=".17" stop-color={'color-mix(in srgb, ' + color + ' 65%, white)'} />
+            <stop offset=".48" stop-color={color} />
+            <stop offset=".9" stop-color={'color-mix(in srgb, ' + color + ' 38%, black)'} />
+            <stop offset="1" stop-color={color} />
+          </radialGradient>
+        )
+      })}
+    </defs>
+    <rect x="-275" y="-144" width="550" height="288" fill="url(#points)" />
+    <g stroke="var(--button-edge)" stroke-width="1">
+      <path opacity=".7" d="M-274 0H274M0 -144V144" stroke-dasharray="2 6" />
+      <ellipse rx="245" ry="88" transform="rotate(23)" opacity=".58" />
+      <ellipse rx="245" ry="88" transform="rotate(-23)" opacity=".85" />
+      <path d="M-260 -114h12m-6 -6v12M248 114h12m-6 -6v12M-260 114h12m-6 -6v12M248 -114h12m-6 -6v12" />
+    </g>
+    <circle cx="-225.5" cy="-95.7" r="4" fill="var(--atom-h)" />
+    <g transform="rotate(-23)">
+      <circle
+        data-orbit
+        r="5"
+        fill="var(--atom-o)"
+        cx="245"
+        cy="0"
+        stroke="var(--bg)"
+        stroke-width="2"
+      />
+    </g>
+    {models.map(({ formula, points, edges, active, width }) => (
+      <g data-molecule={formula} data-active={active || undefined}>
+        {edges.map(({ x, y, length, angle, order }) => (
+          <g transform={`translate(${x},${y}) rotate(${angle})`}>
+            {Array.from({ length: order }, (_, i) => {
+              const size = width / order
+              return (
+                <rect
+                  width={length}
+                  y={(i - (order - 1) / 2) * size * 1.6 - size / 2}
+                  height={size}
+                  fill="url(#rod)"
+                />
+              )
+            })}
+          </g>
+        ))}
+        {points.map(({ x, y, r, el }) => (
+          <g transform={`translate(${x},${y})`}>
+            <circle
+              r={r}
+              stroke={'var(--atom-' + el.toLowerCase() + ')'}
+              stroke-width="1.2"
+              fill={'url(#atom-' + el + ')'}
+            />
+            <text
+              text-anchor="middle"
+              y={r * 0.23}
+              font-family="var(--heading)"
+              font-weight="700"
+              font-size={r * 0.72}
+              fill="var(--atom-ink)"
+            >
+              {el}
+            </text>
+          </g>
+        ))}
+      </g>
+    ))}
+  </svg>
+  <figcaption>
+    <div class="identity">
+      <div id="molecule-label" aria-live="polite" aria-atomic="true">
+        {models.map(({ formula, name, score, active }) => (
+          <span data-caption={formula} data-score={JSON.stringify(score)} hidden={!active}>
+            <bdi translate="no" dir="ltr">
+              {displayFormula(formula)}
+            </bdi>
+            <span>{name}</span>
+          </span>
+        ))}
+      </div>
+      <span class="mapping">Artistic mapping</span>
+    </div>
+    <button type="button" data-listen aria-describedby="molecule-label">
+      <span data-play>
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M5 2.5 17 10 5 17.5Z" />
+        </svg>
+        Play
+      </span>
+      <span data-stop hidden>
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <rect x="4" y="4" width="12" height="12" rx="2" />
+        </svg>
+        Stop
+      </span>
+    </button>
+  </figcaption>
+  <p class="audio-error" role="alert" hidden>
+    Audio playback is unavailable in this browser.
+  </p>
+</figure>
+<style>
+  .exhibit {
+    margin-top: 1.45rem;
+    border-radius: 16px;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .model {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 300px;
+  }
+  [data-molecule]:not([data-active]) {
+    display: none;
+  }
+  .exhibit > figcaption {
+    pointer-events: auto;
+    margin-top: 1rem;
+  }
+  .identity {
+    min-width: 0;
+  }
+  #molecule-label {
+    min-height: 1.6rem;
+  }
+  [data-caption] {
+    font-size: 0.96rem;
+    font-weight: 550;
+  }
+  bdi {
+    font: 600 1.14rem var(--mono);
+  }
+  bdi + span {
+    padding-inline-start: 0.55rem;
+    margin-inline-start: 0.55rem;
+    border-inline-start: 1px solid var(--button-edge);
+  }
+  .mapping {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  button {
+    border-radius: 2rem;
+    min-width: 6rem;
+    background: var(--surface);
+    padding-inline: 1rem;
+  }
+  button span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .audio-error {
+    text-align: center;
+    font-size: 0.85rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-molecule][data-active] {
+      animation: arrive 0.24s ease-out;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0.35;
+        transform: translateY(4px);
+      }
+    }
+  }
+  @media (max-width: 850px) {
+    .exhibit {
+      margin-top: 1rem;
+    }
+    .model {
+      max-height: 200px;
+    }
+    .exhibit > figcaption {
+      margin-top: 0.6rem;
+    }
+  }
+  @media (max-width: 480px) {
+    .model {
+      max-height: 156px;
+    }
+    [data-caption] {
+      font-size: 0.89rem;
+    }
+    button {
+      min-width: 4.25rem;
+      padding-inline: 0.72rem;
+      font-size: 0.86rem;
+    }
+    bdi {
+      font-size: 1rem;
+    }
+  }
+</style>

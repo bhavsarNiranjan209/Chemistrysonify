@@ -1,15 +1,38 @@
 ---
 import Page from '../../layouts/Page.astro'
 import { routes } from '../../core/navigation'
+import { href } from '../../lib/paths'
+import SupportMolecule from '../../components/SupportMolecule.astro'
+import { displayFormula } from '../../viz/reference-structures'
 import InfoIcon from '../../components/InfoIcon.astro'
 import { inboxes } from '../../data/policies'
 import { support } from '../../data/support'
-import { presets, contribution as formatAmount } from '../../lib/contributions'
+import { previews, presets, contribution as formatAmount } from '../../lib/contributions'
 const page = routes.find((r) => r.id === 'support')!
 const purposes = [
-  'Hosting and browser testing',
+  'Hosting and domain renewal',
   'Data and model reviews',
-  'Translations and accessibility testing',
+  'Development and accessibility',
+]
+const outcomes = [
+  {
+    id: 'thanks',
+    title: 'Thank you',
+    body: 'After a successful payment, check your provider for a receipt.',
+    path: 'M7.5 12l3 3 6-6',
+  },
+  {
+    id: 'failed',
+    title: 'Payment failed',
+    body: 'Check the payment status with your provider before trying again.',
+    path: 'M12 7v6 M12 17v.01',
+  },
+  {
+    id: 'cancelled',
+    title: 'Payment cancelled',
+    body: 'You can change the amount or come back another time.',
+    path: 'M8.5 8.5l7 7m0-7-7 7',
+  },
 ]
 const icons = [
   'M4 17h4l3-10 5 18 4-14 3 6h5 M3 5v22 M29 5v22',
@@ -38,83 +61,9 @@ const icons = [
             </svg>
             Voluntary support
           </div>
-          <h1>{page.title}</h1>
-          <p>
-            Support the work behind each formula, from checking molecular structures to making the
-            periodic table audible.
-          </p>
-          <svg class="signal" viewBox="0 0 540 212" fill="none" aria-hidden="true" direction="ltr">
-            <defs>
-              <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r=".85" fill="#394049" />
-              </pattern>
-              {['#5ef4d9', '#c5b1ff'].map((color, i) => (
-                <radialGradient id={'sphere' + i} cx="31%" cy="23%" r="80%">
-                  <stop stop-color={color} />
-                  <stop offset=".63" stop-color={i ? '#9773eb' : '#21c3ac'} />
-                  <stop offset="1" stop-color={i ? '#6140a6' : '#0e776d'} />
-                </radialGradient>
-              ))}
-            </defs>
-            <path d="M0 0H540V212H0Z" fill="url(#dots)" />
-            <g stroke="#58656e">
-              <path d="M0 108h540M270 0v212" stroke-dasharray="3 6" />
-              {[-14, 14].map((a) => (
-                <ellipse
-                  cx="270"
-                  cy="108"
-                  rx="185"
-                  ry="69"
-                  transform={'rotate(' + a + ' 270 108)'}
-                />
-              ))}
-              <path d="M144 30h12m-6 -6v12M383 183h12m-6 -6v12" />
-            </g>
-            <g font-family="var(--mono)" font-weight="600" text-anchor="middle">
-              {[
-                ['1', 'H', 4, '#b79cff'],
-                ['8', 'O', 474, '#46d9c2'],
-              ].map(([n, s, x, c]) => (
-                <g transform={'translate(' + x + ' 76)'} fill={String(c)}>
-                  <rect width="62" height="66" rx="6" stroke={String(c)} fill="var(--surface)" />
-                  <text x="12" y="18" font-size="14">
-                    {n}
-                  </text>
-                  <text x="31" y="49" font-size="28">
-                    {s}
-                  </text>
-                </g>
-              ))}
-              <path d="M167 155 270 75 373 155" stroke="#67717f" stroke-width="15" />
-              <path d="M167 152 270 72 373 152" stroke="#cdd4dd" stroke-width="6" />
-              {[
-                [270, 75, 48],
-                [167, 155, 31],
-                [373, 155, 31],
-              ].map(([x, y, r], i) => (
-                <g transform={'translate(' + x + ' ' + y + ')'}>
-                  <circle
-                    r={r}
-                    fill={i ? 'url(#sphere1)' : 'url(#sphere0)'}
-                    stroke={i ? '#d3c6ff' : '#83f6e7'}
-                  />
-                  <path
-                    transform={'scale(' + r / 30 + ')'}
-                    d="M-20 -8q3 -9 11 -12"
-                    stroke="#fff"
-                    stroke-linecap="round"
-                    stroke-width="3"
-                    opacity=".74"
-                  />
-                </g>
-              ))}
-              <text x="270" y="186" fill="currentColor" font-size="22" letter-spacing="2">
-                H₂O
-              </text>
-            </g>
-            <circle cx="116" cy="109" r="4" fill="#46d9c2" />
-            <circle cx="421" cy="117" r="4" fill="#f2b84b" />
-          </svg>
+          <h1>Keep chemistry audible.</h1>
+          <p>ChemistrySonify is free to use. Choose an amount and watch what it makes.</p>
+          <SupportMolecule />
         </div>
         <section class="picker grid" aria-labelledby="contribution-title">
           <div>
@@ -132,6 +81,9 @@ const icons = [
                   <bdi dir="ltr" translate="no">
                     ${amount}
                   </bdi>
+                  <small dir="ltr" translate="no">
+                    {displayFormula(previews.find((item) => item.min === amount)!.formula)}
+                  </small>
                 </label>
               ))}
             </div>
@@ -153,6 +105,12 @@ const icons = [
                   aria-describedby="amount-error"
                   placeholder="0.00"
                 />
+                <small
+                  class="shrink-0 whitespace-nowrap"
+                  aria-hidden="true"
+                  translate="no"
+                  data-custom-formula
+                ></small>
               </div>
             </div>
           </fieldset>
@@ -165,36 +123,89 @@ const icons = [
               {formatAmount(String(presets[0]))}
             </output>
           </div>
-          <button
-            class="btn flex items-center justify-center gap-2"
-            type="button"
-            data-preview
-            disabled
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              aria-hidden="true"
+          <div class="checkout">
+            <button
+              class="btn flex items-center justify-center gap-2"
+              type="button"
+              data-preview
+              disabled
             >
-              <rect x="4" y="10" width="16" height="12" rx="3" />
-              <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3" />
-            </svg>
-            <span>Checkout coming soon</span>{' '}
-            <bdi dir="ltr" translate="no">
-              {formatAmount(String(presets[0]))}
-            </bdi>
-          </button>
-
-          <p class="terms flex items-center gap-2">
-            <InfoIcon name="shield" />
-            Donations are non-refundable and are not tax-deductible.
-          </p>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                aria-hidden="true"
+              >
+                <rect x="4" y="10" width="16" height="12" rx="3" />
+                <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3" />
+              </svg>
+              <span>Checkout coming soon</span>{' '}
+              <bdi dir="ltr" translate="no">
+                {formatAmount(String(presets[0]))}
+              </bdi>
+            </button>
+            <p class="secure flex items-center gap-2">
+              <InfoIcon name="shield" />
+              <span>Secure checkout through Razorpay or PayPal is planned.</span>
+            </p>
+          </div>
+          <div class="share">
+            <button data-share type="button">
+              <svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.7"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="5" cy="12" r="3" />
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="M7.7 10.5 15.3 6.6M7.7 13.5l7.6 4" />
+              </svg>
+              Share ChemistrySonify instead
+            </button>
+            <div role="status" data-share-status></div>
+            <label class="manual" hidden>
+              Copy this link: <input readonly type="text" dir="ltr" />
+            </label>
+          </div>
         </section>
       </div>
+      <div class="terms grid">
+        <div>
+          <InfoIcon name="support" />
+          <p>
+            Support is voluntary. Contributions go to the project and do not qualify as charitable
+            donations.
+          </p>
+        </div>
+        <div>
+          <InfoIcon name="shield" />
+          <p>Under 18? Ask a parent or guardian before contributing.</p>
+        </div>
+        <div>
+          <InfoIcon name="page" />
+          <p>Donations are non-refundable and are not tax-deductible.</p>
+        </div>
+      </div>
+      <section class="free">
+        <div>
+          <h2>What stays free?</h2>
+          <p>Explore the periodic table, play formulas and export your work for free.</p>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <a href={href('create/')} class="btn">
+            Create <InfoIcon name="arrow" />
+          </a>
+          <a href={href('library/')} class="btn">
+            Library <InfoIcon name="arrow" />
+          </a>
+        </div>
+      </section>
       <section class="impact">
         <h2>Where your support goes</h2>
         <div class="priorities grid md:grid-cols-3 gap-4">
@@ -239,59 +250,74 @@ const icons = [
               {inboxes.support}
             </bdi>
           </a>
+          <section class="outcomes" aria-labelledby="preview-heading">
+            <h3 id="preview-heading">Payment previews</h3>
+            {outcomes.map(({ id, title, body, path }) => (
+              <Fragment>
+                <button
+                  type="button"
+                  data-result={id}
+                  aria-haspopup="dialog"
+                  aria-controls={'preview-' + id}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d={path} />
+                  </svg>
+                  <span>{title}</span>
+                  <InfoIcon name="arrow" />
+                </button>
+                <dialog
+                  id={'preview-' + id}
+                  aria-labelledby={'title-' + id}
+                  aria-describedby={'notice-' + id + ' info-' + id}
+                >
+                  <span class="notice" id={'notice-' + id}>
+                    Preview only. No money has moved.
+                  </span>
+                  <h3 id={'title-' + id}>{title}</h3>
+                  <p id={'info-' + id}>{body}</p>
+                  <button type="button" data-dismiss class="btn primary">
+                    Close
+                  </button>
+                </dialog>
+              </Fragment>
+            ))}
+          </section>
         </div>
         <div class="answers">
-          {[support[0], ...support.slice(4)].map(({ id, title, text }) => (
-            <details id={id}>
-              <summary class="flex items-center justify-between gap-4">
-                {title}
-                <InfoIcon name="plus" />
-              </summary>
-              {text.map((p) => (
-                <p>{p}</p>
-              ))}
-            </details>
-          ))}
+          {[support[0], support[4], ...support.slice(7), support[5], support[6]].map(
+            ({ id, title, text }) => (
+              <details id={id} open={id === 'why'}>
+                <summary class="flex items-center justify-between gap-4">
+                  {title}
+                  <InfoIcon name="plus" />
+                </summary>
+                {text.map((p) => (
+                  <p>{p}</p>
+                ))}
+              </details>
+            ),
+          )}
         </div>
       </section>
     </article>
   </main>
 </Page>
 <script>
-  import { contribution } from '../../lib/contributions'
-  const picker = document.querySelector<HTMLElement>('.picker')!
-  const custom = picker.querySelector<HTMLInputElement>('input[value=custom]')!
-  const field = picker.querySelector<HTMLInputElement>('#custom-usd')!
-  const error = picker.querySelector<HTMLElement>('#amount-error')!
-  const total = picker.querySelector('output')!
-  const buttonAmount = picker.querySelector<HTMLElement>('[data-preview] bdi')!
-  function render() {
-    const selected = picker.querySelector<HTMLInputElement>('input:checked')!
-    const amount = contribution(selected === custom ? field.value : selected.value)
-    const invalid = amount === null && field.value.trim() !== ''
-    error.hidden = !invalid
-    field.setAttribute('aria-invalid', String(invalid))
-    total.textContent = amount ?? '—'
-    buttonAmount.textContent = amount ?? ''
-  }
-  function enterCustom() {
-    custom.checked = true
-    render()
-  }
-  field.addEventListener('input', enterCustom)
-  field.addEventListener('focus', enterCustom)
-  picker.addEventListener('change', (event) => {
-    if (event.target === custom) field.focus()
-    render()
-  })
-  window.addEventListener('pageshow', render)
-  render()
+  import '../../client/support'
 </script>
 <style>
   .support {
-    --rule: #30383e;
-    --accent: #60e0c9;
-    --focus: var(--accent);
+    --rule: var(--border);
     --edge: var(--button-edge);
     max-width: 1190px;
     overflow-wrap: anywhere;
@@ -308,7 +334,7 @@ const icons = [
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
     gap: clamp(2rem, 6vw, 6rem);
     align-items: center;
-    padding-block: clamp(3rem, 5.7vw, 5.5rem);
+    padding-block: clamp(2.8rem, 4.15vw, 4.5rem);
   }
   .eyebrow {
     text-transform: uppercase;
@@ -319,37 +345,30 @@ const icons = [
   .eyebrow svg {
     width: 1.5rem;
     height: 1.5rem;
-    color: var(--accent);
+    color: var(--atom-o);
   }
   .pitch {
     container-type: inline-size;
   }
   h1 {
-    font-size: min(13.55cqi, 5rem);
+    font-size: min(13.2cqi, 4.9rem);
     letter-spacing: -0.066em;
     line-height: 1.025;
-    margin: 1.5rem 0;
+    margin: 1.2rem 0;
     text-wrap: balance;
   }
   .pitch p {
     font-size: clamp(1.05rem, 1.5vw, 1.3rem);
     line-height: 1.55;
-    max-width: 38ch;
+    max-width: 41ch;
     text-wrap: pretty;
-  }
-  .signal {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin-top: clamp(1.5rem, 3vw, 3rem);
-    color: var(--accent);
   }
   .picker {
     background: var(--surface);
     padding: clamp(1.5rem, 2.6vw, 2.5rem);
     border: 1px solid var(--rule);
     border-radius: 18px;
-    gap: 1.35rem;
+    gap: 1.18rem;
     grid-template-columns: minmax(0, 1fr);
   }
   .picker h2 {
@@ -423,18 +442,21 @@ const icons = [
 
   .custom {
     display: grid;
-    gap: 0.55rem;
-    margin-top: 1.15rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.6rem;
+    margin-top: 0.9rem;
   }
   .custom label {
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    min-height: 36px;
+    min-height: 44px;
   }
   .custom input[type='radio'] {
     width: 18px;
     height: 18px;
+    min-height: 0;
+    flex: none;
     margin: 0;
     accent-color: var(--accent);
   }
@@ -487,31 +509,179 @@ const icons = [
     letter-spacing: -0.035em;
     color: var(--fg);
   }
+  .money small,
+  .amounts small {
+    font: 500 0.81rem var(--mono);
+    color: var(--muted);
+  }
+  .amounts label:has(:checked) small {
+    color: inherit;
+  }
+  .amounts label bdi {
+    font-size: 1.15rem;
+    font-weight: 650;
+  }
   .picker button {
     width: 100%;
-    min-height: 52px;
-    border-radius: 8px;
-  }
-  .picker button[data-preview]:disabled {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on);
-    opacity: 1;
-    background: #1a302f;
-    color: #9beadc;
-    border-color: #35615a;
-    flex-wrap: wrap;
+    border-radius: 9px;
+    min-height: 48px;
     white-space: normal;
-    cursor: not-allowed;
   }
-  .picker p.terms {
-    justify-content: center;
+  .picker [data-preview]:disabled {
+    min-height: 54px;
+    background: var(--accent);
+    color: var(--on);
+    opacity: 0.78;
+    flex-wrap: wrap;
+    border: 1px solid var(--accent);
+    cursor: not-allowed;
+    line-height: 1.4;
+  }
+  [data-preview] bdi {
+    font-variant-numeric: tabular-nums;
+  }
+  .picker p.secure {
     font-size: 0.8rem;
-    margin-top: -0.45rem;
+    margin: 0.85rem auto 0;
+    justify-content: center;
+    line-height: 1.5;
+  }
+  .secure :global(svg) {
+    color: var(--atom-o);
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .share {
+    border-top: 1px solid var(--rule);
+    padding-top: 0.85rem;
+  }
+  .share button {
+    background: transparent;
+    border-color: transparent;
+    font-size: 0.93rem;
+  }
+  .share button:hover {
+    background: var(--panel);
+  }
+  [data-share-status]:not(:empty),
+  .manual:not([hidden]) {
+    display: block;
+    text-align: center;
+    font-size: 0.875rem;
+    margin-block: 0.4rem;
+    color: var(--muted);
+  }
+  .manual input {
+    font-size: 1rem;
+  }
+  .terms {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1px solid var(--rule);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding-block: 1.8rem;
+  }
+  .terms > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
   }
   .terms :global(svg) {
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .terms p {
+    font-size: 0.91rem;
+    line-height: 1.55;
+  }
+  .free {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: clamp(2.2rem, 4.4vw, 4rem);
+  }
+  .free > div:first-child {
+    flex: 1 1 430px;
+  }
+  .free p {
+    font-size: 1.08rem;
+    line-height: 1.55;
+    margin-top: 0.9rem;
+  }
+  .free a {
+    border-radius: 0.5rem;
+    white-space: normal;
+  }
+  .outcomes {
+    margin-top: 2.15rem;
+    padding: 1.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    max-width: 23rem;
+  }
+  .outcomes > h3 {
+    font: 500 0.79rem/1.5 var(--mono);
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+  .outcomes > button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    text-align: start;
+    border: 0;
+    width: 100%;
+    padding: 0.8rem 0.15rem;
+    font-weight: 510;
+    background: none;
+    white-space: normal;
+  }
+  .outcomes > button + dialog + button {
+    border-top: 1px solid var(--rule);
+  }
+  .outcomes > button :global(svg:last-child) {
+    color: var(--muted);
+  }
+  .outcomes > button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+  [data-result='thanks'] svg {
+    color: var(--atom-o);
+  }
+  [data-result='failed'] svg {
+    color: var(--atom-c);
+  }
+  .outcomes dialog {
+    width: min(28rem, calc(100vw - 2rem));
+    padding: clamp(1.25rem, 4vw, 2rem);
+    margin: auto;
+    border-radius: 14px;
+    border-color: var(--button-edge);
+    animation: none;
+  }
+  dialog .notice {
+    display: block;
+    border-inline-start: 2px solid var(--atom-o);
+    padding-inline-start: 0.68rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  dialog h3 {
+    font-size: 1.9rem;
+    line-height: 1.2;
+    margin-top: 1.5rem;
+  }
+  dialog p {
+    margin: 0.75rem 0 1.6rem;
+    line-height: 1.6;
+  }
+  dialog button {
+    width: 100%;
+    border-radius: 8px;
   }
   .impact,
   .faq {
@@ -567,7 +737,7 @@ const icons = [
     margin-inline: clamp(1.1rem, 1.8vw, 1.6rem);
   }
   details[open] > summary :global(svg:last-child) {
-    transform: rotate(45deg);
+    transform: rotate(45deg) scale(0.7);
   }
   details p {
     font-size: 1rem;
@@ -632,16 +802,18 @@ const icons = [
       padding-block: 2.25rem;
       gap: 1.5rem;
     }
-    .pitch {
-      position: relative;
+    .terms {
+      grid-template-columns: 1fr;
+      gap: 1rem;
     }
+    .outcomes {
+      margin: 1rem 0;
+      max-width: none;
+    }
+
     h1 {
       font-size: min(12.75cqi, 3.75rem);
       margin: 1rem 0;
-    }
-    .signal {
-      margin: 1.2rem auto 0;
-      max-width: 420px;
     }
     .faq {
       grid-template-columns: minmax(0, 1fr);
@@ -669,10 +841,6 @@ const icons = [
     .eyebrow {
       font-size: 0.72rem;
     }
-    .signal {
-      max-height: 136px;
-      margin-top: 1rem;
-    }
     .picker {
       padding: 1.15rem;
       gap: 1rem;
@@ -688,20 +856,61 @@ const icons = [
     .picker p {
       font-size: 0.88rem;
     }
-    .picker p.terms {
-      margin-top: 0;
-    }
     .answers summary {
       font-size: 1rem;
     }
+    .terms p {
+      font-size: 0.86rem;
+    }
     .terms {
-      align-items: flex-start;
+      padding-block: 1.4rem;
+    }
+    .custom {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+      margin-top: 0.5rem;
+    }
+    .amounts label bdi {
+      font-size: 1rem;
+    }
+    .amounts small {
+      font-size: 0.75rem;
+    }
+    .opening {
+      padding-block: 1.8rem;
+      gap: 1.4rem;
+    }
+    .pitch p {
+      font-size: 1rem;
+    }
+    .picker [data-preview]:disabled {
+      font-size: 0.9rem;
+      padding: 0.6rem 0.4rem;
+    }
+    .picker .share button {
+      font-size: 0.88rem;
+      padding: 0.5rem;
+    }
+    .picker p.secure {
+      font-size: 0.78rem;
+    }
+    .free a {
+      padding-inline: 0.8rem;
+    }
+    .free p {
+      font-size: 1rem;
     }
     output {
       font-size: 1.28rem;
     }
   }
   @media (max-width: 380px) {
+    .amounts {
+      gap: 0.35rem;
+    }
+    .picker {
+      padding: 1rem 0.85rem;
+    }
     .amounts label {
       font-size: 0.8rem;
     }

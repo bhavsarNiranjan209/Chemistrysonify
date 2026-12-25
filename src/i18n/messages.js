@@ -28,6 +28,8 @@ export function fragments(text) {
     return s.split(
       /(^Balanced equation: |^Unbalanced equation: |^Suggested balance: |\. Playback uses these coefficients\.$)/,
     )
+  // The short hold label is a single instruction, including its separator.
+  if (s === 'Hold·Language') return [s]
   if (s.includes('·'))
     return s
       .split(/(\s*·\s*)/u)

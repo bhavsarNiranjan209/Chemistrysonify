@@ -419,7 +419,7 @@ test('orbital terms, scientific qualifiers and keyboard help across all locales'
       code === 'en-US'
         ? {}
         : JSON.parse(await readFile(join(root, 'locales', code + '.json'), 'utf8'))
-    await page.click('header [data-language]')
+    await page.press('header [data-language]', 'Enter')
     await page.click('#languages button[value="' + code + '"]')
     await page.waitForSelector('#languages', { state: 'hidden' })
     assert.equal(await page.getAttribute('html', 'lang'), code)

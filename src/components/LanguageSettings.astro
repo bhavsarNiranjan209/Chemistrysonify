@@ -3,10 +3,13 @@ import { languages } from '../i18n/locales.js'
 import { href } from '../lib/paths'
 ---
 
+<span class="sr" translate="no" id="current-language" data-locale-name lang="en-US">
+  English (US)
+</span>
 <dialog id="languages" aria-labelledby="language-title" data-bundles={href('locales/')}>
   <form method="dialog">
     <div>
-      <p class="kicker">Settings</p>
+      <p class="kicker">Language settings</p>
       <h2 id="language-title">Choose a language</h2>
     </div>
     <button type="submit" aria-label="Close" class="icon-btn" autofocus>
@@ -17,8 +20,20 @@ import { href } from '../lib/paths'
   </form>
   <div class="language-options" translate="no">
     {Object.entries(languages).map(([code, name]) => (
-      <button type="button" value={code} lang={code} dir="auto" aria-pressed={code === 'en-US'}>
-        {name}
+      <button type="button" value={code} lang={code} aria-pressed={code === 'en-US'}>
+        <bdi>{name}</bdi>
+        <span dir="ltr">{code.toUpperCase()}</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m3 8 3 3 7-7" />
+        </svg>
       </button>
     ))}
   </div>

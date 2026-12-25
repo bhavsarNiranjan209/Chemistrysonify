@@ -1,4 +1,14 @@
 export const presets = [5, 10, 25, 50] as const
+// Amounts are illustrative. Each threshold changes the drawing, never the terms.
+export const previews = [
+  { min: 0, formula: 'H2' },
+  { min: presets[0], formula: 'H2O' },
+  { min: presets[1], formula: 'NH3' },
+  { min: presets[2], formula: 'CH4' },
+  { min: presets[3], formula: 'C2H6' },
+  { min: 100, formula: 'C6H6' },
+] as const
+
 export function contribution(value: string) {
   const decimal = value
     .trim()

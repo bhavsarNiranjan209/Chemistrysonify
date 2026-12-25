@@ -10,7 +10,11 @@ import {
 import { languages } from '../i18n/locales.js'
 
 const dialog = document.querySelector<HTMLDialogElement>('#languages')!
-const options = dialog.querySelectorAll<HTMLButtonElement>('[lang]')
+const options = dialog.querySelectorAll<HTMLButtonElement>('button[lang]')
+// Keep the saved choice visible in a short, scrollable picker.
+dialog.addEventListener('toggle', () => {
+  if (dialog.open) dialog.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' })
+})
 const root = document.documentElement
 type Locale = keyof typeof languages
 type Dictionary = Record<string, string>
@@ -123,6 +127,9 @@ async function apply(locale: Locale, save = false) {
     options.forEach((button) =>
       button.setAttribute('aria-pressed', String(button.value === locale)),
     )
+    document.querySelectorAll('[data-locale-code]').forEach((code) => {
+      code.textContent = locale.toUpperCase()
+    })
     const name = document.querySelector('[data-locale-name]')
     if (name) {
       name.textContent = languages[locale]

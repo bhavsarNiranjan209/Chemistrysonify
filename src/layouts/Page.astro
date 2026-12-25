@@ -4,7 +4,9 @@ import '../styles/base.css'
 import '../styles/contrast.css'
 import '../styles/utilities.css'
 import '../styles/languages.css'
+import LanguageButton from '../components/LanguageButton.astro'
 import LanguageSettings from '../components/LanguageSettings.astro'
+import languageInit from '../client/language-init.ts?worker&url'
 import languageScript from '../client/languages.ts?worker&url'
 import { siteConfig } from '../../site.config.js'
 import { href } from '../lib/paths'
@@ -74,7 +76,7 @@ const structured = JSON.stringify({
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="theme-color" content="#080a0c" />
-    <script is:inline src={href('language-init.js')}></script>
+    <script is:inline src={languageInit}></script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="sitemap" href={href('sitemap-index.xml')} />
@@ -111,17 +113,13 @@ const structured = JSON.stringify({
     ></script>
     <script>
       import '../core/shared.js'
+      import { bindLanguageButtons } from '../client/language-buttons'
       // Studio scrolls the body on phones. Ignore scrolls inside tables and dialogs.
       const bar = document.querySelector<HTMLElement>('body > header')!
       const { body } = document
       const loadLanguages = () => import(/* @vite-ignore */ body.dataset.languages!)
       if (document.documentElement.lang !== 'en-US') void loadLanguages()
-      document.querySelectorAll<HTMLButtonElement>('[data-language]').forEach((button) => {
-        button.onclick = () =>
-          loadLanguages().then(() =>
-            document.querySelector<HTMLDialogElement>('#languages')!.showModal(),
-          )
-      })
+      bindLanguageButtons(loadLanguages)
       let last = 0
       function followScroll() {
         const top = Math.max(scrollY, body.scrollTop)
@@ -174,13 +172,7 @@ const structured = JSON.stringify({
           </nav>
         )}
         <div class="navtools">
-          <button
-            data-language
-            class="icon-btn"
-            aria-haspopup="dialog"
-            aria-label="Language settings"
-            set:html={icon('globe')}
-          />
+          <LanguageButton location="header" />
           {!information && (
             <button
               id="menu"

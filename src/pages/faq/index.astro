@@ -244,6 +244,9 @@ const atoms = [
     flex-shrink: 0;
     color: var(--muted);
   }
+  details[open] summary {
+    padding-block-end: 0.65rem;
+  }
   details[open] .vertical {
     display: none;
   }
@@ -253,7 +256,7 @@ const atoms = [
     padding-bottom: 1.5rem;
     max-width: 64ch;
     margin-inline-end: 2.5rem;
-    margin-top: -0.55rem;
+    margin-top: 0.75rem;
   }
   .entries {
     margin-block: -1.12rem;
@@ -265,7 +268,7 @@ const atoms = [
   }
   @media (hover: hover) {
     .resources a:hover,
-    summary:hover span {
+    summary:hover:not(:focus-visible) span {
       text-decoration: underline;
       text-underline-offset: 0.22em;
       text-decoration-thickness: 1px;

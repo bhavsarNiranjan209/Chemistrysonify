@@ -1,15 +1,299 @@
-#languages {
-  width: min(40rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
-  margin: auto;
-  padding: clamp(1rem, 3vw, 1.75rem);
+.language-control {
+  position: relative;
+  flex: none;
+}
+.language-control [data-language] {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  gap: 9px;
+  border-radius: 999px;
+  border: 1px solid #41474d;
+  padding-block: 6px;
+  padding-inline: 7px 13px;
+  background: #15191d;
   color: var(--fg);
-  background: var(--bg);
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.language-control [data-language] > * {
+  pointer-events: none;
+}
+[data-language]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #21524f;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[dir='rtl'] [data-language]::before {
+  transform-origin: right;
+}
+[data-language][data-holding]::before {
+  transform: scaleX(1);
+  transition: transform 600ms linear;
+}
+.language-control [data-holding] {
+  border-color: #66e0cd;
+}
+.language-globe {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #0d1417;
+  width: 30px;
+  height: 30px;
+}
+.language-globe svg {
+  width: 21px;
+  height: 21px;
+}
+.language-caption {
+  display: grid;
+  justify-items: start;
+  text-align: start;
+  gap: 3px;
+  line-height: 1;
+}
+.hold-label {
+  color: #c8d1d7;
+  font: 650 9px/1.1 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+[data-locale-code] {
+  font: 600 14px/1 var(--mono);
+  letter-spacing: 0.035em;
+}
+.language-chevron {
+  width: 14px;
+  height: 14px;
+  color: #c3ccd4;
+}
+.language-control [role='tooltip'] {
+  visibility: hidden;
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 10;
+  color: var(--fg);
+  background: #1c2329;
+  padding: 0.72rem 0.9rem;
+  width: min(15rem, calc(100vw - 100px));
   border: 1px solid var(--button-edge);
-  border-radius: 3px;
+  border-radius: 12px;
+  line-height: 1.45;
+  font-size: 0.875rem;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+[data-hint] + [role='tooltip'] {
+  visibility: visible;
+}
+#languages {
+  width: min(49rem, calc(100vw - 1.5rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0 clamp(0.85rem, 3vw, 1.7rem) 1.35rem;
+  color: var(--fg);
+  background: #101316;
+  border: 1px solid #3f474e;
+  border-radius: 22px;
+  overscroll-behavior: contain;
+  scroll-padding-top: 7rem;
 }
 #languages::backdrop {
-  background: var(--scrim);
+  background: rgb(0 0 0 / 72%);
+}
+#languages form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.35rem;
+  position: sticky;
+  top: 0;
+  background: #101316;
+  z-index: 1;
+}
+#languages .kicker {
+  font-size: 0.72rem;
+  color: #75e3d1;
+}
+#languages h2 {
+  margin-top: 0.32rem;
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+#languages .icon-btn {
+  flex: none;
+  border-radius: 50%;
+}
+.language-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.language-options button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: 3px 5px;
+  text-align: start;
+  border-radius: 18px;
+  padding: 0.65rem 0.95rem;
+  font-size: 0.94rem;
+  line-height: 1.22;
+  min-height: 52px;
+  overflow-wrap: anywhere;
+  border-color: #474f57;
+  background: #191e23;
+}
+.language-options button bdi {
+  justify-self: start;
+}
+.language-options button span {
+  grid-column: 1;
+  font: 500 0.74rem/1.15 var(--mono);
+  color: #b6c0c8;
+  justify-self: start;
+  letter-spacing: 0.06em;
+}
+.language-options button svg {
+  grid-area: 1/2/3/3;
+  width: 18px;
+  height: 18px;
+  visibility: hidden;
+}
+.language-options button[aria-pressed='true'] {
+  background: #f6f8f9;
+  color: #0a1014;
+  border-color: #fff;
+  box-shadow: none;
+}
+.language-options button[aria-pressed='true'] span {
+  color: #33434b;
+}
+.language-options button[aria-pressed='true'] svg {
+  visibility: visible;
+}
+@media (min-width: 780px) {
+  .language-options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .language-options button {
+    padding-inline: 0.8rem;
+    font-size: 0.9rem;
+  }
+}
+.hero-tools .language-control {
+  margin-inline-start: auto;
+}
+@media (max-width: 640px) {
+  .language-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .language-options button {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    border-radius: 15px;
+  }
+  #languages form {
+    padding-block: 1rem;
+  }
+}
+@media (max-width: 590px) {
+  .language-control [data-language] {
+    gap: 6px;
+    padding-block: 5px;
+    padding-inline: 6px 9px;
+  }
+  .language-globe {
+    width: 26px;
+    height: 26px;
+  }
+  .language-globe svg {
+    width: 19px;
+    height: 19px;
+  }
+  .language-chevron {
+    width: 12px;
+    height: 12px;
+  }
+  .hold-label {
+    font-size: 8px;
+    letter-spacing: 0.02em;
+  }
+  [data-locale-code] {
+    font-size: 13px;
+  }
+}
+@media (max-width: 390px) {
+  .bar .language-control [data-language] {
+    gap: 5px;
+    padding-inline: 5px 7px;
+  }
+  .bar .hold-label {
+    letter-spacing: 0;
+  }
+  .bar .language-chevron {
+    width: 10px;
+  }
+  .language-options button {
+    padding-inline: 0.58rem;
+    font-size: 0.81rem;
+    gap: 3px;
+  }
+  .language-options button bdi {
+    grid-column: 1 / -1;
+  }
+  .language-options button svg {
+    grid-area: 2/2;
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .bar.wrap {
+    width: calc(100% - 20px);
+  }
+  .hero-tools .kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.055em;
+    gap: 0.35rem;
+  }
+  .bar .language-globe {
+    width: 24px;
+    height: 24px;
+  }
+  .bar .language-control [data-language] {
+    gap: 4px;
+  }
+}
+@media (max-height: 740px) and (max-width: 640px) {
+  #languages {
+    padding-bottom: 0.7rem;
+  }
+  #languages form {
+    padding-block: 0.7rem;
+  }
+  .language-options {
+    gap: 5px;
+  }
+  .language-options button {
+    min-height: 46px;
+    padding-block: 0.38rem;
+  }
 }
 html:lang(en) .translation-note {
   display: none;
@@ -22,43 +306,6 @@ html:lang(en) .translation-note {
   margin-block-start: 1rem;
   color: var(--muted);
   font-size: 0.9rem;
-}
-#languages form {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.4rem;
-}
-#languages h2 {
-  margin-top: 0.35rem;
-  font-size: clamp(1.45rem, 4vw, 2rem);
-}
-#languages .icon-btn {
-  flex: none;
-}
-.language-options {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-.language-options button {
-  border-radius: 99px;
-  padding: 0.5rem;
-  font-size: 0.9rem;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.language-options button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--on);
-  border-color: var(--accent);
-}
-.language-options [aria-pressed='true']::before {
-  content: '✓';
-}
-.language-options button {
-  min-height: 44px;
 }
 html[dir='rtl']
   :is(
@@ -122,21 +369,14 @@ html:not(:lang(en)) :is(.element-name, .reading a, .navtools) {
     padding-inline: 0.45rem;
   }
 }
-@media (max-width: 1330px) {
-  .navtools .sibling {
-    display: none;
-  }
-}
 html:not(:lang(en)) .bar nav a {
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.25;
 }
-html:not(:lang(en)) .navtools .sibling {
-  display: none;
-}
+
 html:not(:lang(en)) .bar nav {
-  gap: 1rem;
+  gap: clamp(4px, 1vw, 16px);
 }
 html:not(:lang(en)) :is(h1, h2, h3, p, button, .btn, .hear, label, dt, dd) {
   overflow-wrap: anywhere;
@@ -161,13 +401,6 @@ html:not(:lang(en)) .hero h1 {
   }
 }
 @media (max-width: 590px) {
-  .language-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.45rem;
-  }
-  .language-options button {
-    font-size: 0.83rem;
-  }
   .navtools {
     gap: 4px;
   }
@@ -179,7 +412,7 @@ html:not(:lang(en)) .hero h1 {
     width: 30px;
   }
 }
-@media (max-width: 355px) {
+@media (max-width: 400px) {
   .bar .logo {
     display: none;
   }

@@ -40,6 +40,7 @@ export const support = [
     title: 'How should I choose an amount?',
     text: [
       'Begin by deciding whether a contribution fits your circumstances. There is no amount you need to spend to make good use of the site. The suggested amounts provide starting points for the preview. They represent the same kind of one-time support. None of them unlocks a membership, additional instruments, faster replies or special access to future work.',
+      'Try a custom amount below $5 for hydrogen or $100 and above for benzene. Press Play to hear one note per atom in the selected molecule.',
       'Pick one of the options to see it reflected in the total. To try a different value, choose the custom option and enter a positive amount with up to two decimal places. Check the total again after any change. A blank or invalid amount cannot be used for a contribution.',
       'There is no need to decide now. Closing this page leaves you free to come back later and choose again. We do not save your preview as a pledge or ask for an email address to remind you about it.',
     ],
@@ -98,10 +99,8 @@ export const support = [
     text: [
       'Choose one example you know well and try to explain it to someone using the site for the first time. Watch where they pause. Perhaps a control is hard to find, a unit is missing from an explanation or the connection between a note and an element is unclear. Tell us the page, the task and the words that would have helped.',
       'If you teach, share a short activity that worked in class. Include the starting formula, the mapping and one question that encouraged learners to listen closely. Describe what surprised the group without naming individual students. A useful lesson can begin with a prediction that turns out to be wrong and a second example that explains why.',
-      'Try the example on the equipment you will use before the lesson. Check that sound reaches the intended speakers and that the labels remain legible from the back of the room. Keep an exported example and a short written explanation available for learners who cannot hear the difference. For a listening exercise, change one setting at a time so everyone can follow its effect.',
       'If you make music, try opening an export in the program you normally use. Tell us which format you chose, whether the timing matched what you heard and how easy it was to continue working. For a problem, send a simple example that demonstrates it without including an unpublished composition.',
       'You can also test a lesson using only the keyboard. Start with the first control on the page and try to play a score, pause it and return to the formula field. If you get stuck, note your browser version, the last control you could reach and the key you pressed next. Tell us where you expected the focus to move and whether you could still see the outline around the selected control.',
-      'If relevant, include your browser, operating system, assistive software and input method. For keyboard navigation, list the last control you could reach, the key you pressed and where focus landed. For a touch issue, tell us whether you were scrolling, selecting an atom or trying to rotate a model. You can describe the effect without disclosing a disability or medical history.',
       'If you read more than one language, compare a short explanation in both. Send the phrase that sounds awkward and a suggestion that preserves the scientific meaning. The smallest useful report can be a single sentence about a specific control.',
     ],
   },
@@ -109,7 +108,7 @@ export const support = [
     id: 'questions',
     title: 'Who can answer a question about support?',
     text: [
-      'Use the support address below for questions about the amount selector, a confusing currency label or a problem on this page. Include the option you selected, what you expected to see and what appeared instead. If a button marked coming soon stays disabled, the page is working as intended. A report is useful if the displayed total fails to follow a valid selection.',
+      'Use the listed support address for questions about the amount selector, a confusing currency label or a problem on this page. Include the option you selected, what you expected to see and what appeared instead. If a button marked coming soon stays disabled, the page is working as intended. A report is useful if the displayed total fails to follow a valid selection.',
       'For a future payment problem, first check the transaction status with your provider. If a confirmation is delayed, check your account before deciding whether to try again. A closed browser window alone tells you very little about the status of a payment. Use the provider’s own records to distinguish a pending authorisation from a completed charge.',
       'You can also share the instrument directly with someone who might find it useful. Include a specific example and a sentence about what to listen for. That gives the next visitor a place to begin, whether they are preparing a lesson, exploring a sound or simply curious about an element.',
     ],

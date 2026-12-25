@@ -204,7 +204,7 @@ test('all 20 languages preserve the active lesson', async (t) => {
       code === 'en-US'
         ? {}
         : JSON.parse(await readFile(join(dist, 'locales', code + '.json'), 'utf8'))
-    await page.click('header [data-language]')
+    await page.press('header [data-language]', 'Enter')
     await page.click('#languages button[value="' + code + '"]')
     await page.waitForSelector('#languages', { state: 'hidden' })
     assert.equal(await page.getAttribute('html', 'lang'), code)

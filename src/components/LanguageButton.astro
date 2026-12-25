@@ -1,0 +1,41 @@
+---
+import { icon } from '../core/navigation'
+interface Props {
+  location: 'header' | 'hero'
+}
+const { location } = Astro.props
+---
+
+<div class="language-control">
+  <button
+    type="button"
+    data-language
+    aria-label={location === 'header' ? 'Language settings' : 'Language'}
+    aria-haspopup="dialog"
+    aria-controls="languages"
+    aria-describedby={'current-language language-hint-' + location}
+  >
+    <span class="language-globe" set:html={icon('globe')} />
+    <span class="language-caption" aria-hidden="true">
+      <span class="hold-label">Hold·Language</span>
+      <bdi data-locale-code translate="no" dir="ltr">
+        EN-US
+      </bdi>
+    </span>
+    <svg
+      class="language-chevron"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m3 6 5 5 5-5" />
+    </svg>
+  </button>
+  <span role="tooltip" id={'language-hint-' + location}>
+    Press and hold to choose a language, or use Enter or Space.
+  </span>
+</div>

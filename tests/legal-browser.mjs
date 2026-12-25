@@ -150,22 +150,57 @@ try {
             const field = picker.locator('#custom-usd')
             assert.equal(await field.getAttribute('inputmode'), 'decimal')
             assert.equal(await total.innerText(), '$5.00')
-            for (const n of [10, 50, 5, 25]) {
+            const listen = page.locator('[data-listen]')
+            const checkModel = async (formula) => {
+              const active = page.locator('[data-molecule][data-active]')
+              const caption = page.locator('[data-caption]:visible')
+              assert.equal(await listen.isDisabled(), !formula)
+              if (!formula) {
+                assert.equal(await active.count(), 0)
+                assert.equal(await caption.count(), 0)
+                return
+              }
+              assert.equal(await active.getAttribute('data-molecule'), formula)
+              assert.equal(await caption.getAttribute('data-caption'), formula)
+              const score = JSON.parse(await caption.getAttribute('data-score'))
+              const atoms = await active.locator('text').allTextContents()
+              assert.deepEqual(score.map((note) => note.symbol).sort(), atoms.sort())
+            }
+            await checkModel('H2O')
+            await listen.click()
+            await listen.locator('[data-stop]').waitFor()
+            await listen.click()
+            await listen.locator('[data-play]').waitFor()
+            assert.ok(await page.locator('.audio-error').isHidden())
+            for (const [n, formula] of [
+              [10, 'NH3'],
+              [50, 'C2H6'],
+              [5, 'H2O'],
+              [25, 'CH4'],
+            ]) {
               const radio = picker.locator('input[value="' + n + '"]')
               await radio.check()
+              await checkModel(formula)
               assert.equal(await total.innerText(), '$' + n + '.00')
               assert.ok((await button.innerText()).includes('$' + n + '.00'))
             }
-            for (const [input, expected] of [
+            for (const [input, expected, formula] of [
               ['-4', '—'],
               ['0', '—'],
               ['4.567', '—'],
-              ['18.35', '$18.35'],
+              ['18.35', '$18.35', 'NH3'],
               ['', '—'],
-              ['0,5', '$0.50'],
-              ['٢٥٫١', '$25.10'],
+              ['0,5', '$0.50', 'H2'],
+              ['99.99', '$99.99', 'C2H6'],
+              ['100', '$100.00', 'C6H6'],
+              ['٢٥٫١', '$25.10', 'CH4'],
             ]) {
               await field.fill(input)
+              await checkModel(formula)
+              assert.equal(
+                await picker.locator('[data-custom-formula]').textContent(),
+                formula ? await page.locator('[data-caption]:visible bdi').textContent() : '',
+              )
               assert.ok(await picker.locator('[value=custom]').isChecked())
               assert.equal(await total.innerText(), expected)
               assert.equal(
@@ -176,6 +211,18 @@ try {
                 await button.locator('bdi').textContent(),
                 expected === '—' ? '' : expected,
               )
+              assert.ok(await button.isDisabled())
+            }
+            for (const state of ['thanks', 'failed', 'cancelled']) {
+              const trigger = page.locator('[data-result="' + state + '"]')
+              await trigger.press('Enter')
+              const dialog = page.locator('#preview-' + state)
+              assert.ok(await dialog.isVisible())
+              assert.match(await dialog.innerText(), /No money has moved/i)
+              if (state === 'cancelled') await page.keyboard.press('Escape')
+              else await dialog.locator('[data-dismiss]').click()
+              assert.ok(await dialog.isHidden())
+              assert.ok(await trigger.evaluate((el) => document.activeElement === el))
               assert.ok(await button.isDisabled())
             }
             await picker.screenshot({ path: resolve(output, name + '-preview.png') })
