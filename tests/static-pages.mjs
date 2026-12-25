@@ -398,6 +398,16 @@ try {
         animations: 'disabled',
       })
       await compareImage(mobile, 'home-mobile', mobileShot)
+      await mobile.setViewportSize({ width: 320, height: 640 })
+      await mobile.goto(base + 'elements/pr/', { waitUntil: 'networkidle' })
+      assert.ok(
+        await mobile.evaluate(() => document.documentElement.scrollWidth <= 320),
+        'Praseodymium must fit a 320px viewport',
+      )
+      await mobile.screenshot({
+        path: join(evidence, 'praseodymium-mobile.png'),
+        animations: 'disabled',
+      })
       await mobile.close()
     }
     await context.close()

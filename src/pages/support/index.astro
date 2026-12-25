@@ -482,6 +482,13 @@ const icons = [
   .money input::placeholder {
     color: var(--faint);
   }
+  .money:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .money input:focus-visible {
+    outline: none;
+  }
   .custom:has(:checked) .money,
   .money:focus-within {
     border-color: var(--accent);
