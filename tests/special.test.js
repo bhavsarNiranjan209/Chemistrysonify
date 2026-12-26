@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { collections } from '../src/data/special.ts'
 import { validateSpecial } from '../src/lib/special-catalog.ts'
 import { specialScore } from '../src/chem/special.ts'
-import { sharedCompound, specialInputs } from '../src/viz/special-structures.ts'
+import { sharedCompound, sharedReaction, specialInputs } from '../src/viz/special-structures.ts'
 import { reactionGeometry, reactionParts, atomic } from '../src/viz/reference-structures.ts'
 
 const entries = collections.flatMap((group) => group.items)
@@ -63,4 +63,25 @@ test('Sucrose hydrolysis keeps its two isomeric products distinct', () => {
     products.map((p) => p.record.name),
     ['D-Glucose', 'D-Fructose'],
   )
+})
+
+test('shared reactions require the catalog equation and ordered compound IDs', () => {
+  const reactions = entries.filter((item) => item.kind === 'reaction')
+  assert.equal(reactions.length, 24)
+  for (const item of reactions) {
+    const ids = item.cids.map((cid) => 'special-' + cid)
+    const expected = specialInputs(item).reaction
+    const restored = sharedReaction(ids.join(','), expected.equation)
+    assert.deepEqual(restored, { ...expected, title: item.name })
+    assert.deepEqual(sharedReaction(null, expected.equation), restored)
+    assert.equal(sharedReaction(ids.slice(1).join(','), expected.equation), undefined)
+    assert.equal(
+      sharedReaction(ids.join(','), reactions.find((other) => other !== item).formula),
+      undefined,
+    )
+  }
+  const sugar = reactions.find((item) => item.name === 'Sucrose hydrolysis')
+  const swapped = 'special-5988,special-962,special-2723872,special-5793'
+  assert.equal(sharedReaction(swapped, sugar.formula), undefined)
+  assert.equal(sharedReaction(null, 'invalid'), undefined)
 })

@@ -103,16 +103,36 @@ export function sharedCompound(id: string, formula: string): Structure | undefin
   }
 }
 
+// Older Library shares carried just the canonical equation and a display subject.
+// Never assemble species from arbitrary URL IDs or guess between catalog entries.
+export function sharedReaction(ids: string | null, equation: string) {
+  const matches = collections
+    .flatMap((group) => group.items)
+    .filter(
+      (item) =>
+        item.kind === 'reaction' &&
+        item.formula === equation &&
+        (ids === null || item.cids.map((cid) => 'special-' + cid).join(',') === ids),
+    )
+  if (matches.length !== 1) return
+  const item = matches[0]
+  return { ...specialReaction(item), title: item.name }
+}
+
+function specialReaction({ formula, cids }: SpecialItem) {
+  const reaction = balanceReaction(formula, elements)
+  const records = reaction.species.flat().map((s, i) => specialStructure(cids[i], s))
+  return { ...reaction, records }
+}
+
 export function specialInputs(item: SpecialItem) {
   const { formula, cids } = item
   if (item.kind === 'element') return { formula, preferAtom: true }
   if (item.kind === 'compound')
     return { formula, records: [specialStructure(cids[0], formula, item.name)] }
-  const reaction = balanceReaction(formula, elements)
-  const records = reaction.species.flat().map((s, i) => specialStructure(cids[i], s))
   return {
     formula,
-    reaction: { ...reaction, records },
+    reaction: specialReaction(item),
     note: 'Net equation. The models show the starting and ending species. Intermediate steps are omitted.',
   }
 }

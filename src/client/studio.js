@@ -107,13 +107,22 @@ const refPanel = (await import('./structure-panel.ts')).mountStructurePanel(
   preview.select,
 )
 const structureId = params.get('structure')
-const libraryModel =
-  !scientist && !picks && structureId?.startsWith('special-')
-    ? (await import('../viz/special-structures.ts')).sharedCompound(structureId, q.value)
+const legacyReaction =
+  !params.has('structure') &&
+  !params.has('mode') &&
+  hasArrow(q.value) &&
+  params.get('subject')?.startsWith(q.value + ' · ')
+const library =
+  !scientist && !picks && (structureId?.startsWith('special-') || legacyReaction)
+    ? await import('../viz/special-structures.ts')
     : undefined
-let librarySelected = Boolean(libraryModel)
+const libraryModel = structureId ? library?.sharedCompound(structureId, q.value) : undefined
+const libraryReaction = hasArrow(q.value)
+  ? library?.sharedReaction(structureId, q.value)
+  : undefined
+let librarySelected = Boolean(libraryModel || libraryReaction)
 const selectedCompound = () =>
-  librarySelected && normalizedFormula === libraryModel.formula ? libraryModel : undefined
+  librarySelected && normalizedFormula === libraryModel?.formula ? libraryModel : undefined
 let presetName = ''
 let edits
 refHost.addEventListener('modelchange', syncLocation)
@@ -131,7 +140,7 @@ function updateView() {
   }
   const raw = q.value.trim().toLowerCase()
   refPanel.update({
-    title: scientist?.item.title,
+    title: scientist?.item.title ?? reaction?.title,
     beforeExport: stop,
     scientist: scientist?.person.name,
     soundtrack: () => {
@@ -173,6 +182,7 @@ function query() {
   if (refPanel?.isOrbital()) out.set('model', 'orbital')
   const choice = selectedCompound()?.id ?? refPanel?.selectedChoice()
   if (choice) out.set('structure', choice)
+  if (reaction) refPanel.saveReaction(out)
   if (scientist) {
     out.set('sci', scientist.person.slug)
     out.set('item', scientist.item.id)
@@ -270,7 +280,10 @@ function refresh(write = true) {
           $('#input-tip').textContent = 'Not available: ' + absent.map((el) => el.symbol).join(', ')
       }
     } else if (hasArrow(q.value)) {
-      reaction = balanceReaction(q.value, elements, compounds)
+      reaction =
+        librarySelected && libraryReaction?.equation === q.value
+          ? libraryReaction
+          : balanceReaction(q.value, elements, compounds)
       counts = reaction.reactants
       $('#balance').hidden = reaction.isBalanced
       $('#input-tip').textContent = reaction.isBalanced
@@ -496,7 +509,8 @@ $('#exports').onclick = async (e) => {
   feedback.textContent = ''
   const formula = reaction?.equation || transportTitle()
   const model = refPanel.selectedModel()
-  const name = scientist?.item.title || bySymbol.get(formula)?.name || model?.name
+  const name =
+    scientist?.item.title || reaction?.title || bySymbol.get(formula)?.name || model?.name
   if (kind === 'share') {
     await shareScore(query(), formula, name, feedback, scientist?.person.name)
     return

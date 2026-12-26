@@ -131,6 +131,7 @@ export function mountStructurePanel(
   const opts: Appearance = { ...defaults }
   let orbit: Pair | undefined
   let initialChoice = params.get('structure')
+  let initialLayout = params.get('layout')
   let orbital = false
   let orbitalUI: ReturnType<typeof orbitalView> | undefined
   const changed = () => panel.dispatchEvent(new Event('modelchange', { bubbles: true }))
@@ -160,6 +161,13 @@ export function mountStructurePanel(
   const nav = el('species-nav')
   const status = el('transition-status')
   const actions = el<HTMLElement>('media-export')
+  function saveReaction(query: URLSearchParams) {
+    if (!inputs.reaction || !parts || panel.hidden) return
+    const records = inputs.reaction.records
+    if (records) query.set('structure', records.map((record) => record.id).join(','))
+    query.set('layout', separate ? 'separate' : 'together')
+    if (separate) query.set('step', String(stepIndex))
+  }
   function exportInput(): ExportInput | undefined {
     if (panel.hidden || (parts ? parts.flat().some((p) => !p.record) : !current)) return
     return {
@@ -198,6 +206,7 @@ export function mountStructurePanel(
         const query = new URLSearchParams()
         query.set(input.element ? 'el' : 'q', formula)
         if (input.model && !input.element) query.set('structure', input.model.id)
+        if (input.reaction) saveReaction(query)
         if (input.three) query.set('view', '3d')
         if (input.orbital) query.set('model', 'orbital')
         await shareScore(
@@ -717,6 +726,12 @@ export function mountStructurePanel(
     } else if (old.view !== next.view) stopTransition()
     const equation = !next.error ? next.reaction : null
     parts = equation ? reactionParts(equation) : undefined
+    if (parts && initialLayout === 'separate') {
+      const step = Number(params.get('step'))
+      separate = true
+      stepIndex = Number.isInteger(step) && step >= 0 && step < parts.flat().length ? step : 0
+    }
+    initialLayout = null
     reaction = equation ? reactionLayout(equation) : undefined
     inputs = next
     panel.hidden = false
@@ -835,6 +850,7 @@ export function mountStructurePanel(
       return false
     },
     update,
+    saveReaction,
     exportInput,
     pulse,
     audio(...args: Parameters<NonNullable<typeof cinema>['audio']>) {
