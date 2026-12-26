@@ -3,6 +3,7 @@ import { test, after } from 'node:test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve, join, sep } from 'node:path'
 import { chromium } from 'playwright-core'
+import sharp from 'sharp'
 import { Input, BufferSource, ALL_FORMATS } from 'mediabunny'
 import { readRules, headersAt } from './host-headers.mjs'
 import { languages } from '../src/i18n/locales.js'
@@ -166,20 +167,16 @@ async function proof(page, name, orientation, width, height, separate = false) {
         u * 0.26,
         u * 0.05,
       ).data
-      let lo = 255,
-        hi = 0
-      for (let k = 0; k < data.length; k += 4) {
-        lo = Math.min(lo, data[k])
-        hi = Math.max(hi, data[k])
-      }
-      return { size: [c.width, c.height], contrast: hi - lo, png: c.toDataURL().split(',')[1] }
+      let footer = 0
+      for (let k = 0; k < data.length; k += 4) footer = Math.max(footer, data[k])
+      return { size: [c.width, c.height], footer, png: c.toDataURL().split(',')[1] }
     }, fraction)
     await writeFile(
       join(dir, name + '-frame-' + Math.round(fraction * 100) + '.png'),
       Buffer.from(result.png, 'base64'),
     )
     assert.deepEqual(result.size, [width, height])
-    assert.ok(result.contrast > 50, 'watermark area empty')
+    assert.ok(result.footer < 16, 'old watermark badge still visible')
     return result.png
   }
   const first = await frame(0.1)
@@ -196,6 +193,72 @@ async function proof(page, name, orientation, width, height, separate = false) {
   }, bytes.toString('base64'))
   console.log(name, 'decoded audio peak', peak)
   assert.ok(peak > 0.001)
+}
+
+for (const view of ['2d', '3d']) {
+  test('Oxygen · centered diagonal watermark behind the nucleus · ' + view, async (t) => {
+    const page = await open(t, 'create/?q=O&duration=2&view=' + view)
+    await page.locator('[data-orbital-tools]').waitFor()
+    await page.selectOption('[data-sub]', '2s')
+    await page.locator('[data-export=image]').click()
+    const name = 'oxygen-' + view
+    if (view === '2d') await proof(page, name, 'landscape', 1280, 720)
+    else await proof(page, name, 'square', 1080, 1080)
+
+    // Sample both ends in the reference's 900px coordinates. Allow color
+    // variation where the moving inner orbit passes over the letters.
+    for (const suffix of ['.png', '-frame-55.png']) {
+      const { data, info } = await sharp(join(dir, name + suffix))
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true })
+      const scale = Math.min(info.width, info.height) / 900
+      const ink = [0, 0]
+      let nucleusGreen = 0
+      for (let i = 0; i < data.length; i += 3) {
+        const x = (((i / 3) % info.width) - info.width / 2) / scale
+        const y = (Math.floor(i / 3 / info.width) - info.height / 2) / scale
+        // Gray lettering would brighten the red annulus outside the O symbol.
+        const radius = x * x + (y - 9) ** 2
+        if (radius > 31 ** 2 && radius < 37 ** 2) nucleusGreen = Math.max(nucleusGreen, data[i + 1])
+        const r = data[i]
+        if (r < 90 || r > 185 || Math.abs(r - data[i + 1]) + Math.abs(r - data[i + 2]) > 22)
+          continue
+        const along = 0.809 * x - 0.588 * y
+        const across = 0.588 * x + 0.809 * y
+        if (Math.abs(across) < 20 && Math.abs(along) > 150 && Math.abs(along) < 197)
+          ink[Number(along > 0)]++
+      }
+      assert.ok(nucleusGreen < 100, name + suffix + ' text on top of the nucleus')
+      assert.ok(
+        ink.every((count) => count > 20),
+        name + suffix + ' missing diagonal text',
+      )
+    }
+  })
+
+  test('Watermark stays out of molecule interiors and double bonds · ' + view, async (t) => {
+    for (const formula of ['H2O', 'O2']) {
+      const page = await open(t, 'create/?q=' + formula + '&view=' + view)
+      await page
+        .locator(view === '2d' ? '[data-stage] svg' : '[data-stage] canvas[role=img]')
+        .first()
+        .waitFor()
+      await page.locator('[data-export=image]').click()
+      await page.locator('.media-dialog [data-save]:enabled').waitFor()
+      const max = await page.locator('.media-preview canvas').evaluate((canvas, formula) => {
+        const { width, height } = canvas
+        const ctx = canvas.getContext('2d')
+        const x = width / 2 - height * (formula === 'O2' ? 0.05 : 0.13)
+        const y = height * (formula === 'O2' ? 0.5 : 0.57)
+        const data = ctx.getImageData(x, y, height * 0.04, height * 0.02).data
+        let peak = 0
+        for (let i = 0; i < data.length; i += 4) peak = Math.max(peak, data[i])
+        return peak
+      }, formula)
+      assert.equal(max, 0, formula + ' has text between atoms')
+    }
+  })
 }
 
 test('Export controls and generated 2D previews in all languages', async (t) => {
