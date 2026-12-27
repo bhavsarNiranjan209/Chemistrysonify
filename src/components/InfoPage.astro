@@ -2,8 +2,7 @@
 import Page from '../layouts/Page.astro'
 import { routes } from '../core/navigation'
 import { homePoster } from '../viz/home-poster'
-import conformers from '../data/conformers.json'
-import { candidates } from '../viz/reference-structures'
+import { candidates, displayFormula } from '../viz/reference-structures'
 import InfoIcon from './InfoIcon.astro'
 import SpinButton from './SpinButton.astro'
 import '../styles/information.css'
@@ -13,8 +12,13 @@ interface Props {
 const { kind } = Astro.props
 const page = routes.find((r) => r.id === kind)!
 const isContact = kind === 'contact'
-const water = candidates('H2O', 'Water')[0]
-const source = Object.values(conformers).find((record) => record.name === water.name)!
+const examples = {
+  contact: ['CH3COOH', 'Acetic acid'],
+  privacy: ['C6H12O6', 'Glucose'],
+  terms: ['C6H6', 'Benzene'],
+} as const
+const [formula, name] = examples[kind]
+const model = candidates(formula, name)[0]
 const intro = {
   contact: 'Questions, feedback or a problem with a formula? Choose the right email below.',
   privacy: 'What stays on your device, what you share and how to clear it.',
@@ -49,7 +53,7 @@ const intro = {
           )}
         </div>
       </div>
-      <figure class="water-study">
+      <figure class="molecule-study">
         <svg
           class="orbits"
           viewBox="0 0 500 300"
@@ -72,22 +76,19 @@ const intro = {
           <circle cx="126" cy="185" r="4" fill="var(--atom-h)" stroke="none" />
           <circle cx="378" cy="133" r="5" fill="var(--atom-o)" stroke="none" />
         </svg>
-        <div class="hero-model" id="hero-model" data-formula="H2O" data-name="Water">
+        <div class="hero-model" id="hero-model" data-formula={formula} data-name={name}>
           <img
-            src={homePoster(water, true)}
+            src={homePoster(model, true)}
             fetchpriority="high"
             width="460"
             height="260"
-            alt={'Water molecular model. ' + water.shape}
+            alt={name + ' · 3D model'}
           />
           <span role="status" class="model-note"></span>
         </div>
         <figcaption>
-          <a
-            href={'https://pubchem.ncbi.nlm.nih.gov/compound/' + source.cid}
-            aria-label="Water model"
-          >
-            <bdi translate="no">H₂O</bdi>
+          <a href={model.source} aria-label={name + ' · 3D model'}>
+            <bdi translate="no">{displayFormula(formula)}</bdi>
             <InfoIcon name="arrow" />
           </a>
           <SpinButton />
@@ -98,8 +99,8 @@ const intro = {
   </main>
 </Page>
 <script>
-  import { mountWater } from '../client/water'
-  mountWater(document.querySelector<HTMLElement>('#hero-model')!)
+  import { mountHeroModel } from '../client/hero-model'
+  mountHeroModel(document.querySelector<HTMLElement>('#hero-model')!)
   const time = document.querySelector<HTMLTimeElement>('.info-meta time')
   function localDate() {
     if (time)

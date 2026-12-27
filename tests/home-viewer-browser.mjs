@@ -31,7 +31,11 @@ export async function verifyHomeModel(page, context, base, theme) {
   const host = page.locator('#hero-model[data-live]')
   await host.waitFor()
   assert.match(await host.getAttribute('aria-label'), /arrow keys/)
-  assert.equal(await page.locator('.geometry-badge').innerText(), 'Idealised geometry')
+  assert.equal(await host.getAttribute('data-name'), 'Caffeine')
+  assert.equal(
+    await page.getAttribute('.geometry-badge', 'href'),
+    'https://pubchem.ncbi.nlm.nih.gov/compound/2519',
+  )
   assert.equal(
     await page.getByRole('link', { name: 'Start creating' }).getAttribute('href'),
     new URL('create/', base).pathname,
@@ -203,7 +207,7 @@ export async function verifyHomeModel(page, context, base, theme) {
     await model.getByText(/WebGL unavailable/).waitFor()
     assert.ok(await model.locator('img').isVisible())
     console.log(
-      'Home water viewer passed mouse, keyboard, touch, native scrolling, poster, motion, WebGL fallback and audio isolation checks.',
+      'Home caffeine viewer passed mouse, keyboard, touch, native scrolling, poster, motion, WebGL fallback and audio isolation checks.',
     )
   } finally {
     await mobile.close()

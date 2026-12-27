@@ -117,7 +117,20 @@ try {
     0,
   )
   await page.locator('#mode').selectOption('curve')
+  await page.locator('#law').selectOption('ideal-gas')
+  assert.equal(await page.locator('#law-plot circle').count(), 25)
+  assert.equal(await page.locator('#law-x').innerText(), 'Volume (L)')
+  assert.equal(await page.locator('#law-y').innerText(), 'Pressure (kPa)')
+  assert.deepEqual(await page.locator('#law-samples span').allTextContents(), ['5', '27.5', '50'])
   await page.locator('#law').selectOption('dalton')
+  assert.equal(await page.locator('#law-plot polyline').getAttribute('points'), '')
+  assert.deepEqual(await page.locator('#law-samples span').allTextContents(), [
+    'CO',
+    'CO2',
+    'N2O',
+    'NO',
+    'NO2',
+  ])
   assert.match(await page.locator('#roll').getAttribute('aria-label'), /^Piano roll for 5 notes /)
   assert.ok(await page.locator('#play').isEnabled())
   await page.goto(base + 'scientists/')

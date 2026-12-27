@@ -1,6 +1,3 @@
-.bar[data-information] .navtools {
-  margin-inline: auto 0;
-}
 .information {
   --edge: color-mix(in srgb, var(--fg) 16%, var(--bg));
   --paper: color-mix(in srgb, var(--surface) 72%, var(--bg));
@@ -28,8 +25,8 @@
 }
 .info-kicker,
 .info-meta,
-.water-study figcaption,
-.water-study a,
+.molecule-study figcaption,
+.molecule-study a,
 .mail-heading,
 .policy-section a,
 .policy-section h2,
@@ -84,14 +81,14 @@
 .info-meta time {
   color: var(--muted);
 }
-.water-study {
+.molecule-study {
   isolation: isolate;
   position: relative;
   direction: ltr;
   display: grid;
   place-items: center;
 }
-.water-study .orbits {
+.molecule-study .orbits {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -99,39 +96,39 @@
   color: color-mix(in srgb, var(--fg) 23%, transparent);
   pointer-events: none;
 }
-.water-study .hero-model {
+.molecule-study .hero-model {
   height: clamp(215px, 20vw, 285px);
   width: 94%;
   margin: auto;
 }
-.water-study .model-note {
+.molecule-study .model-note {
   inset: auto 10% -8px;
   min-height: 20px;
   text-align: center;
   color: var(--muted);
   font-size: 0.77rem;
 }
-.water-study figcaption {
+.molecule-study figcaption {
   position: absolute;
   bottom: -0.75rem;
   inset-inline: 0;
   justify-content: space-between;
   pointer-events: none;
 }
-.water-study figcaption > * {
+.molecule-study figcaption > * {
   pointer-events: auto;
 }
-.water-study a {
+.molecule-study a {
   text-decoration: none;
   font: 500 1rem var(--mono);
   color: var(--ink);
   min-height: 44px;
   gap: 4px;
 }
-.water-study a:hover {
+.molecule-study a:hover {
   text-decoration: underline;
 }
-.water-study a svg,
+.molecule-study a svg,
 .policy-section a svg {
   width: 16px;
 }
@@ -164,10 +161,10 @@
 .mail-card:nth-child(3) {
   --tone: var(--atom-h);
 }
-.mail-card:before {
+.mail-card::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto auto;
+  inset: -6px -6px auto auto;
   height: 115px;
   width: 64%;
   z-index: -1;
@@ -178,6 +175,18 @@
   );
   background-size: 11px 11px;
   mask-image: linear-gradient(220deg, black, transparent 66%);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .mail-card::before {
+    transition:
+      transform 240ms ease-out,
+      opacity 240ms ease-out;
+    opacity: 0.74;
+  }
+  .mail-card:hover::before {
+    transform: translate(var(--dot-x, -3px), var(--dot-y, 3px));
+    opacity: 1;
+  }
 }
 .mail-card:is(:hover, :focus-visible) {
   border-color: color-mix(in srgb, var(--tone) 62%, var(--ink));
@@ -447,7 +456,7 @@
   .info-meta {
     margin-top: 1rem;
   }
-  .water-study .hero-model {
+  .molecule-study .hero-model {
     height: 185px;
   }
   .policy-index {

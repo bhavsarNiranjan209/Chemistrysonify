@@ -237,7 +237,7 @@ for (const view of ['2d', '3d']) {
     }
   })
 
-  test('Watermark stays out of molecule interiors and double bonds · ' + view, async (t) => {
+  test('Watermark remains behind atoms and visible in open gaps · ' + view, async (t) => {
     for (const formula of ['H2O', 'O2']) {
       const page = await open(t, 'create/?q=' + formula + '&view=' + view)
       await page
@@ -246,17 +246,34 @@ for (const view of ['2d', '3d']) {
         .waitFor()
       await page.locator('[data-export=image]').click()
       await page.locator('.media-dialog [data-save]:enabled').waitFor()
-      const max = await page.locator('.media-preview canvas').evaluate((canvas, formula) => {
+      const sample = await page.locator('.media-preview canvas').evaluate((canvas, formula) => {
         const { width, height } = canvas
         const ctx = canvas.getContext('2d')
+        // Sample the diagonal below the O in water or between the parallel O2 bonds.
         const x = width / 2 - height * (formula === 'O2' ? 0.05 : 0.13)
         const y = height * (formula === 'O2' ? 0.5 : 0.57)
         const data = ctx.getImageData(x, y, height * 0.04, height * 0.02).data
-        let peak = 0
-        for (let i = 0; i < data.length; i += 4) peak = Math.max(peak, data[i])
-        return peak
+        let count = 0
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i]
+          if (r > 90 && r < 180 && Math.abs(r - data[i + 1]) + Math.abs(r - data[i + 2]) < 10)
+            count++
+        }
+        // The same diagonal intersects the red oxygen atom in water.
+        let green = 0
+        if (formula === 'H2O') {
+          const atom = ctx.getImageData(
+            width / 2 + height * 0.04,
+            height * 0.45,
+            height * 0.025,
+            height * 0.02,
+          ).data
+          for (let i = 1; i < atom.length; i += 4) green = Math.max(green, atom[i])
+        }
+        return { count, green }
       }, formula)
-      assert.equal(max, 0, formula + ' has text between atoms')
+      assert.ok(sample.count > 20, formula + ' missing lettering in the open gap')
+      if (formula === 'H2O') assert.ok(sample.green < 100, 'text on top of oxygen in water')
     }
   })
 }

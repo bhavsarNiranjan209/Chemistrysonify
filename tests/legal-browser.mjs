@@ -40,7 +40,7 @@ async function checkMotion(page, host) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await still('reduced motion')
   assert.ok(await button.isHidden())
-  console.log('Water passed hover, drag, release, resume, manual pause and reduced motion.')
+  console.log('Contact model passed hover, drag, release, resume, manual pause and reduced motion.')
 }
 
 try {
@@ -78,7 +78,8 @@ try {
           await page.goto('http://localhost/' + slug + '/')
           await page.evaluate(() => document.fonts.ready)
           assert.equal(await page.getAttribute('html', 'data-theme'), 'dark')
-          assert.equal(await page.locator('header nav, header #menu, main form').count(), 0)
+          assert.equal(await page.locator('header nav a[href="/support/"]').count(), 1)
+          assert.equal(await page.locator('main form').count(), 0)
           const words = await page.locator('main').evaluate(
             (main) =>
               Array.from(
@@ -114,6 +115,10 @@ try {
             assert.equal(await page.locator('.answers details').count(), 9)
           } else {
             await host.waitFor()
+            assert.equal(
+              await host.getAttribute('data-name'),
+              { contact: 'Acetic acid', privacy: 'Glucose', terms: 'Benzene' }[slug],
+            )
             await page.waitForFunction(() => window.heroFrames > 10)
             await host.hover()
             await page.waitForTimeout(240)
@@ -166,7 +171,7 @@ try {
               const atoms = await active.locator('text').allTextContents()
               assert.deepEqual(score.map((note) => note.symbol).sort(), atoms.sort())
             }
-            await checkModel('H2O')
+            await checkModel('CO2')
             await listen.click()
             await listen.locator('[data-stop]').waitFor()
             await listen.click()
@@ -175,7 +180,7 @@ try {
             for (const [n, formula] of [
               [10, 'NH3'],
               [50, 'C2H6'],
-              [5, 'H2O'],
+              [5, 'CO2'],
               [25, 'CH4'],
             ]) {
               const radio = picker.locator('input[value="' + n + '"]')

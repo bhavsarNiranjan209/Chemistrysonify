@@ -14,7 +14,7 @@ import { readPalette } from './palette'
 import { structureSVG } from './structure-svg'
 import { svgImage } from './structure-snapshot'
 import { preferredAngle } from './geometry'
-import { coverAtomGaps, watermark, type ProjectedAtom } from './watermark'
+import { watermark } from './watermark'
 import { drawOrbitals, type OrbitalFrame } from './orbital-scene'
 import { notation } from '../chem/orbitals'
 import { exportText } from '../i18n/exports'
@@ -88,17 +88,9 @@ export async function framePainter(
       if (scene) scene.orient(yaw + turn, pitch)
       else diagram = structureSVG(record, options, undefined, w / 2, h / 2, [yaw + turn, pitch])
     }
-    // Both renderers project in logical pixels at half the export resolution.
-    function underlay(atoms: ProjectedAtom[]) {
-      ctx.save()
-      ctx.translate(left, top)
-      ctx.scale(2, 2)
-      coverAtomGaps(ctx, atoms, palette('--bg'))
-      ctx.restore()
-    }
-    if (scene) scene.paint(ctx, state, left, top, underlay)
+    if (scene) scene.paint(ctx, state, left, top)
     else if (diagram) {
-      diagram.present(state, underlay)
+      diagram.present(state)
       const image = await svgImage(diagram, host, 2)
       signal.throwIfAborted()
       ctx.drawImage(image, left, top, w, h)
@@ -127,6 +119,7 @@ export async function framePainter(
       signal.throwIfAborted()
       ctx.fillStyle = palette('--bg')
       ctx.fillRect(0, 0, width, height)
+      // Draw the model over the text so the lettering remains visible in open gaps.
       watermark(ctx)
       text(equation, 0.069, 0.056, '--ink', 'IBM Plex Mono')
       text(caption, 0.136, 0.032, '--muted')

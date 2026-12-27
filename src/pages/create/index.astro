@@ -190,7 +190,7 @@ const page = routes.find((r) => r.id === 'create')!
       </section>
       <div id="law-controls" hidden class="studio-block stack">
         <h2 class="step">
-          <span>02</span> See the model
+          <span>02</span> <b id="law-title">See the model</b>
         </h2>
         <label>
           Model{' '}
@@ -217,22 +217,45 @@ const page = routes.find((r) => r.id === 'create')!
           Amount (mol) <output id="model-n"></output>
           <input id="model-amount" type="range" min="0.1" max="3" value="1" step="0.1" />
         </label>
-        <p>Idealised model computed from the equation shown. Not experimental data.</p>
+        <figure class="law-chart">
+          <div id="law-y"></div>
+          <div class="law-frame" dir="ltr">
+            <div class="law-ticks" id="law-values" translate="no"></div>
+            <svg
+              id="law-plot"
+              viewBox="0 0 300 160"
+              preserveAspectRatio="none"
+              role="img"
+              aria-labelledby="law-axis"
+            >
+              <path
+                d="M0 0H300M0 40H300M0 80H300M0 120H300M0 160H300M0 0V160M75 0V160M150 0V160M225 0V160M300 0V160"
+                fill="none"
+                stroke="var(--line)"
+                vector-effect="non-scaling-stroke"
+              />
+              <polyline
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+                vector-effect="non-scaling-stroke"
+              />
+              <g fill="currentColor"></g>
+            </svg>
+            <div class="law-ticks" id="law-samples" translate="no"></div>
+          </div>
+          <div id="law-x"></div>
+          <figcaption id="law-axis" class="sr"></figcaption>
+        </figure>
         <p id="law-equation"></p>
+        <p class="small">
+          Idealised model computed from the equation shown. Not experimental data.
+        </p>
         <div class="flex flex-wrap gap-3">
           <a id="law-source">Equation source</a>
           <a href={constantsSource}>NIST/CODATA constants</a>
         </div>
-        <svg
-          id="law-plot"
-          viewBox="0 0 300 100"
-          class="w-full text-accent"
-          role="img"
-          aria-labelledby="law-axis"
-        >
-          <polyline fill="none" stroke="currentColor" stroke-width="2" />
-        </svg>
-        <p id="law-axis"></p>
       </div>
 
       <section id="studio-sound" class="studio-block stack" aria-labelledby="sound-title">
@@ -422,6 +445,20 @@ const page = routes.find((r) => r.id === 'create')!
     font-size: 1rem;
     color: var(--muted);
   }
+  [data-page='studio'] {
+    --selected-fill: rgb(255 255 255 / 13%);
+  }
+  [data-page='studio']
+    button:is([aria-pressed='true'], [aria-expanded='true'], [aria-current='true']) {
+    --button-fill: var(--selected-fill);
+    --button-edge: rgb(255 255 255 / 60%);
+    color: var(--fg);
+    box-shadow: none;
+  }
+  #studio-visuals [data-cinema] [data-toggle='vibrate'] {
+    background: transparent;
+    border-color: var(--line);
+  }
   .studio-grid {
     display: grid;
     grid-template-columns: minmax(370px, 0.92fr) minmax(0, 1.48fr);
@@ -471,6 +508,8 @@ const page = routes.find((r) => r.id === 'create')!
     letter-spacing: -0.035em;
   }
   .step > span {
+    flex: none;
+    white-space: nowrap;
     font: 600 0.86rem/1.2 var(--mono);
     color: var(--accent);
     letter-spacing: 0.035em;
@@ -510,9 +549,78 @@ const page = routes.find((r) => r.id === 'create')!
     align-items: center;
     min-height: 44px;
   }
-  #law-controls #law-plot {
+  #law-controls:fullscreen {
+    overflow: auto;
+  }
+  #law {
+    padding-inline: 0.45rem;
+    text-overflow: ellipsis;
+  }
+  #law-title {
+    font-weight: inherit;
+  }
+  .law-chart {
+    padding: 1rem clamp(0.65rem, 2vw, 1.5rem);
+    background: var(--stage);
+    border: 1px solid var(--line);
+    font-size: 0.86rem;
+    color: var(--fg);
+  }
+  .law-frame {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 1.25rem 0.85rem 0 0;
+  }
+  #law-plot {
     width: 100%;
-    height: auto;
+    height: clamp(10rem, 21vw, 19rem);
+    overflow: visible;
+    color: var(--atom-o);
+  }
+  .law-ticks {
+    white-space: nowrap;
+    display: flex;
+    justify-content: space-between;
+    font: 500 0.72rem var(--mono);
+    color: var(--muted);
+  }
+  #law-values {
+    flex-direction: column;
+    align-items: end;
+    margin-block: -0.6em;
+  }
+  #law-samples {
+    grid-column: 2;
+    position: relative;
+    height: 1.5em;
+  }
+  #law-samples span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+  #law-x {
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+  #law-equation {
+    font: 500 0.9rem/1.6 var(--mono);
+    color: var(--fg);
+  }
+  #law-controls output {
+    font-family: var(--mono);
+    margin-inline-start: 0.5rem;
+  }
+  #law-controls a {
+    font-size: 0.86rem;
+  }
+  @media (max-width: 400px) {
+    .law-ticks {
+      font-size: 0.65rem;
+    }
+    .law-frame {
+      gap: 0.4rem;
+    }
   }
   #scientist-context {
     overflow-wrap: anywhere;
@@ -749,9 +857,9 @@ const page = routes.find((r) => r.id === 'create')!
     border: 1px solid var(--button-edge);
   }
   #picker .mini-table [aria-pressed='true'] {
-    background: var(--accent);
-    color: var(--on);
-    border: 3px solid var(--fill);
+    background: var(--selected-fill);
+    color: var(--fg);
+    border: 2px solid var(--fill);
   }
   #picker .mini-table button:is(:focus-visible, :hover) {
     outline: 3px solid var(--fg);
@@ -861,8 +969,9 @@ const page = routes.find((r) => r.id === 'create')!
     white-space: nowrap;
   }
   #studio-options :is(.segments, .atom-choices) label:has(:checked) {
-    --button-fill: var(--accent);
-    color: var(--on);
+    --button-fill: var(--selected-fill);
+    box-shadow: inset 0 -2px var(--fg);
+    color: var(--fg);
   }
   #studio-options :is(.segments, .atom-choices) label:has(:enabled):hover {
     background: color-mix(in srgb, var(--button-fill) 90%, currentColor);

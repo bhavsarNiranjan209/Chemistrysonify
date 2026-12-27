@@ -47,7 +47,7 @@ const symbols = elements.toSorted((a, b) => a.number - b.number).map((element) =
     #element-loader {
       animation: finish 160ms ease-out 940ms forwards;
       position: fixed;
-      inset: 0;
+      inset: 77px 0 0;
       z-index: 101;
       pointer-events: none;
       user-select: none;
@@ -55,6 +55,11 @@ const symbols = elements.toSorted((a, b) => a.number - b.number).map((element) =
       place-items: center;
       background: var(--bg);
       color: var(--fg);
+    }
+    @media (max-width: 980px) {
+      #element-loader {
+        top: 65px;
+      }
     }
     .ticker {
       animation: advance 865ms steps(117, end) forwards;

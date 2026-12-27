@@ -1,4 +1,4 @@
-export function mountWater(host: HTMLElement) {
+export function mountHeroModel(host: HTMLElement) {
   const note = host.querySelector<HTMLElement>('[role=status]')!
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let reference: ReturnType<typeof import('../viz/reference-scene').referenceScene>
@@ -37,7 +37,7 @@ export function mountWater(host: HTMLElement) {
     host.setAttribute('role', 'group')
     host.setAttribute(
       'aria-label',
-      host.dataset.name + ', 3D model. Drag to rotate, or use the arrow keys.',
+      host.dataset.name + ' · 3D model · Drag to rotate, or use the arrow keys.',
     )
     note.textContent = 'Drag to rotate'
   }
@@ -76,7 +76,7 @@ export function mountWater(host: HTMLElement) {
         poster('WebGL unavailable. Showing the molecular illustration.')
         return
       }
-      reference.model(candidates(host.dataset.formula!)[0], {
+      reference.model(candidates(host.dataset.formula!, host.dataset.name)[0], {
         ...defaults,
         angle: false,
       })

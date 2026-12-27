@@ -31,16 +31,45 @@ export function mountLawControls(params: URLSearchParams, linkedModel: string | 
     document.querySelector<HTMLElement>('#model-amount-label')!.hidden = law !== 'ideal-gas'
     document.querySelector('#model-k')!.textContent = temperature.value
     document.querySelector('#model-n')!.textContent = amount.value
+    document.querySelector('#law-title')!.textContent = def.title
     document.querySelector('#law-equation')!.textContent = def.equation
     document.querySelector<HTMLAnchorElement>('#law-source')!.href = def.source
     const values = rows.map((p) => p.y),
       lo = Math.min(...values),
       hi = Math.max(...values)
-    const height = (value: number) => 96 - (92 * (value - lo)) / (hi - lo || 1)
-    plot.setAttribute(
-      'points',
-      rows.map((p, i) => 4 + (292 * i) / (rows.length - 1) + ',' + height(p.y)).join(' '),
+    const x = (i: number) => (300 * i) / (rows.length - 1)
+    const y = (value: number) => (160 * (hi - value)) / (hi - lo || 1)
+    const points = rows.map(({ y: value }, i) => [x(i), y(value)])
+    // Dalton's categories are distinct compounds, with no interpolated values between them.
+    const discrete = law === 'dalton'
+    plot.setAttribute('points', discrete ? '' : points.join(' '))
+    document.querySelector('#law-plot g')!.replaceChildren(
+      ...points.map(([cx, cy]) => {
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+        dot.setAttribute('cx', String(cx))
+        dot.setAttribute('cy', String(cy))
+        dot.setAttribute('r', discrete ? '4' : '2')
+        return dot
+      }),
     )
+    const tick = (value: number) => {
+      const node = document.createElement('span')
+      node.textContent = String(Number(value.toPrecision(3)))
+      return node
+    }
+    document.querySelector('#law-values')!.replaceChildren(...[hi, (hi + lo) / 2, lo].map(tick))
+    document.querySelector('#law-samples')!.replaceChildren(
+      ...rows.flatMap((row, i) => {
+        if (!discrete && i !== 0 && i !== rows.length - 1 && i !== Math.floor(rows.length / 2))
+          return []
+        const label = tick(row.x)
+        if (discrete) label.textContent = row.label
+        label.style.left = x(i) / 3 + '%'
+        return [label]
+      }),
+    )
+    document.querySelector('#law-x')!.textContent = def.x
+    document.querySelector('#law-y')!.textContent = def.y
     document.querySelector('#law-axis')!.textContent =
       def.x + ' → ' + def.y + ' · ' + lo.toPrecision(4) + ' to ' + hi.toPrecision(4)
     return lawScore(law, rows, seconds)

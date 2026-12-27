@@ -2,7 +2,6 @@ import { z } from 'astro/zod'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const author = 'NiJo Bros'
 export const sourceDir = join(process.cwd(), 'src/content/blog')
 const label = z.string().trim().min(1).max(60)
 const text = z.string().trim().min(1)
@@ -89,9 +88,7 @@ export function rss(posts: Story[], index: URL) {
       link +
       '</guid><pubDate>' +
       new Date(data.publishAt).toUTCString() +
-      '</pubDate><dc:creator>' +
-      author +
-      '</dc:creator><description>' +
+      '</pubDate><description>' +
       escapeXML(data.excerpt) +
       '</description><media:thumbnail url="' +
       link +
@@ -101,11 +98,11 @@ export function rss(posts: Story[], index: URL) {
     )
   })
   return (
-    '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>ChemistrySonify Blog</title><link>' +
+    '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>ChemistrySonify Blog</title><link>' +
     url +
     '</link><atom:link href="' +
     url +
-    'rss.xml" rel="self" type="application/rss+xml"/><description>Stories about chemistry and sound by NiJo Bros.</description>' +
+    'rss.xml" rel="self" type="application/rss+xml"/><description>Stories about chemistry and sound.</description>' +
     items.join('') +
     '</channel></rss>'
   )

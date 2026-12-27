@@ -12,7 +12,6 @@
   gap: 2rem;
   margin-block-end: clamp(2.4rem, 5vw, 4.5rem);
 }
-.journal-by,
 .journal-links,
 .journal-news,
 .story-meta,
@@ -22,15 +21,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.8rem;
-}
-.journal-by {
-  font: 550 0.9rem/1.5 var(--mono);
-  letter-spacing: 0.08em;
-}
-.journal-by svg {
-  color: var(--journal-tone);
-  width: 36px;
-  height: 24px;
 }
 .journal-head h1 {
   margin-block: 1.1rem;

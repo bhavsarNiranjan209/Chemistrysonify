@@ -12,9 +12,9 @@ const examples = [
   ['Au', 'el=Au', 'Gold'],
 ]
 const atoms = [
-  { x: 98, y: 181, r: 43, symbol: 'H' },
-  { x: 235, y: 75, r: 68, symbol: 'O' },
-  { x: 372, y: 181, r: 43, symbol: 'H' },
+  { x: 78, y: 167, r: 55, symbol: 'O', color: 'var(--atom-o)' },
+  { x: 235, y: 125, r: 72, symbol: 'C', color: 'var(--atom-c)' },
+  { x: 392, y: 83, r: 55, symbol: 'O', color: 'var(--atom-o)' },
 ]
 ---
 
@@ -43,23 +43,27 @@ const atoms = [
           ))}
         </div>
       </div>
-      <svg class="water" viewBox="0 0 470 250" fill="none" stroke="currentColor" aria-hidden="true">
+      <svg
+        class="carbon-dioxide"
+        viewBox="0 0 470 250"
+        fill="none"
+        stroke="currentColor"
+        aria-hidden="true"
+      >
         <defs>
           <pattern id="field" width="16" height="16" patternUnits="userSpaceOnUse">
             <circle cx="11" cy="5" r="0.9" stroke="none" fill="currentColor" />
           </pattern>
         </defs>
         <path fill="url(#field)" opacity=".26" stroke="none" d="M0 0H470V250H0Z" />
-        <path
-          d="M235 0V250M0 181H470M235 75L23 239M235 75L447 239"
-          stroke-dasharray="2 5"
-          opacity=".5"
-        />
-        <path d="M98 181L235 75L372 181" stroke-width="6" />
-        <path d="M98 181L235 75L372 181" stroke-width="3" stroke="var(--bg)" />
-        <path d="M151 140Q235 229 319 140M235 178v12" stroke-width="1.25" opacity=".65" />
-        {atoms.map(({ x, y, r, symbol }) => (
-          <g transform={`translate(${x} ${y})`}>
+        <g transform="rotate(-15 235 125)">
+          <ellipse cx="235" cy="125" rx="214" ry="96" stroke-dasharray="2 6" opacity=".5" />
+          <ellipse cx="235" cy="125" rx="199" ry="80" opacity=".22" />
+          <path d="M0 125H470M235 0V250" stroke-dasharray="3 6" opacity=".42" />
+          <path d="M74 120H396M74 130H396" stroke-width="2.5" />
+        </g>
+        {atoms.map(({ x, y, r, symbol, color }) => (
+          <g transform={`translate(${x} ${y})`} color={color} stroke="currentColor">
             <circle r={r} stroke-width="1.35" fill="var(--bg)" />
             <g transform="rotate(-28)" stroke-width=".9">
               {Array.from({ length: 13 }, (_, i) => {
@@ -74,7 +78,7 @@ const atoms = [
                 )
               })}
             </g>
-            <circle r={r * 0.43} fill="var(--fg)" stroke="var(--bg)" stroke-width="3" />
+            <circle r={r * 0.43} fill="currentColor" stroke="var(--bg)" stroke-width="3" />
             <text
               y=".35em"
               font-family="var(--heading)"
@@ -89,6 +93,16 @@ const atoms = [
           </g>
         ))}
       </svg>
+    </div>
+    <div class="topic-links flex flex-wrap">
+      {groups.map(({ id, heading }, index) => (
+        <a href={'#' + id} class="inline-flex items-center gap-2">
+          <span class="font-mono" translate="no">
+            0{index + 1}
+          </span>
+          {heading}
+        </a>
+      ))}
     </div>
     {groups.map(({ heading, id, links, items }, index) => (
       <section class="chapter grid" aria-labelledby={id}>
@@ -141,7 +155,7 @@ const atoms = [
   .intro {
     grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
     gap: 5%;
-    padding-block: clamp(3.5rem, 6.5vw, 6.5rem);
+    padding-block: clamp(2.8rem, 5vw, 5rem) clamp(2rem, 3vw, 3.5rem);
   }
   .mark,
   .number {
@@ -166,7 +180,7 @@ const atoms = [
     line-height: 1.5;
     text-wrap: pretty;
   }
-  .water {
+  .carbon-dioxide {
     display: block;
     width: 100%;
     height: auto;
@@ -188,9 +202,41 @@ const atoms = [
     font-size: 0.95rem;
     background: var(--surface);
   }
-  .examples a:first-of-type {
-    background: var(--accent);
-    color: var(--on);
+  .topic-links {
+    gap: 0 clamp(1rem, 3vw, 3rem);
+    border-top: 1px solid var(--rule);
+    padding-block: 0.6rem;
+  }
+  .topic-links a {
+    min-height: 44px;
+    font-size: 0.95rem;
+    text-decoration: none;
+    color: var(--fg);
+  }
+  .topic-links span {
+    white-space: nowrap;
+    font-size: 0.78rem;
+    color: var(--atom-o);
+  }
+  .topic-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.28em;
+  }
+  .topic h2 {
+    scroll-margin-block-start: 8rem;
+  }
+  @media (max-width: 620px) {
+    .topic-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .topic-links a {
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+    .topic-links span {
+      font-size: 0.7rem;
+    }
   }
   a :global(svg) {
     width: 14px;
@@ -286,7 +332,7 @@ const atoms = [
     .intro > div {
       max-width: 72%;
     }
-    .water {
+    .carbon-dioxide {
       position: absolute;
       inset-inline-end: 0;
       top: 25%;
@@ -322,9 +368,9 @@ const atoms = [
     .intro > div {
       max-width: 100%;
     }
-    .water {
+    .carbon-dioxide {
       width: clamp(76px, 24vw, 106px);
-      top: 1.55rem;
+      top: 1.4rem;
     }
     .mark {
       min-height: 1.6rem;

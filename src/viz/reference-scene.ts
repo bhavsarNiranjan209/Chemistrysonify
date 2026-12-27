@@ -44,7 +44,6 @@ import {
 import { cellFaces } from './cell-frame'
 import { modelRadii, preferredAngle } from './geometry'
 import { elementFill, readPalette, symbolInk } from './palette'
-import type { ProjectedAtom } from './watermark'
 
 const sceneUnitsPerAngstrom = 1.7
 const vector = (p: Point) => new Vector3(...p).multiplyScalar(sceneUnitsPerAngstrom)
@@ -792,7 +791,6 @@ export function referenceScene(
       now < pulseEnd
     )
       invalidate()
-    return projected
   }
   function hit(e: PointerEvent) {
     if (!balls) return -1
@@ -910,17 +908,10 @@ export function referenceScene(
   return {
     model,
     angle: (): Pair => [controls.getAzimuthalAngle(), Math.PI / 2 - controls.getPolarAngle()],
-    paint(
-      ctx: CanvasRenderingContext2D,
-      state: Presentation,
-      x: number,
-      y: number,
-      underlay: (atoms: ProjectedAtom[]) => void,
-    ) {
+    paint(ctx: CanvasRenderingContext2D, state: Presentation, x: number, y: number) {
       if (lost || gl.isContextLost()) throw Error('3D rendering stopped. Try the 2D view.')
       presentation = state
-      const sites = draw(performance.now(), true)
-      if (sites) underlay(sites.map(({ x, y, r }) => ({ x: width / 2 + x, y: height / 2 - y, r })))
+      draw(performance.now(), true)
       ctx.drawImage(canvas, x, y)
       ctx.drawImage(overlay, x, y)
     },

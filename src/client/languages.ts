@@ -9,12 +9,8 @@ import {
 } from '../i18n/messages.js'
 import { languages } from '../i18n/locales.js'
 
-const dialog = document.querySelector<HTMLDialogElement>('#languages')!
-const options = dialog.querySelectorAll<HTMLButtonElement>('button[lang]')
-// Keep the saved choice visible in a short, scrollable picker.
-dialog.addEventListener('toggle', () => {
-  if (dialog.open) dialog.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' })
-})
+const picker = document.querySelector<HTMLElement>('#languages')!
+const options = picker.querySelectorAll<HTMLButtonElement>('button[lang]')
 const root = document.documentElement
 type Locale = keyof typeof languages
 type Dictionary = Record<string, string>
@@ -105,13 +101,13 @@ function syncFaq(locale: Locale) {
 
 async function apply(locale: Locale, save = false) {
   const token = ++version
-  const alert = dialog.querySelector<HTMLElement>('[role=alert]')!
+  const alert = picker.querySelector<HTMLElement>('[role=alert]')!
   alert.textContent = ''
-  dialog.setAttribute('aria-busy', 'true')
+  picker.setAttribute('aria-busy', 'true')
   try {
     let data: Dictionary = {}
     if (locale !== 'en-US') {
-      const response = await fetch(dialog.dataset.bundles + locale + '.json')
+      const response = await fetch(picker.dataset.bundles + locale + '.json')
       if (!response.ok) throw Error()
       data = await response.json()
     }
@@ -150,7 +146,7 @@ async function apply(locale: Locale, save = false) {
       } catch {
         /* Current page only. */
       }
-      if (dialog.open) dialog.close()
+      picker.hidePopover()
     }
   } catch {
     if (token !== version) return
@@ -160,7 +156,7 @@ async function apply(locale: Locale, save = false) {
     }
     alert.textContent = localize('Could not load this language. Try again.')
   } finally {
-    if (token === version) dialog.removeAttribute('aria-busy')
+    if (token === version) picker.removeAttribute('aria-busy')
   }
 }
 options.forEach((button) => {
@@ -172,9 +168,27 @@ else {
   root.lang = 'en-US'
   root.dir = 'ltr'
 }
-function cancelSelection() {
-  version++
-  dialog.removeAttribute('aria-busy')
+picker.addEventListener('beforetoggle', (event) => {
+  if ((event as ToggleEvent).newState === 'closed') {
+    version++
+    picker.removeAttribute('aria-busy')
+  }
+})
+picker.addEventListener('keydown', (event) => {
+  const index = Array.from(options).findIndex((button) => button === event.target)
+  const next = new Map([
+    ['ArrowDown', index + 1],
+    ['ArrowUp', index - 1],
+    ['Home', 0],
+    ['End', options.length - 1],
+  ]).get(event.key)
+  if (next === undefined) return
+  event.preventDefault()
+  options[(next + options.length) % options.length].focus()
+})
+function focusChoice() {
+  if (!picker.matches(':popover-open')) return
+  picker.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
 }
-dialog.addEventListener('cancel', cancelSelection)
-dialog.querySelector('form')!.addEventListener('submit', cancelSelection)
+picker.addEventListener('toggle', focusChoice)
+focusChoice()

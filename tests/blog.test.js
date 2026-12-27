@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { author, minutes, newest, postSchema, published, related, rss } from '../src/lib/blog.ts'
+import { minutes, newest, postSchema, published, related, rss } from '../src/lib/blog.ts'
 
 const template = JSON.parse(readFileSync(new URL('../docs/blog-draft.json', import.meta.url)))
 const when = Date.parse(template.publishAt)
@@ -21,7 +21,6 @@ test('blog is opt-in and cannot publish before its instant', () => {
 })
 test('publication fields, descriptive cover and reading time', () => {
   const data = postSchema.parse(template)
-  assert.equal(author, 'NiJo Bros')
   for (const field of ['title', 'excerpt', 'hook', 'category', 'tags', 'cover', 'sections'])
     assert.equal(postSchema.safeParse({ ...data, [field]: undefined }).success, false)
   assert.equal(
@@ -58,6 +57,6 @@ test('the feed supports an empty catalogue, escapes markup and keeps deployment 
   const xml = rss([{ id: 'a', data: { ...template, draft: false, title: '<A> & B' } }], url)
   assert.match(xml, /&lt;A&gt; &amp; B/)
   assert.ok(xml.includes('https://example.test/base/blog/a/cover.webp'))
-  assert.ok(xml.includes('<dc:creator>NiJo Bros</dc:creator>'))
+  assert.doesNotMatch(xml, /dc:creator|NiJo Bros/)
   assert.ok(xml.includes(new Date(when).toUTCString()))
 })
