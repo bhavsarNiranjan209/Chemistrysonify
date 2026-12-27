@@ -2,12 +2,11 @@
 import Page from '../../layouts/Page.astro'
 import { routes } from '../../core/navigation'
 import { href } from '../../lib/paths'
-import SupportMolecule from '../../components/SupportMolecule.astro'
-import { displayFormula } from '../../viz/reference-structures'
+import SupportBench from '../../components/SupportBench.astro'
 import InfoIcon from '../../components/InfoIcon.astro'
 import { inboxes } from '../../data/policies'
 import { support } from '../../data/support'
-import { previews, presets, contribution as formatAmount } from '../../lib/contributions'
+import { treats, suggested, presets, formatAmount } from '../../lib/contributions'
 const page = routes.find((r) => r.id === 'support')!
 const purposes = [
   'Hosting and domain renewal',
@@ -19,19 +18,16 @@ const outcomes = [
     id: 'thanks',
     title: 'Thank you',
     body: 'After a successful payment, check your provider for a receipt.',
-    path: 'M7.5 12l3 3 6-6',
   },
   {
     id: 'failed',
     title: 'Payment failed',
     body: 'Check the payment status with your provider before trying again.',
-    path: 'M12 7v6 M12 17v.01',
   },
   {
     id: 'cancelled',
     title: 'Payment cancelled',
     body: 'You can change the amount or come back another time.',
-    path: 'M8.5 8.5l7 7m0-7-7 7',
   },
 ]
 const icons = [
@@ -45,127 +41,113 @@ const icons = [
   <main id="main" class="wrap support" data-page="support">
     <article>
       <div class="opening">
-        <div class="pitch">
-          <div class="eyebrow flex items-center gap-3 font-mono">
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 21 3.6 12.6A5.8 5.8 0 0 1 12 4.5a5.8 5.8 0 0 1 8.4 8.1Z" />
-              <path d="M3 11h5l2-3 3 7 2-4h6" />
-            </svg>
-            Voluntary support
-          </div>
-          <h1>Keep chemistry audible.</h1>
-          <p>ChemistrySonify is free to use. Choose an amount and watch what it makes.</p>
-          <SupportMolecule />
-        </div>
-        <section class="picker grid" aria-labelledby="contribution-title">
-          <div>
-            <h2 id="contribution-title">One-time contribution</h2>
-            <p>Choose an amount in US dollars. No payment will be taken.</p>
-          </div>
-          <fieldset>
-            <legend>
-              Amount <bdi translate="no">USD</bdi>
-            </legend>
-            <div class="amounts grid gap-2">
-              {presets.map((amount, i) => (
-                <label>
-                  <input type="radio" name="amount" value={amount} checked={i === 0} />
-                  <bdi dir="ltr" translate="no">
-                    ${amount}
-                  </bdi>
-                  <small dir="ltr" translate="no">
-                    {displayFormula(previews.find((item) => item.min === amount)!.formula)}
-                  </small>
-                </label>
-              ))}
-            </div>
-            <div class="custom">
-              <label>
-                <input type="radio" name="amount" value="custom" />
-                Custom amount
-              </label>
-              <div class="money" dir="ltr">
-                <span aria-hidden="true" translate="no">
-                  $
-                </span>
-                <input
-                  id="custom-usd"
-                  type="text"
-                  inputmode="decimal"
-                  autocomplete="off"
-                  aria-label="Custom amount"
-                  aria-describedby="amount-error"
-                  placeholder="0.00"
-                />
-                <small
-                  class="shrink-0 whitespace-nowrap"
+        <SupportBench />
+        <div class="picker">
+          <p class="tag">Support</p>
+          <h1>Buy ChemistrySonify something nice.</h1>
+          <p class="lead">
+            It’s free to use. If it helped you hear something new, say thanks with a coffee,
+            breakfast, lunch or any amount you like.
+          </p>
+          <div class="choices grid grid-cols-3" role="group" aria-label="One-time contribution">
+            {treats.map(({ id, price, name, description }, i) => (
+              <button
+                type="button"
+                class="choice"
+                data-treat={id}
+                aria-pressed={id === suggested.id}
+              >
+                {id === suggested.id && <span class="suggested">Suggested</span>}
+                <svg
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
                   aria-hidden="true"
-                  translate="no"
-                  data-custom-formula
-                ></small>
-              </div>
-            </div>
-          </fieldset>
-          <p id="amount-error" class="invalid" role="alert" hidden>
-            Enter a positive amount with up to two decimal places.
+                >
+                  {i === 1 ? (
+                    <>
+                      <ellipse cx="20" cy="26" rx="15" ry="5" />
+                      <circle cx="16" cy="22" r="4" />
+                      <rect x="24" y="12" width="9" height="12" rx="3" />
+                    </>
+                  ) : (
+                    <path
+                      d={
+                        i === 0
+                          ? 'M8 12h20v8a10 10 0 0 1-20 0zM28 14h3a4 4 0 0 1 0 8h-4M12 34h14'
+                          : 'M5 16h30a15 12 0 0 1-30 0zM15 8q-3 3 0 6M22 8q-3 3 0 6'
+                      }
+                    />
+                  )}
+                </svg>
+                <b>{name}</b>
+                <bdi dir="ltr" translate="no">
+                  {formatAmount(price)}
+                </bdi>
+                <small>{description}</small>
+              </button>
+            ))}
+          </div>
+          <p class="divider">or choose your own amount</p>
+          <div class="quick flex flex-wrap justify-center" role="group" aria-label="Amount">
+            {presets.map((amount) => (
+              <button
+                type="button"
+                data-amount={amount}
+                aria-pressed="false"
+                dir="ltr"
+                translate="no"
+              >
+                {formatAmount(amount)}
+              </button>
+            ))}
+          </div>
+          <label class="money" dir="ltr">
+            <span aria-hidden="true" translate="no">
+              $
+            </span>
+            <input
+              id="custom-usd"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              value={suggested.price}
+              aria-label="Custom amount"
+              aria-describedby="range amount-error"
+            />
+            <span translate="no">USD</span>
+          </label>
+          <p id="range" dir="ltr" translate="no">
+            $1 – $1,000,000
+          </p>
+          <p id="amount-error" role="alert" hidden>
+            Enter a whole dollar amount from $1 to $1,000,000.
           </p>
           <div class="total flex flex-wrap items-center justify-between gap-2">
             <span>One-time total</span>
-            <output dir="ltr" translate="no">
-              {formatAmount(String(presets[0]))}
+            <output for="custom-usd" dir="ltr" translate="no">
+              {formatAmount(suggested.price)}
             </output>
           </div>
-          <div class="checkout">
-            <button
-              class="btn flex items-center justify-center gap-2"
-              type="button"
-              data-preview
-              disabled
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                aria-hidden="true"
-              >
-                <rect x="4" y="10" width="16" height="12" rx="3" />
-                <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3" />
-              </svg>
-              <span>Checkout coming soon</span>{' '}
-              <bdi dir="ltr" translate="no">
-                {formatAmount(String(presets[0]))}
-              </bdi>
-            </button>
-            <p class="secure flex items-center gap-2">
-              <InfoIcon name="shield" />
-              <span>Secure checkout through Razorpay or PayPal is planned.</span>
-            </p>
+          <div class="checkout grid gap-3">
+            {['Razorpay', 'PayPal'].map((provider) => (
+              <button type="button" disabled aria-describedby="checkout-note">
+                <span>Pay with {provider}</span>
+                <bdi dir="ltr" translate="no">
+                  {formatAmount(suggested.price)}
+                </bdi>
+              </button>
+            ))}
           </div>
+          <p id="checkout-note">
+            <strong>Checkout coming soon</strong>{' '}
+            <span>Choose an amount in US dollars. No payment will be taken.</span>
+          </p>
           <div class="share">
             <button data-share type="button">
-              <svg
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="1.7"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle cx="5" cy="12" r="3" />
-                <circle cx="18" cy="5" r="3" />
-                <circle cx="18" cy="19" r="3" />
-                <path d="M7.7 10.5 15.3 6.6M7.7 13.5l7.6 4" />
-              </svg>
               Share ChemistrySonify instead
             </button>
             <div role="status" data-share-status></div>
@@ -173,7 +155,38 @@ const icons = [
               Copy this link: <input readonly type="text" dir="ltr" />
             </label>
           </div>
-        </section>
+          <p class="fine">Food and diamonds are illustrations only.</p>
+          <section class="outcomes" aria-labelledby="preview-heading">
+            <h2 id="preview-heading">Payment previews</h2>
+            {outcomes.map(({ id, title, body }) => (
+              <Fragment>
+                <button
+                  type="button"
+                  data-result={id}
+                  aria-haspopup="dialog"
+                  aria-controls={'preview-' + id}
+                >
+                  <span>{title}</span>
+                </button>
+                <dialog
+                  id={'preview-' + id}
+                  aria-labelledby={'title-' + id}
+                  aria-describedby={'notice-' + id + ' info-' + id}
+                >
+                  {id === 'thanks' && <div class="confetti" aria-hidden="true"></div>}
+                  <span class="notice" id={'notice-' + id}>
+                    Preview only. No money has moved.
+                  </span>
+                  <h3 id={'title-' + id}>{title}</h3>
+                  <p id={'info-' + id}>{body}</p>
+                  <button type="button" data-dismiss class="btn primary">
+                    Close
+                  </button>
+                </dialog>
+              </Fragment>
+            ))}
+          </section>
+        </div>
       </div>
       <div class="terms grid">
         <div>
@@ -250,48 +263,6 @@ const icons = [
               {inboxes.support}
             </bdi>
           </a>
-          <section class="outcomes" aria-labelledby="preview-heading">
-            <h3 id="preview-heading">Payment previews</h3>
-            {outcomes.map(({ id, title, body, path }) => (
-              <Fragment>
-                <button
-                  type="button"
-                  data-result={id}
-                  aria-haspopup="dialog"
-                  aria-controls={'preview-' + id}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.7"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <path d={path} />
-                  </svg>
-                  <span>{title}</span>
-                  <InfoIcon name="arrow" />
-                </button>
-                <dialog
-                  id={'preview-' + id}
-                  aria-labelledby={'title-' + id}
-                  aria-describedby={'notice-' + id + ' info-' + id}
-                >
-                  <span class="notice" id={'notice-' + id}>
-                    Preview only. No money has moved.
-                  </span>
-                  <h3 id={'title-' + id}>{title}</h3>
-                  <p id={'info-' + id}>{body}</p>
-                  <button type="button" data-dismiss class="btn primary">
-                    Close
-                  </button>
-                </dialog>
-              </Fragment>
-            ))}
-          </section>
         </div>
         <div class="answers">
           {[support[0], support[4], ...support.slice(7), support[5], support[6]].map(
@@ -316,264 +287,324 @@ const icons = [
   import '../../client/support'
 </script>
 <style>
+  :global(.translation-note:has(+ #main.support) [data-english]) {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
   .support {
     --rule: var(--border);
-    --edge: var(--button-edge);
-    max-width: 1190px;
+    --teal: #2dd4bf;
+    --citrus: #a3e635;
+    --focus: var(--teal);
+    max-width: 1040px;
     overflow-wrap: anywhere;
   }
-
   .opening {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    gap: clamp(2rem, 6vw, 6rem);
-    align-items: center;
-    padding-block: clamp(2.8rem, 4.15vw, 4.5rem);
-  }
-  .eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 0.11em;
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-  .eyebrow svg {
-    width: 1.5rem;
-    height: 1.5rem;
-    color: var(--atom-o);
-  }
-  .pitch {
-    container-type: inline-size;
-  }
-  h1 {
-    font-size: min(13.2cqi, 4.9rem);
-    letter-spacing: -0.066em;
-    line-height: 1.025;
-    margin: 1.2rem 0;
-    text-wrap: balance;
-  }
-  .pitch p {
-    font-size: clamp(1.05rem, 1.5vw, 1.3rem);
-    line-height: 1.55;
-    max-width: 41ch;
-    text-wrap: pretty;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-areas: 'picker bench';
+    gap: 40px;
+    align-items: start;
+    padding: 32px 0;
   }
   .picker {
-    background: var(--surface);
-    padding: clamp(1.5rem, 2.6vw, 2.5rem);
-    border: 1px solid var(--rule);
-    border-radius: 18px;
-    gap: 1.18rem;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .picker h2 {
-    font-size: clamp(1.5rem, 2.15vw, 1.9rem);
-    letter-spacing: -0.036em;
-  }
-  .picker p {
-    font-size: 0.94rem;
-    line-height: 1.5;
-    margin-top: 0.65rem;
-  }
-  fieldset {
+    grid-area: picker;
     min-width: 0;
-    border: 0;
-    margin: 0;
-    padding: 0;
+    font-size: 0.95rem;
   }
-  legend {
-    font-size: 0.84rem;
-    font-weight: 600;
-    padding: 0;
-    margin-bottom: 0.6rem;
-  }
-  legend bdi {
-    font: 500 0.8rem var(--mono);
+  .tag,
+  .divider,
+  .total span,
+  #range,
+  #checkout-note,
+  .money span:last-child,
+  .outcomes h2 {
+    font: 500 0.78rem/1.5 var(--mono);
     color: var(--muted);
-    margin-inline-start: 0.3rem;
   }
-  .picker label {
-    cursor: pointer;
-    color: var(--fg);
-    font: 550 0.95rem/1.35 var(--sans);
-  }
-  .amounts label {
-    position: relative;
-    display: grid;
+  .tag {
+    display: flex;
+    gap: 8px;
     align-items: center;
-    min-height: 48px;
-    border: 1px solid var(--edge);
-    border-radius: 8px;
-    background: var(--bg);
+    margin: 0 0 16px;
   }
-  .amounts input[type='radio'] {
+  .tag::before {
+    content: '';
+    height: 6px;
+    width: 6px;
+    background: var(--citrus);
+  }
+  h1 {
+    font: 800 clamp(30px, 5vw, 50px)/1.025 var(--heading);
+    letter-spacing: -0.036em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .picker .lead {
+    font-size: 0.95rem;
+    margin-top: 0;
+    line-height: 1.55;
+    max-width: 30rem;
+    margin-bottom: 24px;
+  }
+  .choices {
+    gap: 10px;
+    padding-top: 12px;
+  }
+  .picker button {
+    white-space: normal;
+    border-radius: 2px;
+    box-shadow: none;
+  }
+  .picker .choice,
+  .quick button,
+  .outcomes > button {
+    color: var(--fg);
+    background: transparent;
+    border-color: color-mix(in srgb, var(--button-edge) 45%, var(--line));
+  }
+  .choice {
+    position: relative;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px 8px 14px;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+  .picker .choice[aria-pressed='true'] {
+    border-color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--fg);
+  }
+  .choice svg {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 4px;
+  }
+  .choice b {
+    font: 700 1.125rem/1.25 var(--heading);
+    letter-spacing: -0.015em;
+    max-width: 100%;
+  }
+  .choice bdi {
+    font: 500 0.84rem/1.5 var(--mono);
+  }
+  .choice small {
+    color: var(--muted);
+    font: 400 0.79rem/1.35 var(--sans);
+    text-wrap: balance;
+    max-width: 100%;
+  }
+  .suggested {
     position: absolute;
-    inset: 0;
-    margin: 0;
-    height: 100%;
-    width: 100%;
-    opacity: 0;
-    cursor: pointer;
+    top: -11px;
+    padding: 1px 9px;
+    background: var(--bg);
+    border: 1px solid var(--fg);
+    font: 500 0.71rem/1.5 var(--mono);
+    max-width: 100%;
   }
-  .picker label:has(:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
-  }
-  .amounts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .amounts label {
-    place-items: center;
-    padding: 0.5rem 0.15rem;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-  .amounts label:has(:checked) {
-    background: var(--accent);
-    color: var(--on);
-    border-color: var(--accent);
-    font-weight: 700;
-  }
-
-  .custom {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.6rem;
-    margin-top: 0.9rem;
-  }
-  .custom label {
+  .divider {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
-    min-height: 44px;
+    gap: 12px;
+    margin: 20px 0 12px;
+    text-align: center;
   }
-  .custom input[type='radio'] {
-    width: 18px;
-    height: 18px;
-    min-height: 0;
-    flex: none;
-    margin: 0;
-    accent-color: var(--accent);
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .quick {
+    gap: 8px;
+  }
+  .quick button {
+    font: 500 0.9rem var(--mono);
+    padding: 7px 16px;
+  }
+  .quick button[aria-pressed='true'] {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
   }
   .money {
     display: flex;
     align-items: center;
-    border: 1px solid var(--edge);
-    border-radius: 8px;
-    background: var(--bg);
-    padding-inline: 0.95rem;
+    gap: 10px;
+    margin-top: 14px;
+    border: 1px solid var(--button-edge);
+    padding: 6px 16px;
+    cursor: text;
+  }
+  .money:focus-within {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .money span {
+    font: 500 1.6rem var(--mono);
     color: var(--muted);
   }
   .money input {
-    color: var(--fg);
-    width: 100%;
+    flex: 1;
     min-width: 0;
-    font: 500 1.1rem var(--mono);
-    background: none;
-    box-shadow: none;
-    border: 0;
-    padding: 0.65rem;
-  }
-  .money input::placeholder {
-    color: var(--faint);
-  }
-  .money:focus-within {
-    outline: 3px solid var(--focus);
-    outline-offset: 3px;
-  }
-  .money input:focus-visible {
-    outline: none;
-  }
-  .custom:has(:checked) .money,
-  .money:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
-  }
-  .money:has([aria-invalid='true']) {
-    border-color: #ff988a;
-    box-shadow: none;
-  }
-  .picker p.invalid {
-    border-inline-start: 2px solid var(--fg);
-    padding-inline-start: 0.75rem;
-    margin: 0;
     color: var(--fg);
+    border: 0;
+    background: transparent;
+    padding: 6px 0;
+    font: 600 1.75rem var(--mono);
+    outline: 0;
+    box-shadow: none;
+  }
+  #range {
+    margin: 4px 0 0;
+    text-align: end;
+  }
+  #amount-error {
+    font-size: 0.85rem;
+    color: #ff9988;
+    margin-top: 4px;
   }
   .total {
+    margin: 10px 0 18px;
+    padding-top: 14px;
     border-top: 1px solid var(--rule);
-    padding-top: 1rem;
-    color: var(--muted);
-    font-size: 0.95rem;
   }
   output {
-    font: 600 1.55rem var(--heading);
+    font: 800 clamp(2.125rem, 5vw, 3rem)/1 var(--heading);
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.035em;
+  }
+  .checkout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .checkout button:disabled {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-height: 64px;
+    padding: 10px 16px;
+    border: 1px solid var(--teal);
+    text-align: start;
     color: var(--fg);
-  }
-  .money small,
-  .amounts small {
-    font: 500 0.81rem var(--mono);
-    color: var(--muted);
-  }
-  .amounts label:has(:checked) small {
-    color: inherit;
-  }
-  .amounts label bdi {
-    font-size: 1.15rem;
-    font-weight: 650;
-  }
-  .picker button {
-    width: 100%;
-    border-radius: 9px;
-    min-height: 48px;
-    white-space: normal;
-  }
-  .picker [data-preview]:disabled {
-    min-height: 54px;
-    background: var(--accent);
-    color: var(--on);
+    background: none;
     opacity: 0.78;
-    flex-wrap: wrap;
-    border: 1px solid var(--accent);
-    cursor: not-allowed;
-    line-height: 1.4;
+    font-size: 0.88rem;
   }
-  [data-preview] bdi {
-    font-variant-numeric: tabular-nums;
+  .checkout button:disabled:first-child {
+    background: var(--teal);
+    color: var(--black);
   }
-  .picker p.secure {
-    font-size: 0.8rem;
-    margin: 0.85rem auto 0;
-    justify-content: center;
-    line-height: 1.5;
+  .checkout bdi {
+    font: 700 1.3rem var(--heading);
   }
-  .secure :global(svg) {
-    color: var(--atom-o);
-    width: 1.25rem;
-    height: 1.25rem;
+  #checkout-note {
+    margin-top: 10px;
+    font-weight: 400;
   }
-  .share {
-    border-top: 1px solid var(--rule);
-    padding-top: 0.85rem;
+  #checkout-note strong {
+    display: block;
+    color: var(--fg);
+    font-weight: 600;
   }
   .share button {
-    background: transparent;
-    border-color: transparent;
-    font-size: 0.93rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-align: start;
+    padding: 0;
+    background: none;
+    border: 0;
+    margin-top: 6px;
   }
-  .share button:hover {
-    background: var(--panel);
-  }
-  [data-share-status]:not(:empty),
-  .manual:not([hidden]) {
-    display: block;
-    text-align: center;
-    font-size: 0.875rem;
-    margin-block: 0.4rem;
+  .share,
+  .fine {
+    font-size: 0.85rem;
     color: var(--muted);
   }
+  .fine {
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    margin: 10px 0;
+  }
   .manual input {
+    min-width: 0;
+    width: 100%;
     font-size: 1rem;
+  }
+  .outcomes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .outcomes > button {
+    padding: 6px 10px;
+    font: 500 0.8rem var(--mono);
+  }
+  .outcomes dialog {
+    width: min(28rem, calc(100% - 32px));
+    background: var(--bg);
+    border: 1px solid var(--teal);
+    padding: clamp(20px, 4vw, 32px);
+    border-radius: 2px;
+    margin: auto;
+    color: var(--fg);
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.65);
+  }
+  .notice {
+    font: 500 0.85rem/1.5 var(--mono);
+    color: var(--teal);
+  }
+  dialog h3 {
+    font: 800 2rem/1.1 var(--heading);
+    letter-spacing: -0.03em;
+    margin-top: 18px;
+  }
+  dialog p {
+    margin: 12px 0 20px;
+  }
+  dialog button {
+    width: 100%;
+  }
+  .confetti {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+  }
+  @media (hover: hover) {
+    .choices .choice:hover,
+    .quick button:hover,
+    .outcomes > button:hover {
+      border-color: var(--fg);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .choice,
+    .quick button {
+      transition: transform 0.2s;
+    }
+    @media (hover: hover) {
+      .choice:hover,
+      .quick button:hover {
+        transform: translateY(-2px);
+      }
+    }
+    h1 {
+      animation: rise 0.55s ease-out;
+    }
+    @keyframes rise {
+      from {
+        transform: translateY(12px);
+        opacity: 0;
+      }
+    }
   }
   .terms {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -613,76 +644,6 @@ const icons = [
   .free a {
     border-radius: 0.5rem;
     white-space: normal;
-  }
-  .outcomes {
-    margin-top: 2.15rem;
-    padding: 1.25rem;
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    max-width: 23rem;
-  }
-  .outcomes > h3 {
-    font: 500 0.79rem/1.5 var(--mono);
-    color: var(--muted);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 0.6rem;
-  }
-  .outcomes > button {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    text-align: start;
-    border: 0;
-    width: 100%;
-    padding: 0.8rem 0.15rem;
-    font-weight: 510;
-    background: none;
-    white-space: normal;
-  }
-  .outcomes > button + dialog + button {
-    border-top: 1px solid var(--rule);
-  }
-  .outcomes > button :global(svg:last-child) {
-    color: var(--muted);
-  }
-  .outcomes > button:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.25rem;
-  }
-  [data-result='thanks'] svg {
-    color: var(--atom-o);
-  }
-  [data-result='failed'] svg {
-    color: var(--atom-c);
-  }
-  .outcomes dialog {
-    width: min(28rem, calc(100vw - 2rem));
-    padding: clamp(1.25rem, 4vw, 2rem);
-    margin: auto;
-    border-radius: 14px;
-    border-color: var(--button-edge);
-    animation: none;
-  }
-  dialog .notice {
-    display: block;
-    border-inline-start: 2px solid var(--atom-o);
-    padding-inline-start: 0.68rem;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: var(--muted);
-  }
-  dialog h3 {
-    font-size: 1.9rem;
-    line-height: 1.2;
-    margin-top: 1.5rem;
-  }
-  dialog p {
-    margin: 0.75rem 0 1.6rem;
-    line-height: 1.6;
-  }
-  dialog button {
-    width: 100%;
-    border-radius: 8px;
   }
   .impact,
   .faq {
@@ -783,7 +744,6 @@ const icons = [
     padding-top: 0.4rem;
   }
   @media (hover: hover) {
-    .amounts label:hover,
     .priorities details:hover {
       border-color: var(--fg);
     }
@@ -791,34 +751,31 @@ const icons = [
       color: var(--muted);
     }
   }
-  @media (max-width: 1040px) {
-    .opening {
-      gap: 2rem;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+
+  @media (max-width: 860px) {
+    :global(html:has(#main.support) body > header[data-away]) {
+      transform: none;
     }
-  }
-  @media (max-width: 850px) {
+    .support {
+      max-width: 620px;
+    }
     .opening {
       grid-template-columns: minmax(0, 1fr);
-      padding-block: 2.25rem;
-      gap: 1.5rem;
+      grid-template-areas: 'bench' 'picker';
+      gap: 20px;
+      padding: 20px 0 24px;
     }
-    .terms {
-      grid-template-columns: 1fr;
-      gap: 1rem;
+    .picker :is(button, input) {
+      scroll-margin-top: 276px;
     }
-    .outcomes {
-      margin: 1rem 0;
-      max-width: none;
-    }
-
     h1 {
-      font-size: min(12.75cqi, 3.75rem);
-      margin: 1rem 0;
+      font-size: clamp(28px, 8vw, 40px);
     }
+    .terms,
+    .priorities,
     .faq {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1.25rem;
+      gap: 1rem;
     }
     .faq h2 {
       max-width: none;
@@ -826,97 +783,58 @@ const icons = [
     .support-email {
       margin-top: 0.4rem;
     }
-    .support {
-      max-width: 620px;
-    }
-    .priorities {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.75rem;
-      margin-top: 1.25rem;
-    }
     .symbols {
       margin-bottom: 0.8rem;
     }
   }
-  @media (max-width: 559px) {
-    .eyebrow {
-      font-size: 0.72rem;
+  @media (max-width: 520px) {
+    .choices {
+      gap: 6px;
     }
-    .picker {
-      padding: 1.15rem;
-      gap: 1rem;
-      border-radius: 14px;
+    .choice {
+      padding: 14px 3px 12px;
     }
-    .amounts label {
-      font-size: 0.875rem;
+    .choice svg {
+      width: 36px;
+      height: 36px;
     }
-    .picker button,
-    .amounts label {
-      min-height: 44px;
+    .choice b {
+      font-size: clamp(0.875rem, 4.25vw, 1rem);
+      hyphens: auto;
     }
-    .picker p {
-      font-size: 0.88rem;
+    .choice small {
+      display: none;
     }
-    .answers summary {
+    .suggested {
+      font-size: 0.66rem;
+      padding-inline: 3px;
+    }
+    .quick {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .quick button {
+      padding: 6px 1px;
+      font-size: 0.83rem;
+    }
+    .checkout {
+      grid-template-columns: 1fr;
+    }
+    .answers summary,
+    .free p {
       font-size: 1rem;
     }
     .terms p {
       font-size: 0.86rem;
     }
-    .terms {
-      padding-block: 1.4rem;
-    }
-    .custom {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.2rem;
-      margin-top: 0.5rem;
-    }
-    .amounts label bdi {
-      font-size: 1rem;
-    }
-    .amounts small {
-      font-size: 0.75rem;
-    }
-    .opening {
-      padding-block: 1.8rem;
-      gap: 1.4rem;
-    }
-    .pitch p {
-      font-size: 1rem;
-    }
-    .picker [data-preview]:disabled {
-      font-size: 0.9rem;
-      padding: 0.6rem 0.4rem;
-    }
-    .picker .share button {
-      font-size: 0.88rem;
-      padding: 0.5rem;
-    }
-    .picker p.secure {
-      font-size: 0.78rem;
-    }
-    .free a {
-      padding-inline: 0.8rem;
-    }
-    .free p {
-      font-size: 1rem;
-    }
-    output {
-      font-size: 1.28rem;
+  }
+  @media (max-height: 510px) {
+    .picker :is(button, input) {
+      scroll-margin-top: 0;
     }
   }
-  @media (max-width: 380px) {
-    .amounts {
-      gap: 0.35rem;
-    }
-    .picker {
-      padding: 1rem 0.85rem;
-    }
-    .amounts label {
-      font-size: 0.8rem;
-    }
-  }
-  :global(html[dir='rtl']) .support :is(h1, h2, summary, strong, .eyebrow) {
+  :global(html[dir='rtl']) .support :is(h1, h2, summary, strong, b) {
     letter-spacing: normal;
     line-height: 1.35;
   }

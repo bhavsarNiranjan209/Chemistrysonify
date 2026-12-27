@@ -40,8 +40,8 @@ export const support = [
     title: 'How should I choose an amount?',
     text: [
       'Begin by deciding whether a contribution fits your circumstances. There is no amount you need to spend to make good use of the site. The suggested amounts provide starting points for the preview. They represent the same kind of one-time support. None of them unlocks a membership, additional instruments, faster replies or special access to future work.',
-      'Try a custom amount below $5 for hydrogen or $100 and above for benzene. Press Play to hear one note per atom in the selected molecule.',
-      'Pick one of the options to see it reflected in the total. To try a different value, choose the custom option and enter a positive amount with up to two decimal places. Check the total again after any change. A blank or invalid amount cannot be used for a contribution.',
+      'Choose coffee, breakfast or lunch. The bench shows up to eight items. At $1,000,000 a diamond appears.',
+      'Enter a whole dollar amount from $1 to $1,000,000.',
       'There is no need to decide now. Closing this page leaves you free to come back later and choose again. We do not save your preview as a pledge or ask for an email address to remind you about it.',
     ],
   },

@@ -1,22 +1,41 @@
-export const presets = [5, 10, 25, 50] as const
-// Amounts are illustrative. Each threshold changes the drawing, never the terms.
-export const previews = [
-  { min: 0, formula: 'H2' },
-  { min: presets[0], formula: 'CO2' },
-  { min: presets[1], formula: 'NH3' },
-  { min: presets[2], formula: 'CH4' },
-  { min: presets[3], formula: 'C2H6' },
-  { min: 100, formula: 'C6H6' },
+export const treats = [
+  { id: 'coffee', name: 'Coffee', price: 3, description: 'Fuel for late-night formulas.' },
+  { id: 'breakfast', name: 'Breakfast', price: 8, description: 'Eggs, toast, a good start.' },
+  { id: 'lunch', name: 'Lunch', price: 15, description: 'A warm bowl at midday.' },
 ] as const
+export const suggested = treats[1]
+export const presets = [5, 10, 50, 200, 500] as const
+export const maximum = 1_000_000
+export const capacity = 8
+const usd = new Intl.NumberFormat('en-US', {
+  currency: 'USD',
+  style: 'currency',
+  maximumFractionDigits: 0,
+})
+export const formatAmount = usd.format
 
 export function contribution(value: string) {
-  const decimal = value
-    .trim()
-    .replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 15))
-    .replace(/[,٫]/g, '.')
-  if (!/^(?:[0-9]+(?:\.\d{0,2})?|\.\d{1,2})$/.test(decimal)) return null
-  const [whole, fraction = ''] = decimal.split('.')
-  const minor = Number(whole + fraction.padEnd(2, '0'))
-  if (!Number.isSafeInteger(minor) || minor < 1) return null
-  return '$' + Math.floor(minor / 100) + '.' + String(minor % 100).padStart(2, '0')
+  const digits = value.trim().replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 15))
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(digits)) return null
+  const amount = Number(digits.replaceAll(',', ''))
+  return amount >= 1 && amount <= maximum ? amount : null
+}
+
+export function benchPreview(amount: number, treat: (typeof treats)[number]) {
+  const diamond = amount === maximum
+  const count = diamond ? 1 : Math.floor(amount / treat.price)
+  return {
+    item: diamond ? 'diamond' : treat.id,
+    count,
+    shown: Math.min(capacity, Math.max(1, count)),
+    label: diamond
+      ? 'carbon'
+      : amount < 10
+        ? 'treat'
+        : amount < 50
+          ? 'meal'
+          : amount < 500
+            ? 'feast'
+            : 'cafe',
+  }
 }

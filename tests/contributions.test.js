@@ -1,37 +1,65 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { contribution, presets } from '../src/lib/contributions.ts'
+import {
+  contribution,
+  presets,
+  formatAmount,
+  benchPreview,
+  treats,
+  suggested,
+} from '../src/lib/contributions.ts'
 
-test('USD previews follow presets and decimal input', () => {
+test('Support uses whole USD, including Arabic input and grouped thousands', () => {
+  assert.deepEqual(presets.map(formatAmount), ['$5', '$10', '$50', '$200', '$500'])
   assert.deepEqual(
-    presets.map((n) => contribution(String(n))),
-    ['$5.00', '$10.00', '$25.00', '$50.00'],
+    treats.map((t) => t.price),
+    [3, 8, 15],
   )
-  for (const [raw, result] of [
-    ['18.35', '$18.35'],
-    ['0,1', '$0.10'],
-    ['.02', '$0.02'],
-    ['12.', '$12.00'],
-    ['٢٥٫٠٩', '$25.09'],
-    ['0009', '$9.00'],
+  assert.equal(suggested.id, 'breakfast')
+  for (const [raw, amount] of [
+    ['1', 1],
+    ['٢٥', 25],
+    ['۰۰۱۲', 12],
+    [' 0009 ', 9],
+    ['999999', 999999],
+    ['1,000,000', 1000000],
   ])
-    assert.equal(contribution(raw), result)
+    assert.equal(contribution(raw), amount)
+  assert.equal(formatAmount(1000000), '$1,000,000')
 })
-test('invalid amounts have no preview', () => {
-  for (const value of [
+test('Out-of-range and malformed values have no preview', () => {
+  for (const raw of [
     '',
     ' ',
-    '.',
     '0',
     '-1',
-    '0.00',
-    '1.234',
-    '9,9,1',
+    '0.1',
+    '1.23',
+    '1,2',
+    '12,34',
     '1e4',
     'NaN',
-    '99999999999999999',
-    '$10',
     '1 2',
+    '$10',
+    '1000001',
+    '1,000,001',
+    '99999999999999999',
   ])
-    assert.equal(contribution(value), null)
+    assert.equal(contribution(raw), null, raw)
+})
+test('The bench preserves the selected treat, caps the drawing and reserves the diamond for the maximum', () => {
+  for (const t of treats) {
+    assert.equal(benchPreview(1, t).count, 0)
+    assert.equal(benchPreview(1, t).shown, 1)
+    assert.equal(benchPreview(3 * t.price, t).shown, 3)
+    assert.equal(benchPreview(999999, t).item, t.id)
+    assert.equal(benchPreview(999999, t).shown, 8)
+    assert.equal(benchPreview(999999, t).count, Math.floor(999999 / t.price))
+    assert.deepEqual(benchPreview(1000000, t), {
+      item: 'diamond',
+      count: 1,
+      shown: 1,
+      label: 'carbon',
+    })
+  }
 })

@@ -1,105 +1,150 @@
-import { play, stop } from '../audio/engine'
 import { English } from '../i18n/en.js'
-import { contribution, previews } from '../lib/contributions'
+import {
+  benchPreview,
+  contribution,
+  formatAmount,
+  maximum,
+  suggested,
+  treats,
+} from '../lib/contributions'
 import { href } from '../lib/paths'
+import { celebrate, playEffect, silence } from './support-effects'
 
 const picker = document.querySelector<HTMLElement>('.picker')!
-const custom = picker.querySelector<HTMLInputElement>('input[value=custom]')!
 const field = picker.querySelector<HTMLInputElement>('#custom-usd')!
-const customFormula = picker.querySelector<HTMLElement>('[data-custom-formula]')!
 const error = picker.querySelector<HTMLElement>('#amount-error')!
 const total = picker.querySelector('output')!
-const buttonAmount = picker.querySelector<HTMLElement>('[data-preview] bdi')!
-const orbit = document.querySelector<SVGCircleElement>('[data-orbit]')!
-const models = document.querySelectorAll<SVGGElement>('[data-molecule]')
-const captions = document.querySelectorAll<HTMLElement>('[data-caption]')
-const formulaLabels = new Map(
-  Array.from(captions, (caption) => [
-    caption.dataset.caption,
-    caption.querySelector('bdi')!.textContent,
-  ]),
-)
-const listen = document.querySelector<HTMLButtonElement>('[data-listen]')!
-const playLabel = listen.querySelector<HTMLElement>('[data-play]')!
-const stopLabel = listen.querySelector<HTMLElement>('[data-stop]')!
-const audioError = document.querySelector<HTMLElement>('.audio-error')!
+const cards = picker.querySelectorAll<HTMLButtonElement>('[data-treat]')
+const quick = picker.querySelectorAll<HTMLButtonElement>('[data-amount]')
+const bench = document.querySelector<HTMLElement>('.bench')!
+const positions = bench.querySelectorAll<SVGGElement>('[data-position]')
+const count = bench.querySelector<HTMLElement>('[data-count]')!
+const more = bench.querySelector<HTMLElement>('[data-more]')!
+const sound = bench.querySelector<HTMLButtonElement>('[data-sound]')!
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+let selected: (typeof treats)[number] = suggested
+let amount: number | null = suggested.price
 
-function endPreview() {
-  stop()
-  playLabel.hidden = false
-  stopLabel.hidden = true
+function effect(name: Parameters<typeof playEffect>[0]) {
+  if (sound.ariaPressed === 'true') playEffect(name)
 }
+sound.onclick = () => {
+  const enabled = sound.ariaPressed !== 'true'
+  sound.ariaPressed = String(enabled)
+  sound.querySelectorAll('span').forEach((span, i) => {
+    span.hidden = enabled ? i === 1 : i === 0
+  })
+  if (enabled) effect('clink')
+  else silence()
+}
+window.addEventListener('pagehide', silence)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) silence()
+})
 
 function render() {
-  const selected = picker.querySelector<HTMLInputElement>('input:checked')!
-  const amount = contribution(selected === custom ? field.value : selected.value)
-  const invalid = !amount && !!field.value.trim()
-  error.hidden = !invalid
-  field.setAttribute('aria-invalid', String(invalid))
-  total.textContent = amount ?? '—'
-  buttonAmount.textContent = amount ?? ''
-
-  // The dot moves within each range as well as between the preset molecules.
-  const dollars = amount ? Number(amount.slice(1)) : 0
-  const selectedModel = dollars ? previews.findLast((item) => dollars >= item.min) : undefined
-  // Keep the formula visible when a mobile keyboard pushes the figure offscreen.
-  customFormula.textContent = custom.checked
-    ? (formulaLabels.get(selectedModel?.formula) ?? '')
-    : ''
-  const angle = Math.log1p(dollars) * 1.15
-  orbit.setAttribute('cx', String(245 * Math.cos(angle)))
-  orbit.setAttribute('cy', String(88 * Math.sin(angle)))
-  orbit.toggleAttribute('hidden', !amount)
-  if (listen.dataset.formula === (selectedModel?.formula ?? '')) return
-  endPreview()
-  audioError.hidden = true
-  listen.disabled = !selectedModel
-  listen.dataset.formula = selectedModel?.formula ?? ''
-  models.forEach((model) =>
-    model.toggleAttribute('data-active', model.dataset.molecule === selectedModel?.formula),
+  amount = contribution(field.value)
+  error.hidden = amount !== null
+  field.setAttribute('aria-invalid', String(!error.hidden))
+  cards.forEach((card) =>
+    card.setAttribute('aria-pressed', String(card.dataset.treat === selected.id)),
   )
-  captions.forEach((caption) => {
-    caption.hidden = caption.dataset.caption !== selectedModel?.formula
+  quick.forEach((button) =>
+    button.setAttribute('aria-pressed', String(Number(button.dataset.amount) === amount)),
+  )
+  const value = amount ? formatAmount(amount) : '—'
+  if (total.textContent !== value && !reduced.matches) {
+    total.getAnimations().forEach((animation) => animation.cancel())
+    total.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }],
+      260,
+    )
+  }
+  total.textContent = value
+  picker.querySelectorAll('.checkout bdi').forEach((node) => {
+    node.textContent = amount ? value : ''
+  })
+
+  const preview = amount ? benchPreview(amount, selected) : null
+  bench.querySelectorAll<HTMLElement>('[data-caption]').forEach((el) => {
+    el.hidden = el.dataset.caption !== preview?.item
+  })
+  bench.querySelectorAll<HTMLElement>('[data-label]').forEach((el) => {
+    el.hidden = el.dataset.label !== preview?.label
+  })
+  count.hidden = !preview || preview.item === 'diamond'
+  count.textContent = preview?.count ? '× ' + preview.count.toLocaleString('en-US') : '< 1'
+  more.hidden = !preview || preview.count <= preview.shown
+  const size = preview?.shown ?? 0
+  const spacing = size <= 3 ? 160 : size <= 5 ? 124 : size <= 7 ? 100 : 86
+  const scale =
+    preview?.item === 'diamond' ? 2.1 : size === 1 ? 1.85 : size <= 3 ? 1.35 : size <= 5 ? 1 : 0.86
+  positions.forEach((slot, i) => {
+    if (!preview || i >= size) {
+      slot.setAttribute('display', 'none')
+      return
+    }
+    const use = slot.querySelector('use')!
+    const source = '#' + preview.item
+    const entering = slot.hasAttribute('display') || use.getAttribute('href') !== source
+    slot.style.setProperty('--delay', i * 55 + 'ms')
+    slot.removeAttribute('display')
+    slot.setAttribute(
+      'transform',
+      'translate(' + (350 + (i - (size - 1) / 2) * spacing) + ' 284) scale(' + scale + ')',
+    )
+    if (entering) {
+      use.setAttribute('href', source)
+      const item = slot.querySelector('.item')!
+      item.classList.add('enter')
+    }
   })
 }
-
-listen.addEventListener('click', async () => {
-  if (playLabel.hidden) return endPreview()
-  const caption = document.querySelector<HTMLElement>('[data-caption]:not([hidden])')
-  if (!caption) return
-  audioError.hidden = true
-  playLabel.hidden = true
-  stopLabel.hidden = false
-  try {
-    await play(JSON.parse(caption.dataset.score!), { instrument: 'bell', volume: 0.42 }, endPreview)
-  } catch {
-    endPreview()
-    audioError.hidden = false
+bench.addEventListener('animationend', (event) => {
+  if (event.target instanceof SVGGElement) event.target.classList.remove('enter')
+})
+cards.forEach((card, i) => {
+  card.onclick = () => {
+    selected = treats[i]
+    field.value = String(selected.price)
+    render()
+    effect(selected.id)
   }
 })
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) endPreview()
+quick.forEach((button) => {
+  button.onclick = () => {
+    const previous = amount
+    field.value = button.dataset.amount!
+    render()
+    effect(previous && amount && amount < previous ? 'tick' : selected.id)
+  }
 })
-window.addEventListener('pagehide', endPreview)
-function enterCustom() {
-  custom.checked = true
+field.oninput = () => {
+  const previous = amount
   render()
+  if (amount === maximum && previous !== maximum) effect('diamond')
 }
-field.addEventListener('input', enterCustom)
-field.addEventListener('focus', enterCustom)
-picker.addEventListener('change', (event) => {
-  if (event.target === custom) field.focus()
-  render()
-})
 window.addEventListener('pageshow', render)
 render()
 
 // These examples are local dialogs only. No URL parameter or client state proves a payment.
-document.querySelectorAll<HTMLButtonElement>('[data-result]').forEach((button) => {
+picker.querySelectorAll<HTMLButtonElement>('[data-result]').forEach((button) => {
   const dialog = document.getElementById(button.getAttribute('aria-controls')!) as HTMLDialogElement
+  const confetti = dialog.querySelector<HTMLElement>('.confetti')
   button.onclick = () => {
-    endPreview()
     dialog.showModal()
+    if (confetti) {
+      effect('cheers')
+      if (!reduced.matches) {
+        bench.toggleAttribute('data-cheers', true)
+        celebrate(confetti)
+      }
+    }
+  }
+  dialog.onclose = () => {
+    confetti?.replaceChildren()
+    bench.removeAttribute('data-cheers')
+    button.focus({ preventScroll: true })
   }
   dialog.querySelector<HTMLButtonElement>('[data-dismiss]')!.onclick = () => dialog.close()
 })

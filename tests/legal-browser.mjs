@@ -148,76 +148,54 @@ try {
             assert.equal(await second.locator('p:visible').count(), 3)
           } else if (slug === 'support') {
             const picker = page.locator('.picker')
-            assert.ok(await picker.locator('[data-preview]').isDisabled())
-            assert.ok(await picker.locator('[data-checkout-button]').isHidden())
+            const providers = picker.locator('.checkout button')
             const total = picker.locator('output')
-            const button = picker.locator('[data-preview]')
             const field = picker.locator('#custom-usd')
-            assert.equal(await field.getAttribute('inputmode'), 'decimal')
-            assert.equal(await total.innerText(), '$5.00')
-            const listen = page.locator('[data-listen]')
-            const checkModel = async (formula) => {
-              const active = page.locator('[data-molecule][data-active]')
-              const caption = page.locator('[data-caption]:visible')
-              assert.equal(await listen.isDisabled(), !formula)
-              if (!formula) {
-                assert.equal(await active.count(), 0)
-                assert.equal(await caption.count(), 0)
-                return
-              }
-              assert.equal(await active.getAttribute('data-molecule'), formula)
-              assert.equal(await caption.getAttribute('data-caption'), formula)
-              const score = JSON.parse(await caption.getAttribute('data-score'))
-              const atoms = await active.locator('text').allTextContents()
-              assert.deepEqual(score.map((note) => note.symbol).sort(), atoms.sort())
-            }
-            await checkModel('CO2')
-            await listen.click()
-            await listen.locator('[data-stop]').waitFor()
-            await listen.click()
-            await listen.locator('[data-play]').waitFor()
-            assert.ok(await page.locator('.audio-error').isHidden())
-            for (const [n, formula] of [
-              [10, 'NH3'],
-              [50, 'C2H6'],
-              [5, 'CO2'],
-              [25, 'CH4'],
+            const items = page.locator('[data-position]:not([display]) use')
+            const sound = page.locator('[data-sound]')
+            assert.equal(await field.getAttribute('inputmode'), 'numeric')
+            assert.equal(await total.innerText(), '$8')
+            assert.equal(await items.first().getAttribute('href'), '#breakfast')
+            assert.deepEqual(await providers.locator('span').allTextContents(), [
+              'Pay with Razorpay',
+              'Pay with PayPal',
+            ])
+            assert.equal(await picker.locator('.checkout button:disabled').count(), 2)
+            if (width === 390)
+              assert.equal((await page.locator('.bench').boundingBox()).height, 260)
+            await sound.click()
+            assert.equal(await sound.getAttribute('aria-pressed'), 'false')
+            for (const [id, price] of [
+              ['coffee', 3],
+              ['breakfast', 8],
+              ['lunch', 15],
             ]) {
-              const radio = picker.locator('input[value="' + n + '"]')
-              await radio.check()
-              await checkModel(formula)
-              assert.equal(await total.innerText(), '$' + n + '.00')
-              assert.ok((await button.innerText()).includes('$' + n + '.00'))
+              const choice = picker.locator('[data-treat="' + id + '"]')
+              await choice.click()
+              assert.equal(await choice.getAttribute('aria-pressed'), 'true')
+              assert.equal(await items.count(), 1)
+              assert.equal(await items.first().getAttribute('href'), '#' + id)
+              assert.equal(await total.innerText(), '$' + price)
             }
-            for (const [input, expected, formula] of [
-              ['-4', '—'],
-              ['0', '—'],
-              ['4.567', '—'],
-              ['18.35', '$18.35', 'NH3'],
-              ['', '—'],
-              ['0,5', '$0.50', 'H2'],
-              ['99.99', '$99.99', 'C2H6'],
-              ['100', '$100.00', 'C6H6'],
-              ['٢٥٫١', '$25.10', 'CH4'],
-            ]) {
-              await field.fill(input)
-              await checkModel(formula)
-              assert.equal(
-                await picker.locator('[data-custom-formula]').textContent(),
-                formula ? await page.locator('[data-caption]:visible bdi').textContent() : '',
-              )
-              assert.ok(await picker.locator('[value=custom]').isChecked())
-              assert.equal(await total.innerText(), expected)
-              assert.equal(
-                await picker.locator('[role=alert]').isVisible(),
-                !!input && expected === '—',
-              )
-              assert.equal(
-                await button.locator('bdi').textContent(),
-                expected === '—' ? '' : expected,
-              )
-              assert.ok(await button.isDisabled())
+            for (const n of [5, 10, 50, 200, 500]) {
+              await picker.locator('[data-amount="' + n + '"]').click()
+              assert.equal(await items.count(), Math.min(8, Math.max(1, Math.floor(n / 15))))
+              assert.equal(await total.innerText(), '$' + n)
+              assert.deepEqual(await providers.locator('bdi').allTextContents(), ['$' + n, '$' + n])
             }
+            for (const raw of ['-4', '0', '18.35', '', '1000001']) {
+              await field.fill(raw)
+              assert.equal(await items.count(), 0)
+              assert.equal(await total.innerText(), '—')
+              assert.ok(await picker.locator('[role=alert]').isVisible())
+            }
+            await field.fill('٢٥')
+            assert.equal(await total.innerText(), '$25')
+            await field.fill('1000000')
+            assert.equal(await total.innerText(), '$1,000,000')
+            assert.equal(await items.count(), 1)
+            assert.equal(await items.first().getAttribute('href'), '#diamond')
+            assert.equal(await picker.locator('.checkout button:disabled').count(), 2)
             for (const state of ['thanks', 'failed', 'cancelled']) {
               const trigger = page.locator('[data-result="' + state + '"]')
               await trigger.press('Enter')
@@ -228,7 +206,7 @@ try {
               else await dialog.locator('[data-dismiss]').click()
               assert.ok(await dialog.isHidden())
               assert.ok(await trigger.evaluate((el) => document.activeElement === el))
-              assert.ok(await button.isDisabled())
+              assert.equal(await picker.locator('.checkout button:disabled').count(), 2)
             }
             await picker.screenshot({ path: resolve(output, name + '-preview.png') })
           } else {
