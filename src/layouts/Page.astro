@@ -5,7 +5,6 @@ import '../styles/contrast.css'
 import '../styles/utilities.css'
 import '../styles/languages.css'
 import LanguageButton from '../components/LanguageButton.astro'
-import LanguageSettings from '../components/LanguageSettings.astro'
 import languageInit from '../client/language-init.ts?worker&url'
 import languageScript from '../client/languages.ts?worker&url'
 import { siteConfig } from '../../site.config.js'
@@ -25,7 +24,7 @@ interface Props {
   path: string
   section?: string
   faq?: readonly { question: string; answer: string }[]
-  article?: { published: string; author: string; cover: string; alt: string; media: boolean }
+  article?: { published: string; cover: string; alt: string; media: boolean }
 }
 const { title, description, path, section, article, faq } = Astro.props
 const blog = path.startsWith('blog/')
@@ -59,7 +58,6 @@ const structured = JSON.stringify({
     headline: title,
     image,
     datePublished: article.published,
-    author: { '@type': 'Organization', name: article.author },
   }),
   name: fullTitle,
   url,
@@ -113,13 +111,14 @@ const structured = JSON.stringify({
     ></script>
     <script>
       import '../core/shared.js'
-      import { bindLanguageButtons } from '../client/language-buttons'
       // Studio scrolls the body on phones. Ignore scrolls inside tables and dialogs.
       const bar = document.querySelector<HTMLElement>('body > header')!
       const { body } = document
       const loadLanguages = () => import(/* @vite-ignore */ body.dataset.languages!)
       if (document.documentElement.lang !== 'en-US') void loadLanguages()
-      bindLanguageButtons(loadLanguages)
+      document
+        .querySelector('#languages')!
+        .addEventListener('beforetoggle', () => void loadLanguages(), { once: true })
       let last = 0
       function followScroll() {
         const top = Math.max(scrollY, body.scrollTop)
@@ -149,40 +148,34 @@ const structured = JSON.stringify({
       Skip to content
     </a>
     <header>
-      <div class="wrap bar" data-information={information || undefined}>
+      <div class="wrap bar">
         <a class="brand" href={href()}>
           <span class="logo" set:html={icon('atom')} />
           Chemistry<span class="brand-accent">Sonify</span>
         </a>
-        {!information && (
-          <nav id="nav" aria-label="Main">
-            {routes
-              .filter((r) => !['missing', 'contact', 'privacy', 'terms', 'support'].includes(r.id))
-              .map((r) => (
-                <a
-                  href={href(r.path)}
-                  class:list={[{ 'create-tab': r.id === 'create' }]}
-                  aria-current={
-                    r.path === path ? 'page' : section === r.id ? 'location' : undefined
-                  }
-                >
-                  {r.label}
-                </a>
-              ))}
-          </nav>
-        )}
+        <nav id="nav" aria-label="Main">
+          {routes
+            .filter((r) => !['missing', 'contact', 'privacy', 'terms'].includes(r.id))
+            .map((r) => (
+              <a
+                href={href(r.path)}
+                aria-current={r.path === path ? 'page' : section === r.id ? 'location' : undefined}
+              >
+                {r.label}
+                <span class="nav-line" aria-hidden="true"></span>
+              </a>
+            ))}
+        </nav>
         <div class="navtools">
-          <LanguageButton location="header" />
-          {!information && (
-            <button
-              id="menu"
-              class="icon-btn"
-              aria-expanded="false"
-              aria-controls="nav"
-              aria-label="Open navigation"
-              set:html={icon('menu')}
-            />
-          )}
+          <LanguageButton />
+          <button
+            id="menu"
+            class="icon-btn"
+            aria-expanded="false"
+            aria-controls="nav"
+            aria-label="Open navigation"
+            set:html={icon('menu')}
+          />
         </div>
       </div>
     </header>
@@ -208,6 +201,5 @@ const structured = JSON.stringify({
       /^(create|library|scientists|elements|3d|how-it-works)\//.test(path)) && <MediaExport />}
     {(!path || (information && !support)) && <PageMotion />}
     <SiteFooter />
-    <LanguageSettings />
   </body>
 </html>

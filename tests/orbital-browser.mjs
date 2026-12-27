@@ -131,9 +131,7 @@ for (const mobile of [false, true])
       assert.equal(await page.locator('[data-curcumin] button').count(), 0)
       assert.equal(
         await page
-          .locator(
-            '#nav a[href*="privacy"], #nav a[href*="terms"], #nav a[href*="contact"], #nav a[href*="support"]',
-          )
+          .locator('#nav a[href*="privacy"], #nav a[href*="terms"], #nav a[href*="contact"]')
           .count(),
         0,
       )
@@ -143,10 +141,16 @@ for (const mobile of [false, true])
       if (mobile) await page.click('#menu')
       await shot(page, 'navigation-' + suffix)
       if (mobile) await page.keyboard.press('Escape')
-      const glow = await page
-        .locator('nav .create-tab')
-        .evaluate((n) => getComputedStyle(n).boxShadow)
-      assert.notEqual(glow, 'none')
+      assert.equal(await page.locator('#nav a[href$="support/"]').count(), 1)
+      const active = page.locator('#nav [aria-current]')
+      assert.equal(
+        await active.evaluate((el) => getComputedStyle(el).backgroundColor),
+        'rgba(0, 0, 0, 0)',
+      )
+      assert.equal(
+        await active.locator('.nav-line').evaluate((el) => getComputedStyle(el).height),
+        '2px',
+      )
       assert.equal(
         await page.locator('[data-curcumin]').evaluate((n) => getComputedStyle(n).borderTopWidth),
         '0px',

@@ -2,9 +2,9 @@ import '../ui/connection'
 import { recovery } from '../ui/recovery'
 import { catalog } from '../core/catalog.js'
 
-import { mountWater } from './water'
+import { mountHeroModel } from './hero-model'
 const host = document.querySelector<HTMLElement>('#hero-model')!
-mountWater(host)
+mountHeroModel(host)
 
 const dialog = document.querySelector<HTMLDialogElement>('.home-structure-dialog')!
 let panel: ReturnType<typeof import('./structure-panel').mountStructurePanel> | undefined

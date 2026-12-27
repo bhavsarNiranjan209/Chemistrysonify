@@ -99,35 +99,31 @@ try {
     checks.push({ name, overflow })
   }
   await page.goto(base)
-  const hero = page.locator('.hero [data-language]')
-  await hero.click()
-  assert.ok(await page.locator('#language-hint-hero').isVisible())
-  assert.ok(await page.locator('#languages').isHidden())
-  await hero.hover()
-  await page.mouse.down()
-  await page.waitForSelector('.hero [data-holding]')
-  assert.ok(await page.locator('#languages').isHidden())
-  await page.waitForSelector('#languages[open]')
-  await page.mouse.up()
+  const trigger = page.locator('header [data-language]')
+  assert.equal(await page.locator('[data-language]').count(), 1)
+  await trigger.click()
+  await page.waitForSelector('#languages:popover-open')
+  await page.waitForSelector('#languages [aria-pressed=true]:focus')
+  assert.ok(await page.locator('#languages [aria-pressed=true] svg').isVisible())
+  assert.equal(await page.locator('#languages button svg:visible').count(), 1)
+  await page.keyboard.press('ArrowDown')
+  assert.equal(await page.getAttribute('#languages :focus', 'value'), 'en-GB')
   assert.deepEqual(
     await page
       .locator('#languages button[lang]')
-      .evaluateAll((buttons) =>
-        buttons.map((b) => [
-          b.lang,
-          b.querySelector('bdi').textContent,
-          b.querySelector('span').textContent,
-        ]),
-      ),
-    Object.entries(languages).map(([code, name]) => [code, name, code.toUpperCase()]),
+      .evaluateAll((buttons) => buttons.map((b) => [b.lang, b.querySelector('bdi').textContent])),
+    Object.entries(languages),
   )
   assert.equal(await page.locator('#languages button[lang]').count(), 20)
   assert.deepEqual(requests, [])
   await page.keyboard.press('Escape')
   await page.waitForSelector('#languages', { state: 'hidden' })
-  assert.ok(await hero.evaluate((el) => document.activeElement === el))
+  assert.ok(await trigger.evaluate((el) => document.activeElement === el))
+  await trigger.click()
+  await page.locator('h1').click()
+  assert.ok(await page.locator('#languages').isHidden())
   for (const code of [...Object.keys(languages).slice(1), 'en-US']) {
-    if (code === 'en-GB') await hero.press('Space')
+    if (code === 'en-GB') await trigger.press('Space')
     else await open()
     await choose(code)
     const messages =
@@ -148,9 +144,8 @@ try {
     assert.equal(await page.textContent('[data-locale-name]'), languages[code])
     assert.deepEqual(await page.locator('[data-locale-code]').allTextContents(), [
       code.toUpperCase(),
-      code.toUpperCase(),
     ])
-    assert.equal(await page.inputValue('#home-formula'), 'H2O')
+    assert.equal(await page.inputValue('#home-formula'), 'C8H10N4O2')
     assert.equal(await page.evaluate(() => localStorage.getItem('cs-language')), code)
     await checkWidth(code)
     if (code === 'es') await shot('es-home')
@@ -161,14 +156,14 @@ try {
       .slice(1)
       .map((c) => c + '.json'),
   )
-  await hero.press('Space')
+  await trigger.press('Space')
   await choose('ar')
   await page.reload()
   await wait('ar')
   await page.setViewportSize({ width: 390, height: 844 })
   assert.equal(await page.locator('#theme').count(), 0)
   await shot('ar-home-mobile')
-  await hero.press('Space')
+  await trigger.press('Space')
   const filled = await page.locator('#languages [aria-pressed=true]').evaluate((b) => {
     const css = getComputedStyle(b)
     return (

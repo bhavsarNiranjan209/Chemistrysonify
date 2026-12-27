@@ -2,7 +2,7 @@ export const presets = [5, 10, 25, 50] as const
 // Amounts are illustrative. Each threshold changes the drawing, never the terms.
 export const previews = [
   { min: 0, formula: 'H2' },
-  { min: presets[0], formula: 'H2O' },
+  { min: presets[0], formula: 'CO2' },
   { min: presets[1], formula: 'NH3' },
   { min: presets[2], formula: 'CH4' },
   { min: presets[3], formula: 'C2H6' },

@@ -701,8 +701,8 @@
   min-width: 2.4rem;
   padding: 0.18rem 0.35rem;
   font: 600 0.75rem/1.2 var(--mono);
-  background: var(--panel);
-  color: var(--muted);
+  background: var(--selected-fill);
+  color: var(--fg);
   border-radius: 2px;
 }
 [data-cinema] [aria-pressed='true'] span {

@@ -184,7 +184,7 @@ const interactive = [
   'Piano roll for',
   'notes over',
   'seconds.',
-  'Water, 3D model. Drag to rotate, or use the arrow keys.',
+  'Drag to rotate, or use the arrow keys.',
   'Change settings',
   'Filter by field',
   'Active filters',

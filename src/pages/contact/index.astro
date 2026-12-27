@@ -72,3 +72,24 @@ const topics = [
     </div>
   </article>
 </InfoPage>
+<script>
+  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover)')
+  for (const card of document.querySelectorAll<HTMLElement>('.mail-card')) {
+    let frame = 0
+    card.addEventListener('pointermove', (event) => {
+      if (!motion.matches || event.pointerType === 'touch' || frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const box = card.getBoundingClientRect()
+        card.style.setProperty(
+          '--dot-x',
+          10 * ((event.clientX - box.left) / box.width - 0.5) + 'px',
+        )
+        card.style.setProperty(
+          '--dot-y',
+          10 * ((event.clientY - box.top) / box.height - 0.5) + 'px',
+        )
+      })
+    })
+  }
+</script>

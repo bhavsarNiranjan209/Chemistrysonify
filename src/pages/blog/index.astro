@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content'
 import Page from '../../layouts/Page.astro'
 import { blogMessages as ui } from '../../i18n/blog'
 import { routes } from '../../core/navigation'
-import { author, newest } from '../../lib/blog'
+import { newest } from '../../lib/blog'
 import { href } from '../../lib/paths'
 import BlogArt from '../../components/BlogArt.astro'
 import BlogList from '../../components/BlogList.astro'
@@ -17,19 +17,6 @@ const posts = (await getCollection('blog')).sort(newest)
   <main id="main" class="wrap journal">
     <div class="journal-head">
       <div>
-        <div class="journal-by">
-          <svg
-            viewBox="0 0 38 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-width="2.4"
-            aria-hidden="true"
-          >
-            <path d="M2 11v2m5-6v10m5-14v18m5-12v6m5-10v14m5-11v8m5-5v2" />
-          </svg>
-          <bdi translate="no">{author}</bdi>
-        </div>
         <h1>{page.title}</h1>
         <p>{page.description}</p>
       </div>

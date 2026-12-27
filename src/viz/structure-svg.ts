@@ -14,6 +14,7 @@ import {
 import { bondVisibility, reactionTween, siteMotion, type Presentation } from './cinema'
 import { cellFaces } from './cell-frame'
 import { diagramLayout } from './geometry'
+import type { ProjectedAtom } from './watermark'
 let drawing = 0
 const ns = 'http://www.w3.org/2000/svg'
 function node(tag: string, attrs: Record<string, string | number>, value?: string) {
@@ -344,7 +345,10 @@ export function structureSVG(
   const cx = svg.viewBox.baseVal.x + width / 2,
     cy = svg.viewBox.baseVal.y + height / 2
   const travel = Math.min(6, scale * 0.075)
-  function present({ sound, spread, sites: count, mapping, transition }: Presentation) {
+  function present(
+    { sound, spread, sites: count, mapping, transition }: Presentation,
+    underlay?: (atoms: ProjectedAtom[]) => void,
+  ) {
     const map = transition === undefined ? undefined : mapping
     const t = reactionTween(transition ?? 0)
     if (guide) guide.setAttribute('visibility', spread ? 'hidden' : 'visible')
@@ -395,6 +399,9 @@ export function structureSVG(
       if (count !== Infinity || layer.hasAttribute('visibility'))
         layer.setAttribute('visibility', Math.max(a, b) < count ? 'visible' : 'hidden')
     }
+    underlay?.(
+      display.slice(0, map?.length ?? count).map(([x, y], i) => ({ x, y, r: sites[i].r * shrink })),
+    )
   }
   return Object.assign(svg, { present })
 }

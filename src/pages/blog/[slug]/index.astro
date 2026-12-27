@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
-import { author, related, minutes, type Story } from '../../../lib/blog'
+import { related, minutes, type Story } from '../../../lib/blog'
 import { href } from '../../../lib/paths'
 import { blogMessages as ui } from '../../../i18n/blog'
 import Page from '../../../layouts/Page.astro'
@@ -27,7 +27,6 @@ const path = 'blog/' + id + '/'
 const cover = href(path + 'cover.webp')
 const article = {
   published: data.publishAt,
-  author,
   cover,
   alt: data.cover.alt,
   media: !!data.formula,
@@ -51,7 +50,6 @@ const article = {
       </p>
       <h1 translate="no">{data.title}</h1>
       <div class="story-meta">
-        <bdi translate="no">{author}</bdi>
         <time translate="no" datetime={data.publishAt}>
           {data.publishAt.slice(0, 10)}
         </time>

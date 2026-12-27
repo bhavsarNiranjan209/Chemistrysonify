@@ -2,4 +2,21 @@
   @view-transition {
     navigation: auto;
   }
+  @media (min-width: 981px) {
+    .bar [aria-current] .nav-line {
+      view-transition-name: navigation-line;
+    }
+    ::view-transition-group(navigation-line) {
+      animation-duration: 360ms;
+      animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+    ::view-transition-image-pair(navigation-line) {
+      animation: stretch 360ms ease-in-out;
+    }
+    @keyframes stretch {
+      45% {
+        transform: scaleX(1.65);
+      }
+    }
+  }
 }
