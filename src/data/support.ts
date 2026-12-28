@@ -39,10 +39,10 @@ export const support = [
     id: 'amount',
     title: 'How should I choose an amount?',
     text: [
-      'Begin by deciding whether a contribution fits your circumstances. There is no amount you need to spend to make good use of the site. The suggested amounts provide starting points for the preview. They represent the same kind of one-time support. None of them unlocks a membership, additional instruments, faster replies or special access to future work.',
+      'Begin by deciding whether a contribution fits your circumstances. There is no amount you need to spend to make good use of the site. The suggested amounts are starting points. They represent the same kind of one-time support. None of them unlocks a membership, additional instruments, faster replies or special access to future work.',
       'Choose coffee, breakfast or lunch. The bench shows up to eight items. At $1,000,000 a diamond appears.',
       'Enter a whole dollar amount from $1 to $1,000,000.',
-      'There is no need to decide now. Closing this page leaves you free to come back later and choose again. We do not save your preview as a pledge or ask for an email address to remind you about it.',
+      'There is no need to decide now. Closing this page leaves you free to come back later and choose again. We do not save your choice as a pledge or ask for an email address to remind you about it.',
     ],
   },
   {
@@ -67,9 +67,9 @@ export const support = [
     id: 'status',
     title: 'Why does checkout say coming soon?',
     text: [
-      'The preview is available so you can understand the proposed options before payment processing opens. The disabled button is intentional. You do not need to change browser settings or install an application to enable it.',
+      'You can select an amount and see the total. Both payment buttons remain disabled until checkout opens. You do not need to change browser settings or install an application to enable it.',
       'While you explore the amounts, the page has no reason to ask for your name, bank account, card number or payment password. There is no order waiting for you when you leave. A screenshot of the total shows a selection only. It cannot serve as evidence that money was sent or received.',
-      'We have no launch date to promise. Check this page for the current availability before acting on a message about payments. An invitation to send financial details by email, scan an unfamiliar code or make a test transfer is inconsistent with the preview described here. Leave that request unanswered and contact technical support if you want to report it.',
+      'We have no launch date to promise. Check this page for the current availability before acting on a message about payments. Be wary of any request to send financial details by email, scan an unfamiliar code or make a test transfer. Leave that request unanswered and contact technical support if you want to report it.',
       'When a payment option becomes available, start from the support page and read the current conditions before continuing. Check the amount and the identity of the recipient shown by the payment service. If the amount differs from the one you chose, leave checkout and review the selection. Only approve a payment you recognise and intend to make.',
       'Please do not look for an alternative payment address in a message or send funds to a personal account claiming to collect support. There is no manual transfer step while checkout is disabled. You can support the project today by sharing a lesson or reporting a problem.',
     ],
@@ -90,7 +90,7 @@ export const support = [
       'ChemistrySonify is for ages 14 and up. No account is required.',
       'The minimum age for exploring the instrument is separate from the requirements for using a payment service. Only someone eligible under the provider’s rules and authorised to use the payment method should approve a contribution. If you are unsure whether you can do that, choose a way to participate that involves no money.',
       'Students can contribute ideas through a teacher or share a public example with a class. Nobody needs to provide a receipt, screenshot of a payment or proof of financial support to complete an activity on this site. If you are organising a lesson, make it clear that the amount selector is optional and separate from the learning activity.',
-      'The proposed contribution is a single payment. There is no monthly plan, automatic renewal or subscription to cancel. Selecting an amount several times while previewing the page only replaces the current choice. A future contribution would require a separate decision and confirmation each time.',
+      'The proposed contribution is a single payment. There is no monthly plan, automatic renewal or subscription to cancel. Each new amount you select replaces the previous one. A future contribution would require a separate decision and confirmation each time.',
     ],
   },
   {

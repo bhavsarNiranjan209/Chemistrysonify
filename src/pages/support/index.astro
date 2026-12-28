@@ -156,36 +156,6 @@ const icons = [
             </label>
           </div>
           <p class="fine">Food and diamonds are illustrations only.</p>
-          <section class="outcomes" aria-labelledby="preview-heading">
-            <h2 id="preview-heading">Payment previews</h2>
-            {outcomes.map(({ id, title, body }) => (
-              <Fragment>
-                <button
-                  type="button"
-                  data-result={id}
-                  aria-haspopup="dialog"
-                  aria-controls={'preview-' + id}
-                >
-                  <span>{title}</span>
-                </button>
-                <dialog
-                  id={'preview-' + id}
-                  aria-labelledby={'title-' + id}
-                  aria-describedby={'notice-' + id + ' info-' + id}
-                >
-                  {id === 'thanks' && <div class="confetti" aria-hidden="true"></div>}
-                  <span class="notice" id={'notice-' + id}>
-                    Preview only. No money has moved.
-                  </span>
-                  <h3 id={'title-' + id}>{title}</h3>
-                  <p id={'info-' + id}>{body}</p>
-                  <button type="button" data-dismiss class="btn primary">
-                    Close
-                  </button>
-                </dialog>
-              </Fragment>
-            ))}
-          </section>
         </div>
       </div>
       <div class="terms grid">
@@ -281,6 +251,16 @@ const icons = [
         </div>
       </section>
     </article>
+    {outcomes.map(({ id, title, body }) => (
+      <dialog id={'payment-' + id} aria-labelledby={'title-' + id} aria-describedby={'info-' + id}>
+        {id === 'thanks' && <div class="confetti" aria-hidden="true"></div>}
+        <h2 id={'title-' + id}>{title}</h2>
+        <p id={'info-' + id}>{body}</p>
+        <button type="button" data-dismiss class="btn primary">
+          Close
+        </button>
+      </dialog>
+    ))}
   </main>
 </Page>
 <script>
@@ -317,8 +297,7 @@ const icons = [
   .total span,
   #range,
   #checkout-note,
-  .money span:last-child,
-  .outcomes h2 {
+  .money span:last-child {
     font: 500 0.78rem/1.5 var(--mono);
     color: var(--muted);
   }
@@ -357,8 +336,7 @@ const icons = [
     box-shadow: none;
   }
   .picker .choice,
-  .quick button,
-  .outcomes > button {
+  .quick button {
     color: var(--fg);
     background: transparent;
     border-color: color-mix(in srgb, var(--button-edge) 45%, var(--line));
@@ -534,17 +512,7 @@ const icons = [
     width: 100%;
     font-size: 1rem;
   }
-  .outcomes {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .outcomes > button {
-    padding: 6px 10px;
-    font: 500 0.8rem var(--mono);
-  }
-  .outcomes dialog {
+  dialog {
     width: min(28rem, calc(100% - 32px));
     background: var(--bg);
     border: 1px solid var(--teal);
@@ -556,14 +524,10 @@ const icons = [
   dialog::backdrop {
     background: rgb(0 0 0 / 0.65);
   }
-  .notice {
-    font: 500 0.85rem/1.5 var(--mono);
-    color: var(--teal);
-  }
-  dialog h3 {
+  dialog h2 {
     font: 800 2rem/1.1 var(--heading);
     letter-spacing: -0.03em;
-    margin-top: 18px;
+    margin: 0;
   }
   dialog p {
     margin: 12px 0 20px;
@@ -580,8 +544,7 @@ const icons = [
   }
   @media (hover: hover) {
     .choices .choice:hover,
-    .quick button:hover,
-    .outcomes > button:hover {
+    .quick button:hover {
       border-color: var(--fg);
     }
   }

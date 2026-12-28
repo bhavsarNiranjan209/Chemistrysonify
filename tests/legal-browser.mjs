@@ -196,19 +196,34 @@ try {
             assert.equal(await items.count(), 1)
             assert.equal(await items.first().getAttribute('href'), '#diamond')
             assert.equal(await picker.locator('.checkout button:disabled').count(), 2)
-            for (const state of ['thanks', 'failed', 'cancelled']) {
-              const trigger = page.locator('[data-result="' + state + '"]')
-              await trigger.press('Enter')
-              const dialog = page.locator('#preview-' + state)
-              assert.ok(await dialog.isVisible())
-              assert.match(await dialog.innerText(), /No money has moved/i)
+            assert.doesNotMatch(
+              await page.locator('main').textContent(),
+              /preview|no money has moved/i,
+            )
+            assert.equal(
+              await page.locator('[data-result], .outcomes, main dialog[open]').count(),
+              0,
+            )
+            assert.equal(await picker.locator('[data-share]:visible').count(), 1)
+            await picker.screenshot({ path: resolve(output, name + '-picker.png') })
+            // Exercise the dormant results from the test only. No public button opens them.
+            for (const [state, title] of [
+              ['thanks', 'Thank you'],
+              ['failed', 'Payment failed'],
+              ['cancelled', 'Payment cancelled'],
+            ]) {
+              assert.equal(await page.getByRole('button', { name: title, exact: true }).count(), 0)
+              const dialog = page.locator('#payment-' + state)
+              assert.ok(await dialog.isHidden())
+              await field.focus()
+              await dialog.evaluate((element) => element.showModal())
+              assert.equal(await dialog.getByRole('heading').innerText(), title)
               if (state === 'cancelled') await page.keyboard.press('Escape')
               else await dialog.locator('[data-dismiss]').click()
               assert.ok(await dialog.isHidden())
-              assert.ok(await trigger.evaluate((el) => document.activeElement === el))
+              assert.ok(await field.evaluate((el) => document.activeElement === el))
               assert.equal(await picker.locator('.checkout button:disabled').count(), 2)
             }
-            await picker.screenshot({ path: resolve(output, name + '-preview.png') })
           } else {
             assert.equal(await page.locator('time[datetime]').count(), 1)
             const links = page.locator('.policy-index a')

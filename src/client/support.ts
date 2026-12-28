@@ -127,26 +127,23 @@ field.oninput = () => {
 window.addEventListener('pageshow', render)
 render()
 
-// These examples are local dialogs only. No URL parameter or client state proves a payment.
-picker.querySelectorAll<HTMLButtonElement>('[data-result]').forEach((button) => {
-  const dialog = document.getElementById(button.getAttribute('aria-controls')!) as HTMLDialogElement
-  const confetti = dialog.querySelector<HTMLElement>('.confetti')
-  button.onclick = () => {
-    dialog.showModal()
-    if (confetti) {
-      effect('cheers')
-      if (!reduced.matches) {
-        bench.toggleAttribute('data-cheers', true)
-        celebrate(confetti)
-      }
-    }
-  }
-  dialog.onclose = () => {
-    confetti?.replaceChildren()
-    bench.removeAttribute('data-cheers')
-    button.focus({ preventScroll: true })
-  }
+// Only a confirmed checkout result should open a dialog. Nothing on this page initiates payment.
+document.querySelectorAll<HTMLDialogElement>('.support dialog').forEach((dialog) => {
   dialog.querySelector<HTMLButtonElement>('[data-dismiss]')!.onclick = () => dialog.close()
+  const confetti = dialog.querySelector<HTMLElement>('.confetti')
+  if (!confetti) return
+  dialog.addEventListener('toggle', () => {
+    if (!dialog.open) return
+    effect('cheers')
+    if (!reduced.matches) {
+      bench.setAttribute('data-cheers', '')
+      celebrate(confetti)
+    }
+  })
+  dialog.onclose = () => {
+    confetti.replaceChildren()
+    bench.removeAttribute('data-cheers')
+  }
 })
 
 const share = picker.querySelector<HTMLButtonElement>('[data-share]')!
