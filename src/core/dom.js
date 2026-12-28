@@ -1,3 +1,5 @@
+import { href } from '../lib/paths.ts'
+
 export const $ = (selector, parent = document) => parent.querySelector(selector)
 export function node(tag, text, className) {
   const element = document.createElement(tag)
@@ -33,7 +35,7 @@ export function save(key, value) {
 }
 export function route(page = '', params = {}) {
   const query = new URLSearchParams(params).toString()
-  return import.meta.env.BASE_URL + page + (page ? '/' : '') + (query ? '?' + query : '')
+  return href(page + (page ? '/' : '') + (query ? '?' + query : ''))
 }
 export function download(blob, name) {
   const url = URL.createObjectURL(blob)

@@ -28,8 +28,11 @@ const instruments = [
         <div class="kicker">
           <Fragment set:html={icon('wave')} /> How it works
         </div>
-        <h1>Turn chemistry into sound.</h1>
-        <p>Water has three atoms. Why do you hear just two notes when they play together?</p>
+        <h1>{page.title}</h1>
+        <p>
+          Water has three atoms but only two elements. In Chord mode, you hear one voice for
+          hydrogen and one for oxygen.
+        </p>
         <form id="demo" class="grid gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2>
@@ -106,7 +109,7 @@ const instruments = [
     </div>
     <section class="lesson-pair lesson-section analysis" aria-labelledby="parse-heading">
       <div>
-        <h2 id="parse-heading">Atoms and bonds</h2>
+        <h2 id="parse-heading">What does water (H₂O) sound like?</h2>
         <p>
           In H₂O, the small 2 belongs to hydrogen. It tells us there are two hydrogen atoms. Oxygen
           has no number after it, so it counts once. That gives the instrument two kinds of atoms to
@@ -214,7 +217,7 @@ const instruments = [
       <h2 id="interpretation">What you’re hearing</h2>
       <div class="listening-guide">
         <section>
-          <h3>Chemistry sonification</h3>
+          <h3>What is chemistry sonification?</h3>
           <div>
             <p>
               Sonification means using sound to represent data. In chemistry, a pattern that takes a

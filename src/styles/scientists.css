@@ -28,7 +28,7 @@
   text-wrap: balance;
 }
 .archive-hero p,
-.profile-intro > p:last-child {
+.profile-tagline {
   margin-top: 1rem;
   font-size: clamp(1rem, 1.45vw, 1.2rem);
   line-height: 1.55;
@@ -327,39 +327,39 @@
   border: 1px solid var(--border);
   border-radius: 3px;
   background: var(--stage);
-  color: #FFFFFF;
+  color: #ffffff;
   font: 550 1.4rem var(--heading);
   letter-spacing: -0.045em;
 }
-.scientist-avatar[data-avatar="0"] {
-  background: #2F7D32;
+.scientist-avatar[data-avatar='0'] {
+  background: #2f7d32;
 }
-.scientist-avatar[data-avatar="1"] {
-  background: #007A87;
+.scientist-avatar[data-avatar='1'] {
+  background: #007a87;
 }
-.scientist-avatar[data-avatar="2"] {
-  background: #1565C0;
+.scientist-avatar[data-avatar='2'] {
+  background: #1565c0;
 }
-.scientist-avatar[data-avatar="3"] {
-  background: #6A1B9A;
+.scientist-avatar[data-avatar='3'] {
+  background: #6a1b9a;
 }
-.scientist-avatar[data-avatar="4"] {
-  background: #AD1457;
+.scientist-avatar[data-avatar='4'] {
+  background: #ad1457;
 }
-.scientist-avatar[data-avatar="5"] {
-  background: #C62828;
+.scientist-avatar[data-avatar='5'] {
+  background: #c62828;
 }
-.scientist-avatar[data-avatar="6"] {
-  background: #BF360C;
+.scientist-avatar[data-avatar='6'] {
+  background: #bf360c;
 }
-.scientist-avatar[data-avatar="7"] {
-  background: #4E7A27;
+.scientist-avatar[data-avatar='7'] {
+  background: #4e7a27;
 }
-.scientist-avatar[data-avatar="8"] {
-  background: #00695C;
+.scientist-avatar[data-avatar='8'] {
+  background: #00695c;
 }
-.scientist-avatar[data-avatar="9"] {
-  background: #4527A0;
+.scientist-avatar[data-avatar='9'] {
+  background: #4527a0;
 }
 .archive-date {
   color: var(--fg);
@@ -753,7 +753,7 @@
     font-size: clamp(2.3rem, 10vw, 3.5rem);
   }
   .archive-hero p,
-  .profile-intro > p:last-child {
+  .profile-tagline {
     margin-top: 0.8rem;
   }
   .archive-toolbar {

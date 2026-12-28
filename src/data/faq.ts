@@ -9,7 +9,10 @@ export const groups: Topic[] = [
   {
     id: 'molecules',
     heading: 'Molecules',
-    links: [['How it works', 'how-it-works/']],
+    links: [
+      ['How it works', 'how-it-works/'],
+      ['Molecules', 'molecules/'],
+    ],
     items: [
       {
         question: 'What does a molecule sound like?',
@@ -74,7 +77,10 @@ export const groups: Topic[] = [
   {
     id: 'orbitals',
     heading: 'Orbitals and reactions',
-    links: [['Scientists', 'scientists/']],
+    links: [
+      ['Scientists', 'scientists/'],
+      ['Reactions', 'reactions/'],
+    ],
     items: [
       {
         question: 'Can I hear an orbital?',

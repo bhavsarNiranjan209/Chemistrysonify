@@ -22,7 +22,7 @@ npm run verify
 npm run preview
 ```
 
-Individual checks are npm run lint, npm run format:check, npm run typecheck, npm test, npm run test:browser, npm run test:audio and npm run test:routes. Run the browser checks after building. Use npm run format to apply formatting.
+Individual checks are npm run lint, npm run format:check, npm run typecheck, npm test, npm run test:browser, npm run test:audio, npm run test:seo and npm run test:routes. Run the SEO and browser checks after building. See the [keyword map](docs/KEYWORD_MAP.md) and [language URL and verification guide](docs/LANGUAGES.md). Use npm run format to apply formatting.
 
 The production build command is `npm run build`. It writes a static site to `dist/`. The browser suite starts its own loopback server and uses installed Google Chrome. To use Microsoft Edge in PowerShell, set `$env:BROWSER_CHANNEL='msedge'` before running the browser commands. Browser screenshots go to the ignored `.qa/` folder.
 

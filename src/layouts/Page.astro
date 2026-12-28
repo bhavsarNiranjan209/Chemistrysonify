@@ -7,7 +7,7 @@ import '../styles/languages.css'
 import LanguageButton from '../components/LanguageButton.astro'
 import languageInit from '../client/language-init.ts?worker&url'
 import languageScript from '../client/languages.ts?worker&url'
-import { siteConfig } from '../../site.config.js'
+import { pageMetadata, type PageMetadata } from '../lib/seo'
 import { href } from '../lib/paths'
 import { routes, icon } from '../core/navigation'
 import SiteFooter from '../components/SiteFooter.astro'
@@ -18,51 +18,20 @@ import ChemistryBackground from '../components/ChemistryBackground.astro'
 import motion from '../client/chemistry-background.ts?worker&url'
 import archivo from '../assets/fonts/archivo.woff2?url'
 import inter from '../assets/fonts/inter.woff2?url'
-interface Props {
-  title: string
-  description: string
-  path: string
-  section?: string
-  faq?: readonly { question: string; answer: string }[]
-  article?: { published: string; cover: string; alt: string; media: boolean }
-}
-const { title, description, path, section, article, faq } = Astro.props
+type Props = PageMetadata
+const { description, path, section, article, faq } = Astro.props
 const blog = path.startsWith('blog/')
 const support = path === 'support/'
 const quiet = support || blog || !!faq
 const information = ['contact/', 'privacy/', 'terms/', 'support/'].includes(path)
-const reading = /^(scientists|elements)\//.test(path) || path === 'about/' || path === '404.html'
-const fullTitle = title + ' · ChemistrySonify'
-const url = new URL(href(path), siteConfig.siteUrl).href
-const image = new URL(article?.cover ?? href('og-image.png'), siteConfig.siteUrl).href
-const structured = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': faq
-    ? 'FAQPage'
-    : article
-      ? 'BlogPosting'
-      : blog
-        ? 'Blog'
-        : path === 'create/'
-          ? 'WebApplication'
-          : 'WebPage',
-  ...(faq && {
-    inLanguage: 'en-US',
-    mainEntity: faq.map(({ question, answer }) => ({
-      '@type': 'Question',
-      name: question,
-      acceptedAnswer: { '@type': 'Answer', text: answer },
-    })),
-  }),
-  ...(article && {
-    headline: title,
-    image,
-    datePublished: article.published,
-  }),
-  name: fullTitle,
-  url,
-  description,
-}).replaceAll('<', '\\u003c')
+const reading =
+  /^(scientists|elements|molecules|reactions)\//.test(path) ||
+  path === 'about/' ||
+  path === '404.html'
+const { fullTitle, url, image, structured, indexable, alternates, crumbs } = pageMetadata(
+  Astro.props,
+)
+const imageAlt = article?.alt ?? 'ChemistrySonify · Water · 2D structure'
 ---
 
 <!doctype html>
@@ -77,6 +46,19 @@ const structured = JSON.stringify({
     <script is:inline src={languageInit}></script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={
+        indexable
+          ? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
+          : 'noindex,follow'
+      }
+    />
+    {alternates.map(({ code, url }) => (
+      <link rel="alternate" hreflang={code} href={url} />
+    ))}
+    <meta property="og:site_name" content="ChemistrySonify" />
+    <meta property="og:locale" content="en_US" />
     <link rel="sitemap" href={href('sitemap-index.xml')} />
     <link rel="canonical" href={url} />
     <meta property="og:title" content={fullTitle} />
@@ -94,8 +76,10 @@ const structured = JSON.stringify({
     )}
     <meta property="og:url" content={url} />
     <meta property="og:image" content={image} />
-    <meta property="og:image:alt" content={article?.alt ?? fullTitle} />
-    <meta name="twitter:image:alt" content={article?.alt ?? fullTitle} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
@@ -115,7 +99,14 @@ const structured = JSON.stringify({
       const bar = document.querySelector<HTMLElement>('body > header')!
       const { body } = document
       const loadLanguages = () => import(/* @vite-ignore */ body.dataset.languages!)
-      if (document.documentElement.lang !== 'en-US') void loadLanguages()
+      if (document.documentElement.lang !== 'en-US') {
+        if (
+          document.documentElement.dataset.locale &&
+          (body.dataset.motion || document.querySelector('#faq-schema'))
+        )
+          addEventListener('click', loadLanguages, { once: true })
+        else void loadLanguages()
+      }
       document
         .querySelector('#languages')!
         .addEventListener('beforetoggle', () => void loadLanguages(), { once: true })
@@ -200,6 +191,6 @@ const structured = JSON.stringify({
       !path ||
       /^(create|library|scientists|elements|3d|how-it-works)\//.test(path)) && <MediaExport />}
     {(!path || (information && !support)) && <PageMotion />}
-    <SiteFooter />
+    <SiteFooter {crumbs} />
   </body>
 </html>

@@ -3,7 +3,7 @@ export const routes = [
     id: 'home',
     path: '',
     label: 'Home',
-    title: 'Turn Chemistry Into Sound',
+    title: 'Chemistry sonification · Turn chemistry into sound',
     description:
       'Play a formula, explore the periodic table and turn element properties into sound in your browser.',
   },
@@ -11,15 +11,15 @@ export const routes = [
     id: 'create',
     path: 'create/',
     label: 'Create',
-    title: 'Create in the sound studio',
+    title: 'Formula studio · Chemical formula to music',
     description:
-      'Balance equations, hear six chemistry mappings and export a formula as audio, MIDI or a diagram.',
+      'Turn a formula into music, balance an equation and export your score as WAV or MIDI in ChemistrySonify Studio.',
   },
   {
     id: 'library',
     path: 'library/',
     label: 'Library',
-    title: 'Library · Special Chemistry and elements',
+    title: 'Interactive periodic table, molecules and reactions',
     description:
       'Play Special Chemistry formulas and reactions, inspect 2D and 3D models and compare all 118 elements.',
   },
@@ -42,7 +42,7 @@ export const routes = [
     id: 'blog',
     path: 'blog/',
     label: 'Blog',
-    title: 'Blog',
+    title: 'Blog · Chemistry sonification',
     description: 'Stories about chemistry, sound and how we build ChemistrySonify.',
   },
   {

@@ -39,12 +39,17 @@ const subtitle =
   ' scientists by field and era. Read their stories and hear artistic interpretations of their work in ChemistrySonify Studio.'
 ---
 
-<Page title="Famous Scientists" description={subtitle} path="scientists/">
+<Page
+  entries={cards.map(({ name, slug }) => ({ name, path: 'scientists/' + slug + '/' }))}
+  title="Famous Scientists · Selected work"
+  description={subtitle}
+  path="scientists/"
+>
   <main id="main" class="wrap scientist-directory">
     <div class="archive-hero">
       <div>
         <h1>Famous Scientists</h1>
-        <p>Discover the people behind the chemistry. Hear their work in Studio.</p>
+        <p>{subtitle}</p>
       </div>
       <dl class="archive-stats">
         <dt>Scientists</dt>

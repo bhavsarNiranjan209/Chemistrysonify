@@ -11,6 +11,7 @@ const periods = [1, 2, 3, 4, 5, 6, 7]
   title="Element reference"
   description="Read the properties, electron configurations and artistic note mappings of all 118 elements, organized by period."
   path="elements/"
+  entries={elements.map(({ data, id }) => ({ name: data.name, path: 'elements/' + id + '/' }))}
   section="library"
 >
   <main id="main" class="wrap">

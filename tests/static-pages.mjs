@@ -5,6 +5,7 @@ import { readdir, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { extname, join, relative, resolve, sep } from 'node:path'
 import { preview } from 'astro'
 import { chromium } from 'playwright-core'
+import { languages } from '../src/i18n/locales.js'
 import { siteConfig } from '../site.config.js'
 
 const dist = resolve(process.env.QA_DIST || 'dist')
@@ -140,6 +141,20 @@ const server = staticServer(readRules(await readFile(join(dist, '_headers'), 'ut
 await new Promise((done) => server.listen(0, '127.0.0.1', done))
 const origin = 'http://127.0.0.1:' + server.address().port
 const base = origin + basePath
+// Every URL is audited in tests/seo.mjs. In Chrome keep both preference passes
+// for every original page and also run every template in each localized mobile UI.
+// ALL_LOCALES=1 additionally exercises all translations of each individual record.
+const sourcePaths = paths.filter((path) => !Object.hasOwn(languages, path.split('/')[0]))
+const templates = paths.filter((path) => {
+  const [code, section, id] = path.split('/')
+  if (!Object.hasOwn(languages, code)) return false
+  return (
+    !id ||
+    !['elements', 'scientists'].includes(section) ||
+    id === 'pr' ||
+    id === 'antoine-lavoisier'
+  )
+})
 const failures = []
 const results = []
 const comparisons = []
@@ -240,6 +255,11 @@ function captureName(path, theme) {
 
 async function inspectRoute(context, path, theme) {
   const page = await context.newPage()
+  const [prefix, ...rest] = path.split('/')
+  const translated = Object.hasOwn(languages, prefix)
+  const route = translated ? rest.join('/') : path
+  const staticContent = /^(scientists|elements|faq|molecules|reactions)\//.test(route)
+  if (translated && theme === 'dark') await page.setViewportSize({ width: 390, height: 844 })
   const scripts = new Set()
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -256,7 +276,14 @@ async function inspectRoute(context, path, theme) {
     if (res.status() >= 400) errors.push(res.status() + ' ' + res.url())
   })
   try {
-    const response = await page.goto(base + path, { waitUntil: 'networkidle' })
+    // Localized reading pages have no startup fetches after load. Wait for font layout
+    // explicitly instead of an extra half-second idle timer per translation.
+    const response = await page.goto(base + path, {
+      waitUntil: translated && staticContent ? 'load' : 'networkidle',
+    })
+    await page.evaluate(async () => {
+      await document.fonts.ready
+    })
     assert.equal(response.status(), 200)
     const headers = await response.allHeaders()
     for (const header of [
@@ -305,7 +332,7 @@ async function inspectRoute(context, path, theme) {
     assert.ok(state.overflow <= 1, 'Horizontal overflow by ' + state.overflow + 'px')
     assert.deepEqual(state.csp, [], 'Content Security Policy violations')
     assert.deepEqual(errors, [], 'Network or console errors')
-    if (path === 'faq/') {
+    if (route === 'faq/') {
       const schema = JSON.parse(await page.locator('#faq-schema').textContent())
       assert.equal(schema['@type'], 'FAQPage')
       const questions = await page.locator('main details').evaluateAll((rows) =>
@@ -318,7 +345,6 @@ async function inspectRoute(context, path, theme) {
       assert.ok(questions.length > 0)
       assert.deepEqual(schema.mainEntity, questions)
     }
-    const staticContent = /^(scientists|elements|faq)\//.test(path)
     const jsBytes = (await Promise.all([...scripts].map(assetBytes))).reduce(
       (a, b) => a + b,
       state.inlineBytes,
@@ -354,6 +380,7 @@ async function inspectRoute(context, path, theme) {
       await compareImage(page, name, image)
     }
   } catch (error) {
+    if (failures.length < 4) console.error(path, error.message)
     failures.push({ path, theme, error: error.message, events: errors })
   } finally {
     await page.close()
@@ -383,11 +410,20 @@ try {
         window.__qaViolations.push(e.effectiveDirective + ': ' + e.blockedURI),
       )
     })
-    const queue = [...paths]
+    const queue =
+      process.env.ALL_LOCALES === '1'
+        ? [...paths]
+        : [...sourcePaths, ...(theme === 'dark' ? templates : [])]
+    const count = queue.length
     async function worker() {
-      while (queue.length) await inspectRoute(context, queue.shift(), theme)
+      while (queue.length) {
+        const path = queue.shift()
+        if (queue.length % 100 === 0)
+          console.log(theme, queue.length, 'left', failures.length, 'failures')
+        await inspectRoute(context, path, theme)
+      }
     }
-    await Promise.all(Array.from({ length: 5 }, worker))
+    await Promise.all(Array.from({ length: 3 }, worker))
     if (theme === 'dark') {
       const mobile = await context.newPage()
       await mobile.setViewportSize({ width: 390, height: 844 })
@@ -411,7 +447,7 @@ try {
       await mobile.close()
     }
     await context.close()
-    console.log(`${theme}: checked ${paths.length} HTML routes`)
+    console.log(`${theme}: checked ${count} HTML routes`)
   }
   const maxStaticBytes = Math.max(
     0,
@@ -422,7 +458,7 @@ try {
     basePath,
     browser: browser.version(),
     documents: paths.length,
-    visits: paths.length * 2,
+    visits: results.length + failures.length,
     maxStaticBytes,
     comparisons,
     failures,

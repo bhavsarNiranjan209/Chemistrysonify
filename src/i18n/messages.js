@@ -131,7 +131,52 @@ export const technical = (text) =>
 export const counts =
   /\b\d+(?= (?:of |items?$|playable|entries|categories|scientists?|results?|elements?|notes?|matches|species|atoms?|highlighted))/g
 export const keyOf = (text) =>
+  searchMessage(normalize(text))?.key ??
   normalize(text)
     .replace(/^\d+\. +/, '')
     .replace(/^(Atomic number|Period|Group|group) \d+$/, '$1')
     .replace(counts, '#')
+
+function searchMessage(text) {
+  const question = /^What does ([a-z]+) \(([A-Z][a-z]?)\) sound like\?$/.exec(text)
+  if (question)
+    return {
+      key: 'What does {element} sound like?',
+      fields: { element: question[1], symbol: question[2] },
+    }
+  const note = /^In Chord mode, ([a-z]+) \(([A-Z][a-z]?)\) plays (.+) \(([\d.]+) Hz\)\.$/.exec(text)
+  if (note)
+    return {
+      key: 'In Chord mode, {element} plays {note} ({hz} Hz).',
+      fields: { element: note[1], symbol: note[2], note: note[3], hz: note[4] },
+    }
+  const profile = /^What is (.+) known for\?$/.exec(text)
+  if (profile) return { key: 'What is {person} known for?', fields: { person: profile[1] } }
+}
+
+export function localizeMessage(text, messages) {
+  const content = fragments(text)
+    .map((part) => {
+      const source = normalize(part)
+      const key = keyOf(source)
+      if (!key || technical(key) || !Object.hasOwn(messages, key)) return part
+      const fields = searchMessage(source)?.fields
+      if (fields) {
+        if (fields.element) {
+          const name = fields.element[0].toUpperCase() + fields.element.slice(1)
+          fields.element = (messages[name] ?? fields.element) + ' (' + fields.symbol + ')'
+        }
+        return part.replace(source, () =>
+          messages[key].replace(/\{(\w+)\}/g, (_, field) => fields[field]),
+        )
+      }
+      const numbers = source.match(counts) ?? []
+      let offset = 0
+      const translated = messages[key].replace(/#/g, () => numbers[offset++] ?? '#')
+      const prefix = source.match(/^\d+\. +/)?.[0] ?? ''
+      const suffix = source.match(/^(?:Atomic number|Period|Group|group)( \d+)$/)?.[1] ?? ''
+      return part.replace(source, () => prefix + translated + suffix)
+    })
+    .join('')
+  return content === normalize(text) ? text : text.replace(text.trim(), () => content)
+}

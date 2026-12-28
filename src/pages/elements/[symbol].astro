@@ -16,12 +16,23 @@ interface Props {
 }
 const { entry } = Astro.props
 const e = entry.data
+const subject = e.name.toLowerCase() + ' (' + e.symbol + ')'
+const question = 'What does ' + subject + ' sound like?'
 const note = makeScore({ [e.symbol]: 1 }, { mode: 'chord' }, [e])[0]
+const answer =
+  'In Chord mode, ' +
+  subject +
+  ' plays ' +
+  noteName(note.midi) +
+  ' (' +
+  note.hz.toFixed(1) +
+  ' Hz).'
 ---
 
 <Page
-  title={e.name + ' (' + e.symbol + ')'}
-  description={e.description + ' Explore its measured properties and musical mapping.'}
+  title={question}
+  element={e}
+  description={answer + ' · Artistic mapping · Atomic number ' + e.number + ' · Period ' + e.period}
   path={'elements/' + entry.id + '/'}
   section="library"
 >
@@ -31,6 +42,9 @@ const note = makeScore({ [e.symbol]: 1 }, { mode: 'chord' }, [e])[0]
       <h1>
         {e.name} <span class="text-accent">({e.symbol})</span>
       </h1>
+      <p>
+        {answer} <a href={href('how-it-works/#mapping-heading')}>Artistic mapping</a>
+      </p>
       <p>
         {e.category} · Atomic number {e.number} · Period {e.period}
       </p>
@@ -50,16 +64,17 @@ const note = makeScore({ [e.symbol]: 1 }, { mode: 'chord' }, [e])[0]
         </dl>
       </section>
       <section class="panel stack">
-        <h2>Element note</h2>
+        <h2>{question}</h2>
         <p class="font-mono text-accent">
           {noteName(note.midi)} · {note.hz.toFixed(1)} Hz
         </p>
         <p>{note.reason}</p>
-        <a class="btn primary" href={href('create/?el=' + e.symbol)}>
+        <a class="btn primary" href={href('create/?el=' + e.symbol + '&mode=chord')}>
           Play in Create
         </a>
         <a href={href('library/#' + entry.id)}>Open in the periodic table</a>
         <div class="element-viewer-links">
+          <a href={'https://pubchem.ncbi.nlm.nih.gov/element/' + e.number}>PubChem</a>
           <a href={href('about/#credits')}>Data sources</a>
           <StructurePanel element={e.symbol} disclosure={'Explore the structure of ' + e.name} />
         </div>

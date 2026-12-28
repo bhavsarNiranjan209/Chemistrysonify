@@ -36,14 +36,15 @@ interface Props {
   related: Person[]
 }
 const { s, index, total, prev, next, related } = Astro.props
+const { name, biography, fieldLabel } = s
+if (!biography || !fieldLabel) throw Error('Missing profile introduction for ' + s.slug)
 const link = (person: Person) => href('scientists/' + person.slug + '/')
 ---
 
 <Page
-  title={s.name}
-  description={
-    s.name + ' (' + displayYears(s.years) + ') · ' + s.fieldLabel + '. ' + s.tagline + '.'
-  }
+  title={name + ' · ' + fieldLabel}
+  person={{ name, biography, fieldLabel }}
+  description={biography}
   path={'scientists/' + s.slug + '/'}
   section="scientists"
 >

@@ -1,12 +1,4 @@
-import {
-  attributes,
-  counts,
-  fragments,
-  ignored,
-  keyOf,
-  normalize,
-  technical,
-} from '../i18n/messages.js'
+import { attributes, ignored, localizeMessage } from '../i18n/messages.js'
 import { languages } from '../i18n/locales.js'
 
 const picker = document.querySelector<HTMLElement>('#languages')!
@@ -22,21 +14,8 @@ declare global {
 let messages: Dictionary = {}
 let version = 0
 
-function localize(text: string) {
-  const content = fragments(text)
-    .map((part: string) => {
-      const source = normalize(part)
-      const key = keyOf(source)
-      if (!key || technical(key) || !Object.hasOwn(messages, key)) return part
-      const numbers = source.match(counts) ?? []
-      let offset = 0
-      const translated = messages[key].replace(/#/g, () => numbers[offset++] ?? '#')
-      const prefix = source.match(/^\d+\. +/)?.[0] ?? ''
-      const suffix = source.match(/^(?:Atomic number|Period|Group|group)( \d+)$/)?.[1] ?? ''
-      return part.replace(source, () => prefix + translated + suffix)
-    })
-    .join('')
-  return content === normalize(text) ? text : text.replace(text.trim(), () => content)
+function localize(text: string): string {
+  return localizeMessage(text, messages)
 }
 
 // Remember the source independently for each slot. A client update replaces that source.
@@ -84,7 +63,7 @@ const changes = new MutationObserver((records) => {
   })
 })
 
-// The FAQ is static in English. Sync its structured data only when a language is applied.
+// Keep the FAQ in sync with the live language picker on the default route.
 function syncFaq(locale: Locale) {
   const schema = document.querySelector<HTMLScriptElement>('#faq-schema')
   if (!schema) return
@@ -100,6 +79,18 @@ function syncFaq(locale: Locale) {
 }
 
 async function apply(locale: Locale, save = false) {
+  // Direct links to a pretranslated document take precedence over saved preferences.
+  // Switch documents to avoid translating an already translated string as English.
+  if (save && root.dataset.locale && root.dataset.locale !== locale) {
+    const link = document.querySelector<HTMLLinkElement>('link[hreflang="' + locale + '"]')!
+    try {
+      localStorage.setItem('cs-language', locale)
+    } catch {
+      /* The selected URL still works with storage disabled. */
+    }
+    location.assign(new URL(link.href).pathname + location.search + location.hash)
+    return
+  }
   const token = ++version
   const alert = picker.querySelector<HTMLElement>('[role=alert]')!
   alert.textContent = ''
@@ -117,7 +108,7 @@ async function apply(locale: Locale, save = false) {
     document.localize = localize
     root.lang = locale
     root.dir = locale === 'ar' ? 'rtl' : 'ltr'
-    visit(document.head)
+    if (!root.dataset.locale) visit(document.head)
     visit(document.body)
     syncFaq(locale)
     options.forEach((button) =>
@@ -150,7 +141,7 @@ async function apply(locale: Locale, save = false) {
     }
   } catch {
     if (token !== version) return
-    if (!save) {
+    if (!save && !root.dataset.locale) {
       root.lang = 'en-US'
       root.dir = 'ltr'
     }

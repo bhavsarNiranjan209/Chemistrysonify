@@ -3,9 +3,13 @@ import { copyFile } from 'node:fs/promises'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { siteConfig, isPlaceholder } from './site.config.js'
+import { localizedPages } from './scripts/localized-pages.mjs'
+
+const base = process.env.BASE_PATH || '/'
+const customPages = []
 export default defineConfig({
   site: siteConfig.siteUrl,
-  base: process.env.BASE_PATH || '/',
+  base,
   output: 'static',
   // Let unmatched paths reach 404.astro even without a trailing slash.
   trailingSlash: 'ignore',
@@ -20,7 +24,17 @@ export default defineConfig({
     },
   },
   integrations: [
-    sitemap(),
+    {
+      name: 'localized-pages',
+      hooks: {
+        'astro:build:done': async ({ dir, logger }) => {
+          customPages.length = 0
+          customPages.push(...(await localizedPages(dir, siteConfig.siteUrl, base)))
+          logger.info('Localized HTML pages: ' + customPages.length)
+        },
+      },
+    },
+    sitemap({ customPages }),
     {
       name: 'release-settings',
       hooks: {

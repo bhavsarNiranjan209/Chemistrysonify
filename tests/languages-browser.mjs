@@ -251,6 +251,35 @@ try {
   await visit('privacy/', 'es')
   await page.click('[data-english]')
   assert.equal((await page.textContent('h1')).trim(), 'Privacy')
+  // Direct visits must be readable without scripts or any language preference.
+  const reader = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  })
+  for (const code of Object.keys(languages)) {
+    const path = (code === 'en-US' ? '' : code + '/') + 'elements/fe/'
+    const res = await reader.goto(base + path)
+    assert.equal(res.status(), 200)
+    assert.equal(await reader.getAttribute('html', 'lang'), code)
+    assert.match(await reader.textContent('main .page-head p'), /E4/)
+    assert.equal(await reader.getAttribute('#languages [aria-pressed=true]', 'value'), code)
+    assert.equal(
+      await reader.getAttribute('main a.btn', 'href'),
+      prefix + (code === 'en-US' ? '' : code + '/') + 'create/?el=Fe&mode=chord',
+    )
+  }
+  await reader.close()
+  // A direct URL overrides the previous saved choice. The picker preserves the anchor.
+  await page.goto(base + 'ar/molecules/#caffeine')
+  assert.equal(await page.getAttribute('html', 'dir'), 'rtl')
+  await open()
+  await page.click('#languages button[value="fr"]')
+  await page.waitForURL(base + 'fr/molecules/#caffeine')
+  await page.locator('#caffeine .btn').click()
+  await page.waitForSelector('main[aria-busy="false"] #play:enabled')
+  assert.equal(new URL(page.url()).pathname, prefix + 'fr/create/')
+  assert.equal(await page.inputValue('#q'), 'C8H10N4O2')
+  assert.equal(await page.getAttribute('html', 'lang'), 'fr')
   assert.deepEqual(errors, [])
   assert.deepEqual(
     checks.filter((c) => c.overflow > 1),

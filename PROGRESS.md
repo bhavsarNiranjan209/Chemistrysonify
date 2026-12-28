@@ -1,5 +1,13 @@
 # Implementation log
 
+## Search and answer coverage · 28 December 2026
+
+The [keyword map](docs/KEYWORD_MAP.md) assigns 378 primary queries and 236 element variants to real routes and anchors. Run `node scripts/keyword-map.mjs` and format the Markdown to refresh it. The molecule guide draws on 103 Library entries, including a labelled ion. The reaction guide combines 24 Library records with six reviewed scientist examples. The parser, balancer and score engine supply the displayed notes. Chemistry data, model coordinates and mapping rules are unchanged.
+
+The root and `/chemistry/` builds each produced 234 indexable pages per language, 4,680 sitemap entries and one noindex error page. The SEO audit checked 98,280 language and default references, internal reachability, metadata, JSON-LD, FAQ text, keyword destinations, robots and sitemap consistency. Both builds used the placeholder in `site.config.js`. The production URL is still unset. The wildcard robots rule permits AI crawlers.
+
+Chrome passed 812 route visits across all source pages and each translated template. The largest initial script load on a reference page was 2,627 bytes. The browser interaction, structure, audio, language and lesson suites passed, along with 64 unit tests, strict types and lint. The language inventory checks message coverage. Fluent review remains advisable. The repository-wide format check flags Windows line endings and pre-existing formatting in `docs/legal-drafts.md` and `tests/law-models.test.js` after accounting for line endings.
+
 ## Element and scientist viewer coverage · 2 December 2026
 
 Library tiles, element pages, scientist items and Studio trends now use the same SVG and WebGL structure selection. The catalog supplies 96 standard-state forms. The other 22 elements open with a labelled neutral atom and an explanation. Explicit atomic examples and shell playback open on the electron shells. The element inspector names the nucleus and each selectable electron. Shared links restore the selected element, form or isomer, and exported PNGs use the displayed structure.

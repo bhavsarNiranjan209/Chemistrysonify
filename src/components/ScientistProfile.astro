@@ -10,18 +10,18 @@ const { person } = Astro.props
 
 <div data-scientist-profile>
   <div class="profile-intro">
-    <p class="profile-meta">
+    <div class="profile-meta">
       <span class="archive-date">{displayYears(person.years)}</span>
       {person.fieldLabel}
-    </p>
+    </div>
     <h1 class="profile-name" id="scientist-profile-title">
       {person.name}
     </h1>
-    <p>{person.tagline}</p>
+    <div class="profile-tagline">{person.tagline}</div>
   </div>
   <section class="profile-story" aria-labelledby="scientist-biography-title">
     <h2 id="scientist-biography-title" class="profile-heading">
-      Story
+      {'What is ' + person.name + ' known for?'}
     </h2>
     <p>{person.biography}</p>
   </section>

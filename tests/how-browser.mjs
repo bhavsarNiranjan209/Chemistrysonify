@@ -70,7 +70,7 @@ async function capture(page, name) {
 for (const size of ['desktop', 'mobile']) {
   test(size + ' lesson, dark UI and both model dimensions', async (t) => {
     const page = await lesson(t, size === 'mobile')
-    assert.equal(await page.textContent('h1'), 'Turn chemistry into sound.')
+    assert.equal(await page.textContent('h1'), 'How chemistry becomes sound')
     await page.waitForSelector('[data-stage] canvas[role=img]')
     assert.equal(await page.getAttribute('html', 'data-theme'), 'dark')
     await capture(page, size + '-dark')
@@ -210,7 +210,7 @@ test('all 20 languages preserve the active lesson', async (t) => {
     assert.equal(await page.getAttribute('html', 'lang'), code)
     for (const [selector, key] of [
       ['#demo label', 'Type a formula'],
-      ['#parse-heading', 'Atoms and bonds'],
+      ['#parse-heading', 'What does water (H₂O) sound like?'],
       ['#breakdown div:last-child dt', 'Bonds'],
       ['#mapping-heading', 'Shape the sound'],
       ['#rhythm legend', 'Rhythm'],

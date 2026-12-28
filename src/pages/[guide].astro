@@ -1,0 +1,139 @@
+---
+import Page from '../layouts/Page.astro'
+import { href } from '../lib/paths'
+import { listeningGuide } from '../lib/listening-guides'
+import { displayFormula } from '../viz/reference-structures'
+import { noteName } from '../audio/score'
+
+export function getStaticPaths() {
+  return ['molecules', 'reactions'].map((guide) => ({ params: { guide } }))
+}
+const reactions = Astro.params.guide === 'reactions'
+const path = Astro.params.guide + '/'
+const title = reactions
+  ? 'What does a chemical reaction sound like?'
+  : 'What does a molecule sound like?'
+const description = reactions
+  ? 'Reaction mode plays the reactants first and the products second as two chords.'
+  : 'In Chord mode each element gets a voice. The sound is an artistic interpretation of the formula. It does not come from the molecule itself.'
+const rows = listeningGuide(reactions)
+const entries = rows.map(({ name, id }) => ({ name, path: path + '#' + id }))
+---
+
+<Page {title} {description} {path} {entries} section="library">
+  <main id="main" class="wrap guide">
+    <div class="page-head">
+      <a href={href('library/')}>Library</a>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <p>
+        <a href={href('how-it-works/#mapping-heading')}>Artistic mapping</a> ·{' '}
+        <span>Root note</span> <bdi translate="no">C</bdi> · <span>Pentatonic</span>
+        {reactions && (
+          <bdi dir="ltr">
+            {' '}
+            · <bdi>Reactants</bdi> → <bdi>Products</bdi>
+          </bdi>
+        )}
+      </p>
+    </div>
+    <details class="mb-6">
+      <summary>
+        {reactions ? 'Reactions' : 'Molecules'} <bdi translate="no">({rows.length})</bdi>
+      </summary>
+      <ul class="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4">
+        {rows.map(({ name, id }) => (
+          <li>
+            <a href={'#' + id}>{name}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+    {rows.map(({ name, id, formula, source, studio, caption, notes }) => (
+      <article {id} class="grid gap-4 border-t border-line py-6 lg:gap-10">
+        <div>
+          <h2 id={'name-' + id}>{name}</h2>
+          <bdi class="font-mono text-accent" translate="no" dir="ltr">
+            {displayFormula(formula)
+              .replaceAll('<->', '⇌')
+              .replaceAll('->', '→')
+              .replace(/([A-Za-z₀-₉])([+-])(?= |$)/g, (_, a, s) => a + (s === '+' ? '⁺' : '⁻'))}
+          </bdi>
+          <p>{caption}</p>
+        </div>
+        <ul class="notes">
+          {notes.map(({ symbol, element, pitch, end }) => (
+            <li class="flex items-center justify-between gap-3">
+              <a href={href('elements/' + symbol.toLowerCase() + '/')}>{element}</a>
+              <bdi dir="ltr" translate="no" class="font-mono">
+                {pitch}
+                {end !== undefined && ' → ' + noteName(end)}
+              </bdi>
+            </li>
+          ))}
+        </ul>
+        <div class="flex items-center flex-wrap gap-4">
+          <a class="btn" href={href(studio)} aria-describedby={'name-' + id}>
+            Open in Studio
+          </a>
+          {source.startsWith('https:') ? (
+            <a href={source}>{reactions ? 'Equation source' : 'PubChem'}</a>
+          ) : (
+            <a href={href(source)}>Profile</a>
+          )}
+        </div>
+      </article>
+    ))}
+  </main>
+</Page>
+<style>
+  .guide {
+    max-width: 68rem;
+    overflow-wrap: anywhere;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding-block: 1rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .notes a {
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .notes bdi {
+    flex-shrink: 0;
+  }
+  article {
+    align-items: center;
+    scroll-margin-top: 6rem;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.82fr);
+  }
+  article:target {
+    border-color: var(--accent);
+  }
+  h2 {
+    font-size: 1.4rem;
+    margin: 0 0 0.4rem;
+  }
+  article p {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+  }
+  @media (max-width: 780px) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+  }
+</style>

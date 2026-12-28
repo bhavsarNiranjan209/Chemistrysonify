@@ -2,7 +2,7 @@
 try {
   const root = document.documentElement
   const lang = localStorage.getItem('cs-language')
-  if (lang) {
+  if (lang && !root.dataset.locale) {
     root.lang = lang
     root.dir = lang === 'ar' ? 'rtl' : 'ltr'
   }

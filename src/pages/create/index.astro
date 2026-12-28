@@ -13,7 +13,7 @@ const page = routes.find((r) => r.id === 'create')!
   <main data-page="studio" id="main" class="wrap">
     <div class="page-head">
       <h1>Formula studio</h1>
-      <p>Turn a chemical formula into a musical score.</p>
+      <p>{page.description}</p>
     </div>
     <aside
       id="scientist-context"

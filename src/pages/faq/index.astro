@@ -18,7 +18,12 @@ const atoms = [
 ]
 ---
 
-<Page title="Frequently asked questions" path="faq/" description={description} faq={faq}>
+<Page
+  title="Chemistry sonification · Frequently asked questions"
+  path="faq/"
+  description={description}
+  faq={faq}
+>
   <main class="wrap questions" id="main">
     <div class="intro grid items-center">
       <div>
@@ -26,7 +31,10 @@ const atoms = [
           <Fragment set:html={icon('wave')} /> Artistic mapping
         </div>
         <h1>Frequently asked questions</h1>
-        <p>{description}</p>
+        <p>
+          ChemistrySonify turns a chemical formula into music. Each element gets a voice in the
+          chord.
+        </p>
         <div class="examples flex items-center flex-wrap gap-2">
           <span>Play in Create</span>
           {examples.map(([label, params, name]) => (
@@ -122,21 +130,23 @@ const atoms = [
         </div>
         <div class="entries">
           {items.map(({ question, answer }, i) => (
-            <details open={index === 0 && i === 0}>
-              <summary class="flex items-center justify-between gap-4">
-                <span>{question}</span>
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  aria-hidden="true"
-                >
-                  <path d="M2 10H18" />
-                  <path class="vertical" d="M10 2V18" />
-                </svg>
+            <details id={id + '-' + (i + 1)} open={index === 0 && i === 0}>
+              <summary>
+                <h3 class="flex items-center justify-between gap-4">
+                  <span>{question}</span>
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 10H18" />
+                    <path class="vertical" d="M10 2V18" />
+                  </svg>
+                </h3>
               </summary>
               <p>{answer}</p>
             </details>
@@ -272,6 +282,9 @@ const atoms = [
     font-size: 0.91rem;
     color: var(--muted);
   }
+  details {
+    scroll-margin-top: 6rem;
+  }
   details + details {
     border-top: 1px solid var(--rule);
   }
@@ -282,6 +295,11 @@ const atoms = [
     letter-spacing: -0.022em;
     min-height: 56px;
     padding-block: 1.4rem;
+  }
+  summary h3 {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
   }
   summary::-webkit-details-marker {
     display: none;

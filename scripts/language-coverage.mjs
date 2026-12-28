@@ -41,7 +41,10 @@ function collect(node, group) {
   node.childNodes?.forEach((c) => collect(c, group))
   if (node.content) collect(node.content, group)
 }
-const pages = files('dist', /\.html$/)
+// Inventory only the English source. Translated output is checked against it by test:seo.
+const pages = files('dist', /\.html$/).filter(
+  (file) => !Object.hasOwn(languages, file.split(/[\\/]/)[0]),
+)
 pages.forEach((file) =>
   collect(parse(readFileSync(join('dist', file), 'utf8')), file.split(/[\\/]/)[0]),
 )

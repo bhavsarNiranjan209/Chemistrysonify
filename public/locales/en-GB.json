@@ -6,7 +6,9 @@
   "Favorites": "Favourites",
   "First ionization energy (eV)": "First ionisation energy (eV)",
   "Follow one formula from atom counts through a musical scale to a synthesized note.": "Follow one formula from atom counts through a musical scale to a synthesised note.",
+  "In Chord mode, {element} plays {note} ({hz} Hz).": "In Chord mode, {element} plays {note} ({hz} Hz).",
   "Ionization energy": "Ionisation energy",
   "Read the properties, electron configurations and artistic note mappings of all # elements, organized by period.": "Read the properties, electron configurations and artistic note mappings of all # elements, organised by period.",
-  "Searchable element catalog": "Searchable element catalogue"
+  "Searchable element catalog": "Searchable element catalogue",
+  "What does {element} sound like?": "What does {element} sound like?"
 }
