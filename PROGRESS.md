@@ -1,10 +1,16 @@
 # Implementation log
 
+## Production URL · 29 December 2026
+
+The root build uses https://chemistrysonify.com. Its sitemap contains 4,680 unique page URLs across 20 locales. The search audit verified 4,681 documents and 98,280 alternate links with zero errors. The output contains no references to the old domain. The RSS channel and feed link use the production origin.
+
+All 64 unit tests, strict types, lint and language coverage passed. Chrome verified the dark theme, contact destinations, direct routes, shared Studio and support links, and the noindex error page. General inquiries and feedback use hello@chemistrysonify.com. Technical support uses support@chemistrysonify.com. Privacy requests go to privacy@chemistrysonify.com and legal notices go to legal@chemistrysonify.com. The About link remains hidden. No deployment or secret changes were made.
+
 ## Search and answer coverage · 28 December 2026
 
 The [keyword map](docs/KEYWORD_MAP.md) assigns 378 primary queries and 236 element variants to real routes and anchors. Run `node scripts/keyword-map.mjs` and format the Markdown to refresh it. The molecule guide draws on 103 Library entries, including a labelled ion. The reaction guide combines 24 Library records with six reviewed scientist examples. The parser, balancer and score engine supply the displayed notes. Chemistry data, model coordinates and mapping rules are unchanged.
 
-The root and `/chemistry/` builds each produced 234 indexable pages per language, 4,680 sitemap entries and one noindex error page. The SEO audit checked 98,280 language and default references, internal reachability, metadata, JSON-LD, FAQ text, keyword destinations, robots and sitemap consistency. Both builds used the placeholder in `site.config.js`. The production URL is still unset. The wildcard robots rule permits AI crawlers.
+The root and `/chemistry/` builds each produced 234 indexable pages per language, 4,680 sitemap entries and one noindex error page. The SEO audit checked 98,280 language and default references, internal reachability, metadata, JSON-LD, FAQ text, keyword destinations, robots and sitemap consistency. Both builds used the placeholder in `site.config.js`. The production URL was unset at that checkpoint. The wildcard robots rule permits AI crawlers.
 
 Chrome passed 812 route visits across all source pages and each translated template. The largest initial script load on a reference page was 2,627 bytes. The browser interaction, structure, audio, language and lesson suites passed, along with 64 unit tests, strict types and lint. The language inventory checks message coverage. Fluent review remains advisable. The repository-wide format check flags Windows line endings and pre-existing formatting in `docs/legal-drafts.md` and `tests/law-models.test.js` after accounting for line endings.
 
@@ -22,7 +28,7 @@ The root HTML directories owned routes; src/chem, audio and viz owned framework-
 
 ## Release settings
 
-site.config.js owns siteUrl (https://chemistrysonify.example, placeholder) and feedbackUrl (empty, hidden). The production build warns while the placeholder is present. Pre-release checklist: Set the production URL and feedback destination.
+site.config.js owns siteUrl (https://chemistrysonify.com) and feedbackUrl (mailto:hello@chemistrysonify.com). The About feedback link remains hidden.
 
 Step 0 — Inspected the prototype’s theme initialization, formula parser, Chord and Walk scheduling, oscillator bank, analyser and schematic. Use Vite with native ES modules because these features already use browser APIs directly. Independent HTML entries support static hosting and deep links. Preserve ChemistrySonify.html as the original reference. No animation framework is needed.
 

@@ -21,7 +21,7 @@ Use Node 24 and npm ci. Run npm run dev, npm run build and npm run preview from 
 
 ## Definition of done
 
-- [ ] Set the production URL and feedback destination.
+- [x] Set the production URL and feedback destination.
 - [x] A. Static route entries, shared navigation and persistent theme build successfully.
 - [x] B. Source coverage and validation for 118 elements, accessible Library and URL handoff.
 - [x] C. Studio parsing, balancing, audio controls and exports verified.
@@ -31,7 +31,7 @@ Use Node 24 and npm ci. Run npm run dev, npm run build and npm run preview from 
 
 ## Release settings
 
-Edit site.config.js. siteUrl defaults to https://chemistrysonify.example (placeholder) and feedbackUrl to the empty string (link hidden).
+Edit site.config.js. The production origin is https://chemistrysonify.com. Feedback goes to hello@chemistrysonify.com. The About link stays hidden while showFeedbackLink is false.
 
 ## Scientist and viewer work
 

@@ -30,12 +30,13 @@ Astro builds the routes and validates the three content collections. Reference d
 
 ## Release settings
 
-| Value in site.config.js | Initial value                   | Used by                                                                      |
-| ----------------------- | ------------------------------- | ---------------------------------------------------------------------------- |
-| siteUrl                 | https://chemistrysonify.example | Canonicals, social metadata, JSON-LD, robots, sitemap and studio share links |
-| feedbackUrl             | Empty string                    | About feedback link, visible when configured                                 |
+| Value in site.config.js | Configured value                 | Used by                                                                    |
+| ----------------------- | -------------------------------- | -------------------------------------------------------------------------- |
+| siteUrl                 | https://chemistrysonify.com      | Canonicals, social metadata, JSON-LD, robots, sitemap, RSS and share links |
+| feedbackUrl             | mailto:hello@chemistrysonify.com | Feedback destination                                                       |
+| showFeedbackLink        | false                            | Visibility of the About feedback link                                      |
 
-Set the production URL and feedback destination. Use the origin for siteUrl and set BASE_PATH separately for subdirectory hosting. While the reserved example domain is configured, the build prints a release warning and shared links use the current preview origin so they open correctly.
+Use the origin for siteUrl and set BASE_PATH separately for subdirectory hosting.
 
 ## Static deployment
 

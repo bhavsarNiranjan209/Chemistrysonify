@@ -346,7 +346,7 @@ try {
   assert.equal(await page.locator('#credits a').count(), 4)
   assert.equal(
     await page.getByRole('link', { name: 'Send feedback' }).count(),
-    Number(Boolean(siteConfig.feedbackUrl)),
+    Number(Boolean(siteConfig.showFeedbackLink && siteConfig.feedbackUrl)),
   )
   await page.goto(base + '404.html')
   assert.match(await page.locator('h1').innerText(), /drifted/)

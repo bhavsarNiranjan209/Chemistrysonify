@@ -123,7 +123,7 @@ const article = {
   const status = document.querySelector<HTMLElement>('[data-article-status]')!
   button.hidden = false
   button.onclick = async () => {
-    const url = location.origin + location.pathname
+    const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href
     if (navigator.share) {
       try {
         await navigator.share({
