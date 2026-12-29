@@ -1,0 +1,126 @@
+{
+  "draft": false,
+  "publishAt": "2027-01-23T09:00:00+05:30",
+  "title": "Hearing the Periodic Table: Every Element Has a Sound",
+  "hook": "The periodic table has 118 elements. Our first concert gives them just 26 keys. Listen for the neighbours that have to share.",
+  "excerpt": "Hear all 118 atomic numbers, track two dips in period three and discover why a missing value can change the rhythm of a whole row.",
+  "category": "Listening experiments",
+  "tags": ["Periodic trends", "Elements", "Artistic sonification"],
+  "cover": {
+    "file": "hearing-the-periodic-table.webp",
+    "alt": "A periodic table with period three highlighted beside the eight notes of its ionization energy trend."
+  },
+  "sections": [
+    {
+      "heading": "A concert with 118 places and 26 keys",
+      "paragraphs": [
+        "Imagine a school concert where every element gets a turn at the keyboard. Hydrogen is first in the queue. Helium waits behind it, then lithium, then beryllium. Oganesson has a long wait at the back. The pianist lifts the cover and finds just 26 keys. Somebody in the audience has already spotted a problem.",
+        "Every element can have a sound on this instrument. Can every element have a different key? Even if you hand out all 26 keys before anyone shares, you still have 92 players waiting. If you want listeners to recognise a particular player, you will need more clues than the height of one note.",
+        "Try the opening of the concert in [Create](create/?trend=all&property=number&duration=12&instrument=pluck). This sets Trend to All elements and the property to Atomic number. Use the Pentatonic scale, root C and Full range. Press Play and follow the climb. You may find it easier to hear a series of little terraces than a smooth rise.",
+        "Each of the 118 elements gets a place in time. Several neighbours land on each pitch. The climb is an Artistic sonification of numbers you can look up, played on a scale chosen by people. No one recorded a collection of samples of the elements. In fact, this concert can include an element even when many of its physical properties are absent from the catalogue.",
+        "The interesting part begins when you give the pianist a different set of instructions. Keep the order of the queue fixed. Let a property other than atomic number decide which key each player gets. Where would you expect the first downward jump?"
+      ]
+    },
+    {
+      "heading": "Learn the seating plan in a minute",
+      "paragraphs": [
+        "Open the periodic table in the [Library](library/). Look at the small whole numbers printed with the symbols. They count the protons in the nucleus of an atom of each element. Across a row these numbers go up by one at a time, provided you follow the two rows that are often tucked underneath the main table at the right points.",
+        "The horizontal rows are periods. The first has just hydrogen and helium. The second starts with lithium and ends with neon. The third runs from sodium to argon. Say the symbols in that third row aloud while tapping a steady beat. Na, Mg, Al, Si, P, S, Cl, Ar. You now have an eight-beat guide to one of the most useful pieces of the concert.",
+        "Vertical columns are groups. Find fluorine near the right edge. Run a finger down its column to chlorine, bromine and iodine. These belong to the halogens. Many elements in a group share features of their outer electrons. Similarities in how they behave gave chemists a reason to place them together in the first place.",
+        "The two strips underneath are part of periods six and seven. Imagine cutting the table out of paper and sliding the strips back into the long rows. You would need a much wider desk. The compact drawing saves space. If your eye goes straight across the main block and then reads the bottom strips last, you will be following a different route from a performance in atomic number order.",
+        "There is some good detective work behind this arrangement. In [Scientists](scientists/), compare Dmitri Mendeleev and Henry Moseley. Mendeleev looked for repeating patterns in the properties of elements. Moseley studied the connection between X-ray spectra and atomic number. One question to take away is how much of the pattern would survive if you sorted the elements by a different property."
+      ]
+    },
+    {
+      "heading": "Meet the first five players",
+      "paragraphs": [
+        "Go back to the full Atomic number performance. It crams 118 events into twelve seconds at normal speed. That gives each element about a tenth of a second. Put Speed at half under More sound & motion settings to double the time you have to follow them. You can also work out the first few notes on paper.",
+        "The smallest atomic number is one and the largest is 118. That leaves 117 equal gaps. Our 26 keys have 25 gaps between them. To place an element, count how many atomic number steps it sits above hydrogen, divide by 117 and multiply by 25. Round the result to the nearest whole number. This counts how many keys to move up from the first key.",
+        "Hydrogen starts at zero steps. Helium gives about 0.21 of a key and lithium about 0.43. Both round back to zero. Beryllium gives about 0.64, which rounds to one. Boron gives about 0.85, which also rounds to one. You have just predicted C2, C2, C2, D2, D2 for the opening five players.",
+        "A repeated pitch can now mean two very different things. Perhaps two source values were equal. Perhaps two different values fell close enough to round to the same key. In this particular performance you know every atomic number is different. Every repeated pitch tells you something about the keyboard.",
+        "Try Chromatic, which offers every semitone in the same range. That gives you 61 keys from C2 to C7 inclusive. There are still more elements than keys. Listen for the terraces becoming shorter. A choice that sounds like a purely musical preference has changed how finely you can follow the data."
+      ]
+    },
+    {
+      "heading": "Eight beats with a surprise on beat three",
+      "paragraphs": [
+        "A whole table is a lot to remember. Set Trend series to Period 3, Property to Ionization energy and Duration to eight seconds. Put Speed back at one and choose C pentatonic again. Write the eight symbols from sodium to argon across the page. Leave enough room between them to draw an arrow up, down or straight across.",
+        "First ionization energy measures how much energy it takes to remove one electron from an isolated neutral atom in its lowest energy state in the gas phase. A high value means it takes more energy. In this performance the largest value in the row gets the highest key. The smallest gets the lowest.",
+        "You may have learnt that this energy tends to increase across a period. If you let that sentence do the listening for you, every arrow on your page might point upwards. Play the row and listen to the third beat. The note for aluminium lands well below magnesium. There is a second, smaller surprise between phosphorus and sulfur.",
+        "Check the records under [Elements](elements/). The values for magnesium and aluminium are 7.646 and 5.986 electronvolts. Phosphorus and sulfur have 10.487 and 10.36. Both pairs really do go down. In the first pair the decrease is 1.66 electronvolts. In the second it is just 0.127. Make the first downward arrow longer to keep that difference visible.",
+        "The two dips tell different stories about electrons. Aluminium has begun putting an electron into a 3p orbital. That electron is easier to remove than one from the filled 3s subshell in magnesium. In sulfur, one of the three 3p orbitals has acquired a second electron. Repulsion between electrons sharing an orbital helps explain the smaller dip there.",
+        "Now try a challenge. Hum the outline of the row without looking at your arrows. Does your version include the small step down at sulfur? If you missed it, try listening only for the fifth and sixth beats. An exception can be the most useful part of a trend to learn, especially if you can connect it to a reason."
+      ]
+    },
+    {
+      "heading": "The day argon leaves the stage",
+      "paragraphs": [
+        "Keep period three and change Property to Electronegativity. Before starting, mark the same eight boxes you used for ionization energy. Try to call out the symbols in time. Somewhere along the way you may get the uncomfortable feeling that you and the player have parted company.",
+        "Electronegativity describes how strongly an atom attracts shared electrons in a bond. The site uses values on the Pauling scale. In this row, the catalogue has values for sodium through chlorine. The field for argon is empty. Open argon’s record and look for “Not available”. There is no zero hiding behind those words.",
+        "Trend leaves out an element when the selected property has no numerical value. It divides the available time between the remaining players. You now have seven notes sharing eight seconds. The first still begins at zero, but the next starts a little over a second later. There is no silent eighth beat waiting for argon.",
+        "Try Duration at seven seconds and repeat your roll call. Now you and the notes can meet on each whole second again. You have discovered one of the trickiest parts of comparing two sonifications. A gap in the records can change the timing for every element, including those whose values you know very well.",
+        "Suppose you are drawing a graph to go alongside the sound. Put a blank at argon and write down why. Connecting that blank to zero would suggest a measured value at the bottom of the scale. A missing entry might mean a particular definition is hard to apply or that a reliable value was unavailable to the people making the catalogue. The blank alone cannot tell you which.",
+        "The choice of property also matters to the full concert. In this edition of the catalogue, Atomic number gives all 118 turns. Ionization energy gives 102, Atomic radius gives 99, Electronegativity gives 95 and Atomic weight gives 84. Those figures describe the coverage of these records. A different reference or a later edition could change the count."
+      ]
+    },
+    {
+      "heading": "Follow chlorine through three performances",
+      "paragraphs": [
+        "Pick chlorine as a player to follow. In the period three electronegativity performance, chlorine has the highest available value, 3.16. With our original settings it gets C7, the highest key on offer. This may be quite a bright sound. A modest volume will do.",
+        "Keep Electronegativity and choose Group 17. Now chlorine is second in line after fluorine. Fluorine has a Pauling value of 3.98 and takes the top key. Chlorine lands on G4. Look closely at the number beside chlorine in its record. It still says 3.16. The other members of the comparison have changed.",
+        "The software stretches each selected series across the available notes. Picture a photograph of your class arranged in height order. If you crop it to the back row, the shortest person visible in that crop may still be quite tall. Somebody given only the crop has lost the rest of the class for comparison. Each new series here gets a fresh crop and a fresh scale.",
+        "For the third performance choose Element mode and type Cl, with a lowercase L. The first pitch is A4. This time the starting key comes from chlorine’s period and group. The next note comes from a short pattern assigned using atomic number. The last returns to A4. The three settings gave the same player three entrances at very different heights.",
+        "When you write down a note from a trend, give it a full address. “Chlorine, electronegativity, period three, C pentatonic, Full range” lets somebody else work out why it reached the top. “Chlorine is C7” will leave your friend puzzled the moment they try another group."
+      ]
+    },
+    {
+      "heading": "When two neighbours keep sharing",
+      "paragraphs": [
+        "There is a lovely pair tucked into the middle of period three. Phosphorus and sulfur both have an atomic radius of 180 picometres in the table used here. Choose Atomic radius for the same period. The fifth and sixth beats settle on the same key, G2 in our example. This time a repeated pitch really does line up with equal listed values.",
+        "A picometre is a trillionth of a metre. An atom has no sharp little outer wall where somebody can hold the end of a ruler. The radius values in this catalogue use the van der Waals definition, which draws on how close atoms can come when they are in contact without being bonded to each other. Other definitions answer different questions about size.",
+        "If a classroom chart lists a different pair of numbers, check its heading before deciding which chart to trust. A covalent radius is based on distances in bonds. You could be reading two well researched tables that measure different things. Equal numbers at the precision shown in one table are also no guarantee of perfect equality at every finer scale.",
+        "For comparison, put Electronegativity back on and choose Group 16. Sulfur and selenium share C4 on our keyboard. Look at their values, 2.58 and 2.55. That tiny difference disappeared when the program chose a key. You now have examples of two distinct reasons for a repeated note, and a way to check which one applies."
+      ]
+    },
+    {
+      "heading": "Give the concert a second instrument",
+      "paragraphs": [
+        "So far you have listened mainly for pitch. Set the mode to Element and play F, then Ne, keeping the same instrument and scale. Fluorine and neon both start on E4 under our settings. The middle note for fluorine rises to G4. Neon reaches A4. The return to E4 makes a useful point of reference.",
+        "Switch from Sine to a sound with more upper detail, such as Triangle or Sawtooth. The program uses an electronegativity value to adjust a filter that lets more or less of the high detail through. Fluorine has a high value. For neon the catalogue has no Pauling value and the instrument uses a fixed fallback setting of 2,000 hertz.",
+        "That fallback lets you hear neon even when the filter has no data to guide it. You cannot work backwards from the sound and claim to have discovered neon’s electronegativity. Compare this with what happened to argon in Trend. A missing entry can leave a player out of a property comparison and still allow a perfectly playable element pattern.",
+        "You can see the logic of the individual notes in [How It Works](how-it-works/). Keep a short key beside your score as you explore. A higher pitch can mean a larger property value within one trend, a different table position in Element, or simply the second beat of an assigned pattern. Listening gets much easier once you know which job the pitch has today."
+      ]
+    },
+    {
+      "heading": "Run a mystery round for four listeners",
+      "paragraphs": [
+        "Choose four roles. One person controls playback. One draws arrows for the tune. One checks the numerical records. One tries to find a flaw in the group’s explanation. Rotate after each round so everyone has a chance to listen before seeing the property name.",
+        "Use just period three for the first game. Give the group three possible properties, Atomic number, Electronegativity and Ionization energy. They can ask to hear the example twice. Ask them to support their guess with two observations. Counting seven events points to the electronegativity example. Hearing two dips in eight events points to ionization energy. Eight rising pitches fit atomic number.",
+        "Let the person checking the records reveal the data after the guess. For a harder round, add Atomic radius as a choice. The repeated pair at phosphorus and sulfur becomes useful evidence. If a player guesses from the very first note, ask which other property could have started there too. A good mystery leaves an opportunity to change your mind.",
+        "Finish by giving the 118 players one more run through Atomic number. There is something satisfying about hearing those little terraces again once you know why they happen. Your first job was to decide whether every element could play. Now you can ask which ones shared a key, which ones missed a turn in a different piece and which tiny drop deserves a closer look. The [FAQ](faq/) can help if you want to keep a copy of your performance."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does every element have a unique sound?",
+      "answer": "All 118 can be played using their table positions or atomic numbers. A finite scale makes shared pitches common. Even a longer pattern can match another element’s pattern, so keep the symbol with the sound."
+    },
+    {
+      "question": "How do I hear all 118 in order?",
+      "answer": "Choose Trend, All elements and Atomic number. A long duration and a slower speed make the sequence easier to follow. For a closer look, replay a single period and remember that the pitch range will be spread over the smaller set."
+    },
+    {
+      "question": "Why do I hear fewer notes for atomic weight?",
+      "answer": "The catalogue uses standard atomic weights where available. Some elements lack a standard atomic weight. A mass number in brackets on a printed table refers to a particular isotope and serves a different purpose."
+    },
+    {
+      "question": "Will a heavier element always sound higher?",
+      "answer": "Weight determines pitch only in a trend that uses that property. Even there, small differences can round to the same key. The opening pitch in Element mode depends on the position in the table."
+    },
+    {
+      "question": "Can I use the sound to study for a test?",
+      "answer": "Try predicting the direction of a trend before you listen. Mark the exceptions, check the values and explain the chemistry behind one of them. Keep the property and comparison group on your revision card so the tune has a clear meaning."
+    }
+  ]
+}

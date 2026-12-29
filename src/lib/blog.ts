@@ -17,6 +17,10 @@ export const postSchema = publication.extend({
   category: label,
   tags: z.array(label).min(1).max(10),
   cover: z.object({ file: z.string().regex(/^[a-z0-9-]+\.(webp|png|jpe?g)$/), alt: text.max(200) }),
+  faq: z
+    .array(z.object({ question: text, answer: text }))
+    .min(1)
+    .optional(),
   formula: text.optional(),
   identity: text.optional(),
   sections: z.array(z.object({ heading: text, paragraphs: z.array(text).min(1) })).min(1),
@@ -54,10 +58,31 @@ export function related(post: Story, posts: Story[]) {
     .sort((a, b) => score(b) - score(a) || newest(a, b))
     .slice(0, 3)
 }
+// Only link to known site sections. All other text stays literal, including HTML.
+export function paragraphParts(paragraph: string) {
+  const links =
+    /\[([^[\]]+)\]\(((?:create|library|scientists|elements|faq|how-it-works)\/(?:\?[a-zA-Z0-9=&-]+)?)\)/g
+  const pieces = paragraph.split(links)
+  const parts: { label: string; path?: string }[] = []
+  for (let i = 0; i < pieces.length; i += 3) {
+    parts.push({ label: pieces[i] })
+    if (pieces[i + 2]) parts.push({ label: pieces[i + 1], path: pieces[i + 2] })
+  }
+  return parts
+}
+
 export function minutes(post: Story) {
   const body = [
     post.data.hook,
-    ...post.data.sections.flatMap((s) => [s.heading, ...s.paragraphs]),
+    ...post.data.sections.flatMap((s) => [
+      s.heading,
+      ...s.paragraphs.map((p) =>
+        paragraphParts(p)
+          .map((part) => part.label)
+          .join(''),
+      ),
+    ]),
+    ...(post.data.faq ?? []).flatMap(({ question, answer }) => [question, answer]),
   ].join(' ')
   let count = 0
   for (const segment of new Intl.Segmenter('en', { granularity: 'word' }).segment(body))

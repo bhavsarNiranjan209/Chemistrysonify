@@ -1,0 +1,124 @@
+{
+  "draft": false,
+  "publishAt": "2027-01-19T09:00:00+05:30",
+  "title": "What Does Oxygen Sound Like?",
+  "hook": "O, O₂ and O₃ can sound identical. Change one control and you can tell all three apart with your eyes closed. Where did the extra oxygen atoms go?",
+  "excerpt": "Compare oxygen and ozone, work out a four-step leap, then listen for the small dip between nitrogen and oxygen in a row of real data.",
+  "category": "Listening experiments",
+  "tags": ["Oxygen", "Artistic sonification", "Periodic trends"],
+  "cover": {
+    "file": "what-does-oxygen-sound-like.webp",
+    "alt": "One, two and three oxygen marks arranged in equal spans of time for O, O₂ and O₃ in Walk."
+  },
+  "sections": [
+    {
+      "heading": "A listening puzzle with three identical answers",
+      "paragraphs": [
+        "Find a quiet moment and draw three boxes on a scrap of paper. Label them O, O₂ and O₃. Give each box enough space for a sketch of the sound you expect. Resist the urge to play anything yet. Which box do you think will get the highest note? Which one will get the longest sound? Which one will have the most voices?",
+        "Now open [Create](create/?q=O&mode=chord&instrument=sine&duration=3). You have a simple Sine instrument, Chord mode and three seconds. Press Play for O. Then enter O2 and play again. Finish with O3. Check the letter and number that appear during playback each time. With C pentatonic and the Full range you should see D4 in every box.",
+        "You have just heard one answer to the question of what oxygen sounds like. On these settings it is a steady tone at about 294 cycles per second. The note belongs to an Artistic sonification of oxygen’s place in the periodic table. You could have done the entire experiment in a recording studio with no oxygen sample on the desk.",
+        "The three identical answers deserve an investigation. An extra atom seems important enough to earn at least a little extra sound. To see where it went, we need to be precise about what each of the three labels means and how a chord divides its volume."
+      ]
+    },
+    {
+      "heading": "One letter, several jobs",
+      "paragraphs": [
+        "O is the symbol for the element oxygen. Its place in the table is fixed by the eight protons in its nucleus. When you see O by itself in a diagram, it can also stand for a single oxygen atom. In the formula box, O asks the program to count oxygen once. The context does quite a lot of work for one small circle of ink.",
+        "O₂ describes a molecule made of two oxygen atoms bonded together. This is the familiar molecular oxygen in the air around us. The little 2 counts atoms within one molecule. It leaves the identity of each nucleus alone. Both atoms still have eight protons, and oxygen keeps its place at number eight.",
+        "O₃ describes ozone. Its three oxygen atoms form a bent molecule. The change from two atoms to three makes a different substance with different properties. High in the atmosphere, ozone absorbs some of the ultraviolet radiation arriving from the Sun. Near the ground, ozone is an air pollutant. A label saying only “oxygen” would be a very poor substitute for either formula on a chart of the atmosphere.",
+        "Here is a useful drawing trick. Make one circle around the whole O₂ formula and two small dots inside that circle. Do the same for O₃ with three dots. The circle counts a molecule. The dots count its atoms. A chart could ask you to count either of those things, and you would give a different answer depending on which marks you followed.",
+        "The distinction comes up in history too. Find Antoine Lavoisier in [Scientists](scientists/) and read about the role of oxygen in his work on combustion. Think about what a balance in a laboratory could tell a chemist about the mass of a sample. Now look at the three letters and digits you used in the studio. They give no indication of how much material a person had on the balance."
+      ]
+    },
+    {
+      "heading": "Where the extra atom went",
+      "paragraphs": [
+        "Chord asks for one voice per distinct element. Underline every different element symbol in O₃ once. You will have one underline. The same goes for O₂ and O. All three inputs therefore send a single oxygen voice to the instrument. The pitch depends on the oxygen record and the musical settings, which stayed the same.",
+        "But the program did read the subscript. Each voice starts with a weight equal to the square root of its atom count. For one, two and three oxygen atoms, the weights are roughly 1, 1.41 and 1.73. They look different enough to hear. There is one more step before any sound can play.",
+        "Imagine a small theatre with one bright spotlight. A performer who comes on alone gets the whole beam. The stage manager has directions for how to share the light when two or more people arrive. As long as there is only one performer, even a very generous share still comes out to the whole beam.",
+        "In a chord, the studio divides each weight by the sum of the weights playing at that instant and applies a common level. With just oxygen playing, the calculation for O₂ divides 1.41 by 1.41. For O₃ it divides 1.73 by 1.73. Both give one. Your three boxes match for a reason you can demonstrate with division.",
+        "Bring in a second element by comparing CO with CO₂. Carbon now has a claim on the same beam. In CO, oxygen gets half of the available share. In CO₂, it gets about 59 percent. Think of that change as a shift in the mixing controls. How loud the two notes seem will also depend on your ears and speakers. A small shift can be hard to hear."
+      ]
+    },
+    {
+      "heading": "Give the subscript some time",
+      "paragraphs": [
+        "Go back to the three original boxes and draw another row beneath them. This time set the mode to Walk and the instrument to Pluck. Set Duration to six seconds and Speed to one. Start with O₃ and work backwards. Count new attacks, even when the pitch stays still.",
+        "For O₃ the note starts at zero, two and four seconds. For O₂ the starts fall at zero and three seconds. O gets a single turn at the beginning. A plucked note dies away quite quickly, so do give the last example its full six seconds. A fading tail can make the performance seem shorter than the time the studio set aside.",
+        "Put a ruler along your second row. Mark six equal spaces beneath each box, then put dots at the starts you heard. This little rhythm chart tells you whether the extra atoms made the performance longer or simply divided up the same time. You can read the answer even with your sound switched off.",
+        "For an extra puzzle, make O₂ last four seconds and O₃ last six. Listen only to the first three seconds of each. They both give you an attack at the start and another after two seconds. If someone cuts off the clips there, you have lost the evidence for the third atom. A scientist listening to an incomplete record would have much the same problem.",
+        "There is a name for the decision you made when you switched modes. You changed the mapping, the rule that connects a piece of data with something you can hear. [How It Works](how-it-works/) traces these decisions. In this case, giving count some time made the difference between oxygen and ozone wonderfully easy to spot."
+      ]
+    },
+    {
+      "heading": "Why oxygen makes a much bigger jump than fluorine",
+      "paragraphs": [
+        "Now give each entry a fresh line on the page. Choose Element mode and play O. It starts on D4, leaps up to C5 and comes home to D4. Try O₂. You hear the same three-note shape again. In this mode each different element has a short pattern of its own, independent of the number of times it occurs.",
+        "The starting point has an address. Look for oxygen under [Elements](elements/). It is in the second row, period two, and the sixteenth column, group sixteen. That puts it fairly far to the right and fairly near the top. The table mapping puts it on D4 with the settings we chose at the start.",
+        "The leap uses another piece of the record, the atomic number. Write the numbers from one to twelve in rows of four. Under each row, write the jump sizes one, two, three and four. Oxygen sits at the end of the second row of your number puzzle. Eight earns a jump of four steps. Fluorine, number nine, starts a fresh row and gets one.",
+        "Start on D4 and count up four places in the C pentatonic scale. The steps take you through E4, G4, A4 and finally C5. Fluorine starts a little higher, on E4, yet its one step takes it only to G4. Play F and see if you can hear how a higher start still gives it a lower peak.",
+        "The sudden drop in jump size after every fourth element is a musical invention. It gives nearby elements different gestures that you can hum. It would make a dreadful reason to conclude that atomic number drops when you move from oxygen to fluorine. Numbers eight and nine are still next to each other, whatever trick the tune plays on you."
+      ]
+    },
+    {
+      "heading": "Two sounds for eight electrons",
+      "paragraphs": [
+        "Keep O in the box and choose Shells. A neutral oxygen atom has eight electrons. The first principal shell holds two of them and the second holds six. Put two dots inside a small circle and six more in a larger ring around it. This is a way to keep count on paper. Actual electrons in atoms have no little circular tracks painted for them to follow.",
+        "The app reads the two occupied shells and gives each a voice. In this example they begin together on D4 and E4. There are eight electrons, two shell populations and two simultaneous notes. A listener who heard a pair and guessed the formula O₂ would have arrived at the right digit for entirely the wrong reason.",
+        "Compare the voice weights. One starts at the square root of two and the other at the square root of six. Divide the second by the first and you get the square root of three, about 1.73. The second shell holds three times as many electrons. The musical weighting softens that difference, which gives the smaller population a better chance of being heard.",
+        "If you type O₂ in this mode you are still asking for the shell information associated with the element oxygen. Describing the electrons in an oxygen molecule is a different job. Chemists use molecular orbitals, which can extend over both nuclei. Piling two copies of a neutral atom diagram on top of each other cannot give you that description.",
+        "Think of the labels you could put under your sketches now. The first row asked how many kinds of element occur. The second asked how many atoms get a turn. Element asked how far an assigned pattern jumps. Shells asked how the neutral atom’s electrons are distributed. The title “Oxygen” alone leaves a listener guessing which question you had in mind."
+      ]
+    },
+    {
+      "heading": "The moment oxygen steps down",
+      "paragraphs": [
+        "For a change, let oxygen join a line of neighbours. Select Trend, choose Period 2 and set Property to Ionization energy. Give the sequence eight seconds. As the notes play, follow the symbols Li, Be, B, C, N, O, F and Ne from left to right in the [Library](library/). Try drawing an arrow between successive symbols whenever you hear the pitch go down.",
+        "Listen especially to the fifth and sixth turns. Nitrogen comes fifth, oxygen sixth. On our C pentatonic settings the notes go from A4 down to G4. The move is easy to miss because the sequence generally climbs and the next sound springs upwards again. Play it twice and put your finger on N before the first note starts.",
+        "First ionization energy describes the energy needed to remove an electron from an isolated neutral atom in its ground state in the gas phase. In this catalogue nitrogen has a value of 14.534 electronvolts and oxygen 13.618. An electronvolt is a small unit of energy convenient for single particles. Oxygen needs a little less energy for that first removal.",
+        "Why would adding a proton and an electron make removal easier here? Take a closer look inside the second shell. For the part known as 2p, draw three boxes representing orbitals. Nitrogen has three electrons to put in those boxes. In its lowest energy arrangement each gets a box of its own. Oxygen adds a fourth electron. One of its boxes now has a pair.",
+        "Electrons repel each other. Having two share an orbital contributes to the cost of keeping that arrangement. Removing a member of the pair leaves three singly occupied 2p orbitals. This helps explain why oxygen breaks the general rise across the row. The dip you heard gave you a place to stop and ask a question that the shell totals on their own could hardly answer.",
+        "There is a second dip earlier in the same row. Can you find it? Beryllium to boron is the spot. Boron begins filling a different kind of orbital. Keep the two dips separate in your notes. A falling pair of sounds can draw attention to a decrease without telling you the physical reason for it."
+      ]
+    },
+    {
+      "heading": "An oxygen clue in the northern lights",
+      "paragraphs": [
+        "If you have ever seen a photograph of a green aurora, you have seen evidence of a very different performance by oxygen. High in the atmosphere, collisions can give oxygen atoms extra energy. An excited atom can give up energy by emitting light. Oxygen contributes to both the greens and the reds of auroras, depending on the energy change involved.",
+        "Imagine making a soundtrack for a time-lapse photograph of that sky. One option would be to measure the brightness of the green region in each frame and use it to control the level of a steady tone. A listener could follow the rise and fade of the display. This would be an Artistic mapping of image brightness, with the camera settings playing a big part in the result.",
+        "A second project might take the frequencies of identified oxygen emission lines and bring them into hearing range by dividing them all by a common power of two. That would be a Physics-based way to preserve their frequency ratios. You would need actual line data, a record of the shift and a clear explanation that the starting signal was light.",
+        "The single letter O you entered at the start supplies neither a camera record nor a list of measured lines. If a video claims to let you hear oxygen, look for the caption that names the input. An answer as short as “the brightness of these pixels over time” will tell you far more than an impressive picture of the sky."
+      ]
+    },
+    {
+      "heading": "One last round with a friend",
+      "paragraphs": [
+        "Give a partner the job of choosing between Walk and Element. Allow just two inputs, O₂ and O₃. Keep the time and instrument fixed. Face away from the screen and ask for one performance. Two repeated notes point to O₂ in Walk. Three repeated notes suggest O₃ in Walk. A leap and return point to Element.",
+        "For that last result, could you tell which formula your friend chose? Ask for a second performance in Walk before making a guess. You have designed a follow-up observation that supplies the missing information. This is an excellent habit to take into a science lesson, especially when a single observation could fit several explanations.",
+        "On the back of your page write down the shortest accurate description you can give of one sound. “Oxygen in Element mode, Artistic, D4 up four scale steps and back” is enough to start a useful conversation. The [FAQ](faq/) has more help for sharing a result. Keep the three identical boxes at the top. They tell a surprisingly good story once somebody asks why they match."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the sound of breathing a recording of oxygen?",
+      "answer": "A microphone near your mouth picks up pressure changes from moving air and the shapes of the passages it travels through. Air contains several gases. That recording cannot separate out a private musical note for oxygen."
+    },
+    {
+      "question": "Why does the element have eight electrons but only six in its outer shell?",
+      "answer": "In a neutral ground-state oxygen atom the first shell holds two electrons. The remaining six occupy the second shell. A dot diagram showing only the outer electrons deliberately leaves out the inner pair."
+    },
+    {
+      "question": "Can I hear a difference between oxygen and ozone in Chord?",
+      "answer": "With the same settings each has a single oxygen voice receiving the whole available share. Use Walk to give each counted atom its own turn. The third attack then gives ozone away."
+    },
+    {
+      "question": "Why did oxygen change pitch in Trend?",
+      "answer": "Trend uses the value of the selected property relative to the other available values in the chosen series. A change of property or comparison group can move oxygen to a different pitch even when its table position stays fixed."
+    },
+    {
+      "question": "Is D4 a measured vibration of O₂?",
+      "answer": "D4 comes from the table and scale rules in this example. A study of molecular vibration would need data specific to the molecule and a stated way of converting the measured values into sound."
+    }
+  ]
+}

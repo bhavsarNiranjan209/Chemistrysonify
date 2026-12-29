@@ -1,7 +1,74 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { minutes, newest, postSchema, published, related, rss } from '../src/lib/blog.ts'
+import {
+  loadPosts,
+  minutes,
+  newest,
+  paragraphParts,
+  postSchema,
+  published,
+  related,
+  rss,
+} from '../src/lib/blog.ts'
+
+test('story links use local paths and leave unsupported markup as text', () => {
+  const plain = '[Elsewhere](https://example.com/) and <img>'
+  assert.deepEqual(
+    paragraphParts('Try [Create](create/?q=Co&mode=walk) or [FAQ](faq/). ' + plain),
+    [
+      { label: 'Try ' },
+      { label: 'Create', path: 'create/?q=Co&mode=walk' },
+      { label: ' or ' },
+      { label: 'FAQ', path: 'faq/' },
+      { label: '. ' + plain },
+    ],
+  )
+})
+
+test('January 2027 stories enter the catalogue and feed one at a time at 09:00 IST', () => {
+  const schedule = [
+    [15, 'what-does-water-sound-like'],
+    [16, 'chemistry-sonification-explained'],
+    [19, 'what-does-oxygen-sound-like'],
+    [23, 'hearing-the-periodic-table'],
+  ]
+  const index = new URL('https://example.test/blog/')
+  for (const [day, id] of schedule) {
+    const instant = Date.UTC(2027, 0, day, 3, 30)
+    for (const now of [instant - 1, instant]) {
+      const posts = loadPosts(undefined, now).map(({ id, ...data }) => ({ id, data }))
+      const feed = rss(posts, index)
+      for (const [date, slug] of schedule) {
+        const due = date < day || (date === day && now === instant)
+        assert.equal(
+          posts.some((post) => post.id === slug),
+          due,
+          slug,
+        )
+        assert.equal(feed.includes(index.href + slug + '/'), due, slug)
+      }
+      if (now < instant) continue
+      const { data } = posts.find((post) => post.id === id)
+      assert.ok(data.faq?.length)
+      const parts = data.sections.flatMap((section) => section.paragraphs.flatMap(paragraphParts))
+      const pages = new Set(parts.filter((p) => p.path).map((p) => p.path.split('/')[0]))
+      assert.deepEqual(
+        pages,
+        new Set(['create', 'library', 'scientists', 'elements', 'faq', 'how-it-works']),
+      )
+      const body = data.sections
+        .flatMap((section) => section.paragraphs)
+        .map((p) =>
+          paragraphParts(p)
+            .map((part) => part.label)
+            .join(''),
+        )
+        .join(' ')
+      assert.ok(body.split(/\s+/).length >= 2500, id)
+    }
+  }
+})
 
 const template = JSON.parse(readFileSync(new URL('../docs/blog-draft.json', import.meta.url)))
 const when = Date.parse(template.publishAt)

@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
-import { related, minutes, type Story } from '../../../lib/blog'
+import { related, minutes, paragraphParts, type Story } from '../../../lib/blog'
 import { href } from '../../../lib/paths'
 import { blogMessages as ui } from '../../../i18n/blog'
 import Page from '../../../layouts/Page.astro'
@@ -72,15 +72,30 @@ const article = {
       {data.formula && (
         <StructurePanel formula={data.formula} identity={data.identity} disclosure={ui.view} />
       )}
-      <div class="story-copy" translate="no">
+      <div class="story-copy" translate="no" lang="en" dir="ltr">
         {data.sections.map((section) => (
           <section>
             <h2>{section.heading}</h2>
             {section.paragraphs.map((p) => (
-              <p>{p}</p>
+              <p>
+                {paragraphParts(p).map(({ label, path }) =>
+                  path ? <a href={href(path)}>{label}</a> : label,
+                )}
+              </p>
             ))}
           </section>
         ))}
+        {data.faq && (
+          <section>
+            <h2>FAQ</h2>
+            {data.faq.map(({ question, answer }) => (
+              <div>
+                <h3>{question}</h3>
+                <p>{answer}</p>
+              </div>
+            ))}
+          </section>
+        )}
         <ul class="story-tags">
           {data.tags.map((tag) => (
             <li>{tag}</li>

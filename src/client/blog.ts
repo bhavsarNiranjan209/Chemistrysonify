@@ -1,7 +1,8 @@
 export function formatDates() {
   const update = () => {
     const locale = document.documentElement.lang
-    const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long' })
+    // Keep the editorial calendar date even for readers west of the publication timezone.
+    const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' })
     const duration = new Intl.NumberFormat(locale, {
       style: 'unit',
       unit: 'minute',
@@ -9,7 +10,7 @@ export function formatDates() {
     })
     document
       .querySelectorAll<HTMLTimeElement>('.story-meta time')
-      .forEach((el) => (el.textContent = date.format(new Date(el.dateTime))))
+      .forEach((el) => (el.textContent = date.format(new Date(el.dateTime.slice(0, 10)))))
     document
       .querySelectorAll<HTMLElement>('[data-reading]')
       .forEach((el) => (el.textContent = duration.format(Number(el.dataset.reading))))

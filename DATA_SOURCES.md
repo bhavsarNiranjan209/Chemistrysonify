@@ -2,6 +2,15 @@
 
 ChemistrySonify ships an offline snapshot of 118 elements and a small dictionary of familiar compound names. Changes to the reference websites do not alter saved scores until a new catalog ships.
 
+## January 2027 blog
+
+Note names, pitch ranges, filter settings and coverage counts use the bundled element records and the mappings in [MAPPING.md](MAPPING.md) and `src/audio/score.ts`. The four illustrations show these examples in Walk or Trend.
+
+- The water article draws on the [Cambridge Acoustics Lab drip study](https://acoustics.eng.cam.ac.uk/dripping-taps/), the [NIST Chemistry WebBook gas-phase water vibrations](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=801) and [OpenStax on molecular structure and polarity](https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity).
+- The formula examples use the [OpenStax comparison of ethanol and dimethyl ether](https://openstax.org/books/chemistry-atoms-first/pages/chapter-2) and the Balmer model in `src/chem/law-models.ts`.
+- The oxygen examples draw on [EPA ozone basics](https://www.epa.gov/ground-level-ozone-pollution/ground-level-ozone-basics), [NASA on auroras](https://science.nasa.gov/sun/auroras/) and [OpenStax on electron configurations](https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations).
+- The period two and three comparisons follow [OpenStax on periodic variations](https://openstax.org/books/chemistry-atoms-first-2e/pages/3-5-periodic-variations-in-element-properties) and [Purdue on ionization energy](https://chemed.chem.purdue.edu/genchem/topicreview/bp/ch7/ie_ea.html).
+
 ## Translated element names
 
 Localized element display names use [Wikidata labels](https://www.wikidata.org/wiki/Wikidata:SPARQL_tutorial/en) (CC0, snapshot 2026-12-18). Labels were matched to both the catalogue symbol (P246) and atomic number (P1086). Simplified Chinese prefers zh-hans. Where a name was missing in Māori or still used an obsolete temporary name in Malay, the catalogue name was retained. These labels have no effect on the source records, formula parser, or audio.

@@ -3,6 +3,8 @@ on:
   schedule:
     # Tuesday and Saturday at 09:00 in India
     - cron: '30 3 * * 2,6'
+    # Friday launch, January 15, 2027
+    - cron: '30 3 15 1 *'
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -13,6 +15,9 @@ jobs:
         env:
           BLOG_BUILD_HOOK: ${{ secrets.BLOG_BUILD_HOOK }}
         run: |
+          if [ "${{ github.event.schedule }}" = '30 3 15 1 *' ] && [ "$(date -u +%F)" != '2027-01-15' ]; then
+            exit 0
+          fi
           if [ -z "$BLOG_BUILD_HOOK" ]; then
             echo "No blog build hook configured. Skipping rebuild."
             exit 0

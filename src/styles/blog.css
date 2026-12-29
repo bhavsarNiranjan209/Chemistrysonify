@@ -185,6 +185,14 @@
 .story-copy section {
   margin-block: 2rem;
 }
+.story-copy h3 {
+  margin-top: 1.5rem;
+  font-size: 1.25rem;
+}
+.story-copy a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
 .story-copy p {
   margin-top: 1em;
   font-size: 1.12rem;

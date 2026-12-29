@@ -1,0 +1,125 @@
+{
+  "draft": false,
+  "publishAt": "2027-01-15T09:00:00+05:30",
+  "title": "What Does Water Sound Like? Hearing H2O",
+  "hook": "A drip can plink because of a tiny bubble. A water formula can play three notes without a drop in sight. Which of those sounds can you predict from H₂O?",
+  "excerpt": "Play water as a three-beat walk and a two-voice chord, then find out why even a perfect performance leaves out the bend in a water molecule.",
+  "category": "Listening experiments",
+  "tags": ["Water", "Formulas", "Artistic sonification"],
+  "cover": {
+    "file": "what-does-water-sound-like.webp",
+    "alt": "A bent water molecule above three note marks, two low hydrogen notes and one higher oxygen note."
+  },
+  "sections": [
+    {
+      "heading": "The smallest sound in the kitchen",
+      "paragraphs": [
+        "A drop falls into a sink full of water. There is a small, bright plink. A moment later another drop lands on the metal rim and makes a quite different tick. If the formula of the falling water stayed the same, where did the first sound go?",
+        "For a particular kind of drip, a team at the University of Cambridge found the answer hiding just under the surface. The falling drop makes a small hollow in the water. As the hollow closes, it can trap a tiny bubble of air. The bubble expands and contracts. Its motion drives the water surface above it, which pushes on the surrounding air. That last movement helps the plink reach your ear.",
+        "A camera quick enough to follow the hollow and a microphone listening at the same time let researchers connect a movement they could see with a sound they could hear. That pairing is a beautiful piece of detective work. Try looking for the bubble with your eyes alone the next time it rains in a puddle. You will have plenty of trouble keeping track of even one drop.",
+        "Now consider a quieter puzzle. Take away the sink, the bubble and the room. Leave just three characters on a screen, H2O. Could somebody who had never seen the sink still play something useful from those characters?",
+        "Yes. In ChemistrySonify, water can give you two low notes followed by a much higher one. You can predict all three before pressing Play. This is an Artistic sonification, a set of musical decisions that makes the atom counts audible. You could record the plink with a microphone. To reproduce the three notes you need the formula and the rules of the instrument."
+      ]
+    },
+    {
+      "heading": "Play the answer before reading the explanation",
+      "paragraphs": [
+        "Open [Create](create/?q=H2O&mode=walk&instrument=pluck&duration=6) with water in Walk mode. The link gives you six seconds and a plucked sound. Keep the volume comfortable. Start playback and tap a finger once whenever you hear a fresh attack, the little burst of sound at the start of a note. Leave your finger down while the sound fades.",
+        "You should get three taps. For the next pass, rest your hand near the bottom of a sheet of paper. Draw a short line for the first note. Draw the second somewhere to its right, at the height you think you heard. Place the last one farther across. You have just made a rough graph with time going across and pitch going up.",
+        "My version looks like two paving stones and a bird on a wire. Yours might have the bird barely above the ground if your speaker struggles with bass. Check the note names in the studio. With the Pentatonic scale, root C and Full pitch range, the sequence reads C2, C2, D4. The two Cs really are at the same height.",
+        "Why leave so much space on the page between C and D? Look at the numbers attached to the note names. A piano has many Cs. Start on C2 and go up to the next C, then go up to the next C again. Now move to D4. Your hand just travelled a little over two octaves. The letter names alone conceal a substantial jump.",
+        "If a small speaker makes the first two attacks hard to pick out, try listening through headphones at a modest level, or follow the note names that appear during playback. You can also choose High under More sound & motion settings. Expect the note names to change with the range. Your three taps should survive the move."
+      ]
+    },
+    {
+      "heading": "Whose turn is it to play?",
+      "paragraphs": [
+        "Write H₂O on paper. The little 2 belongs to the H immediately before it. It counts two hydrogen atoms. Oxygen has no small number attached, so its count is one. Put two coins on the H side of the page and one on the O side. Push each coin across a line as its turn comes round.",
+        "Walk reads the counts in the order the elements first appear. That gives hydrogen the first two turns and oxygen the last one. Each turn gets an equal share of the available time. With six seconds at normal speed you get new notes at zero, two and four seconds. Each note leaves a small gap before the next slot.",
+        "Now write HOH, a useful way to draw attention to the oxygen in the middle. Before playing it, decide where you expect the high note. Many people put it in the middle. That would be a perfectly sensible way to build an instrument that sounded each symbol as it came along.",
+        "Try it here. The first H opens a count for hydrogen. The O opens a second count. The final H adds one to the count already open. By the time Walk gets the result there are two entries, hydrogen with two turns and oxygen with one. Even HOH gives the high note at the end. You have found a detail of the software by listening for a note that failed to move.",
+        "A drawing of water has oxygen bonded to both hydrogens. Hearing H followed by H can make you imagine a bond between the hydrogens. Look back at the coins. You sorted them by letter. You never had to join any pair. The melody carries exactly that limitation."
+      ]
+    },
+    {
+      "heading": "How hydrogen got the low seat",
+      "paragraphs": [
+        "Find H and O in the periodic table in the [Library](library/). Hydrogen is at the upper left. Oxygen is one row lower and a long way to the right. Trace a path between them with a finger. Both parts of that journey matter to the pitch.",
+        "The instrument gives each element a position on a musical scale using its row and its column. The row, called the period, has the larger share of the decision. The column, called the group, has a smaller share. Moving down tends to raise a note in this design. Moving right tends to raise it too. Hydrogen starts at the lowest possible position on both measures.",
+        "On C pentatonic the available letters are C, D, E, G and A, repeated at different heights. In the Full range there are 26 places from C2 through C7. Hydrogen gets the first. Oxygen gets the twelfth. Count from C2 with your thumb on the first place and you will reach D4 on the twelfth.",
+        "To check that last count, write five letters on each line of a page. The first line begins C2, the second begins C3 and the third begins C4. Stop at the second letter of that third line. The exercise also explains how a small change in the rules can be heard. Add F and B to every line and the same page holds many more choices.",
+        "See [How It Works](how-it-works/) for the route from a formula to a note. When you try a different scale, keep a finger on the hydrogen count. You can replace the whole set of available pitches and still owe that element two turns."
+      ]
+    },
+    {
+      "heading": "The same water, played all at once",
+      "paragraphs": [
+        "Change only Mode to Chord. Press Play. The three taps on your desk will feel strangely out of place. There is one beginning, with a low and a high sound arriving together. If it is difficult to separate them, hum the high sound and listen for the lower one underneath.",
+        "Chord gives each different element one voice. A voice here means a sound the instrument can start and shape independently. Water has three atoms per molecule and two kinds of atom. That makes two voices. The two hydrogen atoms now share a musical job that they took turns doing in Walk.",
+        "What happened to the little 2? It still matters. Each voice gets a weight equal to the square root of its count. A square root is the number you multiply by itself to get the original value. Hydrogen gets about 1.41 and oxygen gets 1. The instrument divides its available level between them in that proportion.",
+        "Imagine dividing a strip of paper into shares of those sizes. Hydrogen takes roughly 59 percent of the strip and oxygen roughly 41 percent. Those shares describe a setting inside the instrument. Your ears may pick out oxygen more clearly. Speakers, the instrument shape and your own sensitivity to different pitches all affect which voice grabs your attention.",
+        "There is a neat way to hear how unreliable that judgement can be. Keep the formula and Chord mode fixed. Switch the instrument from Pluck to Pad. On the first pass point to the sound that catches your ear right at the start. On the second pass wait until both voices have had time to grow. Did you point to the same one? Either result is useful if you can say when you listened."
+      ]
+    },
+    {
+      "heading": "A bend you cannot hear in this score",
+      "paragraphs": [
+        "Put the oxygen coin on a table and arrange the two hydrogen coins on opposite sides of it in a straight line. Now slide one hydrogen around the oxygen while keeping its distance from the centre fixed. You can make a wide V, a narrow V or something close to a corner. What would you have to type differently into the formula box to describe those changes?",
+        "That is the snag. Every one of your arrangements has two H coins and one O coin. A formula that gives only those counts has no place to put the angle. A real water molecule has a bent shape. In a free molecule the angle at oxygen is about 104.5 degrees, a little wider than a square corner. A model that shows the bend brings in information beyond the three characters.",
+        "The bend has consequences. Oxygen attracts the shared electrons in each oxygen–hydrogen bond more strongly than hydrogen does. Think of a little arrow on each bond pointing towards oxygen. In the straight arrangement with identical bonds pulling in opposite directions, the two arrows would cancel. In the bent arrangement part of each arrow points the same way. Water has an uneven distribution of charge, a property called polarity.",
+        "Try the same arrow exercise with carbon dioxide, CO₂. Here the carbon sits between two oxygens in a straight line. The bond pulls balance. The molecule as a whole has no permanent dipole, the separation of charge we just pictured with arrows. You can check the individual elements in [Elements](elements/). You will still need the molecular shape to see how their pulls combine.",
+        "Water and carbon dioxide make a good double bill for Walk. Both take three taps. One repeats at the beginning and one at the end. Ask a friend to tell you which molecule is bent using only those taps. Then show the drawings. Anyone who gets the right answer by remembering water is bent has used a piece of chemistry knowledge from outside the sound."
+      ]
+    },
+    {
+      "heading": "Water really does vibrate",
+      "paragraphs": [
+        "Hold the V shape in mind. Imagine both arms lengthening a little and shortening together. Next let one lengthen while the other shortens. Finally let the angle open and close. These are sketches of three fundamental vibrations of a free water molecule. All the atoms can move, including the oxygen you held still in the coin model.",
+        "The NIST Chemistry WebBook lists measured values for these motions in gaseous water. It calls them a symmetric stretch, an asymmetric stretch and a bend. The bend appears near 1,595 reciprocal centimetres. That odd looking unit counts wave cycles per centimetre for the corresponding light. A spectroscopist can use it to describe where water absorbs infrared radiation.",
+        "It is tempting to read the number 1,595 and type it into a sound generator as hertz. Hertz counts cycles per second. A centimetre is a distance. A second is a time. To get the frequency of the light, you need the speed of light in centimetres per second too. Multiplying gives roughly 48 trillion cycles per second for the bend. That is far beyond an audible pitch.",
+        "You could design a Physics-based sonification by lowering all three frequencies by the same number of octaves until you could hear them. Each octave down halves a frequency. Halve every member of a set together and a pair that began in a particular ratio will keep that ratio. Such a project would need the vibration data and an explanation of the shift. Our Walk example uses neither.",
+        "Three vibrations and three taps happen to make a pleasing pair of numbers. The coincidence is easy to test. Two of the Walk notes are identical because two atoms share the symbol H. The three fundamental vibrations have different frequencies. Even a perfect ear could never turn that repeated C into the three measured values by moving the whole tune up or down."
+      ]
+    },
+    {
+      "heading": "A listening test for a rainy afternoon",
+      "paragraphs": [
+        "Choose a partner. One person prepares three short clips using Walk, the same instrument and six seconds each. Use H2O, CO2 and H2O again. Give the clips neutral names on paper and have the other person look away from the screen. Play them in a mixed order. The listener draws a mark for each new sound and circles the pair that match.",
+        "On the first round, let the listener know one clip occurs twice. On the second, give them a harder job. Ask where the repeated pitch falls in each clip. A listener who cannot name a single musical note can still report that the first two match, or that the last two match. That answer is enough to connect the sound with the position of a subscript.",
+        "For a third round play water twice, once with Bell and once with Pluck, and carbon dioxide once with Bell. Ask which two belong together. Before revealing the formulas, ask what counted as a match. The two bell clips share a tone colour. The two water clips share their sequence of pitches. If your partner picked the bells you may have written an ambiguous question.",
+        "Rewrite it so another class could mark the answer consistently. Try asking which two clips have the same first and second pitch within each clip. You have just done some of the work of designing a science experiment. A good question tells the listener which feature matters and leaves room to record an unexpected result."
+      ]
+    },
+    {
+      "heading": "What to write under a recording",
+      "paragraphs": [
+        "A useful caption can fit on the back of a ticket. Try “H₂O in Walk, C pentatonic, Full range, Pluck, six seconds. Artistic mapping. Each atom gets a turn, with hydrogen first.” Add the speed if you changed it. Somebody reading that caption has enough information to try to reproduce your pattern.",
+        "For a second caption, imagine the microphone by the sink. You would want to know where the drop landed, how close the microphone was and what else was making noise in the room. The formula alone would make a poor label for that recording. Compare the questions you would ask before trusting each clip.",
+        "There is a longer story behind our confidence in the letters and numbers on that ticket. Look up John Dalton in [Scientists](scientists/) and read about the connection between atoms, relative weights and the proportions in compounds. Then come back to your two hydrogen coins. They stand for a count of atoms. The two coins together tell you surprisingly little about how much of the molecule’s mass they represent.",
+        "If you take just one question back to the sink, make it this one. What had to move to produce the sound I heard? For the plink, the trapped air and water surface matter. For the tune, a speaker moves according to instructions you can read. The answer changes even while the formula stays perfectly still. The site [FAQ](faq/) covers more questions about what you can hear and share."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does water have a natural musical note?",
+      "answer": "No single note describes water. A dripping tap, a breaking wave and a glass ringing after a tap involve different moving objects. The C2 and D4 in this example come from a particular choice of musical scale and table positions."
+    },
+    {
+      "question": "Can I type H₂O with the small digit?",
+      "answer": "Yes. H₂O and H2O give the same counts. Use the letter O for oxygen. A zero in its place would turn the digits after H into a different count and leave the oxygen out."
+    },
+    {
+      "question": "Will ice and steam sound different?",
+      "answer": "Entering H2O gives the same formula score for either. To compare phases by ear you would need extra information, perhaps recordings of ice cracking and water boiling, or measurements made at specified temperatures and pressures."
+    },
+    {
+      "question": "Why does Walk play hydrogen twice when Chord plays it once?",
+      "answer": "Walk spends two time slots on the hydrogen count. Chord puts that count into the weight of a single hydrogen voice. Both versions use the same two hydrogen atoms and one oxygen atom."
+    },
+    {
+      "question": "Can I save the water example for a presentation?",
+      "answer": "WAV saves a rendered pass of the sound. Include the formula, settings and Artistic label on your slide. If you also play a real drip recording, identify it separately and credit whoever recorded it."
+    }
+  ]
+}

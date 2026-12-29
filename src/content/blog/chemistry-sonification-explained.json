@@ -1,0 +1,125 @@
+{
+  "draft": false,
+  "publishAt": "2027-01-16T09:00:00+05:30",
+  "title": "Chemistry Sonification Explained: Formulas Into Sound",
+  "hook": "Co plays once. CO plays twice. Follow that tiny change in spelling all the way from a formula box to the motion of a speaker.",
+  "excerpt": "Build a five-note score on paper, hear what a formula leaves out, and compare an Artistic mapping with a Physics-based example from hydrogen.",
+  "category": "How sound works",
+  "tags": ["Formulas", "Artistic sonification", "Physics-based sonification"],
+  "cover": {
+    "file": "chemistry-sonification-explained.webp",
+    "alt": "Five steps of a calcium carbonate score, with one calcium mark, one carbon mark and three repeated oxygen marks."
+  },
+  "sections": [
+    {
+      "heading": "One small letter changes the performance",
+      "paragraphs": [
+        "A student types Co into a music tool and hears one note. Her lab partner types CO and hears two. They check that the volume, instrument and time settings agree. They swap headphones. They even try the same computer. The difference follows the capital letter.",
+        "Try it in [Create](create/?q=Co&mode=walk&instrument=bell&duration=4). Press Play with Co already in the box. Then replace the small o with a capital O and play again. Leave the first character alone. Keep the mode on Walk so you can count the beginnings of the sounds. The first entry means cobalt. The second means carbon monoxide, with one carbon atom and one oxygen atom in each molecule.",
+        "This is chemistry sonification in its simplest form. A program reads some chemical information and uses a rule to turn a feature of that information into a feature of sound. In this round, the number of atoms in a short formula determines how many times you hear a note begin. The change you heard tells you something about how the program read your typing.",
+        "Which note should cobalt get? How long should carbon last? Could both notes play together? The chemical symbols settle none of those questions. Somebody has to make musical choices. ChemistrySonify calls this kind of score Artistic. Once you know the choices, you can test them, reverse some of them on paper and even design a better one for a particular question."
+      ]
+    },
+    {
+      "heading": "Start with the job you want the sound to do",
+      "paragraphs": [
+        "Imagine you are helping to make an audio guide for a classroom display. A visitor should be able to tell how many different elements appear in a formula. You get a few seconds of their attention. What sound would you choose?",
+        "One idea is to play a short click for each different symbol. A visitor hears one click for Co, two for CO and two for CO₂. This works well if the only question is how many kinds of atom appear. A second visitor wants to tell the two carbon oxides apart. Now your careful design has lost exactly the information that visitor wants.",
+        "Another idea is to play a click for every atom. CO gets two and CO₂ gets three. That helps the second visitor. Water also gets three. A person who knows only the number of clicks has no way to decide which three-atom molecule just played. You could give each element a pitch or read its name aloud alongside the clicks.",
+        "Try answering both visitors with a pencil first. Make a little table with a column for each element, put a tally under each column and circle the headings you used. The number of circles answers the first visitor. The number of tallies answers the second question about total size. A sonification chooses which of those things to spend time on.",
+        "There is a practical lesson here for anyone making a sound for a science fair. Finish the sentence “After listening, a visitor should be able to…” before choosing the instrument. If you can finish it with a question that has a checkable answer, you can find out whether your design worked."
+      ]
+    },
+    {
+      "heading": "From a string of characters to a set of counts",
+      "paragraphs": [
+        "Take calcium carbonate, CaCO₃. You may have seen it listed as a major ingredient of limestone. Write the formula on a card with a bit of space between characters. Then slide a pencil along the card from left to right. Each capital letter starts a symbol. A lowercase letter can finish one.",
+        "The first pair, Ca, belongs together. That is calcium. The next C stands alone because the O after it is a capital. The O gets the small 3 that follows. You end up with one calcium, one carbon and three oxygen atoms per formula unit. A formula unit gives the proportions in a material such as an ionic solid. It lets us count without imagining the solid as a pile of separate little CaCO₃ molecules.",
+        "A program that works out the meaning of written input is called a parser. For our example, the parser checks that Ca, C and O exist in its list of symbols. It converts the small 3 into an ordinary digit for counting. Behind the screen it can now pass along three entries in order, Ca with 1, C with 1 and O with 3.",
+        "Parentheses make a good test of whether somebody has really read a formula. Try Ca(NO3)2 on paper. The 2 applies to everything inside the parentheses. There is one Ca outside, one N repeated twice and three O repeated twice. Your totals should be one, two and six. Try the same input in Walk and count nine beginnings. Slow it down if the oxygen run goes by too quickly.",
+        "One more challenge. Write CaN2O6 on the back of the card. Flip the card over between performances. The spelling changes while the counts stay fixed. The version with parentheses tells a reader something useful about a group that repeats. The counted notes alone lose that clue. Keep both sides of your card for later."
+      ]
+    },
+    {
+      "heading": "Build five notes without touching an instrument",
+      "paragraphs": [
+        "Go back to CaCO3. Pick Walk, set Duration to ten seconds, leave Speed at one and choose the C Pentatonic scale with Full range. Write the times zero, two, four, six and eight across the top of a page. Five notes fit into ten seconds if you give each a two-second slot.",
+        "Write Ca underneath zero, C underneath two and O underneath each of the last three times. You can now answer several questions without knowing a thing about pitch. The last new element arrives four seconds in. The final six seconds belong to oxygen. The last three notes should repeat at a steady pace.",
+        "To get the pitches, the program looks up the row and column of each element. Find those positions in [Elements](elements/). Calcium is in period four, group two. Carbon is in period two, group fourteen. Oxygen is in period two, group sixteen. A formula supplies the tickets to these records. The records supply numbers that never appeared in the formula.",
+        "The musical rule gives 62 percent of the position decision to the row and 38 percent to the column. Each is first measured as a fraction of the way from the start to the end of its own axis. This matters because the table has seven periods and eighteen groups. Otherwise a move from left to right could win simply because there are more columns to count.",
+        "Calcium is halfway down the seven rows but close to the left edge. Carbon is much higher up the page and much farther right. Under these settings calcium comes out at G3 and carbon at C4. Oxygen lands a step above carbon in the chosen scale, at D4. Fill in G3, C4, D4, D4, D4 on the page. Play the formula and check your work.",
+        "If you would like a slower tour of the calculation, [How It Works](how-it-works/) follows the trip from input to sound. Pay particular attention to the point where a position between two notes gets rounded to a single choice. That small decision will matter when you try to identify an element by ear."
+      ]
+    },
+    {
+      "heading": "What a computer needs to play a note",
+      "paragraphs": [
+        "Suppose you send your page to a friend who plays keyboard. The letters and numbers identify keys, and the times tell your friend when to press them. You have left some questions open. How long should each key stay down? How hard should it be struck? Should the instrument ring out after the player lets go?",
+        "A digital score needs answers too. For each sound the studio keeps a start time, a duration, a frequency, a level and a setting for a filter. It also keeps the symbol and a written reason for the choice. You can think of each entry as one row in a timetable. During playback the browser reads the timetable and builds sounds for the listed moments.",
+        "Frequency counts how many times a repeating motion completes a cycle in a second. The unit is hertz. With the tuning used here, the A above middle C is 440 hertz. Move up one octave and the frequency doubles. An instrument can add other frequencies on top of that basic repetition, giving the note a recognisable colour."
+      ]
+    },
+    {
+      "heading": "Hearing colour with your eyes closed",
+      "paragraphs": [
+        "Play the five notes once with Sine and once with Bell. Sine starts from a simple smooth wave. Bell combines several tones, some of which sit a little away from whole-number multiples of the lowest one. You may hear a bright edge that hangs in the air after each strike. The word musicians use for this quality of sound is timbre.",
+        "Now try Sawtooth at a comfortable volume. Its wave contains a rich set of higher frequencies. The studio passes it through a filter that reduces high frequencies above a chosen region. A higher setting lets more of that upper detail through. Imagine changing the treble control on a small radio while the same person keeps talking.",
+        "The filter setting takes a cue from electronegativity, a measure of how strongly an atom attracts shared electrons in a bond. Look up carbon and oxygen in the [Library](library/). Their Pauling values here are 2.55 and 3.44. The rule starts at 550 hertz and adds 850 times the value. Carbon gets about 2,718 hertz and oxygen gets 3,474.",
+        "There are two different numbers measured in hertz in this example. One sets the basic pitch of a note. The other tells the filter where to start trimming its upper detail. If you see 3,474 beside the filter and expect a very high squeak from oxygen, try reading the pitch entry again. D4 itself is about 294 hertz.",
+        "It can be hard to hear the effect on a sine wave because there is so little upper detail to trim. That makes the simple instrument useful for a first pass at counting notes. Choose a richer one when your question concerns colour. Musicians make similar decisions about which instrument can make a particular detail stand out in a crowded room."
+      ]
+    },
+    {
+      "heading": "Try reading a score backwards",
+      "paragraphs": [
+        "Close the formula box with a piece of paper or let a partner control the screen. You hear three notes, all the same pitch. Can you name the input? Take a few seconds to list possibilities before giving an answer. Ask first which mode was used. Three taps can have surprisingly different meanings.",
+        "In Walk, a short formula containing three copies of one symbol would work. So might two symbols if the scale had rounded them to the same pitch and their counts added to three. In Element mode a single element gets a three-note pattern. At the upper edge of a pitch range even the middle note of that pattern can run out of room to rise.",
+        "Knowing the settings helps, but some ambiguities go all the way back to the formula. Ethanol and dimethyl ether both have the molecular formula C₂H₆O. They differ in which atoms are connected. In ethanol the oxygen has a hydrogen neighbour and a carbon neighbour. In dimethyl ether it sits between the two carbons.",
+        "Type C2H6O for either one. No amount of careful listening will recover which drawing you were looking at when you typed. The two drawings led you to exactly the same input. Chemists call compounds with the same molecular formula and different connections structural isomers. The shared tune makes a nice introduction to the reason chemists bother drawing bonds.",
+        "Remember the two sides of the calcium nitrate card? There you had two ways of writing counts for one example. Here you have one way of writing counts for two different compounds. Put those cases side by side and you can explain two separate ways information gets lost even before the first sound reaches a speaker."
+      ]
+    },
+    {
+      "heading": "When the frequency comes from physics",
+      "paragraphs": [
+        "For a different starting point, try a thought experiment on paper with the Balmer series of hydrogen. This example goes beyond the formula controls in Create. It concerns light associated with an electron in a hydrogen atom moving between particular energy levels. In this series the lower level is always number two. The upper level varies. Niels Bohr’s entry in [Scientists](scientists/) gives some background on why energy levels are part of the story.",
+        "A formula from physics lets the program calculate a frequency of light for each transition. The numbers are enormous by audio standards. Imagine dividing every frequency in the series by the same power of two. Each division by two moves a pitch down an octave. Enough divisions bring the whole group into a range that speakers can play.",
+        "This earns the label Physics-based because the audio frequencies preserve the ratios between the calculated frequencies. If one starting value is 20 percent greater than another, its shifted version stays 20 percent greater. You can check the idea with a pocket calculator and two small numbers. Divide 120 and 100 by eight. The results are 15 and 12.5, still in the same proportion.",
+        "Here is a prediction you can make about the later notes. In the model, a term proportional to one divided by the upper level squared gets subtracted from a fixed number. Write down one ninth, one sixteenth and one twenty-fifth as decimals. As the fractions shrink, the gap between successive fractions shrinks too. The notes would crowd closer in pitch as the upper level increases. That crowding comes from the model. The speed with which the examples arrive and the choice of instrument still belong to the person designing or playing the sonification. The result would be an audio representation of optical data. Light and pressure waves in air are different physical things.",
+        "The label on a score should help a listener work out what claim they can test. For calcium carbonate you can check the atom counts against the taps. For the Balmer series you can compare a pair of frequency ratios. Both are useful tasks. They require quite different evidence."
+      ]
+    },
+    {
+      "heading": "Give your guide a fair test",
+      "paragraphs": [
+        "Return to the classroom display. Ask a friend to choose between CaCO3 and CO2 after one hearing. Write down how they made the choice. Perhaps they counted five notes. Perhaps they remembered the lower first note. Both strategies work for this pair, which makes it a poor test of whether your friend can count the atoms from sound.",
+        "For a tougher trial, keep the first element fixed. Try CO and CO2 in Walk with a shared duration. Now both begin on the same pitch. A listener can use the extra oxygen strike or the change in spacing to tell them apart. Ask for the number of oxygen turns as well as the formula. This gives you a better idea of which clue helped.",
+        "Next, switch to Chord. Both examples begin with two voices together. The second gives oxygen a larger share of the level. Some listeners will struggle to pick that out. If your display is meant to teach subscripts to beginners, this is a reason to keep Walk as the first example. You have evidence for a design decision that started as a guess.",
+        "Save one example with a short written key. Include the input, mode, instrument, scale, range, duration and the feature you want people to hear. Include a visible sequence or a drawing for anyone following without audio. The [FAQ](faq/) is a useful place to check practical questions before sharing your guide.",
+        "Then go back to the very first pair of symbols. You can now explain the surprising extra note in CO without using the word music at all. The parser found another capital letter, opened a second entry and gave it a turn. The satisfaction of hearing that turn arrive is a good reason to keep the speaker switched on."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I have to read music to use chemistry sonification?",
+      "answer": "You can begin by counting attacks, pointing up or down as a pitch moves, or drawing a line for each sound. Use the written notes to check your drawing. Naming a note is a separate skill."
+    },
+    {
+      "question": "Does a formula guarantee that a compound exists?",
+      "answer": "A parser can recognise symbols and count them without testing whether the proposed arrangement is stable or even possible. Check a reliable chemical reference before treating a typed example as a real substance."
+    },
+    {
+      "question": "Can two people reproduce the same score?",
+      "answer": "Use the same formula and settings, including the mode and speed. The note choices and timings follow fixed rules. Different speakers, headphones and browser audio systems can change the listening experience."
+    },
+    {
+      "question": "What happens with a very large formula?",
+      "answer": "Walk has room for up to 128 events. Above that limit it samples positions across the full count, including the first and last. A rare element can be missed, so consult the counts for an exact inventory."
+    },
+    {
+      "question": "Should I choose WAV or MIDI?",
+      "answer": "WAV lets someone hear a rendered performance. MIDI carries playing instructions for another synthesizer. That synthesizer may sound different, and the conversion to nearby semitones can lose fine frequency differences in Physics-based examples."
+    }
+  ]
+}
