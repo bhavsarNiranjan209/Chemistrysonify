@@ -151,7 +151,8 @@ const status = picker.querySelector<HTMLElement>('[data-share-status]')!
 const manual = picker.querySelector<HTMLLabelElement>('.manual')!
 share.onclick = async () => {
   // Share the public instrument. Never include a contribution, selection or return URL.
-  const url = new URL(href(), location.origin).href
+  const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!
+  const url = new URL(href(), canonical.href).href
   manual.hidden = true
   status.textContent = ''
   if (navigator.share) {

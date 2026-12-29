@@ -49,7 +49,7 @@ const page = routes.find((r) => r.id === 'about')!
         Future plans include Hindi and Gujarati interfaces and a mode based on measured spectral
         lines.
       </p>
-      {siteConfig.feedbackUrl && (
+      {siteConfig.showFeedbackLink && siteConfig.feedbackUrl && (
         <p>
           <a href={siteConfig.feedbackUrl}>Send feedback</a>
         </p>

@@ -20,7 +20,7 @@ and any monetization terms if donations/payments are added later.
 ChemistrySonify is a web-based music instrument that turns chemical formulas into music.
 This Privacy Policy explains what data is collected, how it is used, and your rights.
 
-**Site URL:** `https://chemistrysonify.example` (placeholder — update in `site.config.js` before deploy)
+**Site URL:** `https://chemistrysonify.com`
 
 ### 2. Data we collect (client-side only)
 
@@ -336,7 +336,7 @@ ChemistrySonify is a project of:
 | Periodica.Data license: BSD 3-Clause                                      | `public/credits/periodica-license.txt`                                            |
 | ASE license: LGPL-2.1-or-later                                            | `public/credits/ase-license.txt`, `public/credits/lgpl-2.1.txt`                   |
 | wwPDB: CC0 1.0                                                            | `DATA_SOURCES.md:63`                                                              |
-| Site URL placeholder: `https://chemistrysonify.example`                   | `site.config.js:2`                                                                |
+| Site URL: `https://chemistrysonify.com`                                   | `site.config.js:9`                                                                |
 
 ### Duplicates flagged against original 100 scientists:
 
@@ -352,7 +352,7 @@ ChemistrySonify is a project of:
 1. Review the applied decisions table above
 2. Purchase domain and configure email routing for `hello@`, `support@`, `privacy@`, `legal@`
 3. Add LICENSE file to repo root if claiming a source-code license
-4. Update production URL in `site.config.js` before deploy
+4. Verify the production URL in `site.config.js` before deploy
 5. Verify the [NEEDS DATA] items in `research-200-list.md`
 6. Decide if the additional 14 scientists should be added to the live site
 7. Test legal pages are accessible from the site footer

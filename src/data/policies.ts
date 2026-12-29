@@ -1,12 +1,7 @@
 import { privacy } from './privacy'
 import { terms } from './terms'
 
-export const inboxes = {
-  hello: 'hello@chemistrysonify.com',
-  support: 'support@chemistrysonify.com',
-  privacy: 'privacy@chemistrysonify.com',
-  legal: 'legal@chemistrysonify.com',
-} as const
+export { contact as inboxes } from '../../site.config.js'
 
 interface Section {
   id: string
