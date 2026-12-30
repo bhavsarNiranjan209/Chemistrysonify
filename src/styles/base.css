@@ -228,12 +228,12 @@ body > header {
   z-index: 6;
   transform: translateY(0);
 }
-body > header[data-away]:not(:has(:focus-visible, #nav.open, :popover-open)) {
-  transform: translateY(-100%);
-}
-@media (prefers-reduced-motion: no-preference) {
-  body > header:not(:has(:focus-visible, #nav.open, :popover-open)) {
-    transition: transform 180ms ease-out;
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body > header[data-scrolled] {
+    background: rgb(8 10 12 / 72%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border-color: rgb(255 255 255 / 12%);
   }
 }
 .bar,

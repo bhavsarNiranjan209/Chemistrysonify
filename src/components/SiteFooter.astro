@@ -10,12 +10,12 @@ const groups = [
   {
     heading: 'Product',
     links: [
-      ['Studio', 'create/'],
+      ['Create', 'create/'],
       ['Library', 'library/'],
+      ['Discover', 'discover/'],
       ['Elements', 'elements/'],
       ['Molecules', 'molecules/'],
       ['Reactions', 'reactions/'],
-      ['3D molecule viewer', '3d/'],
       ['Scientists', 'scientists/'],
     ],
   },
@@ -110,7 +110,7 @@ const groups = [
     border-bottom: 1px solid var(--line);
     overflow-wrap: anywhere;
   }
-  .directory {
+  .site-footer .directory {
     display: grid;
     grid-template-columns: minmax(14rem, 1.65fr) repeat(4, minmax(0, 1fr)) minmax(10rem, 1.35fr);
     overflow-wrap: anywhere;
@@ -161,7 +161,7 @@ const groups = [
     text-align: center;
   }
   @media (max-width: 1020px) {
-    .directory {
+    .site-footer .directory {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     .identity {
@@ -169,7 +169,7 @@ const groups = [
     }
   }
   @media (max-width: 700px) {
-    .directory {
+    .site-footer .directory {
       grid-template-columns: minmax(14rem, 1.8fr) 1fr;
       grid-template-areas:
         'brand brand'
@@ -205,7 +205,7 @@ const groups = [
     }
   }
   @media (max-width: 560px) {
-    .directory {
+    .site-footer .directory {
       grid-template-columns: 1fr;
       grid-template-areas:
         'brand'

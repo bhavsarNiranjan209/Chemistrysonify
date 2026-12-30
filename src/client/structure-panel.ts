@@ -155,6 +155,7 @@ export function mountStructurePanel(
     pulseTimer = 0,
     pickedKey = ''
   const media = matchMedia('(prefers-reduced-motion: reduce)')
+  if (dimension) opts.vibrate = !media.matches
   const morph = el('play-reaction')
   const togetherButton = el('together')
   const separateButton = el('separate')
@@ -461,7 +462,8 @@ export function mountStructurePanel(
       : schemeView
         ? 'Reaction scheme'
         : geometryCaption(current)
-    for (const b of el('toggles').querySelectorAll<HTMLButtonElement>('button')) {
+    for (const b of scope.querySelectorAll<HTMLButtonElement>('[data-toggle]')) {
+      if (cinema && b.dataset.toggle === 'vibrate') continue
       const k = b.dataset.toggle as Toggle
       if (k === 'length')
         b.textContent = current?.bonds.some((b) => b.kind === 'lattice')
@@ -478,6 +480,10 @@ export function mountStructurePanel(
         (k === 'lone' && !current?.atoms.some((a) => a.pairs) && !schemeView) ||
         ((k === 'rotate' || k === 'vibrate') && media.matches) ||
         (overview && k === 'rotate')
+      if (k === 'vibrate' && dimension) {
+        b.hidden ||= orbital || (!current && !schemeView)
+        b.querySelector('span')!.textContent = opts[k] ? 'On' : 'Off'
+      }
       b.setAttribute('aria-pressed', String(opts[k]))
     }
     morph.hidden = !reaction
@@ -754,7 +760,12 @@ export function mountStructurePanel(
       void render()
       changed()
     }
-    el('toggles').append(b)
+    if (k === 'vibrate' && dimension) {
+      const state = document.createElement('span')
+      state.setAttribute('aria-hidden', 'true')
+      b.append(state)
+      panel.querySelector('figcaption')!.append(b)
+    } else el('toggles').append(b)
   }
   pick.onchange = (event) =>
     chosen(Number((event.target as HTMLInputElement | HTMLSelectElement).value))

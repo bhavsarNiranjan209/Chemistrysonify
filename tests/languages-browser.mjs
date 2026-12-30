@@ -175,6 +175,8 @@ try {
   await shot('ar-selected-mobile')
   await page.keyboard.press('Escape')
   await page.fill('#home-formula', 'h2o')
+  await page.waitForFunction(() => document.querySelector('#home-formula').value === 'H₂O')
+  await page.fill('#home-formula', 'Qz')
   await page.click('#formula-player button')
   await page.waitForFunction(
     () => document.querySelector('#home-formula').getAttribute('aria-invalid') === 'true',
@@ -187,7 +189,7 @@ try {
     'support/',
     'about/',
     'how-it-works/',
-    '3d/',
+    'discover/',
     'elements/o/',
     'scientists/',
     'library/',
@@ -240,7 +242,7 @@ try {
   await open()
   await choose('es')
   assert.equal(await page.inputValue('#mode'), 'reaction')
-  assert.match(await page.inputValue('#q'), /H2/)
+  assert.match(await page.inputValue('#q'), /H₂/)
   await page.click('#play')
   await page.waitForSelector('#stop:enabled')
   await page.click('#stop')
@@ -278,7 +280,7 @@ try {
   await page.locator('#caffeine .btn').click()
   await page.waitForSelector('main[aria-busy="false"] #play:enabled')
   assert.equal(new URL(page.url()).pathname, prefix + 'fr/create/')
-  assert.equal(await page.inputValue('#q'), 'C8H10N4O2')
+  assert.equal(await page.inputValue('#q'), 'C₈H₁₀N₄O₂')
   assert.equal(await page.getAttribute('html', 'lang'), 'fr')
   assert.deepEqual(errors, [])
   assert.deepEqual(

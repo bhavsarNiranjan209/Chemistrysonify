@@ -1,5 +1,6 @@
 import '../ui/connection'
 import { recovery } from '../ui/recovery'
+import { formulaEntry } from '../ui/formula-entry'
 import { catalog } from '../core/catalog.js'
 
 import { mountHeroModel } from './hero-model'
@@ -95,5 +96,16 @@ player.addEventListener('submit', (event) => {
   preview = new AbortController()
   void playFormula(preview.signal)
 })
+input.addEventListener(
+  'focus',
+  () => {
+    void catalog()
+      .then(({ elements, compounds }) => formulaEntry(input, elements, compounds))
+      .catch(() => {
+        // Playback reports unavailable data and can still retry on submit.
+      })
+  },
+  { once: true },
+)
 input.addEventListener('input', resetPlayer)
 window.addEventListener('pagehide', resetPlayer)

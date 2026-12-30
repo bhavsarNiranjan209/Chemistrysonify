@@ -312,7 +312,7 @@ test('Export controls and generated 2D previews in all languages', async (t) => 
     const actions = await page.locator('#exports button').allTextContents()
     assert.deepEqual(
       actions.map((s) => s.trim()),
-      ['Image', 'Video', 'Sound', 'Share'].map(tr),
+      [tr('Image'), tr('Video'), 'WAV', tr('Share')],
       code,
     )
     await page.locator('[data-export=image]').click()
@@ -515,7 +515,7 @@ test('Studio · localized score, audio downloads, preview retry and mute warning
   assert.equal(await status.textContent(), tr('Studio volume is muted. This video will be silent.'))
 })
 test('Special · D-Glucose · 2D · WebM fallback', async (t) => {
-  const page = await open(t, 'library/', { light: true, webm: true, locale: 'ja' })
+  const page = await open(t, 'discover/', { light: true, webm: true, locale: 'ja' })
   await page.locator('main[aria-busy=false]').waitFor()
   await page.locator('#search').fill('D-Glucose')
   await page.locator('.special-card:visible [data-action="2d"]').first().click()

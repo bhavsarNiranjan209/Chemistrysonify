@@ -12,7 +12,7 @@ const page = routes.find((r) => r.id === 'create')!
 <Page {...page}>
   <main data-page="studio" id="main" class="wrap">
     <div class="page-head">
-      <h1>Formula studio</h1>
+      <h1>Turn a formula into sound</h1>
       <p>{page.description}</p>
     </div>
     <aside
@@ -131,6 +131,7 @@ const page = routes.find((r) => r.id === 'create')!
         <label for="q">Type or paste a formula, name or reaction</label>
         <input
           id="q"
+          dir="ltr"
           autocomplete="off"
           spellcheck="false"
           autocapitalize="off"
@@ -454,10 +455,6 @@ const page = routes.find((r) => r.id === 'create')!
     --button-edge: rgb(255 255 255 / 60%);
     color: var(--fg);
     box-shadow: none;
-  }
-  #studio-visuals [data-cinema] [data-toggle='vibrate'] {
-    background: transparent;
-    border-color: var(--line);
   }
   .studio-grid {
     display: grid;

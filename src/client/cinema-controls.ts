@@ -15,15 +15,16 @@ export function cinemaControls(panel: HTMLElement, present: (state: Presentation
   const media = matchMedia('(prefers-reduced-motion: reduce)')
   const measure = soundMeter()
   const state: Presentation = { spread: 0, camera: false, sites: Infinity }
-  let enabled = !media.matches,
+  let enabled = true,
     record: Structure | undefined,
     three = false,
     animation = 0
   const pressed = (b: HTMLButtonElement, on: boolean) => b.setAttribute('aria-pressed', String(on))
   function sync() {
+    vibration.hidden = bar.hidden
     vibration.disabled = media.matches
-    pressed(vibration, enabled)
-    vibration.querySelector('span')!.textContent = enabled ? 'On' : 'Off'
+    pressed(vibration, enabled && !media.matches)
+    vibration.querySelector('span')!.textContent = enabled && !media.matches ? 'On' : 'Off'
     camera.hidden = !three
     camera.disabled = media.matches || !enabled
     pressed(camera, state.camera)
@@ -138,7 +139,6 @@ export function cinemaControls(panel: HTMLElement, present: (state: Presentation
         state.spread = 0
         state.sound = undefined
       }
-      if (media.matches) enabled = false
       record = next
       state.mapping = mapping
       three = is3d

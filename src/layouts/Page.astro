@@ -110,13 +110,11 @@ const imageAlt = article?.alt ?? 'ChemistrySonify · Water · 2D structure'
       document
         .querySelector('#languages')!
         .addEventListener('beforetoggle', () => void loadLanguages(), { once: true })
-      let last = 0
       function followScroll() {
-        const top = Math.max(scrollY, body.scrollTop)
-        if (top && Math.abs(top - last) < 6) return
-        bar.toggleAttribute('data-away', top > last && top > bar.offsetHeight)
-        last = top
+        bar.toggleAttribute('data-scrolled', Math.max(scrollY, body.scrollTop) > 0)
       }
+      followScroll()
+      addEventListener('pageshow', followScroll)
       addEventListener('scroll', followScroll)
       body.addEventListener('scroll', followScroll)
 
@@ -189,7 +187,9 @@ const imageAlt = article?.alt ?? 'ChemistrySonify · Water · 2D structure'
     <slot />
     {(article?.media ||
       !path ||
-      /^(create|library|scientists|elements|3d|how-it-works)\//.test(path)) && <MediaExport />}
+      /^(create|library|discover|scientists|elements|how-it-works)\//.test(path)) && (
+      <MediaExport />
+    )}
     {(!path || (information && !support)) && <PageMotion />}
     <SiteFooter {crumbs} />
   </body>

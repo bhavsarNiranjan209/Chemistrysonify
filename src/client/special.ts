@@ -15,8 +15,7 @@ export function setupSpecial() {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
     root.querySelector<T>(selector)!
   const search = get<HTMLInputElement>('#search')
-  const only = get<HTMLInputElement>('#special-only')
-  const elements = document.querySelector<HTMLElement>('#elements')!
+  let all = false
   const track = get('#special-cards')
   const more = get('button#special-all')
   const previous = get<HTMLButtonElement>('[data-prev]')
@@ -78,8 +77,6 @@ export function setupSpecial() {
       message.textContent = 'Audio unavailable. Check browser audio permissions and try again.'
     }
   }
-  // Element previews share the same output. Clear the old transport before switching.
-  elements.addEventListener('click', stop)
   window.addEventListener('pagehide', stop)
 
   let dialog: HTMLDialogElement | undefined
@@ -140,9 +137,8 @@ export function setupSpecial() {
   function render() {
     stop()
     const query = normalise(search.value)
-    const featured = !only.checked && category === -1 && !query
+    const featured = !all && category === -1 && !query
     const selected = collections[category]
-    elements.hidden = only.checked
     track.classList.toggle('is-featured', featured)
     chips.forEach((chip, i) => chip.setAttribute('aria-pressed', String(i === category)))
     let count = 0
@@ -172,11 +168,6 @@ export function setupSpecial() {
   }
   search.addEventListener('input', render)
   document.addEventListener('localechange', render)
-  only.onchange = render
-  get('#jump-elements').onclick = () => {
-    only.checked = false
-    render()
-  }
   chips.forEach((chip, i) => {
     chip.onclick = () => {
       category = category === i ? -1 : i
@@ -189,7 +180,7 @@ export function setupSpecial() {
       search.value = ''
       search.dispatchEvent(new Event('input'))
     } else {
-      only.checked = !only.checked
+      all = !all
       render()
     }
   }
@@ -202,5 +193,13 @@ export function setupSpecial() {
       else void inspect(item, action)
     }
   })
-  render()
+  function openCollection() {
+    const hash = location.hash.toLowerCase()
+    category = hash === '#reactions' ? 2 : -1
+    all = ['#special-all', '#special-cards'].includes(hash)
+    search.value = new URLSearchParams(location.search).get('q') ?? ''
+    render()
+  }
+  addEventListener('hashchange', openCollection)
+  openCollection()
 }

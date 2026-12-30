@@ -1,3 +1,4 @@
+import { plainDigits } from '../chem/formula-case'
 const modes: Record<string, string> = {
   chord: 'Hear all the elements together, one note per element.',
   walk: 'Hear the atoms in sequence, one step at a time.',
@@ -78,7 +79,11 @@ export function studioInput(field: HTMLInputElement, names: Record<string, strin
     help.textContent = modes[mode]
     interpretation.textContent = 'Artistic mapping'
     for (const button of presets) {
-      if (!field.disabled && mode !== 'trend' && field.value === button.dataset.formula)
+      if (
+        !field.disabled &&
+        mode !== 'trend' &&
+        plainDigits(field.value) === button.dataset.formula
+      )
         button.setAttribute('aria-current', 'true')
       else button.removeAttribute('aria-current')
     }

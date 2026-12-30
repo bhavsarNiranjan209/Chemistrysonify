@@ -11,17 +11,22 @@ export const routes = [
     id: 'create',
     path: 'create/',
     label: 'Create',
-    title: 'Formula studio · Chemical formula to music',
-    description:
-      'Turn a formula into music, balance an equation and export your score as WAV or MIDI in ChemistrySonify Studio.',
+    title: 'Create · Turn a formula into sound',
+    description: 'Balance an equation and export your score as WAV or MIDI.',
   },
   {
     id: 'library',
     path: 'library/',
     label: 'Library',
-    title: 'Interactive periodic table, molecules and reactions',
-    description:
-      'Play Special Chemistry formulas and reactions, inspect 2D and 3D models and compare all 118 elements.',
+    title: 'Element library · Periodic table',
+    description: 'Compare all 118 elements and hear periodic trends.',
+  },
+  {
+    id: 'discover',
+    path: 'discover/',
+    label: 'Discover',
+    title: 'Special Chemistry · Molecules · Reactions',
+    description: 'Hear a formula, explore a reaction or turn a molecule in 3D.',
   },
   {
     id: 'scientists',

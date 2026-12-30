@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
 import { chromium } from 'playwright-core'
+import { plainDigits } from '../src/chem/formula-case.ts'
 import { collections } from '../src/data/special.ts'
 import { specialInputs } from '../src/viz/special-structures.ts'
 import { headersAt, readRules } from './host-headers.mjs'
@@ -52,7 +53,7 @@ try {
   async function reopen(params) {
     await studio.goto(base + 'create/?' + params)
     await studio.locator('main[aria-busy=false]').waitFor()
-    assert.equal(await studio.inputValue('#q'), params.get('q'))
+    assert.equal(plainDigits(await studio.inputValue('#q')), params.get('q'))
     assert.ok(await studio.isEnabled('#play'))
     assert.equal(await studio.textContent('#chem-error'), '')
   }
@@ -63,7 +64,7 @@ try {
     )
     assert.equal(await studio.getAttribute('[data-reference-link]', 'href'), record.source)
   }
-  await library.goto(base + 'library/')
+  await library.goto(base + 'discover/')
   await library.locator('main[aria-busy=false]').waitFor()
   await library.click('#special-all')
   const cards = await library

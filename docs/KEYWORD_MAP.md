@@ -1,10 +1,10 @@
 # ChemistrySonify keyword map
 
-378 primary queries plus 236 element variants give 614 distinct phrases. The 40 curiosity questions are editorial targets. No search volume, rankings or virality are claimed. Routes are relative to the deployment root. Each language uses the equivalent translated page with the same anchors.
+379 primary queries plus 236 element variants give 615 distinct phrases. The 40 curiosity questions are editorial targets. No search volume, rankings or virality are claimed. Routes are relative to the deployment root. Each language uses the equivalent translated page with the same anchors.
 
 Start with the plain-language query. Use the page title or a question heading for the topic, then answer it with the displayed score, cited record, lesson or control. The element variants share one page. Molecules and reactions link to specific examples in the two listening guides. Scientist questions use the reviewed name and biography.
 
-## Core (30)
+## Core (31)
 
 | Query                             | Destination                     |
 | --------------------------------- | ------------------------------- |
@@ -14,6 +14,7 @@ Start with the plain-language query. Use the page title or a question heading fo
 | hear chemistry online             | `/`                             |
 | chemical formula to music         | `/create/`                      |
 | molecule music maker              | `/create/`                      |
+| special chemistry                 | `/discover/`                    |
 | play a chemical formula           | `/create/#studio-input`         |
 | chemical equation balancer        | `/create/#studio-input`         |
 | formula to MIDI                   | `/create/`                      |
@@ -28,8 +29,8 @@ Start with the plain-language query. Use the page title or a question heading fo
 | electron configuration by element | `/elements/`                    |
 | all 118 elements                  | `/elements/`                    |
 | element sounds                    | `/elements/`                    |
-| 3D molecule viewer                | `/3d/`                          |
-| ball and stick model              | `/3d/`                          |
+| 3D molecule viewer                | `/create/#studio-visuals`       |
+| ball and stick model              | `/create/#studio-visuals`       |
 | chemical structure viewer         | `/create/#studio-visuals`       |
 | chemistry data sonification       | `/how-it-works/#interpretation` |
 | how to hear atoms                 | `/how-it-works/#parse-heading`  |
@@ -408,6 +409,6 @@ Start with the plain-language query. Use the page title or a question heading fo
 | What note does hydrogen play?                              | `/elements/h/`                    |
 | What note plays for element 118?                           | `/elements/og/`                   |
 | What is the difference between a WAV file and a MIDI file? | `/how-it-works/#interpretation`   |
-| Can I rotate a molecule in my browser?                     | `/3d/`                            |
+| Can I rotate a molecule in my browser?                     | `/create/#studio-visuals`         |
 | How do you turn a formula into a video?                    | `/faq/#exports-2`                 |
 | Can I play a formula without an account?                   | `/faq/#molecules-5`               |

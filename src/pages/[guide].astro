@@ -20,10 +20,10 @@ const rows = listeningGuide(reactions)
 const entries = rows.map(({ name, id }) => ({ name, path: path + '#' + id }))
 ---
 
-<Page {title} {description} {path} {entries} section="library">
+<Page {title} {description} {path} {entries} section="discover">
   <main id="main" class="wrap guide">
     <div class="page-head">
-      <a href={href('library/')}>Library</a>
+      <a href={href('discover/')}>Discover</a>
       <h1>{title}</h1>
       <p>{description}</p>
       <p>
@@ -74,7 +74,7 @@ const entries = rows.map(({ name, id }) => ({ name, path: path + '#' + id }))
         </ul>
         <div class="flex items-center flex-wrap gap-4">
           <a class="btn" href={href(studio)} aria-describedby={'name-' + id}>
-            Open in Studio
+            Open in Create
           </a>
           {source.startsWith('https:') ? (
             <a href={source}>{reactions ? 'Equation source' : 'PubChem'}</a>
