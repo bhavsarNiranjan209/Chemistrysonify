@@ -1,5 +1,5 @@
 import type { Note } from '../audio/score'
-import type { SoundFrame } from './cinema'
+import { bondStretch, type SoundFrame } from './cinema.ts'
 
 export function exportSize(orientation: string, short: number) {
   const long = (short * 16) / 9
@@ -40,5 +40,5 @@ export function soundAt(score: Note[], audio: AudioBuffer, time: number): SoundF
       levels.set(note.symbol, Math.max(levels.get(note.symbol) ?? 0, level))
     }
   }
-  return { time, peak, levels }
+  return { time, peak, levels, stretch: bondStretch(time, score) }
 }

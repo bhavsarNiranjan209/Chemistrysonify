@@ -24,6 +24,7 @@ export interface SoundFrame {
   progress?: number
   time: number
   peak: number
+  stretch: number
   levels: Map<string, number>
 }
 
@@ -49,19 +50,29 @@ export function soundMeter() {
       levels.set(symbol, Math.max(levels.get(symbol) ?? 0, weight))
       peak = Math.max(peak, weight)
     }
-    return { time, levels, peak }
+    return { time, levels, peak, stretch: bondStretch(time, active) }
   }
 }
 
-export function siteMotion(a: Atom, i: number, frame?: SoundFrame) {
-  if (!frame?.peak) return { x: 0, y: 0, z: 0, ring: 0 }
-  const level = frame.levels.get(a.el) ?? 0
-  const phase = frame.time * (20 + 2 * (i % 3)) + i * 2.4
-  const amount = level * 0.85 + frame.peak * 0.28
-  return {
-    x: Math.sin(phase) * amount,
-    y: Math.cos(phase * 0.8) * amount,
-    z: Math.sin(phase * 0.67) * amount,
-    ring: level * (0.7 + 0.3 * Math.cos(frame.time * 10)),
+// Illustrative strain, shared by every bond. Use the note clock rather than
+// individual FFT bins or sample peaks, which can change abruptly between frames.
+function ramp(seconds: number) {
+  const u = Math.min(1, Math.max(0, seconds / 0.22))
+  return u * u * (3 - 2 * u)
+}
+
+export function bondStretch(time: number, notes: Note[]) {
+  let envelope = 0
+  for (const { start, duration } of notes) {
+    const age = time - start
+    if (age <= 0 || age >= duration) continue
+    envelope = Math.max(envelope, ramp(age) * ramp(duration - age))
   }
+  // At most 0.6% strain, even for a chord. Short notes ease in and out.
+  return envelope * 0.006 * Math.sin(2 * Math.PI * 1.1 * time)
+}
+
+// Keep the audio level on the highlight, independent of atom coordinates.
+export function siteHighlight(a: Atom, frame?: SoundFrame) {
+  return frame?.levels.get(a.el) ?? 0
 }

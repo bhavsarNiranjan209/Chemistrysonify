@@ -31,7 +31,7 @@ import {
   type Point,
   type Pair,
 } from './reference-structures'
-import { bondVisibility, reactionTween, siteMotion, type Presentation } from './cinema'
+import { bondVisibility, reactionTween, siteHighlight, type Presentation } from './cinema'
 import {
   repeatedCell,
   symbolPriority,
@@ -299,11 +299,7 @@ export function referenceScene(
     const sound = presentation.sound
     if (presentation.camera && sound && !motion.matches) {
       const sweep = Math.sin(sound.time * 0.68) * 0.14
-      view.position
-        .sub(controls.target)
-        .applyAxisAngle(axisY, sweep)
-        .multiplyScalar(1 - 0.028 * sound.peak)
-        .add(controls.target)
+      view.position.sub(controls.target).applyAxisAngle(axisY, sweep).add(controls.target)
       view.lookAt(controls.target)
     }
     view.updateMatrixWorld()
@@ -397,6 +393,7 @@ export function referenceScene(
     for (const point of points) envelope.push({ point, radius: 0 })
     return line
   }
+  const centroid = new Vector3()
   function model(s: Structure, o: Appearance) {
     const same = record?.id === s.id
     const oldSizes = same ? sizes.slice() : []
@@ -422,6 +419,9 @@ export function referenceScene(
     })
     center = min.add(max).multiplyScalar(0.5)
     pts = all.map((p) => p.sub(center))
+    centroid.set(0, 0, 0)
+    for (const p of pts) centroid.add(p)
+    centroid.divideScalar(pts.length)
     target = modelRadii(s).map((r) => r * sceneUnitsPerAngstrom)
     shown = pts.map((p) => p.clone())
     envelope = shown.map((point, i) => ({ point, radius: target[i] }))
@@ -570,17 +570,14 @@ export function referenceScene(
         : undefined
     const t = reactionTween(presentation.transition ?? sound?.progress ?? 0)
     const limit = Math.min(presentation.sites, pts.length)
-    const waves = record.atoms.map((a, i) => siteMotion(a, i, sound))
+    const stretch = sound?.stretch ?? 0
     shown.forEach((p, i) => {
-      const wave = waves[i]
-      p.copy(pts[i]).multiplyScalar(1 + presentation.spread * 0.65)
-      const travel = Math.min(target[i] * 0.3, 0.11)
-      p.x += wave.x * travel
-      p.y += wave.y * travel
-      p.z += wave.z * travel
+      // Rebuild from the reference pose so no displacement accumulates.
+      p.copy(pts[i]).multiplyScalar(1 + presentation.spread * 0.65 + stretch)
+      p.addScaledVector(centroid, -stretch)
     })
     group.scale.setScalar(
-      !studio && options.vibrate && !motion.matches ? 1 + 0.014 * Math.sin(now * 0.008) : 1,
+      !studio && options.vibrate && !motion.matches ? 1 + 0.006 * Math.sin(now * 0.007) : 1,
     )
     frameModel()
     if (movingBonds) {
@@ -712,19 +709,21 @@ export function referenceScene(
       )
         continue
       visibleFaces.push(face)
-      const spotlight = waves[i].ring
+      const spotlight = siteHighlight(a, sound)
       if (spotlight) {
+        ctx.globalAlpha = spotlight
         ctx.beginPath()
         ctx.lineWidth = 1.7
         ctx.strokeStyle = color('--accent')
         ctx.arc(
           width / 2 + x,
           height / 2 - y,
-          r + (a.pairs && options.lone ? 10 : 4) + spotlight * 6,
+          r + (a.pairs && options.lone ? 10 : 4) + 3,
           0,
           2 * Math.PI,
         )
         ctx.stroke()
+        ctx.globalAlpha = 1
         ctx.lineWidth = 1
       }
       if ((studio || options.labels) && (!cellKey || r >= 8 || i === focus)) {

@@ -11,7 +11,7 @@ import {
   symbolPriority,
   symbolSize,
 } from './structure-annotations'
-import { bondVisibility, reactionTween, siteMotion, type Presentation } from './cinema'
+import { bondVisibility, reactionTween, siteHighlight, type Presentation } from './cinema'
 import { cellFaces } from './cell-frame'
 import { diagramLayout } from './geometry'
 let drawing = 0
@@ -343,19 +343,20 @@ export function structureSVG(
   const display = pts.map(([x, y]): Pair => [x, y])
   const cx = svg.viewBox.baseVal.x + width / 2,
     cy = svg.viewBox.baseVal.y + height / 2
-  const travel = Math.min(6, scale * 0.075)
+  const meanX = pts.reduce((sum, p) => sum + p[0], 0) / pts.length
+  const meanY = pts.reduce((sum, p) => sum + p[1], 0) / pts.length
   function present({ sound, spread, sites: count, mapping, transition }: Presentation) {
     const map = transition === undefined ? undefined : mapping
     const t = reactionTween(transition ?? 0)
     if (guide) guide.setAttribute('visibility', spread ? 'hidden' : 'visible')
     const shrink = 1 - 0.24 * spread
+    const stretch = sound?.stretch ?? 0
     for (const [i, site] of sites.entries()) {
       const { g, ring, r } = site
       const [x, y] = pts[i]
-      const wave = siteMotion(s.atoms[i], i, sound)
       const endpoint = map && i < map.length ? pts[map[i]] : pts[i]
-      const px = x + (endpoint[0] - x) * t + (x - cx) * spread * 0.095 + wave.x * travel
-      const py = y + (endpoint[1] - y) * t + (y - cy) * spread * 0.095 + wave.y * travel
+      const px = x + (endpoint[0] - x) * t + (x - cx) * spread * 0.095 + (x - meanX) * stretch
+      const py = y + (endpoint[1] - y) * t + (y - cy) * spread * 0.095 + (y - meanY) * stretch
       if (map) g.setAttribute('visibility', i < map.length ? 'visible' : 'hidden')
       display[i][0] = px
       display[i][1] = py
@@ -366,8 +367,10 @@ export function structureSVG(
         'matrix(' + [shrink, 0, 0, shrink, px - x * shrink, py - y * shrink].join(' ') + ')',
       )
       const atom = s.atoms[i]
-      if (wave.ring && i < count) {
-        const radius = r * shrink + (atom.pairs && opts.lone ? 10 : 4) + wave.ring * 6
+      const level = siteHighlight(atom, sound)
+      if (level && i < count) {
+        ring.setAttribute('opacity', String(level))
+        const radius = r * shrink + (atom.pairs && opts.lone ? 10 : 4) + 3
         ring.setAttribute('visibility', 'visible')
         ring.setAttribute('cx', String(px))
         ring.setAttribute('cy', String(py))
