@@ -34,25 +34,34 @@ function png(canvas: HTMLCanvasElement) {
   )
 }
 
-function openSound(input: ExportInput) {
+function soundDownloads(
+  dialog: HTMLDialogElement,
+  input: ExportInput,
+  title: string,
+  cover: () => File | undefined,
+) {
   const track = soundtrack(input)
   const template = document.querySelector<HTMLTemplateElement>('#sound-template')!
-  const dialog = template.content.querySelector('dialog')!.cloneNode(true) as HTMLDialogElement
+  dialog.querySelector('.media-preview')!.before(template.content.cloneNode(true))
   const status = dialog.querySelector<HTMLElement>('[role=status]')!
-  const title = input.title || input.model?.name || input.reaction!.equation
+  const settings = dialog.querySelector('fieldset')!
   const trackName = [input.scientist, title].filter(Boolean).join(' · ')
   const stem = 'ChemistrySonify-' + trackName.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 64)
   const buttons = dialog.querySelectorAll<HTMLButtonElement>('[data-wav],[data-midi]')
   for (const button of buttons)
     button.onclick = async () => {
+      settings.disabled = true
       for (const b of buttons) b.disabled = true
       status.textContent = 'Preparing download…'
       try {
         const { exportWav, exportMidi } = await import('../audio/engine')
         const wav = button.hasAttribute('data-wav')
-        const blob = wav
-          ? await exportWav(track.score, track)
-          : exportMidi(track.score, { ...track, trackName })
+        const image = cover()
+        const blob = !wav
+          ? exportMidi(track.score, { ...track, trackName })
+          : image
+            ? await (await import('./encode-wav')).wavWithCover(track, trackName, image)
+            : await exportWav(track.score, track)
         if (dialog.open) {
           download(blob, stem + (wav ? '.wav' : '.mid'))
           status.textContent = 'Download started.'
@@ -60,25 +69,28 @@ function openSound(input: ExportInput) {
       } catch (error) {
         status.textContent = exportError(error)
       } finally {
+        settings.disabled = false
         for (const b of buttons) b.disabled = false
       }
     }
-  dialog.querySelector<HTMLButtonElement>('[data-dismiss]')!.onclick = () => dialog.close()
-  dialog.onclose = () => dialog.remove()
-  document.body.append(dialog)
-  dialog.showModal()
+  return dialog.querySelector<HTMLButtonElement>('[data-wav]')!
 }
 
 export function openExport(input: ExportInput, kind: 'image' | 'video' | 'sound') {
   if (input.readOnly && kind !== 'image') return
-  if (kind === 'sound') return openSound(input)
+  const sound = kind === 'sound'
   const video = kind === 'video'
   const template = document.querySelector<HTMLTemplateElement>('#media-template')!
   const dialog = template.content.querySelector('dialog')!.cloneNode(true) as HTMLDialogElement
   const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
     dialog.querySelector<T>(selector)!
   const format = get<HTMLSelectElement>('[data-format]')
-  get('#export-title').textContent = video ? 'Video' : 'Image'
+  const heading = get('#export-title')
+  heading.textContent = sound ? 'Sound' : video ? 'Video' : 'Image'
+  if (sound) {
+    heading.id = 'sound-title'
+    dialog.setAttribute('aria-labelledby', heading.id)
+  }
   const size = get<HTMLSelectElement>('[data-size]')
   const revolve = get<HTMLInputElement>('[data-revolve]')
   const spatial = !!(input.model || input.reaction)
@@ -105,12 +117,18 @@ export function openExport(input: ExportInput, kind: 'image' | 'video' | 'sound'
       .join('-')
       .replace(/[^\p{L}\p{N}]+/gu, '-')
       .slice(0, 64) +
-    (input.three ? '-3D' : '-2D')
+    (input.three ? '-3D' : '-2D') +
+    (sound ? '-cover' : '')
   const mobile =
     matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && innerWidth < 1024)
   let job = new AbortController()
   let url = ''
   let file: File | undefined
+  const wav = sound ? soundDownloads(dialog, input, title, () => file) : undefined
+  if (sound) {
+    orientation.value = 'square'
+    size.value = '1080'
+  }
   let painter: Awaited<ReturnType<typeof framePainter>> | undefined
   function showDetails(extension: string, ...values: string[]) {
     // Isolate width × height so it stays in that order in RTL dialogs.
@@ -193,6 +211,7 @@ export function openExport(input: ExportInput, kind: 'image' | 'video' | 'sound'
     canvas.height = height
     canvas.hidden = false
     direct.hidden = preview.hidden = true
+    if (wav) wav.disabled = true
     save.disabled = true
     save.textContent = video ? 'Create video' : 'Save PNG'
     status.textContent = 'Preparing preview…'
@@ -261,6 +280,8 @@ export function openExport(input: ExportInput, kind: 'image' | 'video' | 'sound'
       }
     } catch (error) {
       if (!signal.aborted) failed(error)
+    } finally {
+      if (wav && !signal.aborted) wav.disabled = false
     }
   }
   layout.parentElement!.hidden = !input.reaction

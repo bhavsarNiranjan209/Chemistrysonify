@@ -238,42 +238,60 @@ for (const view of ['2d', '3d']) {
   })
 
   test('Watermark remains behind atoms and visible in open gaps · ' + view, async (t) => {
-    for (const formula of ['H2O', 'O2']) {
+    for (const formula of ['H2O', 'O2', 'CO2']) {
       const page = await open(t, 'create/?q=' + formula + '&view=' + view)
       await page
         .locator(view === '2d' ? '[data-stage] svg' : '[data-stage] canvas[role=img]')
         .first()
         .waitFor()
+      // Capture the unmarked foreground once. The text may move to a different
+      // opening with each projection, so do not assume fixed pixel coordinates.
+      await page.evaluate(() => {
+        const draw = CanvasRenderingContext2D.prototype.fillText
+        CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+          if (text === 'ChemistrySonify.com' && this.canvas.closest('.media-preview')) {
+            const transform = this.getTransform()
+            window.watermarkAngle = Math.atan2(transform.b, transform.a)
+            window.foreground = this.canvas.toDataURL().split(',')[1]
+          }
+          return draw.call(this, text, ...args)
+        }
+      })
       await page.locator('[data-export=image]').click()
       await page.locator('.media-dialog [data-save]:enabled').waitFor()
-      const sample = await page.locator('.media-preview canvas').evaluate((canvas, formula) => {
-        const { width, height } = canvas
-        const ctx = canvas.getContext('2d')
-        // Sample the diagonal below the O in water or between the parallel O2 bonds.
-        const x = width / 2 - height * (formula === 'O2' ? 0.05 : 0.13)
-        const y = height * (formula === 'O2' ? 0.5 : 0.57)
-        const data = ctx.getImageData(x, y, height * 0.04, height * 0.02).data
-        let count = 0
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i]
-          if (r > 90 && r < 180 && Math.abs(r - data[i + 1]) + Math.abs(r - data[i + 2]) < 10)
-            count++
-        }
-        // The same diagonal intersects the red oxygen atom in water.
-        let green = 0
-        if (formula === 'H2O') {
-          const atom = ctx.getImageData(
-            width / 2 + height * 0.04,
-            height * 0.45,
-            height * 0.025,
-            height * 0.02,
-          ).data
-          for (let i = 1; i < atom.length; i += 4) green = Math.max(green, atom[i])
-        }
-        return { count, green }
-      }, formula)
-      assert.ok(sample.count > 20, formula + ' missing lettering in the open gap')
-      if (formula === 'H2O') assert.ok(sample.green < 100, 'text on top of oxygen in water')
+      const pending = page.waitForEvent('download')
+      await page.click('.media-dialog [data-save]')
+      const file = join(dir, formula + '-' + view + '.png')
+      await (await pending).saveAs(file)
+      const { foreground, angle } = await page.evaluate(() => ({
+        foreground: window.foreground,
+        angle: window.watermarkAngle,
+      }))
+      assert.ok(angle < -0.3 && angle > -1, 'missing diagonal ChemistrySonify.com')
+      const original = await sharp(Buffer.from(foreground, 'base64')).ensureAlpha().raw().toBuffer()
+      const png = await sharp(file).ensureAlpha().raw().toBuffer()
+      assert.equal(original.length, png.length)
+      let ink = 0,
+        overdraw = 0
+      for (let i = 0; i < png.length; i += 4) {
+        if (original[i + 3] === 255) {
+          if (
+            original[i] !== png[i] ||
+            original[i + 1] !== png[i + 1] ||
+            original[i + 2] !== png[i + 2]
+          )
+            overdraw++
+        } else if (
+          original[i + 3] === 0 &&
+          png[i] > 90 &&
+          png[i] < 180 &&
+          png[i] === png[i + 1] &&
+          png[i] === png[i + 2]
+        )
+          ink++
+      }
+      assert.equal(overdraw, 0, 'watermark on top of an opaque surface')
+      assert.ok(ink > 3000, formula + ' lettering obscured')
     }
   })
 }
@@ -386,6 +404,49 @@ test('Export controls and generated 2D previews in all languages', async (t) => 
   await writeFile(join(dir, 'languages.json'), JSON.stringify(evidence, null, 2))
 })
 
+test('Scientist attribution follows the selected item and clears on manual entry', async (t) => {
+  const page = await open(t, 'create/?sci=john-dalton&item=water&view=2d')
+  await page.locator('[data-stage] svg').first().waitFor()
+  await page.evaluate(() => {
+    const draw = CanvasRenderingContext2D.prototype.fillText
+    window.labels = []
+    CanvasRenderingContext2D.prototype.fillText = function (value, x, y, ...args) {
+      if (this.canvas.closest('.media-preview') && y > this.canvas.height * 0.9)
+        window.labels.push(value)
+      return draw.call(this, value, x, y, ...args)
+    }
+  })
+  for (const linked of [true, false]) {
+    if (!linked) {
+      await page.fill('#q', 'CO2')
+      await page.fill('#q', 'H2O')
+      await page.locator('#scientist-context').waitFor({ state: 'hidden' })
+    }
+    await page.evaluate(() => {
+      window.labels = []
+    })
+    await page.click('#exports [data-export=image]')
+    const dialog = page.locator('.media-dialog[open]')
+    await dialog.locator('[data-save]:enabled').waitFor()
+    assert.deepEqual(await page.evaluate(() => window.labels), linked ? ['John Dalton'] : [])
+    const pending = page.waitForEvent('download')
+    await dialog.locator('[data-save]').click()
+    const png = await pending
+    assert.equal(png.suggestedFilename().includes('John-Dalton'), linked)
+    const footer = await sharp(await png.path())
+      .extract({ left: 640, top: 1296, width: 1280, height: 48 })
+      .greyscale()
+      .raw()
+      .toBuffer()
+    assert.equal(
+      footer.some((channel) => channel > 80),
+      linked,
+    )
+    await dialog.locator('[data-dismiss]').click()
+    await dialog.waitFor({ state: 'detached' })
+  }
+})
+
 test('Studio · Fritz Haber · Together · 3D', async (t) => {
   const page = await open(t, 'create/?sci=fritz-haber&item=haber-process&duration=2&view=3d', {
     locale: 'es',
@@ -412,6 +473,18 @@ test('Studio · localized score, audio downloads, preview retry and mute warning
     const bytes = await readFile(path)
     assert.equal(bytes.toString('ascii', 0, 4), button === 'wav' ? 'RIFF' : 'MThd')
     assert.ok(button === 'wav' ? bytes.subarray(44).some((v) => v > 4) : bytes.includes(0x90))
+    if (button === 'wav') {
+      const wav = new Input({ formats: ALL_FORMATS, source: new BufferSource(bytes) })
+      const cover = (await wav.getMetadataTags()).images?.find(
+        (image) => image.kind === 'coverFront',
+      )
+      assert.equal(cover?.mimeType, 'image/png')
+      const download = page.waitForEvent('download')
+      await page.click('.media-dialog [data-save]')
+      const image = await download
+      assert.ok(Buffer.from(cover.data).equals(await readFile(await image.path())))
+      wav.dispose()
+    }
     console.log('es-score', extension, bytes.length, 'bytes')
     assert.equal(await page.textContent('.media-dialog [role=status]'), tr('Download started.'))
   }

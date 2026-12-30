@@ -49,7 +49,8 @@ export async function framePainter(
   signal: AbortSignal,
 ) {
   const { width, height } = canvas
-  const ctx = canvas.getContext('2d', { alpha: false })!
+  const ctx = canvas.getContext('2d')!
+  const drawBackground = watermark(ctx, !!input.orbital)
   const palette = readPalette(host)
   const unit = Math.min(width, height)
   const { model, reaction, layout, separate, angle } = input
@@ -106,7 +107,7 @@ export async function framePainter(
   const equation = displayFormula(reaction?.equation ?? model?.formula ?? '')
   const name =
     input.title || model?.name || parts?.map((p) => p.record!.name).join(' · ') || 'Reaction'
-  const caption = [input.scientist, exportText(name)].filter(Boolean).join(' · ')
+  const caption = exportText(name)
   return {
     dispose: () => scene?.dispose(),
     async draw(
@@ -117,10 +118,7 @@ export async function framePainter(
       revolve = false,
     ) {
       signal.throwIfAborted()
-      ctx.fillStyle = palette('--bg')
-      ctx.fillRect(0, 0, width, height)
-      // Draw the model over the text so the lettering remains visible in open gaps.
-      watermark(ctx)
+      ctx.clearRect(0, 0, width, height)
       text(equation, 0.069, 0.056, '--ink', 'IBM Plex Mono')
       text(caption, 0.136, 0.032, '--muted')
       const state = { ...still }
@@ -224,6 +222,8 @@ export async function framePainter(
       } else throw Error('No verified structure available.')
       const description = [label, video ? 'Artistic mapping' : ''].filter(Boolean).join(' · ')
       if (description) text(exportText(description), 0.878, 0.024, '--muted')
+      if (input.scientist) text(input.scientist, 0.91, 0.022, '--muted')
+      drawBackground(palette('--bg'))
     },
   }
 }

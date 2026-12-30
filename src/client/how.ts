@@ -292,7 +292,7 @@ function showModel() {
     identity,
     reaction,
     view: radio('view'),
-    ...(reaction?.equation === haber ? { title: 'Haber process', scientist: 'Fritz Haber' } : {}),
+    ...(reaction?.equation === haber ? { title: 'Haber process' } : {}),
     soundtrack: () => ({ score, ...options() }),
     beforeExport: stop,
   })
