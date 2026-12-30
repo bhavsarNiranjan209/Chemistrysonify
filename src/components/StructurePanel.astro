@@ -72,6 +72,11 @@ const Wrapper = disclosure ? 'details' : 'div'
           <span data-view-badge></span>
           <slot name="view" />
           {studio && (
+            <button type="button" data-toggle="vibrate" aria-pressed="false" hidden>
+              Vibration <span aria-hidden="true"></span>
+            </button>
+          )}
+          {studio && (
             <button
               data-expand
               type="button"
@@ -142,9 +147,6 @@ const Wrapper = disclosure ? 'details' : 'div'
         {studio && (
           <div data-cinema hidden>
             <div role="group" aria-label="Molecular cinema">
-              <button type="button" data-toggle="vibrate" aria-pressed="false">
-                Vibration <span aria-hidden="true"></span>
-              </button>
               <button type="button" data-spread aria-pressed="false">
                 Explode
               </button>

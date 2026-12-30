@@ -1,7 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro'
 import StructurePanel from '../../components/StructurePanel.astro'
-import SpecialChemistry from '../../components/SpecialChemistry.astro'
 import { routes } from '../../core/navigation'
 import { href } from '../../lib/paths'
 const page = routes.find((r) => r.id === 'library')!
@@ -9,14 +8,27 @@ const page = routes.find((r) => r.id === 'library')!
 
 <Page {...page}>
   <main data-page="library" id="main" class="wrap">
-    <SpecialChemistry />
     <section id="elements" aria-labelledby="elements-title">
-      <div class="element-library-head flex flex-wrap items-center justify-between gap-2">
-        <h2 id="elements-title">Element library</h2>
-        <a href={href('elements/')}>Browse individual element pages</a>
+      <div class="page-head flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 id="elements-title">Element library</h1>
+          <p>{page.description}</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a class="btn" href={href('elements/')}>
+            Elements
+          </a>
+          <a class="btn" href={href('discover/')}>
+            Special Chemistry <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
       <div class="panel controlpanel">
         <div class="toolbar">
+          <label class="min-w-0 grow">
+            <span class="sr">Search elements</span>
+            <input type="search" id="search" placeholder="Name, symbol or atomic number" />
+          </label>
           <div class="seg" aria-label="Library view">
             <button id="periodic">Periodic table</button>
             <button id="list">List</button>
@@ -157,9 +169,27 @@ const page = routes.find((r) => r.id === 'library')!
 </Page>
 <script>
   import { loadPage } from '../../core/load-page'
-  void loadPage(async () => {
-    await import('../../client/library.js')
-    const { setupSpecial } = await import('../../client/special')
-    setupSpecial()
-  })
+  import { href } from '../../lib/paths'
+  function redirectCollection() {
+    const hash = location.hash.toLowerCase()
+    if (hash === '#jump-elements') {
+      history.replaceState(null, '', '#elements')
+      return false
+    }
+    if (!/^#(?:special(?:-.*)?|molecules|reactions)$/.test(hash)) return false
+    const target =
+      hash === '#special-only'
+        ? 'discover/#special-all'
+        : hash === '#molecules'
+          ? 'molecules/'
+          : 'discover/' + hash
+    const url = new URL(href(target), location.origin)
+    url.search = location.search
+    location.replace(url)
+    return true
+  }
+  if (!redirectCollection()) {
+    addEventListener('hashchange', redirectCollection)
+    void loadPage(() => import('../../client/library.js'))
+  }
 </script>

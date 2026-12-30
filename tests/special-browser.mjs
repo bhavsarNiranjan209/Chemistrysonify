@@ -14,17 +14,16 @@ export async function verifySpecial(browser, base) {
     if (m.type() === 'error') errors.push(m.text())
   })
   try {
-    await page.goto(base + 'library/', { waitUntil: 'networkidle' })
+    await page.goto(base + 'discover/', { waitUntil: 'networkidle' })
     await page.locator('main[aria-busy=false]').waitFor()
     const cards = page.locator('.special-card:visible')
     const search = page.locator('#search')
-    const only = page.locator('#special-only')
     const model = page.locator('#special-model')
     assert.equal(await cards.count(), 8)
     assert.equal(await page.locator('[data-category-id]').count(), 8)
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
     await page.screenshot({
-      path: '.qa/special-chemistry/library-dark.png',
+      path: '.qa/special-chemistry/discover-dark.png',
       animations: 'disabled',
     })
     assert.equal(await page.locator('#theme').count(), 0)
@@ -33,8 +32,7 @@ export async function verifySpecial(browser, base) {
     await page.locator('[data-prev]').click()
     await page.locator('#special-all').click()
     assert.equal(await cards.count(), 156)
-    assert.ok(await only.isChecked())
-    assert.ok(await page.locator('#elements').isHidden())
+    assert.equal(await page.locator('#elements, #special-only').count(), 0)
     await page.locator('[data-category-id="2"]').click()
     assert.equal(await cards.count(), 24)
     await search.fill('photosynthesis')
@@ -84,13 +82,14 @@ export async function verifySpecial(browser, base) {
     await search.fill('unknown chemistry')
     assert.ok(await page.locator('#special-empty').isVisible())
     await page.locator('#special-all').click()
-    await only.uncheck()
-    assert.equal(await page.locator('.tile').count(), 118)
+    assert.equal(await cards.count(), 156)
+    await page.locator('#special-all').click()
+    assert.equal(await cards.count(), 8)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.reload({ waitUntil: 'networkidle' })
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.screenshot({
-      path: '.qa/special-chemistry/library-mobile.png',
+      path: '.qa/special-chemistry/discover-mobile.png',
       animations: 'disabled',
     })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

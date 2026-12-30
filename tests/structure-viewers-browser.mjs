@@ -212,22 +212,12 @@ try {
   await fallback.locator('[data-dimension]').selectOption('2d')
   await fallback.locator('[data-dimension]').selectOption('3d')
   await fallback.locator('[data-stage] canvas[role="img"]').waitFor()
-  await fallback.goto(base + '3d/')
-  const projection = fallback.locator('#model-stage [data-render] svg')
+  await fallback.goto(base + 'create/?q=H2O&view=3d')
+  const projection = fallback.locator('[data-stage] [data-render] svg')
   await projection.waitFor()
   assert.equal(await projection.getAttribute('aria-label'), 'Water structure')
-  const coordinates = () =>
-    projection
-      .locator('[data-atom] circle')
-      .evaluateAll((atoms) =>
-        atoms.map((atom) => [atom.getAttribute('cx'), atom.getAttribute('cy')]),
-      )
-  const initial = await coordinates()
-  await fallback.locator('#rotation').press('ArrowRight')
-  assert.notDeepEqual(await coordinates(), initial)
-  await fallback.locator('#reset-view').click()
-  assert.deepEqual(await coordinates(), initial)
-  await fallback.locator('#model-formula').selectOption('CH4')
+  await fallback.fill('#q', 'ch4')
+  await fallback.locator('[data-stage] svg[aria-label="Methane structure"]').waitFor()
   assert.equal(await projection.locator('[data-atom]').count(), 5)
   await fallback.close()
   assert.deepEqual(failures, [])

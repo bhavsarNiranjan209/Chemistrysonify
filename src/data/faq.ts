@@ -105,7 +105,7 @@ export const groups: Topic[] = [
     items: [
       {
         question: 'How do I download a molecule sound?',
-        answer: 'Choose Sound in Create. WAV saves the audio. MIDI saves notes for a music app.',
+        answer: 'Choose WAV in Create. WAV saves the audio. MIDI saves notes for a music app.',
       },
       {
         question: 'Can I download a molecule video?',

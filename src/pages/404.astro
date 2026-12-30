@@ -48,6 +48,16 @@ const page = routes.find((r) => r.id === 'missing')!
     </figure>
   </main>
 </Page>
+<script>
+  // GitHub Pages serves this fallback for bookmarks to the retired viewer.
+  import { base } from '../lib/paths'
+  import { languages } from '../i18n/locales.js'
+  const relative = location.pathname.slice(base.length)
+  const oldViewer = /^(?:([^/]+)\/)?3d\/?$/.exec(relative)
+  if (oldViewer && (!oldViewer[1] || Object.hasOwn(languages, oldViewer[1]))) {
+    location.replace(base + relative.replace(/3d\/?$/, 'create/') + location.search + location.hash)
+  }
+</script>
 <style>
   .missing {
     display: grid;

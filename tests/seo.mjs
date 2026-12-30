@@ -226,7 +226,7 @@ for (const code of codes) {
 }
 const map = readFileSync('docs/KEYWORD_MAP.md', 'utf8')
 const keywords = [...map.matchAll(/\x60(\/[^\x60]*)\x60/g)].map((m) => m[1].slice(1))
-assert.equal(keywords.length, 378)
+assert.equal(keywords.length, 379)
 for (const dest of [...anchors, ...links, ...keywords.map(absolute)]) {
   const [target, id] = dest.split('#')
   check(targets.has(target) && (!id || targets.get(target).has(id)), 'broken target ' + dest)

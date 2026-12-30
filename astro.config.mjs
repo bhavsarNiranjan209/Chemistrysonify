@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config'
-import { copyFile } from 'node:fs/promises'
+import { languages } from './src/i18n/locales.js'
+import { copyFile, writeFile } from 'node:fs/promises'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { siteConfig, isPlaceholder } from './site.config.js'
@@ -39,6 +40,13 @@ export default defineConfig({
       name: 'release-settings',
       hooks: {
         'astro:build:done': async ({ dir }) => {
+          // Permanent redirects on Netlify. Static hosts use the matching fallback in 404.astro.
+          const prefix = base.replace(/\/?$/, '/')
+          const redirects = Object.keys(languages).map((code) => {
+            const root = prefix + (code === 'en-US' ? '' : code + '/')
+            return root + '3d/ ' + root + 'create/ 301'
+          })
+          await writeFile(new URL('_redirects', dir), redirects.join('\n') + '\n')
           // Preserve the original public sitemap URL for crawlers with saved settings.
           await copyFile(new URL('sitemap-index.xml', dir), new URL('sitemap.xml', dir))
         },

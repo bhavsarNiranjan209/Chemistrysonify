@@ -1,11 +1,11 @@
-import { parseFormula, type ElementIdentity } from '../chem/formula-parser.ts'
+import { parseWrittenFormula, type ElementIdentity } from '../chem/formula-parser.ts'
 
 export function elementChips(
   items: readonly { equation: string | null }[],
   elements: readonly ElementIdentity[],
 ) {
   // The general parser also accepts element names. Here only written symbols are evidence.
-  const identities = elements.map(({ symbol }) => ({ symbol, name: '' }))
+  const identities = new Set(elements.map(({ symbol }) => symbol))
   const symbols = new Set<string>()
   for (const { equation } of items) {
     if (!equation) continue
@@ -16,7 +16,7 @@ export function elementChips(
     try {
       const parsed = species.map((term) => {
         const formula = term.trim().replace(/^\d+\s*/, '')
-        return Object.keys(parseFormula(formula, identities).counts)
+        return Object.keys(parseWrittenFormula(formula, identities).counts)
       })
       for (const symbol of parsed.flat()) symbols.add(symbol)
     } catch {

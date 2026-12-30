@@ -1,5 +1,6 @@
 ---
 import { collections } from '../data/special'
+import { href } from '../lib/paths'
 import { icon } from '../core/navigation'
 import { validateSpecial } from '../lib/special-catalog'
 import { displayFormula } from '../viz/reference-structures'
@@ -31,7 +32,7 @@ const chips = [
   <div class="special-hero page-head">
     <div>
       <div class="kicker">
-        Library <span aria-hidden="true">/</span> {entries.length} entries
+        Discover <span aria-hidden="true">/</span> {entries.length} entries
       </div>
       <h1 id="special-title">Special Chemistry</h1>
       <p>Hear a formula, explore a reaction or turn a molecule in 3D.</p>
@@ -46,7 +47,7 @@ const chips = [
   </div>
   <div class="special-tools">
     <label class="special-search">
-      <span class="sr">Search special chemistry and elements</span>
+      <span class="sr">Search special chemistry</span>
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
@@ -57,15 +58,19 @@ const chips = [
         <circle cx="10" cy="10" r="7" />
         <path d="m15 15 6 6" />
       </svg>
-      <input type="search" id="search" placeholder="Name, formula or atomic number" />
+      <input type="search" id="search" placeholder="Name or formula" />
     </label>
-    <label class="special-only check">
-      <input id="special-only" type="checkbox" />
-      Special only
-    </label>
-    <a class="btn" id="jump-elements" href="#elements">
-      118 elements <span aria-hidden="true">↓</span>
-    </a>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn" href={href('molecules/')}>
+        Molecules
+      </a>
+      <a class="btn" href={href('reactions/')}>
+        Reactions
+      </a>
+      <a class="btn" href={href('library/')}>
+        Periodic table
+      </a>
+    </div>
   </div>
   <div class="special-chips" role="group" aria-label="Special Chemistry categories">
     {collections.map((group, i) => (

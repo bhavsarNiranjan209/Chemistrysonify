@@ -116,15 +116,12 @@ const icons = [
               autocomplete="off"
               value={suggested.price}
               aria-label="Custom amount"
-              aria-describedby="range amount-error"
+              aria-describedby="amount-error"
             />
             <span translate="no">USD</span>
           </label>
-          <p id="range" dir="ltr" translate="no">
-            $1 – $1,000,000
-          </p>
           <p id="amount-error" role="alert" hidden>
-            Enter a whole dollar amount from $1 to $1,000,000.
+            Enter a positive whole dollar amount.
           </p>
           <div class="total flex flex-wrap items-center justify-between gap-2">
             <span>One-time total</span>
@@ -295,7 +292,6 @@ const icons = [
   .tag,
   .divider,
   .total span,
-  #range,
   #checkout-note,
   .money span:last-child {
     font: 500 0.78rem/1.5 var(--mono);
@@ -434,10 +430,6 @@ const icons = [
     font: 600 1.75rem var(--mono);
     outline: 0;
     box-shadow: none;
-  }
-  #range {
-    margin: 4px 0 0;
-    text-align: end;
   }
   #amount-error {
     font-size: 0.85rem;
@@ -716,9 +708,6 @@ const icons = [
   }
 
   @media (max-width: 860px) {
-    :global(html:has(#main.support) body > header[data-away]) {
-      transform: none;
-    }
     .support {
       max-width: 620px;
     }

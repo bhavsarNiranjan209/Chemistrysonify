@@ -1,6 +1,8 @@
 import { atomPreview } from './atom-preview.ts'
 import { studioActions } from './studio-actions.ts'
 import { orbitalData } from '../chem/orbitals.ts'
+import { formulaEntry } from '../ui/formula-entry.ts'
+import { plainDigits } from '../chem/formula-case.ts'
 import { studioInput } from '../ui/studio-input.ts'
 import { formulaProblem, soundProblem } from '../ui/recovery.ts'
 import { elementFill, symbolInk } from '../viz/palette.ts'
@@ -123,6 +125,7 @@ const libraryReaction = hasArrow(q.value)
 let librarySelected = Boolean(libraryModel || libraryReaction)
 const selectedCompound = () =>
   librarySelected && normalizedFormula === libraryModel?.formula ? libraryModel : undefined
+const formatEntry = formulaEntry(q, elements, compounds)
 let presetName = ''
 let edits
 refHost.addEventListener('modelchange', syncLocation)
@@ -149,7 +152,7 @@ function updateView() {
     },
     view: viewValue(),
     formula: normalizedFormula,
-    rawFormula: q.value,
+    rawFormula: plainDigits(q.value),
     records: selectedCompound() ? [libraryModel] : undefined,
     choices: mode.value === 'trend' ? Object.keys(counts) : picks,
     reaction,
@@ -167,7 +170,7 @@ view.onchange = () => {
 function query() {
   const out = new URLSearchParams()
   if (picks) out.set(picks.length === 1 ? 'el' : 'els', picks.join(','))
-  else out.set('q', q.value)
+  else out.set('q', plainDigits(q.value))
   for (const key of settings) {
     const c = $('#' + key)
     out.set(key, c.type === 'checkbox' ? Number(c.checked) : c.value)
@@ -249,6 +252,7 @@ function showPicks() {
     )
 }
 function refresh(write = true) {
+  formatEntry()
   stop()
   score = []
   counts = {}
@@ -281,7 +285,7 @@ function refresh(write = true) {
       }
     } else if (hasArrow(q.value)) {
       reaction =
-        librarySelected && libraryReaction?.equation === q.value
+        librarySelected && libraryReaction?.equation === plainDigits(q.value)
           ? libraryReaction
           : balanceReaction(q.value, elements, compounds)
       counts = reaction.reactants
@@ -424,7 +428,10 @@ lawControls.listen(
   },
   () => refresh(),
 )
-q.oninput = () => changeFormula()
+q.oninput = (event) => {
+  if (!event.isComposing) changeFormula()
+}
+q.addEventListener('compositionend', () => changeFormula())
 q.onkeydown = (e) => {
   if (e.key === 'Enter') start()
 }
@@ -568,7 +575,7 @@ edits = studioActions({
       return
     }
     const all = [...document.querySelectorAll('#presets [data-formula]')]
-    const at = all.findIndex((b) => b.dataset.formula === q.value)
+    const at = all.findIndex((b) => b.dataset.formula === plainDigits(q.value))
     all[
       at < 0 ? (direction > 0 ? 0 : all.length - 1) : (at + direction + all.length) % all.length
     ].click()

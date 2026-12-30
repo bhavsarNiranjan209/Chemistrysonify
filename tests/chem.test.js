@@ -16,6 +16,26 @@ test('all symbols, names, hydrates, groups, charges and subscripts', () => {
   assert.deepEqual(parse('water').counts, parse('H2O').counts)
   assert.deepEqual(parse('sodium').counts, { Na: 1 })
 })
+test('letter case repair respects intentional symbols, charges and reaction counts', () => {
+  for (const [input, formula] of [
+    ['na', 'Na'],
+    ['NA', 'Na'],
+    ['nacl', 'NaCl'],
+    ['NACL', 'NaCl'],
+    ['co2', 'CO2'],
+    ['Co2', 'Co2'],
+    ['h₂o', 'H2O'],
+    ['fe2o3', 'Fe2O3'],
+    ['mg(oh)2', 'Mg(OH)2'],
+    ['c6h12o6', 'C6H12O6'],
+    ['so4^2-', 'SO4^2-'],
+  ])
+    assert.equal(parse(input).formula, formula, input)
+  assert.deepEqual(parse('Co').counts, { Co: 1 })
+  assert.deepEqual(parse('CO').counts, { C: 1, O: 1 })
+  assert.equal(balance('2h₂ + o₂ -> 2h₂o').isBalanced, true)
+})
+
 test('rejects incomplete, unsafe and oversized inputs', () => {
   for (const s of ['', '()', 'H0', 'Mg(OH', 'H2O)', '<img>', 'Qz', 'H999999999', 'H2O·'])
     assert.throws(() => parse(s))

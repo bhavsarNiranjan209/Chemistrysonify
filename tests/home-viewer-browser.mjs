@@ -41,8 +41,8 @@ export async function verifyHomeModel(page, context, base, theme) {
     new URL('create/', base).pathname,
   )
   assert.equal(
-    await page.getByRole('link', { name: 'Browse the library' }).getAttribute('href'),
-    new URL('library/', base).pathname,
+    await page.locator('main .collection a.btn').getAttribute('href'),
+    new URL('discover/', base).pathname,
   )
   await page.emulateMedia({ reducedMotion: 'reduce' })
   async function capturePose(view, model) {

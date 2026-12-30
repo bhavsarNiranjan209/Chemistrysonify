@@ -75,7 +75,7 @@ for (const path of [
   'terms/',
   'support/',
   '404.html',
-  '3d/',
+  'discover/',
   'scientists/',
   'elements/',
 ]) {
@@ -87,6 +87,12 @@ assert.equal(
   'Scientist routes',
 )
 assert.equal(paths.filter((path) => /^elements\/[^/]+\/$/.test(path)).length, 118, 'Element routes')
+assert.ok(!paths.some((path) => /(^|\/)3d\/$/.test(path)))
+const redirects = await readFile(join(dist, '_redirects'), 'utf8')
+for (const code of Object.keys(languages)) {
+  const root = basePath + (code === 'en-US' ? '' : code + '/')
+  assert.ok(redirects.includes(root + '3d/ ' + root + 'create/ 301'))
+}
 const sitemapLocations = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
 const indexUrl = new URL(basePath + 'sitemap-index.xml', production)
 const robots = await readFile(join(dist, 'robots.txt'), 'utf8')
@@ -244,7 +250,7 @@ function captureName(path, theme) {
     ['create/', 'studio'],
     ['how-it-works/', 'how'],
     ['404.html', '404'],
-    ['3d/', '3d'],
+    ['discover/', 'discover'],
     ['scientists/', 'scientists'],
     ['elements/', 'elements'],
     [paths.find((p) => /^scientists\/[^/]+\/$/.test(p)), 'scientist-detail'],

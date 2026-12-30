@@ -1,5 +1,5 @@
 import { English } from '../i18n/en.js'
-const subscript = '₀₁₂₃₄₅₆₇₈₉'
+import { formulaCase, plainDigits } from './formula-case.ts'
 const superscript = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 export type Counts = Record<string, number>
 export type ElementIdentity = { name: string; symbol: string }
@@ -18,20 +18,23 @@ export function parseFormula(
   const name = elements.find((e) => e.name.toLowerCase() === lower)
   if (name) source = name.symbol
   else if (Object.hasOwn(compounds, lower)) source = compounds[lower]
-  const normalized = source
-    .replace(/[₀-₉]/g, (c) => String(subscript.indexOf(c)))
-    .replace(
-      /([⁰¹²³⁴⁵⁶⁷⁸⁹]*)([⁺⁻])$/,
-      (_, n, s) =>
-        '^' + [...n].map((c) => superscript.indexOf(c)).join('') + (s === '⁺' ? '+' : '-'),
-    )
+  const known = new Set(elements.map((e) => e.symbol))
+  return parseWrittenFormula(formulaCase(plainDigits(source), known, compounds), known)
+}
+
+// Curated equations are evidence for element links. Never infer symbols from prose.
+export function parseWrittenFormula(source: string, known: ReadonlySet<string>) {
+  if (!source || source.length > 256) throw Error(English.chemistry.invalidLength)
+  const normalized = plainDigits(source).replace(
+    /([⁰¹²³⁴⁵⁶⁷⁸⁹]*)([⁺⁻])$/,
+    (_, n, s) => '^' + [...n].map((c) => superscript.indexOf(c)).join('') + (s === '⁺' ? '+' : '-'),
+  )
   let formula = normalized.replace(/\s/g, '')
   const chargeText = /(?:\^(\d*))?([+-])$/.exec(formula)
   const charge = chargeText
     ? checked(Number(chargeText[1] || 1)) * (chargeText[2] === '+' ? 1 : -1)
     : 0
   if (chargeText) formula = formula.slice(0, chargeText.index)
-  const known = new Set(elements.map((e) => e.symbol))
   const counts: Counts = {}
   const add = (out: Counts, entries: Counts, factor: number) => {
     for (const [symbol, n] of Object.entries(entries))

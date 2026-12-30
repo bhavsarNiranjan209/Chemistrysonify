@@ -1,0 +1,19 @@
+---
+import Page from '../../layouts/Page.astro'
+import SpecialChemistry from '../../components/SpecialChemistry.astro'
+import { routes } from '../../core/navigation'
+const page = routes.find((r) => r.id === 'discover')!
+---
+
+<Page {...page}>
+  <main data-page="discover" id="main" class="wrap">
+    <SpecialChemistry />
+  </main>
+</Page>
+<script>
+  import { loadPage } from '../../core/load-page'
+  void loadPage(async () => {
+    const { setupSpecial } = await import('../../client/special')
+    setupSpecial()
+  })
+</script>

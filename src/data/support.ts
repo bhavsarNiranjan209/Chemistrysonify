@@ -40,8 +40,7 @@ export const support = [
     title: 'How should I choose an amount?',
     text: [
       'Begin by deciding whether a contribution fits your circumstances. There is no amount you need to spend to make good use of the site. The suggested amounts are starting points. They represent the same kind of one-time support. None of them unlocks a membership, additional instruments, faster replies or special access to future work.',
-      'Choose coffee, breakfast or lunch. The bench shows up to eight items. At $1,000,000 a diamond appears.',
-      'Enter a whole dollar amount from $1 to $1,000,000.',
+      'Choose coffee, breakfast or lunch. The bench shows up to eight items.',
       'There is no need to decide now. Closing this page leaves you free to come back later and choose again. We do not save your choice as a pledge or ask for an email address to remind you about it.',
     ],
   },

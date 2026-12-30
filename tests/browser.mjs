@@ -1,3 +1,4 @@
+import { verifyCreateEntry } from './create-entry-browser.mjs'
 import { verifyMobileTransport } from './mobile-transport-browser.mjs'
 import { verifyDirectory } from './scientists-browser.mjs'
 import { verifySpecial } from './special-browser.mjs'
@@ -59,6 +60,7 @@ try {
     colorScheme: 'light',
     acceptDownloads: true,
   })
+  await verifyCreateEntry(browser, base)
   await verifySpecial(browser, base)
   const page = await context.newPage(),
     errors = []
@@ -158,7 +160,7 @@ try {
   await panel.getByRole('link', { name: 'View scientist' }).click()
   await page.getByRole('link', { name: 'Play in Studio · Oxygen', exact: true }).click()
   await panel.getByText(/T7 Molecule · Oxygen/).waitFor()
-  assert.equal(await page.locator('#q').inputValue(), 'O2')
+  assert.equal(await page.locator('#q').inputValue(), 'O₂')
   await page.waitForFunction(() => !document.querySelector('#stop').disabled)
   await page.locator('#stop').click()
   await page.evaluate(() => {
@@ -201,7 +203,8 @@ try {
   await page.locator('#share').click()
   const share = await page.evaluate(() => window.capturedShare)
   assert.ok(share.text.includes('Antoine Lavoisier'))
-  await page.goto(share.url)
+  assert.equal(new URL(share.url).pathname, new URL('create/', base).pathname)
+  await page.goto(base + 'create/' + new URL(share.url).search)
   await panel.getByText(/T7 Molecule · Oxygen/).waitFor()
   await page.locator('main[aria-busy="false"]').waitFor()
   await page.locator('#instrument').selectOption('bell')
@@ -235,7 +238,7 @@ try {
   assert.equal(await page.locator('h1').count(), 1)
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
   await page.screenshot({ path: '.qa/home-dark.png' })
-  await page.getByRole('link', { name: 'Browse the library' }).click()
+  await page.locator('#nav a[href$="/library/"]').click()
   await page.waitForURL(base + 'library/', { waitUntil: 'load' })
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
   await page.locator('#catalog .tile').first().waitFor()
@@ -286,7 +289,7 @@ try {
   await page.locator('#stop').click()
   await page.locator('#q').fill('H2 + O2 -> H2O')
   await page.locator('#balance').click()
-  assert.equal(await page.locator('#q').inputValue(), '2H2 + O2 → 2H2O')
+  assert.equal(await page.locator('#q').inputValue(), '2H₂ + O₂ → 2H₂O')
   await page.locator('#q').fill('CuSO4·5H₂O')
   await page.locator('#mode').selectOption('shells')
   await page.locator('#scale').selectOption('minor')
