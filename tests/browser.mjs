@@ -190,7 +190,11 @@ try {
       )
   }
   assert.ok(
-    await page.evaluate(() => window.capturedCaptions.includes('Antoine Lavoisier · Oxygen')),
+    await page.evaluate(
+      () =>
+        window.capturedCaptions.includes('Antoine Lavoisier') &&
+        window.capturedCaptions.includes('Oxygen'),
+    ),
   )
   await page.evaluate(() => {
     navigator.share = async (data) => {
