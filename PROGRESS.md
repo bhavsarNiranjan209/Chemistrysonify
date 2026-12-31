@@ -1,5 +1,11 @@
 # Implementation log
 
+## Flask logo · 31 December 2026
+
+The supplied flask artwork was traced in `public/logo.svg`. Run `npm run build:icons` to regenerate the SVG favicon, PNG and ICO files, and the default 1200 × 630 share image. The navbar, footer and browser tabs use a heavier stroke so the white flask stays visible at small sizes. Studio share cards use the 192 px icon.
+
+The build, all 70 unit tests, lint, typecheck and language coverage passed. All 4,681 HTML documents across 20 locales passed the icon and search checks. Chrome completed 812 route visits without failures. The navbar and footer also passed 32 layout checks across eight widths from 320 to 1440 px on the English and Arabic homepages, a shared water Studio link and the 404 page. Local screenshots in `.qa/logo/` include the favicon in Chrome history and both sizes from the browser cache.
+
 ## Production URL · 29 December 2026
 
 The root build uses https://chemistrysonify.com. Its sitemap contains 4,680 unique page URLs across 20 locales. The search audit verified 4,681 documents and 98,280 alternate links with zero errors. The output contains no references to the old domain. The RSS channel and feed link use the production origin.

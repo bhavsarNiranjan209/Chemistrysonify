@@ -2,7 +2,6 @@ import sharp from 'sharp'
 import { readFile } from 'node:fs/promises'
 import { subjectOf, escapeMarkup } from '../subject.js'
 
-// Swap the placeholder artwork at this path when the final logo arrives.
 const logoPath = 'public/icon-192.png'
 export default async function card(request) {
   const subject = subjectOf(new URL(request.url)) || 'ChemistrySonify'
@@ -25,15 +24,15 @@ export default async function card(request) {
     )
     .join('')
   const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" font-family="sans-serif"><rect width="1200" height="630" fill="#090b0d"/><text x="173" y="118" font-size="40" fill="#46d9c2">ChemistrySonify</text>' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" font-family="Arial, sans-serif"><rect width="1200" height="630" fill="#080808"/><text x="189" y="118" font-size="40" fill="#46d9c2">ChemistrySonify</text>' +
     text +
     '<text x="76" y="558" fill="#a8b6ba" font-size="32">Turn chemistry into sound</text></svg>'
   const logo = await sharp(await readFile(logoPath))
-    .resize(72, 72)
+    .resize(96, 96)
     .png()
     .toBuffer()
   const png = await sharp(new TextEncoder().encode(svg))
-    .composite([{ input: logo, top: 66, left: 74 }])
+    .composite([{ input: logo, top: 54, left: 74 }])
     .png()
     .toBuffer()
   return new Response(png, {

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="210 210 1180 1180" width="512" height="512">
+  <title>ChemistrySonify</title>
+  <rect x="210" y="210" width="1180" height="1180" fill="#080808"/>
+  <g fill="#2bb1a4">
+    <g id="waves">
+      <path d="M699 308C574 331 486 440 486 562C486 632 513 703 566 752C507 704 476 632 476 562C476 437 572 326 699 307Z"/>
+      <path d="M706 362C611 382 538 464 538 562C538 620 561 673 599 713C555 676 528 620 528 562C528 464 605 376 706 361Z"/>
+      <path d="M714 416C641 433 590 493 590 564C590 606 608 646 634 673C601 647 581 606 581 564C581 490 639 427 714 415Z"/>
+      <path d="M722 469C675 478 641 518 641 565C641 592 650 617 668 636C646 618 634 592 634 565C634 517 672 475 722 468Z"/>
+    </g>
+    <use xlink:href="#waves" transform="translate(1600 0) scale(-1 1)"/>
+    <g fill="none" stroke="#2bb1a4">
+      <circle cx="793.5" cy="271.5" r="11.8" stroke-width="12.5"/>
+      <circle cx="772.6" cy="382.4" r="19.8" stroke-width="13"/>
+      <circle cx="819.4" cy="451.1" r="27.1" stroke-width="13.5"/>
+      <circle cx="781.1" cy="515.3" r="16.3" stroke-width="13"/>
+      <circle cx="813.7" cy="557.3" r="16.6" stroke-width="13"/>
+      <circle cx="807.1" cy="682.8" r="11.8" stroke-width="13"/>
+    </g>
+    <circle cx="772.2" cy="332.7" r="6.2"/>
+    <circle cx="823" cy="327.6" r="14.5"/>
+    <circle cx="827.1" cy="381.9" r="6.1"/>
+    <circle cx="843" cy="400.7" r="10"/>
+    <circle cx="769.1" cy="431.5" r="9.8"/>
+    <circle cx="772.8" cy="476.8" r="6.1"/>
+    <circle cx="829.9" cy="514.6" r="10.2"/>
+    <circle cx="784.2" cy="591.4" r="9.9"/>
+    <circle cx="823.8" cy="598.4" r="6"/>
+    <circle cx="789.4" cy="643.6" r="9.9"/>
+    <circle cx="818.4" cy="645.7" r="6.2"/>
+    <circle cx="813.6" cy="718.1" r="10.2"/>
+    <circle cx="792.5" cy="730.8" r="10.1"/>
+    <circle cx="805" cy="769.9" r="14.8"/>
+    <circle cx="794.2" cy="806.8" r="6.2"/>
+    <circle cx="803.4" cy="836.4" r="6.1"/>
+    <g fill="#080808">
+      <circle cx="823" cy="327.6" r="1.6"/>
+      <circle cx="805" cy="769.9" r="1.6"/>
+    </g>
+  </g>
+  <path d="M705 620.4H895A17.8 17.8 0 0 1 895 656H882.7V900C882.7 908 885 915 889 922L1086 1265C1106 1300 1081 1344.2 1040 1344.2H560C519 1344.2 494 1300 514 1265L711 922C715 915 717.3 908 717.3 900V656H705A17.8 17.8 0 0 1 705 620.4Z" fill="none" stroke="#fff" stroke-width="14.2" stroke-linejoin="round"/>
+</svg>

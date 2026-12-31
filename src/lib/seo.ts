@@ -129,7 +129,7 @@ export function pageMetadata(props: PageMetadata) {
         '@id': home + '#publisher',
         name: 'ChemistrySonify',
         url: home,
-        logo: absolute('icon-192.png'),
+        logo: absolute('icon-512.png'),
       },
     },
     breadcrumb: {

@@ -1,5 +1,5 @@
 ---
-import { icon } from '../core/navigation'
+import Brand from './Brand.astro'
 import { href } from '../lib/paths'
 
 interface Props {
@@ -62,10 +62,7 @@ const groups = [
     </nav>
     <div class="directory">
       <div class="identity">
-        <a class="brand" href={href()}>
-          <span class="logo" set:html={icon('atom')} />
-          Chemistry<span class="brand-accent">Sonify</span>
-        </a>
+        <Brand />
         <p class="tagline">Turn chemistry into sound</p>
       </div>
       {groups.map(({ heading, links }) => (

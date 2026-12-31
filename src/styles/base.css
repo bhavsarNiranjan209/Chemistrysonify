@@ -266,16 +266,11 @@ nav,
   color: var(--accent);
 }
 .logo {
-  margin-right: 0.5rem;
-  color: var(--fg);
-  width: 30px;
-  height: 37px;
-  display: grid;
-  place-items: center;
-}
-.logo svg {
-  width: 27px;
-  height: 27px;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-right: 0.375rem;
+  border-radius: 6px;
 }
 .bar nav {
   gap: clamp(14px, 10vw - 110px, 32px);

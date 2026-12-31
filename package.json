@@ -26,6 +26,7 @@
     "test:how": "node --test tests/how-browser.mjs",
     "test:orbital": "node --test tests/orbital-browser.mjs",
     "verify": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run test:browser && npm run test:audio && npm run test:seo && npm run test:routes",
+    "build:icons": "node scripts/build-icons.mjs",
     "build:scientists": "node scripts/build-scientists.mjs",
     "predev": "npm run build:scientists",
     "chem:coverage": "node scripts/chem-coverage.mjs",

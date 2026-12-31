@@ -214,7 +214,9 @@ html:not(:lang(en)) .hero h1 {
 }
 @media (max-width: 400px) {
   .bar .logo {
-    display: none;
+    width: 28px;
+    height: 28px;
+    margin-right: 0.2rem;
   }
 }
 html[dir='rtl'] :is(h1, h2, h3, h4, .kicker, .technical, .btn, button, nav a) {

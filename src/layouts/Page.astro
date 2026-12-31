@@ -10,6 +10,7 @@ import languageScript from '../client/languages.ts?worker&url'
 import { pageMetadata, type PageMetadata } from '../lib/seo'
 import { href } from '../lib/paths'
 import { routes, icon } from '../core/navigation'
+import Brand from '../components/Brand.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import PageMotion from '../components/PageMotion.astro'
 import ElementLoader from '../components/ElementLoader.astro'
@@ -31,7 +32,7 @@ const reading =
 const { fullTitle, url, image, structured, indexable, alternates, crumbs } = pageMetadata(
   Astro.props,
 )
-const imageAlt = article?.alt ?? 'ChemistrySonify · Water · 2D structure'
+const imageAlt = article?.alt ?? 'ChemistrySonify'
 ---
 
 <!doctype html>
@@ -84,8 +85,10 @@ const imageAlt = article?.alt ?? 'ChemistrySonify · Water · 2D structure'
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
-    <link rel="icon" href={href('favicon.svg')} />
-    <link rel="apple-touch-icon" href={href('icon-192.png')} />
+    <link rel="icon" type="image/png" sizes="16x16" href={href('favicon-16x16.png')} />
+    <link rel="icon" type="image/png" sizes="32x32" href={href('favicon-32x32.png')} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={href('favicon.svg')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={href('apple-touch-icon.png')} />
     <link rel="manifest" href={href('manifest.webmanifest')} />
     <script
       type="application/ld+json"
@@ -138,10 +141,7 @@ const imageAlt = article?.alt ?? 'ChemistrySonify · Water · 2D structure'
     </a>
     <header>
       <div class="wrap bar">
-        <a class="brand" href={href()}>
-          <span class="logo" set:html={icon('atom')} />
-          Chemistry<span class="brand-accent">Sonify</span>
-        </a>
+        <Brand />
         <nav id="nav" aria-label="Main">
           {routes
             .filter((r) => !['missing', 'contact', 'privacy', 'terms'].includes(r.id))
