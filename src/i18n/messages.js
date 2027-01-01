@@ -98,8 +98,8 @@ export function fragments(text) {
   if (s.includes(' — [NEEDS DATA')) return s.split(/( — \[|NEEDS DATA)/)
   if (/^\d+, .+, \d{4}–/.test(s)) return s.split(/(, )/)
   if (/^Hear .+'s work as music/.test(s)) return s.split(/(^Hear |'s work as music, )/)
-  if (/^Explore \w+ in the element library$/.test(s))
-    return s.split(/(^Explore | in the element library$)/)
+  if (/^Explore \w+ in the Periodic Table$/.test(s))
+    return s.split(/(^Explore | in the Periodic Table$)/)
   if (/^[A-Za-z]+ \([A-Z][a-z]?\)/.test(s)) return s.split(/( \([A-Z][a-z]?\))/)
   if (
     /^(View .+ in [23]D|Source for |Explore the structure of |Play [A-Zαβ1(+]|Stop |Playing )/.test(

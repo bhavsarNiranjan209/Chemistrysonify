@@ -245,7 +245,7 @@
         "equation": "Na, Mg, Al, Si, P, S, Cl, Ar",
         "raw": "[T8 Trend] Periodic Law — play Period 3: Na, Mg, Al, Si, P, S, Cl, Ar",
         "status": "needs-data",
-        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "statusReason": "Playback needs both a specific element series and a supported Periodic Table property.",
         "playableRef": null
       },
       {
@@ -257,7 +257,7 @@
         "equation": null,
         "raw": "[T8 Trend] Atomic radius trend across a period",
         "status": "needs-data",
-        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "statusReason": "Playback needs both a specific element series and a supported Periodic Table property.",
         "playableRef": null
       },
       {
@@ -300,7 +300,7 @@
         "equation": null,
         "raw": "[T8 Trend] Atomic volume trend across a period",
         "status": "needs-data",
-        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "statusReason": "Playback needs both a specific element series and a supported Periodic Table property.",
         "playableRef": null
       },
       {
@@ -1647,7 +1647,7 @@
         "equation": null,
         "raw": "[T8 Trend] Ionisation energy trend across a period",
         "status": "needs-data",
-        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "statusReason": "Playback needs both a specific element series and a supported Periodic Table property.",
         "playableRef": null
       }
     ]
@@ -3522,7 +3522,7 @@
         "equation": null,
         "raw": "[T8 Trend] Actinide series trend",
         "status": "needs-data",
-        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "statusReason": "Playback needs both a specific element series and a supported Periodic Table property.",
         "playableRef": null
       }
     ]
@@ -4996,7 +4996,7 @@
         "equation": null,
         "raw": "[T8 Trend] Magnetic trend across elements",
         "status": "needs-data",
-        "statusReason": "Playback needs both a specific element series and a supported Library property.",
+        "statusReason": "Playback needs both a specific element series and a supported Periodic Table property.",
         "playableRef": null
       },
       {

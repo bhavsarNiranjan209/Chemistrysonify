@@ -108,7 +108,7 @@ function resolveItem(i) {
       }
     if (!property || !/across the periodic table|play elements by/i.test(i.title))
       return missing(
-        'Playback needs both a specific element series and a supported Library property.',
+        'Playback needs both a specific element series and a supported Periodic Table property.',
       )
     input = { mode: 'trend', series: 'all', property }
     notes = makeScore({}, { mode: 'trend', trend: 'all', property }, elements)
@@ -283,7 +283,7 @@ function review(catalog) {
   lines.push(
     '## Physical constants',
     '',
-    'The manuscript supplies no T2–T6 entries. Its reaction, formula and Library trend mappings introduce no physical constants.',
+    'The manuscript supplies no T2–T6 entries. Its reaction, formula and Periodic Table trend mappings introduce no physical constants.',
   )
   return lines.join('\n') + '\n'
 }

@@ -187,9 +187,7 @@ const imageAlt = article?.alt ?? 'ChemistrySonify'
     <slot />
     {(article?.media ||
       !path ||
-      /^(create|library|discover|scientists|elements|how-it-works)\//.test(path)) && (
-      <MediaExport />
-    )}
+      /^(create|library|scientists|elements|how-it-works)\//.test(path)) && <MediaExport />}
     {(!path || (information && !support)) && <PageMotion />}
     <SiteFooter {crumbs} />
   </body>

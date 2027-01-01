@@ -2,9 +2,9 @@
 import { collections } from '../data/special'
 import { href } from '../lib/paths'
 import { icon } from '../core/navigation'
-import { validateSpecial } from '../lib/special-catalog'
+import { createPath, validateSpecial } from '../lib/special-catalog'
 import { displayFormula } from '../viz/reference-structures'
-import StructurePanel from './StructurePanel.astro'
+import '../styles/structure-viewer.css'
 import '../styles/special.css'
 
 validateSpecial()
@@ -68,7 +68,7 @@ const chips = [
         Reactions
       </a>
       <a class="btn" href={href('library/')}>
-        Periodic table
+        Periodic Table
       </a>
     </div>
   </div>
@@ -121,7 +121,7 @@ const chips = [
             </span>
             <span>{chips[category]}</span>
           </div>
-          <h3>{item.name}</h3>
+          <h3 id={'special-' + category + '-' + index}>{item.name}</h3>
           <div class="special-formula">
             {displayFormula(item.formula).replace(
               /([A-Za-z₀-₉])([+-])(?= |$)/g,
@@ -138,12 +138,15 @@ const chips = [
             >
               <span>Play</span>
             </button>
-            <button data-action="2d" aria-label={'View ' + item.name + ' in 2D'}>
-              2D
-            </button>
-            <button data-action="3d" aria-label={'View ' + item.name + ' in 3D'}>
-              3D
-            </button>
+            <a
+              class="btn"
+              dir="ltr"
+              href={href(createPath(item))}
+              title="Open in Create"
+              aria-describedby={'special-' + category + '-' + index}
+            >
+              2D/3D
+            </a>
             <a
               href={item.source}
               target="_blank"
@@ -168,13 +171,3 @@ const chips = [
     <p id="special-message" role="status"></p>
   </div>
 </section>
-<template id="special-template">
-  <dialog id="special-model" aria-labelledby="model-name">
-    <button class="close" aria-label="Close model">
-      ×
-    </button>
-    <h2 id="model-name"></h2>
-    <p data-context></p>
-    <StructurePanel showDimension />
-  </dialog>
-</template>

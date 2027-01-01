@@ -11,7 +11,7 @@ const page = routes.find((r) => r.id === 'library')!
     <section id="elements" aria-labelledby="elements-title">
       <div class="page-head flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 id="elements-title">Element library</h1>
+          <h1 id="elements-title">{page.label}</h1>
           <p>{page.description}</p>
         </div>
         <div class="flex flex-wrap gap-3">
@@ -29,8 +29,8 @@ const page = routes.find((r) => r.id === 'library')!
             <span class="sr">Search elements</span>
             <input type="search" id="search" placeholder="Name, symbol or atomic number" />
           </label>
-          <div class="seg" aria-label="Library view">
-            <button id="periodic">Periodic table</button>
+          <div class="seg" aria-label="Periodic Table">
+            <button id="periodic">Periodic Table</button>
             <button id="list">List</button>
           </div>
           <button id="fav-filter" aria-pressed="false">

@@ -173,6 +173,12 @@
   min-width: 45px;
   font-size: 0.85rem;
 }
+.special-actions .btn {
+  padding-inline: 0.8rem;
+  min-height: 44px;
+  font-size: 0.87rem;
+  white-space: nowrap;
+}
 .special-actions .primary {
   min-width: 84px;
   padding: 0 0.65rem;
@@ -190,15 +196,15 @@
   width: 9px;
   height: 9px;
 }
-.special-actions a {
+.special-actions a[target] {
   display: grid;
   place-items: center;
-  margin-left: auto;
+  margin-inline-start: auto;
   min-width: 38px;
   min-height: 44px;
   color: var(--muted);
 }
-.special-actions a:hover {
+.special-actions a[target]:hover {
   color: var(--ink);
 }
 .special-foot {
@@ -220,20 +226,6 @@
 .special-foot strong,
 #special-message {
   color: var(--ink);
-}
-#special-model {
-  width: min(980px, 96vw);
-  padding: clamp(14px, 3vw, 28px);
-}
-#special-model h2 {
-  font-size: 1.7rem;
-  margin-right: 50px;
-}
-#special-model [data-context] {
-  margin: 8px 50px 18px 0;
-}
-#special-model [data-form-wrap] {
-  display: none;
 }
 @media (max-width: 1190px) {
   #special {
@@ -310,7 +302,7 @@
   .special-actions button {
     min-width: 44px;
   }
-  .special-actions a {
+  .special-actions a[target] {
     min-width: 34px;
   }
   .special-search #search {

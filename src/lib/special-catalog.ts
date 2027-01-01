@@ -1,6 +1,6 @@
 import { parseFormula } from '../chem/formula-parser.ts'
 import { balanceReaction } from '../chem/reaction-balancer.ts'
-import { collections } from '../data/special.ts'
+import { collections, type SpecialItem } from '../data/special.ts'
 import elements from '../data/elements.json' with { type: 'json' }
 import snapshot from '../data/special-structures.json' with { type: 'json' }
 
@@ -17,7 +17,15 @@ function identity(formula: string) {
   return JSON.stringify([Object.entries(counts).sort(), charge])
 }
 
-// Run on the build side. The Library fetches coordinates only when a model opens.
+// Preserve the reviewed structure IDs, including the order of every reaction species.
+export function createPath({ kind, formula, cids }: SpecialItem) {
+  const params: Record<string, string> =
+    kind === 'element'
+      ? { el: formula }
+      : { q: formula, structure: cids.map((cid) => 'special-' + cid).join(',') }
+  return 'create/?' + new URLSearchParams(params)
+}
+
 export function validateSpecial(groups = collections, rows = snapshot) {
   const names = new Set<string>()
   const byID = new Map(rows.map((row) => [row.cid, row]))

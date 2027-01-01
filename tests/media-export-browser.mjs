@@ -157,8 +157,24 @@ async function proof(page, name, orientation, width, height, separate = false) {
       c.height = video.videoHeight
       const ctx = c.getContext('2d')
       const sought = new Promise((done) => video.addEventListener('seeked', done, { once: true }))
-      video.currentTime = video.duration * fraction
-      await sought
+      // A completed seek can still expose the previous frame to drawImage.
+      // Wait for the requested video frame to reach the compositor.
+      const target = video.duration * fraction
+      const presented = new Promise((resolve, reject) => {
+        const timeout = setTimeout(
+          () => reject(Error('Video frame unavailable at ' + target)),
+          10000,
+        )
+        function check(_, metadata) {
+          if (Math.abs(metadata.mediaTime - target) < 0.1) {
+            clearTimeout(timeout)
+            resolve()
+          } else video.requestVideoFrameCallback(check)
+        }
+        video.requestVideoFrameCallback(check)
+      })
+      video.currentTime = target
+      await Promise.all([sought, presented])
       ctx.drawImage(video, 0, 0)
       const u = Math.min(c.width, c.height)
       const data = ctx.getImageData(
@@ -518,8 +534,11 @@ test('Special · D-Glucose · 2D · WebM fallback', async (t) => {
   const page = await open(t, 'discover/', { light: true, webm: true, locale: 'ja' })
   await page.locator('main[aria-busy=false]').waitFor()
   await page.locator('#search').fill('D-Glucose')
-  await page.locator('.special-card:visible [data-action="2d"]').first().click()
-  await page.locator('#special-model [data-export=image]').click()
+  await page.locator('.special-card:visible a.btn').first().click()
+  await page.waitForURL((url) => url.pathname.endsWith('/create/'))
+  await page.locator('main[aria-busy=false]').waitFor()
+  await page.locator('[data-stage] svg[role=group]').waitFor()
+  await page.locator('#exports [data-export=image]').click()
   await proof(page, 'glucose', 'portrait', 1080, 1920)
   assert.equal(
     await page.locator('.media-dialog video').evaluate((v) => v.currentSrc.startsWith('blob:')),

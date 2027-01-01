@@ -3,8 +3,8 @@ export const contact = [
     id: 'before',
     title: 'What should I include in my first message?',
     text: [
-      'Start with the outcome you wanted. A subject such as “Water plays in the Library but stays silent in Studio” tells us where to begin. In the first line, name the page and the control you used. Then describe what happened on screen and what you heard. You can write in your preferred language. Keep the exact wording of any message in the language in which it appeared.',
-      'A short sequence helps more than a long account of everything you tried. For example, you might have opened the Library, selected oxygen, followed a link to Studio and pressed Play. Tell us which step first looked wrong. If the problem only happens on a second visit, include how you got back to the page. Mention whether reloading changed the result.',
+      'Start with the outcome you wanted. A subject such as “Water plays in the Periodic Table but stays silent in Studio” tells us where to begin. In the first line, name the page and the control you used. Then describe what happened on screen and what you heard. You can write in your preferred language. Keep the exact wording of any message in the language in which it appeared.',
+      'A short sequence helps more than a long account of everything you tried. For example, you might have opened the Periodic Table, selected oxygen, followed a link to Studio and pressed Play. Tell us which step first looked wrong. If the problem only happens on a second visit, include how you got back to the page. Mention whether reloading changed the result.',
       'Use one thread for each issue. If you later find a simpler example, reply to your original message so both examples stay together. An approximate time and your time zone can help distinguish two incidents. You can leave out your full name, location, school, telephone number and any information about other people.',
     ],
   },

@@ -23,7 +23,7 @@ export const support = [
     text: [
       'A number on an element page needs context. Someone has to identify the property, compare the units with the source, check how the value is displayed and make sure a missing measurement stays clearly marked. Those details matter when the same property also influences a sound. A silent gap and a very low note can tell completely different stories.',
       'Models need similar care. Several arrangements can share a formula, and a diagram can make an illustrative choice look more certain than the underlying evidence allows. Reviewing a model includes checking the example name, the reference and the explanation that accompanies it. Keeping the source available helps a curious listener move from a sound to a scientific question they can investigate.',
-      'Support could make room for more of that checking and for clearer explanations of uncertainty. Scientific decisions should follow the quality of the evidence. A donation cannot determine which value appears in the Library, which scientist receives credit or how a disputed idea is presented. A well documented correction is welcome from anyone, including people who have never contributed money.',
+      'Support could make room for more of that checking and for clearer explanations of uncertainty. Scientific decisions should follow the quality of the evidence. A donation cannot determine which value appears in the Periodic Table, which scientist receives credit or how a disputed idea is presented. A well documented correction is welcome from anyone, including people who have never contributed money.',
     ],
   },
   {
@@ -59,7 +59,7 @@ export const support = [
     text: [
       'Copy the smallest piece of chemical notation that reproduces the issue. Letter case can change what a formula means. For example, Co represents cobalt while CO represents carbon monoxide. Preserve capital letters, brackets, numbers and charge marks when you paste the example into your message. If you copied it from a document, tell us whether typing the same characters yourself changes the result.',
       'For an equation, show both sides and the arrow you entered. Identify whether the issue occurs while reading the input, checking the balance or playing the result. A coefficient applies to a whole formula. A subscript changes the number of atoms inside that formula. Explain which count you expected and where the displayed count differs.',
-      'A short sequence helps more than a long account of everything you tried. For example, you might have opened the Library, selected oxygen, followed a link to Studio and pressed Play. Tell us which step first looked wrong. If the problem only happens on a second visit, include how you got back to the page. Mention whether reloading changed the result.',
+      'A short sequence helps more than a long account of everything you tried. For example, you might have opened the Periodic Table, selected oxygen, followed a link to Studio and pressed Play. Tell us which step first looked wrong. If the problem only happens on a second visit, include how you got back to the page. Mention whether reloading changed the result.',
     ],
   },
   {

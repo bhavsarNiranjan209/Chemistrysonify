@@ -90,7 +90,7 @@ export async function verifyElementViews(page, base, elements) {
   await page.locator('#list').click()
   await page.getByRole('button', { name: og.name, exact: true }).click()
   await expectElement(og, '3d')
-  await drawer.getByRole('link', { name: 'View in 3D' }).click()
+  await drawer.getByRole('link', { name: '2D/3D' }).click()
   await page.locator('main[aria-busy="false"]').waitFor()
   await expectElement(og, '3d')
   await page.locator('#mode').selectOption('shells')

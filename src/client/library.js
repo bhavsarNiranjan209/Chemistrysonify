@@ -295,7 +295,10 @@ function drawDetails() {
   const actions = node('div', null, 'actions'),
     play = node('a', 'Play in Create', 'btn primary')
   play.href = route('create', { el: el.symbol })
-  const view = node('a', 'View in 3D', 'btn')
+  const view = node('a', '2D/3D', 'btn')
+  view.title = 'Open in Create'
+  view.setAttribute('aria-describedby', title.id)
+  view.dir = 'ltr'
   view.href = modelLink(el.symbol)
   view.dataset.modelLink = ''
   const live = node('p')

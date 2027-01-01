@@ -37,7 +37,6 @@ try {
       if (m.type() === 'error') errors.push(m.text())
     })
   }
-  const modal = library.locator('#special-model[open]')
   const stage = studio.locator('[data-stage]')
   const names = () => stage.locator('.structure-scheme figcaption span').allTextContents()
   async function capture(page, button) {
@@ -72,12 +71,22 @@ try {
     .evaluateAll((nodes) => nodes.map((n) => [n.dataset.group, n.dataset.index]))
   for (const [group, index] of cards) {
     const item = collections[group].items[index]
-    if (item.kind === 'element') continue
     const card = library.locator('article[data-group="' + group + '"][data-index="' + index + '"]')
-    await card.locator('[data-action="2d"]').press('Enter')
-    await modal.locator('[data-stage] svg').first().waitFor()
-    assert.equal(await modal.locator('h2').innerText(), item.name)
-    const link = await capture(library, modal.locator('[data-export=share]'))
+    const action = card.getByRole('link', { name: '2D/3D', exact: true })
+    assert.equal(await action.count(), 1, item.name)
+    const url = new URL(await action.getAttribute('href'), base)
+    assert.equal(url.pathname, new URL('create/', base).pathname)
+    const link = url.searchParams
+    if (item.kind === 'element') {
+      assert.equal(link.get('el'), item.formula)
+      await studio.goto(url.href)
+      await studio.locator('main[aria-busy=false]').waitFor()
+      assert.equal(await studio.inputValue('#q'), item.formula)
+      assert.equal(await studio.inputValue('#mode'), 'element')
+      await stage.locator('canvas[aria-label="Orbital view"]').waitFor()
+      evidence.push({ name: item.name, kind: item.kind, link: String(link) })
+      continue
+    }
     assert.equal(link.get('q'), item.formula, item.name)
     const expected = specialInputs(item)
     await reopen(link)
@@ -95,9 +104,9 @@ try {
       assert.deepEqual(await names(), titles, item.name)
       assert.equal(await stage.locator('.species-model svg').count(), records.length)
       const last = records.length - 1
-      await modal.locator('[data-separate]').press('Enter')
-      await modal.locator('[data-stepper-dot="' + last + '"]').press('Enter')
-      const separate = await capture(library, modal.locator('[data-export=share]'))
+      await studio.locator('[data-separate]').press('Enter')
+      await studio.locator('[data-stepper-dot="' + last + '"]').press('Enter')
+      const separate = await capture(studio, studio.locator('#share'))
       await reopen(separate)
       assert.equal(await stage.getAttribute('data-layout'), 'separate')
       await checkModel(records[last])
@@ -126,7 +135,10 @@ try {
         assert.deepEqual(await names(), titles)
         await reopen(reshare)
         await checkModel(records[last])
-        const old = new URLSearchParams({ q: item.formula, subject: link.get('subject') })
+        const old = new URLSearchParams({
+          q: item.formula,
+          subject: item.formula + ' · ' + item.name,
+        })
         await reopen(old)
         assert.deepEqual(await names(), titles)
         separate.set('step', '999')
@@ -148,19 +160,15 @@ try {
       })
     }
     if (evidence.length % 20 === 0) console.log(evidence.length, 'links checked')
-    await modal.locator('.close').press('Enter')
-    // The native close event releases the previous viewer on the next frame.
-    await library
-      .locator('#special-model [data-reference-viewer][hidden]')
-      .waitFor({ state: 'attached' })
   }
   const count = (kind) =>
     new Set(evidence.filter((row) => row.kind === kind).map((row) => row.name)).size
+  assert.equal(count('element'), 29)
   assert.equal(count('reaction'), 24)
   assert.equal(count('compound'), 102)
   assert.deepEqual(errors, [])
   console.log(
-    'PASS 24 reactions in Together and Separate, all species and sources, 102 compounds, no browser errors.',
+    'PASS 29 elements, 24 reactions in Together and Separate, all species and sources, 102 compounds, no browser errors.',
   )
 } finally {
   await browser.close()

@@ -1,7 +1,4 @@
 import { collections, type SpecialItem } from '../data/special'
-import type { mountStructurePanel } from './structure-panel'
-
-type Viewer = ReturnType<typeof mountStructurePanel>
 const normalise = (s: string) =>
   s
     .toLowerCase()
@@ -79,44 +76,6 @@ export function setupSpecial() {
   }
   window.addEventListener('pagehide', stop)
 
-  let dialog: HTMLDialogElement | undefined
-  let viewer: Viewer | undefined
-  async function inspect(item: SpecialItem, dimension: string) {
-    stop()
-    if (!dialog) {
-      const template = document.querySelector<HTMLTemplateElement>('#special-template')!
-      dialog = template.content.querySelector('dialog')!
-      document.body.append(dialog)
-      dialog.querySelector('button')!.onclick = () => dialog?.close()
-      dialog.onclose = () => viewer?.hide()
-    }
-    const panel = dialog.querySelector<HTMLElement>('[data-reference-viewer]')!
-    const context = dialog.querySelector<HTMLElement>('[data-context]')!
-    dialog.querySelector('h2')!.textContent = item.name
-    dialog.dataset.itemName = item.name
-    context.textContent = 'Loading model…'
-    dialog.showModal()
-    dialog.scrollTop = 0
-    try {
-      const [{ mountStructurePanel }, { specialInputs }, { specialScore }] = await Promise.all([
-        import('./structure-panel'),
-        import('../viz/special-structures'),
-        import('../chem/special'),
-      ])
-      if (!dialog.open || dialog.dataset.itemName !== item.name) return
-      viewer ??= mountStructurePanel(panel)
-      panel.querySelector<HTMLSelectElement>('[data-dimension]')!.value = dimension
-      context.textContent = item.caption
-      viewer.update({
-        ...specialInputs(item),
-        title: item.name,
-        soundtrack: () => ({ score: specialScore(item), instrument: 'bell', volume: 0.55 }),
-      })
-    } catch {
-      context.textContent = 'Model unavailable. Close and reopen to try again.'
-    }
-  }
-
   function syncArrows() {
     previous.disabled = track.scrollLeft < 2
     next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2
@@ -185,13 +144,8 @@ export function setupSpecial() {
     }
   }
   cards.forEach(({ item, card }) => {
-    card.onclick = (event) => {
-      const button = (event.target as Element).closest<HTMLButtonElement>('[data-action]')
-      if (!button) return
-      const action = button.dataset.action!
-      if (action === 'play') void preview(item, button)
-      else void inspect(item, action)
-    }
+    const play = card.querySelector<HTMLButtonElement>('[data-action=play]')
+    if (play) play.onclick = () => void preview(item, play)
   })
   function openCollection() {
     const hash = location.hash.toLowerCase()

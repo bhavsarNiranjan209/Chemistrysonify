@@ -44,14 +44,14 @@ export const groups: Topic[] = [
     id: 'elements',
     heading: 'Elements',
     links: [
-      ['Library', 'library/'],
+      ['Periodic Table', 'library/'],
       ['Elements', 'elements/'],
     ],
     items: [
       {
         question: 'Can I hear the periodic table?',
         answer:
-          'Yes. In the Library, choose a series and a property to hear how values change across elements.',
+          'Yes. In the Periodic Table, choose a series and a property to hear how values change across elements.',
       },
       {
         question: 'Does each element have a unique sound?',

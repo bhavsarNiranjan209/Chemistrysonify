@@ -231,3 +231,9 @@ Library keeps the periodic table and its element bookmarks. Discover houses the 
 Create formats symbols and subscripts as you type and keeps plain digits in shared URLs. Explicit CO and Co remain distinct. The viewer exposes its vibration setting next to the structure name and respects reduced motion. The WAV button still opens both audio and MIDI options. Scientists shows 100 scientists, 300 items and 271 playable entries at phone and desktop widths. Support keeps its existing amount validation without displaying the range.
 
 Root and project-path builds passed SEO checks for 4,680 sitemap URLs across 20 languages. The language audit found zero missing and zero unused keys. All 67 unit tests and 812 Chrome route checks passed. Desktop and phone screenshots are in the local `.qa/polish3/` folder.
+
+## 2027-01-01 · Periodic Table checkpoint
+
+The Periodic Table keeps its existing URL and element bookmarks. The navigation, footer, page title, accessibility labels and scheduled blog links use the new name. Discover cards now open Create through one 2D/3D link, while Play previews the selection on the card. The element drawer keeps its inline controls and offers the same 2D/3D link.
+
+The browser checks covered 29 elements, 102 compounds and 24 reactions with their original structure IDs. All 70 unit tests and 812 Chrome route visits passed. The root and project-path builds each passed the SEO audit for 4,680 sitemap URLs. All 20 locales have zero missing and zero unused messages. Local screenshots are in `.qa/periodic/`.

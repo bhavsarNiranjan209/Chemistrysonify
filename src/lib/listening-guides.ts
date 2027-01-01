@@ -1,3 +1,4 @@
+import { createPath } from './special-catalog.ts'
 import { collections } from '../data/special.ts'
 import people from '../data/scientists.json' with { type: 'json' }
 import playables from '../data/playables.json' with { type: 'json' }
@@ -10,16 +11,7 @@ const names = new Map(elements.map((element) => [element.symbol, element.name]))
 const examples = collections
   .flatMap((group) => group.items)
   .filter((item) => item.kind !== 'element')
-  .map(({ name, formula, caption, source, cids, kind }) => ({
-    name,
-    formula,
-    caption,
-    source,
-    kind,
-    studio:
-      'create/?' +
-      new URLSearchParams({ q: formula, structure: cids.map((cid) => 'special-' + cid).join(',') }),
-  }))
+  .map((item) => ({ ...item, studio: createPath(item) }))
 
 // Use the same reviewed IDs as the profile and Studio, including the formula they resolve to.
 const historical = [

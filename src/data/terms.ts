@@ -6,7 +6,7 @@ export const terms = [
       'These terms describe how you may use ChemistrySonify to explore chemical information, create musical scores and share your work. By using the site, you accept these terms. If you disagree with them, please stop using the site. Read the sections on sources and exports before including material from the instrument in something you plan to distribute.',
       'ChemistrySonify is for ages 14 and up. No account is required.',
       'If you are old enough to use the site but still need permission from a parent or guardian under the rules that apply to you, obtain that permission first. Adults choosing resources for a group should check the age requirement and any policies that govern the devices, sharing services and materials the group will use.',
-      'Access to the instrument is free. You can explore the Library, try a formula and listen to the result without making a financial contribution. A separate application used to open, edit or publish your work can have its own requirements. Check those requirements before handing it a file or signing in through a shared device.',
+      'Access to the instrument is free. You can explore the Periodic Table, try a formula and listen to the result without making a financial contribution. A separate application used to open, edit or publish your work can have its own requirements. Check those requirements before handing it a file or signing in through a shared device.',
     ],
   },
   {

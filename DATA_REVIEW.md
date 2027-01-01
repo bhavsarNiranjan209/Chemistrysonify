@@ -20,7 +20,7 @@ Entry 5 · Dmitri Mendeleev
 [T8 Trend] Periodic Law — play Period 3: Na, Mg, Al, Si, P, S, Cl, Ar
 ~~~
 
-needs-data · Playback needs both a specific element series and a supported Library property.
+needs-data · Playback needs both a specific element series and a supported Periodic Table property.
 
 Entry 5 · Dmitri Mendeleev
 
@@ -28,7 +28,7 @@ Entry 5 · Dmitri Mendeleev
 [T8 Trend] Atomic radius trend across a period
 ~~~
 
-needs-data · Playback needs both a specific element series and a supported Library property.
+needs-data · Playback needs both a specific element series and a supported Periodic Table property.
 
 Entry 6 · Lothar Meyer
 
@@ -36,7 +36,7 @@ Entry 6 · Lothar Meyer
 [T8 Trend] Atomic volume trend across a period
 ~~~
 
-needs-data · Playback needs both a specific element series and a supported Library property.
+needs-data · Playback needs both a specific element series and a supported Periodic Table property.
 
 Entry 6 · Lothar Meyer
 
@@ -60,7 +60,7 @@ Entry 30 · Robert Mulliken
 [T8 Trend] Ionisation energy trend across a period
 ~~~
 
-needs-data · Playback needs both a specific element series and a supported Library property.
+needs-data · Playback needs both a specific element series and a supported Periodic Table property.
 
 Entry 35 · William Perkin
 
@@ -101,7 +101,7 @@ Entry 64 · Glenn Seaborg
 [T8 Trend] Actinide series trend
 ~~~
 
-needs-data · Playback needs both a specific element series and a supported Library property.
+needs-data · Playback needs both a specific element series and a supported Periodic Table property.
 
 Entry 65 · Dorothy Hodgkin
 
@@ -205,7 +205,7 @@ Entry 91 · Shanti Swarup Bhatnagar
 [T8 Trend] Magnetic trend across elements
 ~~~
 
-needs-data · Playback needs both a specific element series and a supported Library property.
+needs-data · Playback needs both a specific element series and a supported Periodic Table property.
 
 Entry 93 · Venkatraman Ramakrishnan
 
@@ -430,4 +430,4 @@ Open-ended years. Living status is unverified.
 
 ## Physical constants
 
-The manuscript supplies no T2–T6 entries. Its reaction, formula and Library trend mappings introduce no physical constants.
+The manuscript supplies no T2–T6 entries. Its reaction, formula and Periodic Table trend mappings introduce no physical constants.

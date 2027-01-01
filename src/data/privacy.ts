@@ -12,7 +12,7 @@ export const privacy = [
     id: 'data-collect',
     title: 'Your device',
     text: [
-      'The language setting tells the site which set of translations to request. The Library saves identifiers for the elements you mark or place in the basket. These choices make it possible to leave the Library and return to a selection without signing in.',
+      'The language setting tells the site which set of translations to request. The Periodic Table saves identifiers for the elements you mark or place in the basket. These choices make it possible to leave the Periodic Table and return to a selection without signing in.',
       'The last one is a temporary entry used when you follow a scientist’s work into Studio. It helps Studio recognise a playback request in the same tab. Studio reads and removes the entry when handling the request. A copied address opened elsewhere may therefore behave differently.',
       'These entries use browser storage associated with the site. They have no account identifier that we can use to look up your collection from another device. A different browser, a separate profile or a different site address can have its own set of choices. A browser that restricts storage may forget a preference when you move to another page or close the window.',
     ],
@@ -80,9 +80,9 @@ export const privacy = [
     id: 'reset',
     title: 'Clearing a shared device',
     text: [
-      'If you only want to remove a few Library selections, use the favourite or basket controls on the relevant entries. These smaller changes let you keep the rest of your selections.',
+      'If you only want to remove a few Periodic Table selections, use the favourite or basket controls on the relevant entries. These smaller changes let you keep the rest of your selections.',
       'For a broader reset, save any work you need first. Open your browser’s privacy or site settings, find the current site address and choose the option to remove stored site data. The names of these controls vary. Check which site is selected before confirming, especially if the browser also offers to clear information for every website you visit.',
-      'Close other tabs showing the instrument so an older page cannot save its choices again. Reopen the site and check the preferences and Library. Repeat the process in each profile you used. If a managed device limits these controls, ask the person responsible for the device to help you remove your local information.',
+      'Close other tabs showing the instrument so an older page cannot save its choices again. Reopen the site and check the preferences and Periodic Table. Repeat the process in each profile you used. If a managed device limits these controls, ask the person responsible for the device to help you remove your local information.',
       'Before handing a computer to another person, also check the clipboard, downloaded files and open mail drafts. Sign out of any separate application you used to share a result. A presentation screen may still show a recently opened file or the title of a tab, even after you remove the original browser entry.',
     ],
   },

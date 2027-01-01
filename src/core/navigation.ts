@@ -17,8 +17,8 @@ export const routes = [
   {
     id: 'library',
     path: 'library/',
-    label: 'Library',
-    title: 'Element library · Periodic table',
+    label: 'Periodic Table',
+    title: 'Periodic Table',
     description: 'Compare all 118 elements and hear periodic trends.',
   },
   {
@@ -93,7 +93,7 @@ export const routes = [
     path: '404.html',
     label: '404',
     title: 'Page not found',
-    description: 'Return to ChemistrySonify or explore the element library.',
+    description: 'Return to ChemistrySonify or explore the Periodic Table.',
   },
 ]
 const paths = {
