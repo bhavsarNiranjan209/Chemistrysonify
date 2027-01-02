@@ -56,7 +56,7 @@ export const routes = [
     label: 'About',
     title: 'About ChemistrySonify',
     description:
-      'Explore the mission, scientific sources, privacy and future of this student-founded instrument.',
+      'How ChemistrySonify turns formulas into sound, who built it and where the data comes from.',
   },
   {
     id: 'privacy',

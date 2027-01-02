@@ -7,6 +7,6 @@ interface Section {
   id: string
   title: string
   text: readonly string[]
-  link?: 'credits' | 'email'
+  link?: 'credits' | 'email' | 'google'
 }
 export const policies: Record<'privacy' | 'terms', readonly Section[]> = { privacy, terms }

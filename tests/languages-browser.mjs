@@ -259,7 +259,25 @@ try {
     viewport: { width: 390, height: 844 },
   })
   for (const code of Object.keys(languages)) {
-    const path = (code === 'en-US' ? '' : code + '/') + 'elements/fe/'
+    const dir = code === 'en-US' ? '' : code + '/'
+    await reader.goto(base + dir + 'about/')
+    assert.equal((await reader.innerText('main strong')).trim(), 'NiJo Bros')
+    assert.equal(await reader.locator('main a[href="mailto:hello@chemistrysonify.com"]').count(), 1)
+    assert.equal(
+      await reader.getAttribute('main figcaption a', 'href'),
+      prefix + dir + 'create/?q=H2O&mode=chord',
+    )
+    await reader.goto(base + dir + 'privacy/')
+    const disclosure = await reader.innerText('#data-not-collect')
+    for (const service of ['Google Ads', 'Google AdSense', 'Google Analytics'])
+      assert.ok(disclosure.includes(service), code + ' missing ' + service)
+    for (const section of ['#contact', '#rights']) {
+      assert.equal(
+        await reader.getAttribute(section + ' a[href^="mailto:"]', 'href'),
+        'mailto:privacy@chemistrysonify.com',
+      )
+    }
+    const path = dir + 'elements/fe/'
     const res = await reader.goto(base + path)
     assert.equal(res.status(), 200)
     assert.equal(await reader.getAttribute('html', 'lang'), code)

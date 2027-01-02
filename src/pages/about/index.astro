@@ -1,59 +1,302 @@
 ---
 import Page from '../../layouts/Page.astro'
+import InfoIcon from '../../components/InfoIcon.astro'
 import { routes } from '../../core/navigation'
-import { siteConfig } from '../../../site.config.js'
+import { contact } from '../../../site.config.js'
 import source from '../../../DATA_SOURCES.md?raw'
 import { credits } from '../../lib/credits'
+import { href } from '../../lib/paths'
+import { candidates } from '../../viz/reference-structures'
+import { homePoster } from '../../viz/home-poster'
+
 const page = routes.find((r) => r.id === 'about')!
+const water = candidates('H2O')[0]
+const resources = [
+  {
+    title: 'Structures and physical constants',
+    links: [
+      ['PubChem3D', 'https://pubchem.ncbi.nlm.nih.gov/docs/pubchem3d'],
+      ['ASE · G2', 'https://gitlab.com/ase/ase/-/tree/3.26.0/ase/data'],
+      ['wwPDB · R1Q', 'https://www.rcsb.org/ligand/R1Q'],
+      ['NIST · ASD', 'https://physics.nist.gov/asd'],
+      ['NIST · CCCBDB', 'https://cccbdb.nist.gov/'],
+      ['CODATA', 'https://physics.nist.gov/cuu/Constants/'],
+      ['IUPAC Gold Book', 'https://goldbook.iupac.org/'],
+      ['Royal Society of Chemistry', 'https://edu.rsc.org/'],
+    ],
+  },
+  {
+    title: 'Element names',
+    links: [['Wikidata · CC0', 'https://www.wikidata.org/wiki/Property:P246']],
+  },
+  {
+    title: 'Software',
+    links: [
+      ['Astro', 'https://astro.build/'],
+      ['Tailwind CSS', 'https://tailwindcss.com/'],
+      ['Three.js', 'https://threejs.org/'],
+      ['Web Audio API', 'https://www.w3.org/TR/webaudio-1.0/'],
+      ['Mediabunny', 'https://mediabunny.dev/'],
+      ['resvg', 'https://github.com/linebender/resvg'],
+      ['Sharp', 'https://sharp.pixelplumbing.com/'],
+    ],
+  },
+  {
+    title: 'Fonts',
+    links: [
+      ['Archivo', href('credits/archivo-ofl.txt')],
+      ['Inter', href('credits/inter-ofl.txt')],
+      ['IBM Plex Mono', href('credits/ibmplexmono-ofl.txt')],
+      ['Arimo', href('share-fonts/Arimo-LICENSE.txt')],
+      ['Noto Sans', href('share-fonts/Noto-LICENSE.txt')],
+    ],
+  },
+  {
+    title: 'Source licences and attribution',
+    links: [
+      ['Periodica.Data · BSD 3-Clause', href('credits/periodica-license.txt')],
+      ['ASE', href('credits/ase-license.txt')],
+      ['LGPL 2.1', href('credits/lgpl-2.1.txt')],
+      ['wwPDB · CC0', 'https://www.wwpdb.org/about/usage-policies'],
+    ],
+  },
+]
 ---
 
 <Page {...page}>
-  <main data-page="about" id="main" class="wrap">
-    <div class="page-head">
-      <div class="kicker">About the project</div>
-      <h1>Chemistry made audible</h1>
-      <p>
-        Play a formula, explore the periodic table and turn element properties into sound in your
-        browser.
-      </p>
-    </div>
-    <article class="reading">
-      <h2>Our mission</h2>
-      <p>
-        ChemistrySonify gives students, teachers, musicians and curious listeners another way into
-        the periodic table. Audio representations and keyboard controls give visually impaired
-        learners a way to explore patterns alongside the written data.
-      </p>
+  <main data-page="about" id="main" class="wrap about">
+    <header class="pair">
+      <div>
+        <div class="kicker">
+          <InfoIcon name="flask" /> About the project
+        </div>
+        <h1>Chemistry made audible</h1>
+        <p>
+          What does a formula sound like? Start with water and listen to hydrogen and oxygen
+          together in your browser.
+        </p>
+      </div>
+      <figure>
+        <img
+          src={homePoster(water, true)}
+          width="460"
+          height="260"
+          alt="Water ball-and-stick model"
+        />
+        <figcaption class="flex flex-wrap items-center justify-center gap-4">
+          <bdi dir="ltr" translate="no">
+            H₂O
+          </bdi>
+          <a href={href('create/?q=H2O&mode=chord')}>
+            Open in Create <InfoIcon name="arrow" />
+          </a>
+        </figcaption>
+      </figure>
+    </header>
+    <section class="pair">
+      <h2>Our story</h2>
+      <div>
+        <p>
+          Could we hear patterns in the periodic table? We built ChemistrySonify to find out. We
+          gave each element a note and listened to what happened when we combined them.
+        </p>
+        <p>
+          You can listen for patterns, read the data or use the keyboard to explore the table at
+          your own pace.
+        </p>
+      </div>
+    </section>
+    <section class="pair">
+      <h2>How chemistry becomes sound</h2>
+      <div>
+        <h3>Artistic</h3>
+        <p>
+          Each element has a row (period) and a column (group) in the periodic table. Together they
+          pick a note on a scale. Nearby elements can share a note, so pitch alone can’t identify an
+          element.
+        </p>
+        <p>
+          In Chord mode each element gets a voice. The sound is an artistic interpretation of the
+          formula. It does not come from the molecule itself.
+        </p>
+        <p>
+          Hydrogen sits at the top left. Oxygen is one row lower and much farther right. Both moves
+          raise the pitch here. The higher voice in water belongs to oxygen.
+        </p>
+        <h3>Physics-based</h3>
+        <p>
+          In the Balmer model, we calculate the frequencies of light from hydrogen. We lower them by
+          the same number of octaves so you can hear how far apart they are.
+        </p>
+        <a href={href('how-it-works/')}>
+          How it works <InfoIcon name="arrow" />
+        </a>
+      </div>
+    </section>
+    <section class="pair" id="credits">
       <h2>Data and credits</h2>
-      <div id="credits">
-        <ul>
+      <div>
+        <h3>Data sources</h3>
+        <ul class="sources">
           {credits(source).map((c) => (
             <li>
-              {c.text} <a href={c.url}>{c.label}</a>
+              <a href={c.url} translate={c.label === 'Periodica.Data' ? 'no' : undefined}>
+                {c.label} <InfoIcon name="arrow" />
+              </a>
+              <p>{c.text}</p>
             </li>
           ))}
         </ul>
+        {resources.map(({ title, links }) => (
+          <div class="resource">
+            <h3>{title}</h3>
+            <ul class="flex flex-wrap gap-x-5 gap-y-2" translate="no">
+              {links.map(([label, url]) => (
+                <li>
+                  <a href={url}>
+                    <bdi>{label}</bdi>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <h2>Privacy</h2>
-      <p>
-        No account and no tracking. Formula parsing, audio synthesis and exports run in your
-        browser.
-      </p>
-      <h2>Educational use</h2>
-      <p>
-        Use this instrument to explore chemistry and music. Consult authoritative laboratory
-        references for safety decisions.
-      </p>
-      <h2>What comes next</h2>
-      <p>
-        Future plans include Hindi and Gujarati interfaces and a mode based on measured spectral
-        lines.
-      </p>
-      {siteConfig.showFeedbackLink && siteConfig.feedbackUrl && (
+    </section>
+    <section class="pair">
+      <h2>Educational use only</h2>
+      <div>
+        <p>ChemistrySonify is for ages 14 and up. No account is required.</p>
         <p>
-          <a href={siteConfig.feedbackUrl}>Send feedback</a>
+          Models and sounds are educational interpretations. Never use them to make laboratory or
+          safety decisions.
         </p>
-      )}
-    </article>
+        <a href={href('privacy/')}>
+          Privacy <InfoIcon name="arrow" />
+        </a>
+      </div>
+    </section>
+    <section class="pair">
+      <h2>Team</h2>
+      <div>
+        <strong translate="no">NiJo Bros</strong>
+        <h3>Contact</h3>
+        <a href={'mailto:' + contact.hello}>
+          <bdi dir="ltr" translate="no">
+            {contact.hello}
+          </bdi>
+          <InfoIcon name="mail" />
+        </a>
+      </div>
+    </section>
   </main>
 </Page>
+
+<style>
+  .about {
+    max-width: 1120px;
+    overflow-wrap: anywhere;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 6%;
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+  }
+  header.pair {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 6vw, 5.6rem);
+    line-height: 1.06;
+    text-wrap: balance;
+    margin: 1rem 0;
+  }
+  header p {
+    font-size: clamp(1.08rem, 1.5vw, 1.3rem);
+    max-width: 43ch;
+  }
+  figure {
+    margin: 0;
+  }
+  img {
+    display: block;
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+    margin: 0 auto;
+  }
+  figcaption {
+    font: 500 0.96rem var(--mono);
+  }
+  figcaption bdi {
+    color: var(--atom-o);
+    font-size: 1.2rem;
+  }
+  section {
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 6rem;
+  }
+  h2 {
+    font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+  p {
+    line-height: 1.65;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  p + p,
+  p + a,
+  .sources li + li {
+    margin-top: 0.9rem;
+  }
+  p + h3,
+  strong + h3,
+  .resource {
+    margin-top: 1.75rem;
+  }
+  strong {
+    font-size: 1.45rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  a {
+    display: inline-flex;
+    max-width: 100%;
+    gap: 0.45rem;
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
+    text-decoration-color: var(--faint);
+    padding-block: 0.2rem;
+  }
+  a:hover {
+    color: var(--atom-o);
+  }
+  .about :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    color: var(--atom-o);
+  }
+  @media (max-width: 760px) {
+    .pair,
+    header.pair {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    img {
+      max-width: 320px;
+    }
+  }
+</style>

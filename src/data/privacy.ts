@@ -19,13 +19,17 @@ export const privacy = [
   },
   {
     id: 'data-not-collect',
-    title: 'Cookies and ads',
+    title: 'Cookies, ads and analytics',
     text: [
-      'We use no cookies, analytics or advertising. The host may log your IP address and the pages you request.',
+      'We currently use no advertising or analytics cookies. Ads and analytics are off. Our host may log your IP address and the pages you request.',
+      'If we enable these services in the future, Google Ads and Google AdSense could show and measure ads. Google Analytics could help us see which pages people visit.',
+      'If enabled, these services may send Google your IP address and the page URL. Google and its partners may use cookies to count visits or personalise ads, depending on your choices.',
+      'Where consent is required, we will ask before loading these services or setting optional cookies. You will be able to accept, decline or change your choice later in the cookie settings.',
       'When you open a page, your browser requests the document and resources such as styles, fonts, images and code. The service delivering those files receives connection information to send the response. Requests can include the time, the requested address, browser information and a referring page, depending on your settings. Loading a language file can indicate which language you chose.',
       'Technical records can help a hosting service deliver pages, diagnose failed requests and protect its infrastructure. The fields recorded and the length of time they remain available depend on the hosting service and its configuration. We do not promise that a request disappears as soon as you close a tab. Clearing browser history affects the history on your device.',
       'We do not build advertising profiles from the elements you select or sell a list of listeners. The site does not ask for access to your contacts, camera, microphone or precise location to generate music. Playing a score uses sound produced by your browser. You can listen without recording your room or sharing your voice.',
     ],
+    link: 'google',
   },
   {
     id: 'studio',

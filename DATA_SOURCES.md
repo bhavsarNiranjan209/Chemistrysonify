@@ -19,7 +19,7 @@ Localized element display names use [Wikidata labels](https://www.wikidata.org/w
 
 - NIH PubChem supplies element identities, configurations, physical properties, periodic families and discovery dates. [PubChem Periodic Table](https://pubchem.ncbi.nlm.nih.gov/periodic-table/)
 - The IUPAC Commission on Isotopic Abundances and Atomic Weights supplies the 2024 abridged standard atomic weights. [CIAAW abridged weights](https://ciaaw.org/abridged-atomic-weights.htm)
-- Bluegrams’ Periodica.Data supplies periodic-table positions and discovery credits. Its BSD 3-Clause notice ships in `public/credits/periodica-license.txt`. [Periodica.Data](https://github.com/Bluegrams/periodic-table-data)
+- Bluegrams supplies table positions and discovery credits. [Periodica.Data](https://github.com/Bluegrams/periodic-table-data)
 - PubChem Compound records supply the formula dictionary. [Compound records and formulas](https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/962,280,297,222,5234,5793,2519,176,702,5988/property/MolecularFormula,Title/JSON)
 
 ## Schema for src/data/elements.json
@@ -67,6 +67,8 @@ Reaction cards carry the reference for the net change, including the [RSC carbon
 To review a new snapshot, run `node scripts/import-special.mjs` and inspect the changed identities and conformer IDs. Normal builds work offline. The Library build checks atom counts, charge, connectivity indices, source hosts and equation balance. Mark unresolved identities **NEEDS DATA** and keep them outside the playable catalog until the source and model agree.
 
 ## Refreshing the data
+
+The BSD 3-Clause notice for Bluegrams’ Periodica.Data ships in `public/credits/periodica-license.txt`.
 
 Download the three sources below to a temporary directory. Their SHA-256 digests identify the reviewed snapshots. Review upstream changes and any new nulls before replacing the bundled data.
 

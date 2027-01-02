@@ -1,5 +1,11 @@
 # Implementation log
 
+## About and Privacy · 2 January 2027
+
+About connects the water example to Create, explains the two ways of choosing pitches and groups the data, software and font credits with their licences. NiJo Bros is the only team credit. Privacy explains what would change if Google advertising or analytics were enabled. Both remain off.
+
+The build produced 235 source pages and 4,446 translated pages. All 74 unit tests, lint, typecheck and 812 route visits passed. After the last About wording changes, Chrome checked both pages in all 20 languages at 320, 390 and 1440 px with no overflow, console errors or external requests. English and Arabic screenshots are in `.qa/about5/`. The language audit found zero missing or unused messages.
+
 ## Cloudflare Pages · 2 January 2027
 
 Pages Functions now personalize shared Create links and render the 1200 × 630 PNG. The image endpoint uses `@resvg/resvg-wasm` 2.6.2 because the previous renderer relied on a native Node module and filesystem access. The WebAssembly module runs only in the function. Old share image URLs redirect to `/share-image`.

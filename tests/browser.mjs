@@ -352,7 +352,17 @@ try {
   await page.getByText(/Hydrogen produces/).waitFor()
   await page.locator('#nav a[href$="about/"]').click()
   await page.locator('#credits a').first().waitFor()
-  assert.equal(await page.locator('#credits a').count(), 4)
+  assert.equal(await page.locator('#credits .sources a').count(), 4)
+  for (const file of [
+    'periodica-license',
+    'ase-license',
+    'lgpl-2.1',
+    'archivo-ofl',
+    'inter-ofl',
+    'ibmplexmono-ofl',
+  ]) {
+    assert.equal(await page.locator('#credits a[href$="/credits/' + file + '.txt"]').count(), 1)
+  }
   assert.equal(
     await page.getByRole('link', { name: 'Send feedback' }).count(),
     Number(Boolean(siteConfig.showFeedbackLink && siteConfig.feedbackUrl)),

@@ -44,6 +44,11 @@ const number = (index: number) => String(index + 1).padStart(2, '0')
               ))}
             </div>
           )}
+          {link === 'google' && (
+            <a href="https://policies.google.com/technologies/partner-sites">
+              How Google uses data <InfoIcon name="arrow" />
+            </a>
+          )}
           {link === 'credits' && (
             <>
               <p class="attribution" translate="no">

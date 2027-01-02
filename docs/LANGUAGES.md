@@ -16,7 +16,7 @@ The catalogues use English message text as keys. Dynamic text uses the same frag
 
 Run `npm run build` before `npm run languages:check`. The check reads all rendered English source files including policy pages and templates, text alternatives and form hints. It also reads client string literals, the shared English messages, law labels, model data, element names, example score reasons and a list of dynamic messages. It checks missing or malformed entries, numeric placeholder counts, stale keys and selected controls. It writes `.qa/languages/inventory.json` and `.qa/languages/coverage.json`. Group counts overlap.
 
-The source inventory covers 235 HTML pages and 2,166 distinct keys. Each of the 18 non-English files must contain every inventoried key. The audit checks numeric and named placeholders and rejects English copies of selected export, loader, library and viewer messages. It reports exact matches separately for shared terms and names. English uses the source plus UK overrides.
+The source inventory covers 235 HTML pages and 2,154 distinct keys. Each of the 18 non-English files must contain every inventoried key. The audit checks numeric and named placeholders and rejects English copies of selected export, loader, library and viewer messages. It reports exact matches separately for shared terms and names. English uses the source plus UK overrides.
 
 Run `npm run test:orbital` after building to check translated orbital controls, configuration qualifiers and shortcut help. The screenshots and measured navigation timings are in `.qa/orbital/`. The unit suite writes the 118-element reference comparison to `.qa/orbital/inventory.json`.
 
