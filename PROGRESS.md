@@ -1,5 +1,11 @@
 # Implementation log
 
+## Cloudflare Pages · 2 January 2027
+
+Pages Functions now personalize shared Create links and render the 1200 × 630 PNG. The image endpoint uses `@resvg/resvg-wasm` 2.6.2 because the previous renderer relied on a native Node module and filesystem access. The WebAssembly module runs only in the function. Old share image URLs redirect to `/share-image`.
+
+The licensed fonts in `public/share-fonts/` come from Expo Google Fonts (Arimo and Noto Sans Arabic 0.4.3, Noto Sans JP, KR and SC 0.4.4) and Fontsource (Noto Sans Math 6.0.0). The East Asian subsets cover the Chinese, Japanese and Korean locale strings. Regenerate them with subset-font 2.10.0 when adding new characters. The math subset covers ⇌, ⇄, ⇋ and ⟶.
+
 ## Flask logo · 31 December 2026
 
 The supplied flask artwork was traced in `public/logo.svg`. Run `npm run build:icons` to regenerate the SVG favicon, PNG and ICO files, and the default 1200 × 630 share image. The navbar, footer and browser tabs use a heavier stroke so the white flask stays visible at small sizes. Studio share cards use the 192 px icon.
@@ -76,13 +82,13 @@ Moving About credits into the HTML build reduced measured layout shift from 0.10
 
 ### Release handoff
 
-Use Node 24, run npm ci and npm run build, then publish dist. Netlify configuration and a manually triggered GitHub Pages workflow are included. README.md covers Cloudflare Pages and nested hosting. The site has been verified locally. Live host deployment, production URL and feedback destination remain pending. ChemistrySonify.html preserves the prototype and the root build excludes the separate Astro starter.
+Use Node 24, run npm ci and npm run build, then publish dist. README.md covers Cloudflare Pages deployment. The site has been verified locally. Live host deployment, production URL and feedback destination remain pending. ChemistrySonify.html preserves the prototype and the root build excludes the separate Astro starter.
 
 ## Astro migration implementation
 
 The original Astro routes and reference directories passed the migration checks.
 
-The root now uses Astro 7.4.13 in static mode with strict TypeScript 6.0.3 for templates, route code and content validation. Existing browser modules remain JavaScript. The data-loading and MIDI serialization modules also opt into strict JSDoc checking. Vite 8.3.8 remains an internal dependency of Astro and the official Tailwind integration. The old HTML entry copies, custom Vite shell generator and shared multi-page dispatcher were retired after the six-route regression suite passed. An external blocking theme initializer allows a same-origin-only script policy. No client framework or CSS reset was added. Astro routes emit the sitemap and robots file for the configured origin and base. Netlify uses Node 24; the manual GitHub Pages build runs lint, formatting, type checks and units before packaging.
+The root now uses Astro 7.4.13 in static mode with strict TypeScript 6.0.3 for templates, route code and content validation. Existing browser modules remain JavaScript. The data-loading and MIDI serialization modules also opt into strict JSDoc checking. Vite 8.3.8 remains an internal dependency of Astro and the official Tailwind integration. The old HTML entry copies, custom Vite shell generator and shared multi-page dispatcher were retired after the six-route regression suite passed. An external blocking theme initializer allows a same-origin-only script policy. No client framework or CSS reset was added. Astro routes emit the sitemap and robots file for the configured origin and base.
 
 | Direct development dependency | Installed version | Purpose                                                          |
 | ----------------------------- | ----------------- | ---------------------------------------------------------------- |
@@ -133,7 +139,7 @@ The final artifact contains 227 HTML documents and 226 indexable sitemap entries
 | Local serving                       | Astro development and preview servers served representative legacy and new paths, including the branded missing-page response with HTTP status 404.                                                                                                                                                                                                                                           |
 | Skills                              | Official skill-validator checks passed for astro, tailwind-css and web-development-guidelines.                                                                                                                                                                                                                                                                                                |
 
-The build prints its release warning with the configured example origin. Production URL, feedback destination and live hosting remain pending. The static-host CSP was tested locally using the output _headers; GitHub Pages requires an upstream header-capable service for equivalent enforcement.
+The build prints its release warning with the configured example origin. Production URL, feedback destination and live hosting remain pending. The static-host CSP was tested locally using the output _headers.
 
 ### Controlled migration Lighthouse comparison
 

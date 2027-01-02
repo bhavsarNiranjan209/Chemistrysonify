@@ -49,7 +49,7 @@ const page = routes.find((r) => r.id === 'missing')!
   </main>
 </Page>
 <script>
-  // GitHub Pages serves this fallback for bookmarks to the retired viewer.
+  // Static hosts without redirect support serve this fallback for bookmarks to the retired viewer.
   import { base } from '../lib/paths'
   import { languages } from '../i18n/locales.js'
   const relative = location.pathname.slice(base.length)

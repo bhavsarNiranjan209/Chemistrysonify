@@ -1,6 +1,8 @@
 node_modules
 dist
 .astro
+.wrangler
+public/share-fonts/
 .qa
 spiffy-sphere
 ChemistrySonify.html

@@ -40,7 +40,7 @@ Before adding a package, ask whether a platform API or an existing module meets 
 
 ## Security and hosting
 
-public/_headers is copied to the static output for hosts supporting that format, including Netlify and Cloudflare Pages. CSP permits same-origin scripts. The early theme initializer is a same-origin external file, so it needs no inline script exception. Keep inline handlers, eval, third-party scripts and tracking out of the build. Serialize JSON-LD as non-executable data and escape the less-than sign. The policy limits frames, forms, base URLs, objects, media, connections and fonts. X-Content-Type-Options, Referrer-Policy and Permissions-Policy are set alongside it. GitHub Pages does not apply custom response headers from this file; use a header-capable host or an upstream proxy when full enforcement is required. Verify actual response headers after deployment.
+Cloudflare Pages reads the static response headers from public/_headers. The Create function preserves the headers of the underlying page when it rewrites a share preview. CSP permits same-origin scripts. The early theme initializer is a same-origin external file, so it needs no inline script exception. Keep inline handlers, eval, third-party scripts and tracking out of the build. Serialize JSON-LD as non-executable data and escape the less-than sign. The policy limits frames, forms, base URLs, objects, media, connections and fonts. X-Content-Type-Options, Referrer-Policy and Permissions-Policy are set alongside it. Functions that generate their own responses must set their own headers. Verify actual response headers after deployment.
 
 ## Supported baseline
 

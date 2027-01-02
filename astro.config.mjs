@@ -40,12 +40,14 @@ export default defineConfig({
       name: 'release-settings',
       hooks: {
         'astro:build:done': async ({ dir }) => {
-          // Permanent redirects on Netlify. Static hosts use the matching fallback in 404.astro.
+          // Cloudflare Pages serves these redirects before the static 404 fallback.
           const prefix = base.replace(/\/?$/, '/')
           const redirects = Object.keys(languages).map((code) => {
             const root = prefix + (code === 'en-US' ? '' : code + '/')
             return root + '3d/ ' + root + 'create/ 301'
           })
+          // Keep cached social embeds from the previous host working.
+          redirects.push(prefix + '.netlify/functions/share-image ' + prefix + 'share-image 301')
           await writeFile(new URL('_redirects', dir), redirects.join('\n') + '\n')
           // Preserve the original public sitemap URL for crawlers with saved settings.
           await copyFile(new URL('sitemap-index.xml', dir), new URL('sitemap.xml', dir))

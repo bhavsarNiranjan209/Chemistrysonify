@@ -1,5 +1,5 @@
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
-/** A path relative to this deployment, including its GitHub Pages project prefix. */
+/** A path relative to this deployment, including any project prefix. */
 export function href(path = '') {
   const relative = path.replace(/^\/+/, '')
   const locale = import.meta.env.SSR ? undefined : document.documentElement.dataset.locale

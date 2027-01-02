@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Astro. The static site includes Home, the formula studio, Library, How It Works, About, 3D viewer, two directories, 100 scientist profiles, 118 element profiles and the custom 404. ChemistrySonify.html preserves the original prototype.
+Open the local URL printed by Astro. The static site includes Home, the formula studio, Periodic Table, How It Works, About, Discover, two directories, 100 scientist profiles, 118 element profiles and the custom 404. ChemistrySonify.html preserves the original prototype.
 
 ## Build and verify
 
@@ -26,7 +26,7 @@ Individual checks are npm run lint, npm run format:check, npm run typecheck, npm
 
 The production build command is `npm run build`. It writes a static site to `dist/`. The browser suite starts its own loopback server and uses installed Google Chrome. To use Microsoft Edge in PowerShell, set `$env:BROWSER_CHANNEL='msedge'` before running the browser commands. Browser screenshots go to the ignored `.qa/` folder.
 
-Astro builds the routes and validates the three content collections. Reference details render as static HTML with shared language and menu scripts. The Scientists directory offers search, era filters, timeline and grid views. Each profile links to related scientists and its playable items. Run npm run build:scientists to regenerate the catalog and DATA_REVIEW.md from the owner manuscript. Create computes data curves, spectra and energy levels. Choosing 3D loads Three.js for element shells, curated molecules and side-by-side reactions. Open “View in 3D” in a Library drawer or share the current view and rendering style from Create. Geometry provenance and coverage are in DATA_SOURCES.md. The parser, balancer, score, instruments, limiter curve and model geometry are framework-free TypeScript. The official Astro sitemap integration indexes the generated routes at `sitemap-index.xml`. New templates and typed routes use strict TypeScript. Tailwind v4 utilities read the existing semantic CSS tokens. See PROGRESS.md for every direct development dependency.
+Astro builds the routes and validates the three content collections. Reference details render as static HTML with shared language and menu scripts. The Scientists directory offers search, era filters, timeline and grid views. Each profile links to related scientists and its playable items. Run npm run build:scientists to regenerate the catalog and DATA_REVIEW.md from the owner manuscript. Create computes data curves, spectra and energy levels. Choosing 3D loads Three.js for element shells, curated molecules and side-by-side reactions. Open “2D/3D” in a Periodic Table drawer or share the current view and rendering style from Create. Geometry provenance and coverage are in DATA_SOURCES.md. The parser, balancer, score, instruments, limiter curve and model geometry are framework-free TypeScript. The official Astro sitemap integration indexes the generated routes at `sitemap-index.xml`. New templates and typed routes use strict TypeScript. Tailwind v4 utilities read the existing semantic CSS tokens. See PROGRESS.md for every direct development dependency.
 
 ## Release settings
 
@@ -38,24 +38,18 @@ Astro builds the routes and validates the three content collections. Reference d
 
 Use the origin for siteUrl and set BASE_PATH separately for subdirectory hosting.
 
-## Static deployment
+## Cloudflare Pages deployment
 
-| Host             | Configuration                                                                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Netlify          | Import the project root. The included netlify.toml selects Node 24, runs the production build and publishes dist.                                                      |
-| Cloudflare Pages | Use the workspace root, build command npm run build, output directory dist and Node 24. The top-level 404.html handles missing paths.                                  |
-| GitHub Pages     | Enable GitHub Actions in the repository’s Pages settings and run the included manual “Publish ChemistrySonify” workflow. It reads the Pages base path before building. |
+Connect the repository root to Cloudflare Pages. Use Node 24 (selected by `.node-version`), build command `npm run build`, and output directory `dist`. Leave `BASE_PATH` unset at the production origin. Pages builds the root `functions/` directory alongside the static output. The top-level `404.html` handles missing pages. See [scheduled blog builds](docs/BLOG.md#scheduled-builds) for the production deploy hook.
 
-To reproduce a project-site deployment locally in PowerShell:
+To check the Pages Functions locally, run the following from the repository root after `npm ci`.
 
-```powershell
-$env:BASE_PATH='/chemistrysonify/'
+```sh
 npm run build
-npm run test:browser
-npm run preview
+npx wrangler pages dev dist
 ```
 
-Open the base path on the preview server. Unset BASE_PATH for a root deployment. Static hosts must serve directory indexes and the supplied 404.html on unknown document paths.
+Open `/create/?q=H2O` and inspect the HTML source for the shared title and image. Open `/share-image?subject=H2O` for the 1200 × 630 PNG. The plain Astro preview serves static files only.
 
 ## Source map
 

@@ -4,7 +4,14 @@ import tseslint from 'typescript-eslint'
 import globals from 'globals'
 import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig(
-  globalIgnores(['dist/**', '.astro/**', '.qa/**', 'spiffy-sphere/**', 'node_modules/**']),
+  globalIgnores([
+    'dist/**',
+    '.astro/**',
+    '.qa/**',
+    '.wrangler/**',
+    'spiffy-sphere/**',
+    'node_modules/**',
+  ]),
   { files: ['**/*.{js,mjs,ts}'], extends: [js.configs.recommended] },
   { files: ['**/*.ts'], extends: [tseslint.configs.recommended] },
   ...astro.configs.recommended,
@@ -13,7 +20,7 @@ export default defineConfig(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.{js,mjs}', 'tests/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}', 'netlify/**/*.{js,mjs}'],
+    files: ['*.{js,mjs}', 'tests/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}'],
     languageOptions: { globals: globals.node },
   },
   {

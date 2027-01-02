@@ -1,4 +1,4 @@
-export function subjectOf(url) {
+export function subjectOf(url: URL) {
   return (
     url.searchParams.get('subject') ||
     url.searchParams.get('q') ||
@@ -11,7 +11,7 @@ export function subjectOf(url) {
     .trim()
     .slice(0, 120)
 }
-export function escapeMarkup(value) {
+export function escapeMarkup(value: string) {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('"', '&quot;')
