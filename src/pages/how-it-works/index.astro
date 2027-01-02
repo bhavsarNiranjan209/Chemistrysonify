@@ -1,24 +1,40 @@
 ---
-import StructurePanel from '../../components/StructurePanel.astro'
+import LessonSymbol from '../../components/LessonSymbol.astro'
 import Page from '../../layouts/Page.astro'
 import { icon, routes } from '../../core/navigation'
 import { href } from '../../lib/paths'
-import { haber } from '../../chem/lesson'
+import { lessonBonds, readLesson } from '../../chem/lesson'
+import { makeScore, noteName } from '../../audio/score'
+import elements from '../../data/elements.json'
+import { candidates, elementInfo } from '../../viz/reference-structures'
+import { homePoster } from '../../viz/home-poster'
+import { elementFill, symbolInk } from '../../viz/palette'
+import '../../styles/structure-viewer.css'
 import '../../styles/how.css'
 
 const page = routes.find((r) => r.id === 'how')!
-const examples = [
-  ['H2O', 'H₂O'],
-  ['O2', 'O₂'],
-  [haber, 'Haber process'],
+const water = readLesson('H2O')
+const model = candidates(water.formula)[0]
+const duration = 4
+const chord = makeScore(water.counts, { mode: 'chord', duration }, elements)
+const voices = chord.map((note) => ({ note, atom: elementInfo.get(note.symbol)! }))
+const rhythms = [
+  { formula: 'H₂O', mode: 'Chord', notes: chord },
+  {
+    formula: 'H₂O',
+    mode: 'Walk',
+    notes: makeScore(water.counts, { mode: 'walk', duration }, elements),
+  },
+  {
+    formula: 'O₂',
+    mode: 'Walk',
+    notes: makeScore(readLesson('O2').counts, { mode: 'walk', duration }, elements),
+  },
 ]
-const instruments = [
-  ['bell', 'Bell'],
-  ['piano', 'Piano-style'],
-  ['pluck', 'Pluck'],
-  ['pad', 'Pad'],
-  ['sine', 'Sine'],
-]
+const bend = model.angle!.degrees
+const halfAngle = (bend * Math.PI) / 360
+const dx = 89 * Math.sin(halfAngle)
+const dy = 89 * Math.cos(halfAngle)
 ---
 
 <Page {...page}>
@@ -33,79 +49,23 @@ const instruments = [
           Water has three atoms but only two elements. In Chord mode, you hear one voice for
           hydrogen and one for oxygen.
         </p>
-        <form id="demo" class="grid gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2>
-              <label for="ex-formula">Type a formula</label>
-            </h2>
-            <span class="mapping-label">Artistic mapping</span>
-          </div>
-          <div class="lesson-input">
-            <input
-              id="ex-formula"
-              value="H2O"
-              maxlength="256"
-              autocapitalize="off"
-              autocomplete="off"
-              spellcheck="false"
-              dir="ltr"
-              aria-describedby="formula-error"
-            />
-            <button class="primary" type="submit" data-play disabled>
-              <Fragment set:html={icon('play')} />
-              <span>Play</span>
-            </button>
-          </div>
-          <div
-            id="examples"
-            class="flex flex-wrap gap-2"
-            role="group"
-            aria-label="Example formulas"
-          >
-            {examples.map(([formula, title]) => (
-              <button
-                type="button"
-                data-example={formula}
-                aria-pressed={formula === 'H2O' ? 'true' : 'false'}
-              >
-                {title}
-              </button>
-            ))}
-          </div>
-          <div id="formula-error" role="alert"></div>
-          <div id="demo-status" role="status"></div>
-        </form>
       </div>
-      <div class="lesson-model">
-        <StructurePanel>
-          <fieldset slot="view" id="visualizer" class="switch">
-            <legend class="sr">View</legend>
-            <label>
-              <input type="radio" name="view" value="2d" />
-              <span>2D</span>
-            </label>
-            <label>
-              <input type="radio" name="view" value="3d" checked />
-              <span>3D</span>
-            </label>
-          </fieldset>
-          <button slot="tools" id="model-tools" type="button" aria-expanded="false">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              fill="none"
-              stroke-width="1.6"
-            >
-              <path d="M2 7h5m5 0h10M2 17h11m5 0h4" />
-              <circle cx="9.5" cy="7" r="2.5" />
-              <circle cx="15.5" cy="17" r="2.5" />
-            </svg>
-            Model controls
-          </button>
-        </StructurePanel>
-        <p class="watermark-note">Images and videos include a ChemistrySonify watermark.</p>
-      </div>
+      <figure class="lesson-model">
+        <figcaption>
+          <span>Water</span> ·{' '}
+          <bdi dir="ltr" translate="no">
+            H₂O
+          </bdi>
+        </figcaption>
+        <div class="structure-viewport" data-stage>
+          <img
+            src={homePoster(model, true)}
+            width="460"
+            height="260"
+            alt="Water ball-and-stick model"
+          />
+        </div>
+      </figure>
     </div>
     <section class="lesson-pair lesson-section analysis" aria-labelledby="parse-heading">
       <div>
@@ -116,7 +76,22 @@ const instruments = [
           look up in the periodic table and three atoms to account for in time.
         </p>
         <p>The formula gives the atom counts. Bonds come from the selected structure.</p>
-        <dl id="breakdown" class="flex flex-wrap" aria-live="polite" aria-atomic="true"></dl>
+        <dl id="breakdown">
+          <div>
+            <dt>Atoms</dt>
+            <dd dir="ltr" translate="no">
+              {Object.entries(water.counts)
+                .map(([symbol, n]) => symbol + ' × ' + n)
+                .join(' + ')}
+            </dd>
+          </div>
+          <div>
+            <dt>Bonds</dt>
+            <dd dir="ltr" translate="no">
+              {lessonBonds(water, model)[0]}
+            </dd>
+          </div>
+        </dl>
       </div>
       <div>
         <p>
@@ -128,195 +103,240 @@ const instruments = [
         <p class="note-hint">
           Select a note to hear it and highlight the element that produced it.
         </p>
-        <div id="trace"></div>
+        <div id="trace">
+          {voices.map(({ atom, note }) => (
+            <button type="button" class="note-row" disabled data-note={JSON.stringify(note)}>
+              <LessonSymbol symbol={atom.symbol} />
+              <span class="note-info">
+                <span class="note-name">
+                  <span>{atom.name}</span>{' '}
+                  <bdi dir="ltr" translate="no">
+                    × {water.counts[atom.symbol]}
+                  </bdi>
+                </span>
+                <small>
+                  <span>Period {atom.period}</span> · <span>Group {atom.group}</span>
+                </small>
+              </span>
+              <span class="frequency" dir="ltr" translate="no">
+                <strong>{noteName(note.midi)}</strong>
+                <small>{note.hz.toFixed(1)} Hz</small>
+              </span>
+              <span class="hear-note">
+                <span class="sr">Play note</span>
+                <Fragment set:html={icon('play')} />
+              </span>
+            </button>
+          ))}
+        </div>
         <div role="status" id="ex-status"></div>
       </div>
     </section>
-
-    <div class="lesson-pair lesson-section sound-section">
-      <section aria-labelledby="mapping-heading">
-        <h2 id="mapping-heading">Shape the sound</h2>
-        <p>Period and group guide the pitch. Electronegativity shapes the tone.</p>
-        <div id="sound-settings" class="grid gap-3">
-          <fieldset class="switch">
-            <legend>Pitch range</legend>
-            {['Low', 'Full', 'High'].map((range) => (
-              <label>
-                <input
-                  type="radio"
-                  name="range"
-                  value={range.toLowerCase()}
-                  checked={range === 'Full'}
-                />
-                <span>{range}</span>
-              </label>
-            ))}
-          </fieldset>
-          <fieldset id="rhythm" class="switch">
-            <legend>Rhythm</legend>
-            <label>
-              <input type="radio" name="mode" value="chord" checked />
-              <span>Chord</span>
-            </label>
-            <label>
-              <input type="radio" name="mode" value="walk" />
-              <span>Walk</span>
-            </label>
-          </fieldset>
-          <label class="timbre">
-            Timbre
-            <select id="instrument">
-              {instruments.map(([value, label]) => (
-                <option value={value}>{label}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Speed{' '}
-            <output for="speed" dir="ltr">
-              1×
-            </output>
-            <input type="range" id="speed" min="0.5" max="2" step="0.25" value="1" />
-          </label>
-          <label>
-            Volume{' '}
-            <output for="volume" dir="ltr">
-              60%
-            </output>
-            <input type="range" id="volume" min="0" max="100" value="60" />
-          </label>
-        </div>
-      </section>
-      <section aria-labelledby="listen-heading">
-        <h2 id="listen-heading">Hear the result</h2>
-        <p id="mode-help">Hear all the elements together, one note per element.</p>
-        <figure class="lesson-roll">
-          <figcaption class="flex flex-wrap items-center justify-between gap-2">
-            <bdi id="score-name" dir="ltr"></bdi>
-            <span class="mapping-label">Artistic mapping</span>
-          </figcaption>
-          <div id="score-map" dir="ltr"></div>
-          <div class="score-time flex justify-between" dir="ltr">
-            <span>0</span>
-            <span id="end-time"></span>
-          </div>
-        </figure>
-        <div class="listen-actions flex flex-wrap items-center gap-3">
-          <button type="button" class="primary" data-play disabled>
-            <Fragment set:html={icon('play')} />
-            <span>Play</span>
-          </button>
-          <a id="studio-link" class="btn" href={href('create/')}>
-            Open in Studio <Fragment set:html={icon('external')} />
-          </a>
-        </div>
-        <div id="score-status" role="status"></div>
-      </section>
-    </div>
     <section class="lesson-section lesson-notes" aria-labelledby="interpretation">
-      <h2 id="interpretation">What you’re hearing</h2>
+      <div id="mapping-heading" class="lesson-pair story-intro">
+        <div>
+          <h2 id="interpretation">What you’re hearing</h2>
+          <span class="mapping-label">Artistic mapping</span>
+        </div>
+        <div>
+          <p>
+            Sonification turns data into sound. A change in pitch or a repeated beat can reveal a
+            pattern that’s hard to spot in a table.
+          </p>
+          <p>
+            Elements supply the data. We choose the notes, scales and instruments. The molecule
+            itself doesn’t play a chord.
+          </p>
+        </div>
+      </div>
       <div class="listening-guide">
-        <section>
-          <h3>What is chemistry sonification?</h3>
+        <section class="chapter">
           <div>
+            <h3>What does H₂O tell us?</h3>
             <p>
-              Sonification means using sound to represent data. In chemistry, a pattern that takes a
-              moment to spot in a table can be easy to hear as a change in pitch or a repeated beat.
+              The formula tells us which atoms are present. The model shows how they fit together.
+              Water’s two bonds meet at oxygen. The angle between them comes from the reference
+              model.
             </p>
-
             <p>
-              The data describe elements. The pitches, scales and instruments are design choices
-              that make patterns audible. A molecule does not emit the musical chord you hear here.
+              The same atoms can fit together in different ways. Their models may look different,
+              yet they share a score here because we use only the elements and their counts.
             </p>
           </div>
-        </section>
-        <section>
-          <h3>Formulas and reference models</h3>
-          <div>
-            <p>
-              A formula tells us what a molecule contains. A structure shows how its atoms fit
-              together. In the model of water, two bonds meet at oxygen and form a bend. The angle
-              comes from the reference model. There is no angle hidden in the letters H₂O.
-            </p>
-            <p>
-              Different arrangements of the same atoms can share a formula. In this lesson they also
-              share a score because the music follows the elements and their counts. Their models
-              can still look quite different.
-            </p>
+          <div class="illustration bend" dir="ltr" translate="no" aria-hidden="true">
+            <span>H₂O</span>
+            <svg viewBox="0 0 220 140" text-anchor="middle">
+              <path
+                d={`M${110 - dx} ${31 + dy}L110 31L${110 + dx} ${31 + dy}`}
+                fill="none"
+                stroke="var(--button-edge)"
+                stroke-width="4"
+              />
+              <path
+                d={`M${110 - dx / 2} ${31 + dy / 2} A44.5 44.5 0 0 0 ${110 + dx / 2} ${31 + dy / 2}`}
+                fill="none"
+                stroke="var(--atom-o)"
+                stroke-dasharray="3 3"
+              />
+              {[-1, 0, 1].map((i) => (
+                <g transform={`translate(${110 + i * dx} ${31 + (i ? dy : 0)})`}>
+                  <circle r={i ? 16 : 22} fill={elementFill(i ? 'H' : 'O')} />
+                  <text y="6" fill={symbolInk(i ? 'H' : 'O')}>
+                    {i ? 'H' : 'O'}
+                  </text>
+                </g>
+              ))}
+              <text x="110" y="105" fill="currentColor">
+                {bend.toFixed(1)}°
+              </text>
+            </svg>
           </div>
         </section>
-        <section>
-          <h3>Pitch range</h3>
+        <section class="chapter">
           <div>
+            <h3>Why does oxygen play a higher note?</h3>
             <p>
-              An element’s row in the periodic table is its period. Its column is its group. The
-              instrument uses both positions to choose a pitch from a musical scale. Nearby elements
-              can land on the same note, so a pitch alone cannot identify an element.
+              Each element has a row (period) and a column (group) in the periodic table. Together
+              they pick a note on a scale. Nearby elements can share a note, so pitch alone can’t
+              identify an element.
             </p>
             <p>
-              Hydrogen sits at the top left. Oxygen sits one row lower and much further to the
-              right. In this mapping, both changes push the pitch up. That makes the higher voice in
-              water easy to pick out. It belongs to oxygen.
+              Hydrogen sits at the top left. Oxygen is one row lower and much farther right. Both
+              moves raise the pitch here. The higher voice in water belongs to oxygen.
             </p>
           </div>
-        </section>
-        <section>
-          <h3>Rhythm</h3>
-          <div>
-            <p>
-              O₂ makes a useful comparison. Both atoms are oxygen, so the chord has a single voice.
-              In sequence there are two evenly spaced sounds at the same pitch. Over the same span
-              of time, water fits in three sounds. That is why the pulses come closer together.
-            </p>
+          <div class="illustration pitch-map" dir="ltr" translate="no" aria-hidden="true">
+            <svg class="periods" viewBox="0 0 468 64" text-anchor="middle">
+              {elements
+                .filter((atom) => atom.period <= 2)
+                .map((atom) => {
+                  const voiced = !!water.counts[atom.symbol]
+                  return (
+                    <g
+                      transform={`translate(${(atom.group! - 1) * 26 + 1} ${(atom.period - 1) * 32 + 1})`}
+                    >
+                      <rect
+                        width="24"
+                        height="30"
+                        rx="2"
+                        fill={voiced ? elementFill(atom.symbol) : 'none'}
+                        stroke={voiced ? 'none' : 'var(--button-edge)'}
+                      />
+                      <text x="12" y="20" fill={voiced ? symbolInk(atom.symbol) : 'var(--muted)'}>
+                        {atom.symbol}
+                      </text>
+                    </g>
+                  )
+                })}
+            </svg>
+            <div class="pitch-key flex justify-between">
+              {voices.map(({ note }) => (
+                <span>
+                  {note.symbol} → {noteName(note.midi)}
+                </span>
+              ))}
+            </div>
           </div>
         </section>
-        <section>
-          <h3>Timbre</h3>
+        <section class="chapter">
           <div>
+            <h3>How do atoms set the rhythm?</h3>
             <p>
-              A bell and a piano can play exactly the same note and still sound different. The first
-              instant of a sound, the way it fades and the quieter tones above the main pitch all
-              help us recognise it. Musicians call that quality timbre.
+              O₂ has two oxygen atoms. In a chord they share one voice. In a sequence you hear the
+              same note twice, evenly spaced. Water fits three sounds into the same time, so the
+              beats come closer together.
             </p>
             <p>
-              Electronegativity describes an atom’s attraction for bonding electrons. We use that
-              value to set a low-pass filter. Opening the filter lets more high harmonics through,
-              giving the note a brighter timbre.
+              The score shows the notes alongside the model during playback. Read each bar from left
+              to right. Its left edge marks the start of a note, its length shows how long it lasts,
+              and its height shows pitch. The two voices start together in a chord and take turns in
+              a sequence.
+            </p>
+          </div>
+          <div class="illustration rhythms">
+            {rhythms.map(({ formula, mode, notes }) => (
+              <div class="rhythm">
+                <span>
+                  <bdi dir="ltr" translate="no">
+                    {formula}
+                  </bdi>{' '}
+                  <span>{mode}</span>
+                </span>
+                <svg class="beats" viewBox="0 0 300 52" text-anchor="middle" aria-hidden="true">
+                  {notes.map((note) => {
+                    const width = (300 * note.duration) / duration
+                    const y = note.midi === chord[0].midi ? 26 : 0
+                    return (
+                      <g transform={`translate(${(300 * note.start) / duration} ${y})`}>
+                        <rect width={width} height="25" rx="2" fill={elementFill(note.symbol)} />
+                        <text x={width / 2} y="17" fill={symbolInk(note.symbol)}>
+                          {note.symbol}
+                        </text>
+                      </g>
+                    )
+                  })}
+                </svg>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section class="chapter">
+          <div>
+            <h3>Why does oxygen sound brighter?</h3>
+            <p>
+              A bell and a piano sound different even on the same note. How a sound begins, how it
+              fades and the softer tones above the main pitch give it its character. Musicians call
+              this timbre.
             </p>
             <p>
-              Oxygen attracts bonding electrons more strongly than hydrogen. The instrument lets
-              more of the high tones through for oxygen. The effect is easier to hear with a rich
-              bell sound than with a pure sine wave, which has no extra tones for the filter to
+              Electronegativity measures how strongly an atom attracts bonding electrons. We use it
+              to set a low-pass filter. A higher setting lets more high tones through.
+            </p>
+            <p>
+              Oxygen attracts bonding electrons more strongly than hydrogen, so its note sounds
+              brighter. This is easiest to hear with a bell. A pure sine wave has no extra tones to
               soften.
             </p>
           </div>
-        </section>
-        <section>
-          <h3>Pitch over time</h3>
-          <div>
-            <p>
-              While the score plays, the viewer shows the structure alongside the music. Each
-              coloured bar represents a sound. Its height on the chart shows pitch, its length shows
-              duration, and its left edge marks the moment it begins. The two bars for the water
-              chord start together. In the sequence, the bars take turns.
-            </p>
-          </div>
-        </section>
-        <section>
-          <h3>Downloads and sharing</h3>
-          <div>
-            <p>
-              A shared link lets someone explore the same example. A PNG captures the structure from
-              one angle. A video keeps the motion and sound together, so a listener can see which
-              model goes with the music.
-            </p>
-            <p>
-              A WAV file contains audio you can listen to. A MIDI file describes musical events and
-              needs an instrument or player to produce sound.
-            </p>
+          <div class="illustration">
+            <table class="tone">
+              <thead>
+                <tr>
+                  <th scope="col">Atoms</th>
+                  <th scope="col">Electronegativity</th>
+                  <th scope="col">Filter</th>
+                </tr>
+              </thead>
+              <tbody>
+                {voices.map(({ atom, note }) => (
+                  <tr translate="no">
+                    <th scope="row">
+                      <LessonSymbol symbol={atom.symbol} />
+                    </th>
+                    <td>{atom.electronegativity}</td>
+                    <td>
+                      <bdi dir="ltr">{Math.round(note.cutoff)} Hz</bdi>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
       </div>
+      <section class="sharing">
+        <h3>Downloads and sharing</h3>
+        <div class="lesson-pair">
+          <p>
+            A link opens the same example for someone else. A PNG shows the structure from one
+            angle. A video pairs the moving model with its sound.
+          </p>
+          <p>
+            A WAV file stores the sound you hear. A MIDI file stores musical events that a player or
+            instrument turns into sound.
+          </p>
+        </div>
+      </section>
       <div class="lesson-end flex flex-wrap items-center justify-between gap-3">
         <p>
           <strong>Educational use only</strong> · Not for laboratory safety decisions.
@@ -334,22 +354,6 @@ const instruments = [
         </div>
       </div>
     </section>
-    <template id="note-template">
-      <button type="button" class="note-row">
-        <bdi class="symbol" dir="ltr" translate="no"></bdi>
-        <span class="note-info">
-          <span class="note-name"></span>
-          <small class="note-data"></small>
-        </span>
-        <span class="frequency" dir="ltr" translate="no">
-          <strong></strong>
-          <small></small>
-        </span>
-        <span class="hear-note">
-          <Fragment set:html={icon('play')} />
-        </span>
-      </button>
-    </template>
   </main>
 </Page>
 <script>

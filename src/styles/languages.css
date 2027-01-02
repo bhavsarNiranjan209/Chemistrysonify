@@ -109,7 +109,6 @@ html[dir='rtl']
     .formula,
     .work-formula,
     #law-equation,
-    #ex-formula,
     .grid-row,
     .element-symbol,
     .email-planned,
@@ -146,21 +145,48 @@ html:not(:lang(en)) :is(.element-name, .reading a, .navtools) {
   margin-inline: auto 0;
   gap: 0.5rem;
 }
-.bar {
-  gap: clamp(10px, 2vw, 32px);
+@media (min-width: 981px) {
+  .bar {
+    --group-gap: clamp(28px, 8vw - 54px, 68px);
+    gap: var(--group-gap);
+    justify-content: space-between;
+  }
+  .bar nav {
+    gap: clamp(8px, 4.6vw - 40px, 26px);
+    justify-content: center;
+    position: relative;
+    min-width: 0;
+  }
+  .bar nav::before,
+  .bar nav::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 13px);
+    width: 1px;
+    height: 26px;
+    background: var(--button-edge);
+  }
+  .bar nav::before {
+    inset-inline-start: calc(var(--group-gap) / -2);
+  }
+  .bar nav::after {
+    inset-inline-end: calc(var(--group-gap) / -2);
+  }
+  .bar .navtools {
+    margin: 0;
+  }
+  .bar .brand,
+  .bar .navtools {
+    flex: none;
+  }
 }
-.bar nav {
-  flex: 1;
-  justify-content: space-evenly;
-  gap: clamp(5px, 1vw, 20px);
-}
-@media (min-width: 981px) and (max-width: 1150px) {
+@media (min-width: 981px) and (max-width: 1220px) {
   .bar.wrap {
     width: calc(100% - 40px);
-    gap: 12px;
   }
   .bar nav a {
     font-size: 0.85rem;
+    padding-inline: 0.08rem;
   }
   .bar .brand {
     font-size: 1.16rem;
@@ -173,10 +199,12 @@ html:not(:lang(en)) .bar nav a {
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.25;
+  text-wrap: balance;
 }
-
-html:not(:lang(en)) .bar nav {
-  gap: clamp(4px, 1vw, 16px);
+@media (min-width: 981px) {
+  html:not(:lang(en)) .bar nav {
+    gap: clamp(6px, 1vw, 16px);
+  }
 }
 html:not(:lang(en)) :is(h1, h2, h3, p, button, .btn, .hear, label, dt, dd) {
   overflow-wrap: anywhere;

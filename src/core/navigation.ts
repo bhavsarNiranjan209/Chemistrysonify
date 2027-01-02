@@ -8,6 +8,14 @@ export const routes = [
       'Play a formula, explore the periodic table and turn element properties into sound in your browser.',
   },
   {
+    id: 'how',
+    path: 'how-it-works/',
+    label: 'How It Works',
+    title: 'How chemistry becomes sound',
+    description:
+      'Follow one formula from atom counts through a musical scale to a synthesized note.',
+  },
+  {
     id: 'create',
     path: 'create/',
     label: 'Create',
@@ -34,14 +42,6 @@ export const routes = [
     label: 'Scientists',
     title: 'Chemistry scientists',
     description: 'Browse 100 scientists and their manuscript items by field, birth year and type.',
-  },
-  {
-    id: 'how',
-    path: 'how-it-works/',
-    label: 'How It Works',
-    title: 'How chemistry becomes sound',
-    description:
-      'Follow one formula from atom counts through a musical scale to a synthesized note.',
   },
   {
     id: 'blog',
