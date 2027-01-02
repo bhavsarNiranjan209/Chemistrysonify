@@ -49,7 +49,7 @@ async function lesson(t, mobile = false) {
     }
   })
   await page.goto('http://localhost/how-it-works/')
-  await page.waitForSelector('main[aria-busy=false] #demo [data-play]:enabled')
+  await page.waitForSelector('main[aria-busy=false] #trace button:enabled')
   return page
 }
 
@@ -67,138 +67,128 @@ async function capture(page, name) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name)
 }
 
-for (const size of ['desktop', 'mobile']) {
-  test(size + ' lesson, dark UI and both model dimensions', async (t) => {
-    const page = await lesson(t, size === 'mobile')
+const order = [
+  'Home',
+  'How It Works',
+  'Create',
+  'Periodic Table',
+  'Discover',
+  'Scientists',
+  'Blog',
+  'About',
+  'Support',
+]
+
+for (const width of [1440, 390, 320]) {
+  test('Water lesson, dark layout and navigation at ' + width + 'px', async (t) => {
+    const page = await lesson(t, width < 400)
+    await page.setViewportSize({ width, height: width < 400 ? 844 : 960 })
     assert.equal(await page.textContent('h1'), 'How chemistry becomes sound')
-    await page.waitForSelector('[data-stage] canvas[role=img]')
     assert.equal(await page.getAttribute('html', 'data-theme'), 'dark')
-    await capture(page, size + '-dark')
-    assert.equal(await page.locator('#theme').count(), 0)
-    await page.check('input[name=view][value="2d"]')
-    await page.click('[data-example="O2"]')
-    await page.waitForSelector('[data-stage] svg [data-atom]')
-    assert.equal(await page.locator('[data-stage] [data-atom]').count(), 2)
-    assert.equal(await page.locator('#breakdown dd').last().innerText(), 'O=O')
-    await capture(page, size + '-oxygen')
-    await page.click('#model-tools')
-    await page.selectOption('[data-pick]', '0')
-    await page.waitForSelector('[data-facts] b')
-    assert.match(await page.textContent('[data-facts]'), /Score note .*Hz/)
-    assert.equal(await page.locator('#score-map i').isHidden(), true)
-    await page.check('input[name=view][value="3d"]')
+    assert.equal(
+      await page
+        .locator(
+          '#theme, #demo, #examples, #model-tools, #visualizer, [data-export], .media-dialog, .watermark-note, #sound-settings, #score-map, #studio-link',
+        )
+        .count(),
+      0,
+    )
+    assert.equal(await page.locator('.lesson-model figcaption').innerText(), 'Water · H₂O')
     await page.waitForSelector('[data-stage] canvas[role=img]')
-    assert.equal(await page.isDisabled('[data-toggle=vibrate]'), true)
+    // Creating the canvases precedes the first frame. Wait for the renderer's labels
+    // before capturing the page, even when WebGL initialisation is slow.
+    await page.waitForFunction(() => {
+      const overlay = document.querySelector('[data-stage] .structure-overlay')
+      return (
+        overlay &&
+        overlay
+          .getContext('2d')
+          .getImageData(0, 0, overlay.width, overlay.height)
+          .data.some((value) => value !== 0)
+      )
+    })
+    assert.ok(
+      await page
+        .locator('#breakdown dd')
+        .first()
+        .evaluate((el) => el.offsetHeight < 2 * parseFloat(getComputedStyle(el).lineHeight) + 16),
+    )
+    assert.equal(await page.locator('#breakdown dd').last().innerText(), '2 × H–O')
+    assert.equal(await page.locator('#trace button').count(), 2)
+    assert.equal(
+      await page
+        .locator('#mapping-heading .mapping-label')
+        .innerText()
+        .then((text) => text.toLowerCase()),
+      'artistic mapping',
+    )
+    assert.equal(await page.locator('.chapter h3').count(), 4)
+    assert.deepEqual(
+      await page
+        .locator('.beats')
+        .evaluateAll((plots) =>
+          plots.map((plot) =>
+            [...plot.querySelectorAll('text')].map((el) => el.textContent.trim()).join(''),
+          ),
+        ),
+      ['HO', 'HHO', 'OO'],
+    )
+    assert.deepEqual(
+      await page.locator('#nav a').evaluateAll((links) => links.map((el) => el.textContent.trim())),
+      order,
+    )
+    assert.equal(await page.locator('footer .links a').count(), 16)
+    if (width < 400) {
+      await page.click('#menu')
+      await page.locator('#nav.open').waitFor()
+      await page.keyboard.press('Escape')
+      assert.ok(await page.locator('#menu').evaluate((el) => el === document.activeElement))
+      await page.locator('#menu').blur()
+    } else {
+      assert.ok(
+        await page.evaluate(() => {
+          const bounds = (selector) => document.querySelector(selector).getBoundingClientRect()
+          const nav = bounds('#nav')
+          const space = bounds('#nav a:nth-child(2)').left - bounds('#nav a').right
+          return (
+            nav.left - bounds('header .brand').right > 2 * space &&
+            bounds('.navtools').left - nav.right > 2 * space
+          )
+        }),
+      )
+    }
+    await capture(page, width === 1440 ? 'desktop' : 'mobile-' + width)
+    const model = page.locator('[data-stage]')
+    const overlay = model.locator('.structure-overlay')
+    const labels = await overlay.evaluate((canvas) => canvas.toDataURL())
+    const before = await model.screenshot()
+    await model.press('ArrowRight')
+    await page.waitForFunction(
+      (initial) =>
+        document.querySelector('[data-stage] .structure-overlay').toDataURL() !== initial,
+      labels,
+    )
+    await model.evaluate((el) => el.blur())
+    assert.notDeepEqual(await model.screenshot(), before)
+    await model.press('0')
   })
 }
 
-test('formula recovery, real sound, live controls, note trace and Studio handoff', async (t) => {
+test('Both element buttons produce live sound and highlight the active note', async (t) => {
   const page = await lesson(t)
-  await page.fill('#ex-formula', 'h2o')
-  assert.equal(await page.isDisabled('#demo [data-play]'), true)
-  assert.equal(await page.locator('#trace button').count(), 0)
-  await page.click('#formula-error button')
-  assert.equal(await page.inputValue('#ex-formula'), 'H2O')
-  assert.equal(await page.locator('#breakdown dd').last().innerText(), '2 × H–O')
-  assert.equal(await page.locator('#trace button').count(), 2)
-  await page.press('#ex-formula', 'Enter')
-  const level = await page.waitForFunction(() => {
-    const peak = window.lessonLevel?.()
-    return peak > 0.001 && peak
-  })
-  console.log('Live water chord peak', await level.jsonValue())
-  assert.equal(await page.locator('#trace [data-playing]').count(), 2)
-  assert.equal(await page.locator('#score-map i').isHidden(), true)
-  await page.press('#volume', 'Home')
-  await page.waitForFunction(() => window.lessonLevel() < 0.00001)
-  await page.press('#volume', 'End')
-  await page.click('#demo [data-stop]')
-  assert.equal(await page.locator('[data-stop]').count(), 0)
-  const pitch = page.locator('#trace .frequency').first()
-  const before = await pitch.textContent()
-  await page.check('[name=range][value=high]')
-  assert.notEqual(await pitch.textContent(), before)
-  await page.check('[name=mode][value=walk]')
-  assert.equal(await page.locator('#score-map span').count(), 3)
-  await page.selectOption('#instrument', 'pluck')
-  await page.press('#speed', 'End')
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.click('.listen-actions [data-play]')
-  await page.waitForSelector('#score-map i:not([hidden])')
-  await page.waitForFunction(() => window.lessonLevel() > 0.001)
-  await page.waitForFunction(
-    () => document.querySelector('#score-status').textContent === 'Playback complete.',
-  )
-  await page.locator('#trace button').first().click()
-  await page.waitForFunction(() =>
-    document.querySelector('#ex-status').textContent.includes(' produces '),
-  )
-  const url = new URL(await page.locator('#studio-link').evaluate((a) => a.href))
-  for (const [name, value] of Object.entries({
-    q: 'H2O',
-    mode: 'walk',
-    range: 'high',
-    volume: '100',
-    speed: '2',
-    instrument: 'pluck',
-  })) {
-    assert.equal(url.searchParams.get(name), value)
+  for (const name of ['Hydrogen', 'Oxygen']) {
+    const row = page.getByRole('button', { name: new RegExp(name) })
+    await row.press('Enter')
+    await page.waitForFunction(() => window.lessonLevel?.() > 0.001)
+    assert.ok(await row.evaluate((el) => el.hasAttribute('data-playing')))
+    assert.match(await page.textContent('#ex-status'), new RegExp(name + ' produces '))
+    await page.waitForSelector('#trace [data-playing]', { state: 'detached' })
   }
-  await page.click('#studio-link')
-  await page.waitForSelector('main[aria-busy=false] #instrument')
-  assert.equal(await page.inputValue('#instrument'), 'pluck')
-  assert.equal(await page.inputValue('#speed'), '2')
-  assert.equal(await page.inputValue('#mode'), 'walk')
 })
 
-test('Haber layout, species navigation, both score phases and export', async (t) => {
-  const page = await lesson(t)
-  await page.check('[name=view][value="2d"]')
-  await page.locator('[data-example]').last().click()
-  await page.waitForSelector('[data-layout=together] .species-model svg')
-  assert.equal(await page.locator('.species-model svg').count(), 3)
-  assert.equal(await page.locator('#breakdown dd').last().innerText(), 'N≡N + 3 × H–H ⇌ 6 × H–N')
-  await capture(page, 'haber-together')
-  await page.click('[data-separate]')
-  await page.waitForSelector('[data-layout=separate] [data-stepper-next]')
-  await page.click('[data-stepper-next]')
-  assert.equal(await page.textContent('[data-species-coefficient]'), '3')
-  await page.press('[data-stage]', 'End')
-  assert.equal(await page.textContent('[data-species-coefficient]'), '2')
-  await capture(page, 'haber-separate')
-  await page.click('[data-together]')
-  await page.click('#demo [data-play]')
-  await page.waitForSelector('[data-phase="0"]')
-  await page.waitForFunction(() => window.lessonLevel?.() > 0.001)
-  await page.waitForSelector('[data-phase="1"]')
-  await page.waitForFunction(() => window.lessonLevel() > 0.001)
-  await page.click('[data-export=image]')
-  const dialog = page.locator('.media-dialog[open]')
-  const save = dialog.locator('[data-save]:enabled')
-  await save.waitFor()
-  assert.equal(await save.textContent(), 'Save PNG')
-  await dialog.screenshot({ path: join(evidence, 'export-dialog.png') })
-  const download = page.waitForEvent('download')
-  await save.click()
-  const path = join(evidence, 'haber-export.png')
-  await (await download).saveAs(path)
-  const png = await readFile(path)
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [2560, 1440])
-  console.log('Haber PNG', png.length, 'bytes')
-  await dialog.locator('[data-dismiss]').click()
-  await page.click('[data-export=video]')
-  await save.waitFor()
-  assert.equal(await save.textContent(), 'Create video')
-  await page.keyboard.press('Escape')
-  await dialog.waitFor({ state: 'hidden' })
-})
-
-test('all 20 languages preserve the active lesson', async (t) => {
-  const page = await lesson(t)
-  await page.check('[name=view][value="2d"]')
-  await page.click('[data-example="O2"]')
-  await page.selectOption('#instrument', 'pad')
-  await page.evaluate(() => window.scrollTo(0, 0))
+test('All 20 languages keep the water lesson readable on narrow phones', async (t) => {
+  const page = await lesson(t, true)
+  const questions = await page.locator('.chapter h3').allTextContents()
   for (const code of [...Object.keys(languages).slice(1), 'en-US']) {
     const messages =
       code === 'en-US'
@@ -208,27 +198,37 @@ test('all 20 languages preserve the active lesson', async (t) => {
     await page.click('#languages button[value="' + code + '"]')
     await page.waitForSelector('#languages', { state: 'hidden' })
     assert.equal(await page.getAttribute('html', 'lang'), code)
+    assert.deepEqual(
+      await page.locator('.chapter h3').allTextContents(),
+      questions.map((q) => messages[q] ?? q),
+    )
     for (const [selector, key] of [
-      ['#demo label', 'Type a formula'],
+      ['.lesson-model figcaption span', 'Water'],
       ['#parse-heading', 'What does water (H₂O) sound like?'],
       ['#breakdown div:last-child dt', 'Bonds'],
-      ['#mapping-heading', 'Shape the sound'],
-      ['#rhythm legend', 'Rhythm'],
-      ['#listen-heading', 'Hear the result'],
-      ['.watermark-note', 'Images and videos include a ChemistrySonify watermark.'],
+      ['#interpretation', 'What you’re hearing'],
     ]) {
-      assert.ok(
-        (await page.textContent(selector)).includes(messages[key] ?? key),
+      assert.equal(
+        (await page.textContent(selector)).trim(),
+        messages[key] ?? key,
         code + ' ' + selector,
       )
     }
-    assert.equal(await page.inputValue('#ex-formula'), 'O2')
-    assert.equal(await page.inputValue('#instrument'), 'pad')
-    assert.ok(await page.isChecked('[name=view][value="2d"]'))
-    assert.ok(
-      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
-      code,
-    )
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      assert.ok(
+        await page.evaluate(async () => {
+          await document.fonts.ready
+          const brand = document.querySelector('header .brand').getBoundingClientRect()
+          const tools = document.querySelector('header .navtools').getBoundingClientRect()
+          return (
+            document.documentElement.scrollWidth <= innerWidth &&
+            (brand.right <= tools.left || brand.left >= tools.right)
+          )
+        }),
+        code + ' ' + width,
+      )
+    }
     if (code === 'ar') await capture(page, 'arabic')
   }
 })

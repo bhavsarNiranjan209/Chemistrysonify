@@ -251,7 +251,6 @@ nav,
 }
 .bar {
   min-height: 76px;
-  gap: clamp(18px, 10vw - 100px, 64px);
 }
 .brand {
   font-family: var(--heading);
@@ -273,7 +272,6 @@ nav,
   border-radius: 6px;
 }
 .bar nav {
-  gap: clamp(14px, 10vw - 110px, 32px);
   align-self: stretch;
 }
 nav a {
@@ -325,10 +323,6 @@ button[aria-pressed='true']:not(.tile),
 .special-badge,
 .scientist-avatar {
   filter: drop-shadow(0 1px 7px color-mix(in srgb, var(--fg) 13%, transparent));
-}
-.navtools {
-  margin-left: auto;
-  gap: 1rem;
 }
 .icon-btn {
   width: 44px;

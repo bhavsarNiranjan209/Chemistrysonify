@@ -68,9 +68,11 @@ const groups = [
       {groups.map(({ heading, links }) => (
         <div class="links">
           <h2>{heading}</h2>
-          {links.map(([label, path]) => (
-            <a href={href(path)}>{label}</a>
-          ))}
+          <div class="link-row">
+            {links.map(([label, path]) => (
+              <a href={href(path)}>{label}</a>
+            ))}
+          </div>
         </div>
       ))}
     </div>
@@ -97,123 +99,116 @@ const groups = [
 <style is:global>
   .site-footer {
     border-top: 1px solid var(--line);
-    font: 400 0.91rem/1.55 var(--sans);
+    font: 400 0.84rem/1.45 var(--sans);
+    overflow-wrap: anywhere;
+  }
+  .site-footer .wrap {
+    max-width: 1200px;
   }
   .crumbs {
     list-style: none;
     margin: 0;
-    padding: 0.7rem 0;
+    padding: 0.6rem 0;
     color: var(--muted);
     border-bottom: 1px solid var(--line);
-    overflow-wrap: anywhere;
+  }
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink);
+    font-size: inherit;
+    min-height: 30px;
+    white-space: normal;
+    text-decoration: none;
+  }
+  .site-footer a:is(:hover, :focus-visible) {
+    color: var(--atom-o);
   }
   .site-footer .directory {
-    display: grid;
-    grid-template-columns: minmax(14rem, 1.65fr) repeat(4, minmax(0, 1fr)) minmax(10rem, 1.35fr);
-    overflow-wrap: anywhere;
-    gap: clamp(1rem, 3vw, 3rem);
-    padding-block: clamp(2rem, 4vw, 3.75rem) 2rem;
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 3.5fr);
+    gap: 0.35rem clamp(1rem, 4vw, 4rem);
+    padding-block: 1.35rem;
+    align-items: start;
   }
-  .identity p.tagline {
-    margin-top: 0.85rem;
-    color: var(--muted);
+  .site-footer .identity {
+    grid-row: span 4;
+  }
+  .site-footer .brand {
+    font-size: 1.14rem;
+    white-space: nowrap;
+  }
+  .site-footer .logo {
+    width: 32px;
+    height: 32px;
+  }
+  .identity .tagline {
+    margin-top: 0.35rem;
+  }
+  .site-footer .links {
+    display: grid;
+    grid-template-columns: minmax(5rem, 0.16fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
   }
   .site-footer h2 {
-    font: 600 0.76rem/1.4 var(--mono);
+    font: 600 0.72rem/1.4 var(--mono);
     letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--muted);
-    margin: 0.4rem 0 0.65rem;
   }
-  .site-footer a {
+  .site-footer .link-row {
     display: flex;
-    width: fit-content;
-    align-items: center;
-    min-height: 44px;
-    text-decoration: none;
+    flex-wrap: wrap;
+    gap: 0 clamp(1rem, 1.8vw, 1.8rem);
   }
-  .links a {
-    color: var(--ink);
+  .site-footer .sources {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    padding-bottom: 0.9rem;
+    font-size: 0.78rem;
   }
-  .site-footer a:hover,
-  .site-footer a:focus-visible {
-    color: var(--muted);
-  }
-  .data-credits {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.88rem;
-    line-height: 1.6;
-  }
-  .safety-note {
-    margin: 0.4rem 0 0;
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
-  .bottom {
-    padding: 1.25rem 0 1.75rem;
+  .site-footer .bottom {
     border-top: 1px solid var(--border);
-    font-size: 0.8rem;
-    color: var(--muted);
+    padding: 0.8rem 1rem;
+    font-size: 0.77rem;
     text-align: center;
   }
-  @media (max-width: 1020px) {
+  @media (max-width: 900px) {
     .site-footer .directory {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      padding-block: 1rem;
     }
-    .identity {
-      grid-column: 1/-1;
+    .site-footer .identity {
+      grid-row: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 1rem;
+      margin-bottom: 0.5rem;
     }
-  }
-  @media (max-width: 700px) {
-    .site-footer .directory {
-      grid-template-columns: minmax(14rem, 1.8fr) 1fr;
-      grid-template-areas:
-        'brand brand'
-        'product learn'
-        'legal credits'
-        'sources sources';
-      gap: 1.15rem 0.9rem;
-      padding-bottom: 1.5rem;
-    }
-    .identity {
-      grid-area: brand;
-    }
-    .links {
-      grid-area: auto;
-    }
-    .sources {
-      grid-area: sources;
-      margin-top: 0.5rem;
-    }
-    .site-footer h2 {
-      margin-bottom: 0.3rem;
-    }
-    .data-credits,
-    .safety-note {
-      line-height: 1.5;
-    }
-    .sources {
-      overflow-wrap: anywhere;
-    }
-    .bottom {
-      flex-direction: column;
-      gap: 0.3rem;
+    .identity .tagline {
+      margin: 0;
     }
   }
   @media (max-width: 560px) {
-    .site-footer .directory {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        'brand'
-        'product'
-        'learn'
-        'legal'
-        'credits'
-        'sources';
+    .site-footer .links {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.12rem;
     }
-    .sources {
-      grid-area: sources;
+    .site-footer .link-row {
+      column-gap: 1.15rem;
+    }
+    .site-footer a {
+      min-height: 36px;
+    }
+    .site-footer .sources {
+      padding-top: 0.25rem;
+    }
+    .site-footer .crumbs li {
+      min-width: 0;
     }
   }
 </style>
